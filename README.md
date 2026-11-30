@@ -328,3 +328,54 @@ box for the error log. Set a start date and the page opens on today's day.
   without an email. It holds ticks, the notes box and the start date. The word
   fields left over from the old on-page trainer (`cards`, `myWords`, `wordLog`)
   are dropped when progress loads.
+
+## LeetCode tab
+
+`/leetcode.html` (the "LeetCode" tab) is practice for data engineering
+interviews: 186 free LeetCode problems in 80 days (12 weeks), grouped by the
+patterns that SQL and Python screens ask.
+
+- **Heatmap.** The top of the page shows your LeetCode submission calendar laid
+  out like LeetCode's own (one block per month, "Current" or a year, total
+  active days and max streak). Enter your LeetCode username once; it's saved
+  with your progress. The server fetches the public calendar from LeetCode's
+  GraphQL API (`GET /api/leetcode/:username?year=`, cached for 5 minutes),
+  because LeetCode doesn't allow calls straight from the browser. Without a
+  username, or if LeetCode can't be reached, the heatmap counts the solves you
+  rate on this page instead.
+- **Problems.** All of LeetCode's SQL 50, the free Database problems that
+  train the patterns asked most (top-N per group, latest row per key, running
+  totals and moving averages, LAG/LEAD, gaps and islands, recursive CTEs,
+  pivots), 12 of them again in pandas, the 4 Shell problems, and 78 Python
+  problems on dicts and sets, counting, parsing strings, sorting and two
+  pointers, prefix sums and sliding windows, intervals, stacks and queues,
+  heaps, small designs (LRU cache, versioned key-value store) and graphs
+  (topological sort, connected records). Each topic has one line on the idea
+  it trains. Dynamic programming, trees and backtracking are mostly left out,
+  since DE rounds rarely ask them.
+- **Days.** Each study day has about 25 minutes of SQL (later pandas and shell)
+  and 35 minutes of Python, easiest first. Day 7 of each week has no new
+  problems: catch up, then a timed mock of the week's hardest SQL-side and
+  Python problem (20 minutes each).
+- **Re-solving (spaced repetition).** After each problem pick how it went:
+  *Needed help* (solve it again tomorrow), *Solved* (in 3 days, then 7, then
+  21) or *Easy for me* (skips a step). *Needed help* on a re-solve drops it one
+  step back. A clean solve at the 21-day step makes it mastered. Due problems
+  show in "Re-solve today", oldest first. A second click on the same day
+  changes that day's answer; *undo* removes it.
+- **Auto-marking.** When the page loads with a username and a start date, your
+  latest 20 accepted LeetCode submissions (from the start date on) mark plan
+  problems as *Solved*: new ones, or re-solves that were due. The language
+  decides the track: SQL dialects → SQL, Pandas → pandas, Bash → shell,
+  anything else → Python. Change the answer if you needed help.
+- `data/leetcode-plan.json` is built by `scripts/build_leetcode_plan.py`, which
+  holds the topics, their problem slugs and how days are filled. It asks
+  LeetCode's API for each problem's number, title and difficulty, and stops if
+  a slug is wrong or a problem is premium-only. Edit the script and run
+  `python3 scripts/build_leetcode_plan.py`. Problem ids are
+  `<track>:<slug>` (`sql`, `pd`, `sh`, `py`), so the same problem in SQL and in
+  pandas is tracked separately; keep them stable so saved progress lines up.
+- Progress is saved under `leetcode:<email>` in Upstash via
+  `GET`/`PUT /api/leetcode-progress/:email`, or this browser's localStorage
+  without an email: the start date, the LeetCode username, every solve with
+  its date and answer, the day-7 ticks and the notes box.

@@ -629,3 +629,123 @@ select.status-select {
   .task-links { margin-left: 0; }
   .tl-type { width: 64px; }
 }
+
+/* LeetCode page: the submission heatmap, laid out like LeetCode's */
+.hm-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px 12px;
+  margin-bottom: 20px;
+}
+.hm-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-title { font-size: 0.95rem; color: var(--muted); }
+.hm-title strong { font-size: 1.35rem; color: var(--text); margin-right: 4px; }
+.hm-year {
+  background: #1f2430;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.82rem;
+}
+.hm-stats { color: var(--muted); font-size: 0.78rem; margin: 6px 0 12px; }
+.hm-stats strong { color: var(--text); }
+.hm-stats span { margin-left: 18px; }
+.hm-grid { overflow-x: auto; }
+.hm { display: block; width: 100%; min-width: 600px; height: auto; }
+.hm text { fill: var(--muted); font-size: 11px; font-family: inherit; }
+.hm .hm-l0 { fill: #2b313d; }
+.hm .hm-l1 { fill: #0e4429; }
+.hm .hm-l2 { fill: #006d32; }
+.hm .hm-l3 { fill: #26a641; }
+.hm .hm-l4 { fill: #39d353; }
+.hm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.hm-foot a { color: var(--accent); }
+.hm-foot input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 0.82rem;
+  min-width: 220px;
+}
+.hm-foot .secondary-btn { padding: 6px 10px; font-size: 0.8rem; }
+.hm-note { flex-basis: 100%; }
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* LeetCode page: problem rows with "how did it go" buttons */
+.lc-row { flex-wrap: wrap; align-items: flex-start; }
+.lc-row.solved, .lc-row.mastered { opacity: 0.6; }
+.lc-row.due { border-left: 3px solid #f2b84b; }
+.lc-main { flex: 1 1 260px; min-width: 0; }
+.lc-title { font-size: 0.92rem; line-height: 1.45; }
+.lc-title a { color: var(--text); text-decoration: none; }
+.lc-title a:hover { color: var(--accent); }
+.lc-status { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+.lc-diff { font-size: 0.75rem; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.lc-easy { color: #1cbaba; }
+.lc-medium { color: #ffb700; }
+.lc-hard { color: #f63737; }
+.lc-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lc-rate-btn {
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.lc-rate-btn:hover { color: var(--text); }
+.lc-rate-help:hover, .lc-rate-help.chosen { border-color: #ff7b7b; color: #ff7b7b; }
+.lc-rate-ok:hover, .lc-rate-ok.chosen { border-color: #4da3ff; color: #4da3ff; }
+.lc-rate-easy:hover, .lc-rate-easy.chosen { border-color: #6fd08c; color: #6fd08c; }
+.lc-rate-btn.chosen { font-weight: 600; }
+.lc-undo { font-size: 0.76rem; margin-left: 2px; }
+.lc-more { margin-top: 10px; }
+.lc-reviews { margin-bottom: 28px; }
+.lc-track { margin-right: 8px; }
+.lc-track-sql { color: #4da3ff; }
+.lc-track-py { color: #f2b84b; }
+.lc-track-pd { color: #c9a0ff; }
+.lc-track-sh { color: #6fd08c; }
+.lc-topic { margin: 16px 0 8px; font-size: 0.92rem; }
+.lc-learn { color: var(--muted); font-size: 0.83rem; line-height: 1.45; margin-top: 4px; }
+.lc-learn code { background: #1f2430; padding: 1px 4px; border-radius: 4px; color: var(--text); }
+
+/* LeetCode page: the plan as weeks of 7 days */
+.lc-weeks { display: grid; gap: 6px; margin: 4px 0 8px; scroll-margin-top: 16px; }
+.lc-week { display: grid; grid-template-columns: 34px repeat(7, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.lc-week-label { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
+
+/* LeetCode page: every problem, grouped by topic */
+.lc-group {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+.lc-group summary { cursor: pointer; font-size: 0.9rem; }
+.lc-group summary .muted { margin-left: 6px; }
+.lc-group .lc-learn { margin: 8px 0 10px; }
+.lc-group .item { background: var(--bg); }

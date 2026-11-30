@@ -1,0 +1,2856 @@
+{
+ "intervals": [
+  1,
+  3,
+  7,
+  21
+ ],
+ "topics": [
+  {
+   "key": "sql-select",
+   "track": "sql",
+   "title": "Select and filter",
+   "learn": "`WHERE col <> 2` also drops rows where col is NULL (NULL compared to anything is unknown), so add `OR col IS NULL`."
+  },
+  {
+   "key": "sql-joins",
+   "track": "sql",
+   "title": "Joins and anti-joins",
+   "learn": "LEFT JOIN keeps every left row and fills NULLs where nothing matched; `LEFT JOIN … WHERE right.id IS NULL` (or `NOT EXISTS`) finds rows with no match, the anti-join."
+  },
+  {
+   "key": "sql-self-joins",
+   "track": "sql",
+   "title": "Self-joins",
+   "learn": "Join a table to itself under two aliases to compare rows: an employee with their manager, a day with the day before, a start event with its end event."
+  },
+  {
+   "key": "sql-group",
+   "track": "sql",
+   "title": "GROUP BY and HAVING",
+   "learn": "WHERE filters rows before grouping, HAVING filters groups after it; every selected column must be grouped or aggregated."
+  },
+  {
+   "key": "sql-ratios",
+   "track": "sql",
+   "title": "Averages, percentages and ratios",
+   "learn": "`AVG(CASE WHEN cond THEN 1.0 ELSE 0 END)` gives a share in one pass; watch integer division, round with `ROUND(x, 2)`, and keep groups with no rows by LEFT JOIN plus `COALESCE(x, 0)`."
+  },
+  {
+   "key": "sql-case",
+   "track": "sql",
+   "title": "CASE, conditional aggregation and pivots",
+   "learn": "`SUM(CASE WHEN month = 'Jan' THEN revenue END)` turns rows into columns (pivot); one SELECT per column glued with `UNION ALL` turns columns back into rows (unpivot)."
+  },
+  {
+   "key": "sql-subqueries",
+   "track": "sql",
+   "title": "Subqueries and CTEs",
+   "learn": "Build the answer in steps with `WITH step AS (…)`; `IN`/`EXISTS` filter by another query, a scalar subquery returns one value (NULL when there is none), and `NOT IN` returns nothing if its list holds a NULL."
+  },
+  {
+   "key": "sql-text-dates",
+   "track": "sql",
+   "title": "Text, regex and dates",
+   "learn": "Clean text with `UPPER`, `LOWER`, `SUBSTRING`, `CONCAT`; match patterns with `REGEXP` (MySQL) or `~` (PostgreSQL); bucket dates with `DATE_FORMAT`/`TO_CHAR` and compare with `BETWEEN` or `DATEDIFF`."
+  },
+  {
+   "key": "sql-rank",
+   "track": "sql",
+   "title": "Ranking and top-N per group",
+   "learn": "`ROW_NUMBER()` numbers rows, `RANK()` leaves a gap after ties, `DENSE_RANK()` doesn't; rank inside `PARTITION BY group ORDER BY …`, then filter in an outer query, because WHERE runs before window functions."
+  },
+  {
+   "key": "sql-first-last",
+   "track": "sql",
+   "title": "First, latest and last-N rows per key",
+   "learn": "Latest record per key, the classic dedup: `ROW_NUMBER() OVER (PARTITION BY key ORDER BY ts DESC) = 1`; the first event per user is the same with ASC, or `MIN(date)` joined back."
+  },
+  {
+   "key": "sql-running",
+   "track": "sql",
+   "title": "Running totals, LAG/LEAD and moving averages",
+   "learn": "`SUM(x) OVER (ORDER BY d)` is a running total, `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW` makes a 7-row moving window, and `LAG`/`LEAD` read the previous and next row."
+  },
+  {
+   "key": "sql-islands",
+   "track": "sql",
+   "title": "Consecutive rows: gaps and islands",
+   "learn": "Inside a run of consecutive ids or dates, `id - ROW_NUMBER() OVER (ORDER BY id)` stays constant; group by it to get each run's start, end and length. Sessionizing events works the same way."
+  },
+  {
+   "key": "sql-recursive",
+   "track": "sql",
+   "title": "Hierarchies with recursive CTEs",
+   "learn": "`WITH RECURSIVE` starts from anchor rows (the CEO) and keeps joining the next level down until no new rows appear: the way to walk org charts and parent-child trees."
+  },
+  {
+   "key": "sql-multistep",
+   "track": "sql",
+   "title": "Multi-step problems",
+   "learn": "List every rule in the statement first (banned users, date range, ties, rounding), write one CTE per rule, and check each CTE's output before writing the next."
+  },
+  {
+   "key": "pd-pandas",
+   "track": "pd",
+   "title": "The same problems in pandas",
+   "learn": "Pick Pandas in LeetCode's language menu. `merge` is JOIN, `groupby().agg()` is GROUP BY, `rank(method='dense')` is DENSE_RANK, `melt` unpivots, and `drop_duplicates` dedups."
+  },
+  {
+   "key": "sh-shell",
+   "track": "sh",
+   "title": "Text files on the command line",
+   "learn": "Logs and CSVs get checked in a shell: `sed -n '10p'`, `grep -E`, `awk` with `NR` and `NF`, and `tr -s ' ' '\\n' | sort | uniq -c | sort -rn` for word counts."
+  },
+  {
+   "key": "py-hash",
+   "track": "py",
+   "title": "Dicts and sets",
+   "learn": "A dict or set lookup is O(1) on average, so one pass with a `seen` dict replaces a nested loop; `collections.Counter` and `defaultdict(list)` count and group in one line."
+  },
+  {
+   "key": "py-topk",
+   "track": "py",
+   "title": "Counting and top-K",
+   "learn": "`Counter(xs).most_common(k)` is the quick answer; `heapq.nlargest` or a size-k heap is O(n log k), and bucketing by frequency is O(n)."
+  },
+  {
+   "key": "py-strings",
+   "track": "py",
+   "title": "Strings and parsing records",
+   "learn": "Most DE Python tasks are parsing: `split`, `strip`, slicing, `str.isdigit`, `' '.join(...)`. Normalise first (lower-case, drop dots), then count or dedup with a dict or set."
+  },
+  {
+   "key": "py-arrays",
+   "track": "py",
+   "title": "Arrays, two pointers and sorting",
+   "learn": "On sorted data, two indexes moving toward each other (or a read and a write index) do in O(n) what nested loops do in O(n²); `sorted(key=lambda r: (r[1], -r[2]))` sorts by several fields."
+  },
+  {
+   "key": "py-windows",
+   "track": "py",
+   "title": "Prefix sums and sliding windows",
+   "learn": "A running total turns any range sum into one subtraction, and a dict of prefix sums seen so far counts subarrays; a sliding window adds the new element and drops the old one instead of recomputing."
+  },
+  {
+   "key": "py-intervals",
+   "track": "py",
+   "title": "Intervals and time ranges",
+   "learn": "Sort intervals by start and walk once, merging while `start <= last_end`; for 'how many at the same time', turn each interval into +1 and −1 events and sweep them in time order."
+  },
+  {
+   "key": "py-stacks",
+   "track": "py",
+   "title": "Stacks, queues and streams",
+   "learn": "A list is a stack (`append`/`pop`); `collections.deque` is a queue with O(1) `popleft`, the tool for 'events in the last N seconds'; a monotonic stack finds the next greater element in one pass."
+  },
+  {
+   "key": "py-heaps",
+   "track": "py",
+   "title": "Heaps and merging sorted data",
+   "learn": "`heapq` is a min-heap: keep the k largest by popping whenever it grows past k. Merging k sorted lists with a heap is the k-way merge that external sorting uses to combine sorted spill files."
+  },
+  {
+   "key": "py-design",
+   "track": "py",
+   "title": "Design a data structure",
+   "learn": "Choose the structures before writing methods: a dict plus a doubly linked list (or `OrderedDict`) gives an O(1) LRU cache; a dict of key → (timestamp, value) list plus `bisect` gives versioned lookups."
+  },
+  {
+   "key": "py-graphs",
+   "track": "py",
+   "title": "Graphs: dependencies and connected records",
+   "learn": "Topological sort (Kahn: keep taking tasks with no unfinished inputs) orders a DAG the way a scheduler such as Airflow runs tasks, and finds cycles; BFS, DFS or union-find group connected records, like accounts that share an email."
+  },
+  {
+   "key": "py-classics",
+   "track": "py",
+   "title": "Classic warm-ups",
+   "learn": "Less common in DE rounds but still asked: binary search halves a sorted range, linked lists are pointer rewiring, and Kadane's running maximum is the one dynamic-programming pattern worth knowing cold."
+  }
+ ],
+ "problems": [
+  {
+   "id": "sql:recyclable-and-low-fat-products",
+   "slug": "recyclable-and-low-fat-products",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 1757,
+   "title": "Recyclable and Low Fat Products",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-customer-referee",
+   "slug": "find-customer-referee",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 584,
+   "title": "Find Customer Referee",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:big-countries",
+   "slug": "big-countries",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 595,
+   "title": "Big Countries",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:article-views-i",
+   "slug": "article-views-i",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 1148,
+   "title": "Article Views I",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:invalid-tweets",
+   "slug": "invalid-tweets",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 1683,
+   "title": "Invalid Tweets",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:not-boring-movies",
+   "slug": "not-boring-movies",
+   "track": "sql",
+   "topic": "sql-select",
+   "n": 620,
+   "title": "Not Boring Movies",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:combine-two-tables",
+   "slug": "combine-two-tables",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 175,
+   "title": "Combine Two Tables",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:replace-employee-id-with-the-unique-identifier",
+   "slug": "replace-employee-id-with-the-unique-identifier",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 1378,
+   "title": "Replace Employee ID With The Unique Identifier",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:product-sales-analysis-i",
+   "slug": "product-sales-analysis-i",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 1068,
+   "title": "Product Sales Analysis I",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:customer-who-visited-but-did-not-make-any-transactions",
+   "slug": "customer-who-visited-but-did-not-make-any-transactions",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 1581,
+   "title": "Customer Who Visited but Did Not Make Any Transactions",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:customers-who-never-order",
+   "slug": "customers-who-never-order",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 183,
+   "title": "Customers Who Never Order",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:employee-bonus",
+   "slug": "employee-bonus",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 577,
+   "title": "Employee Bonus",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:sales-person",
+   "slug": "sales-person",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 607,
+   "title": "Sales Person",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:students-and-examinations",
+   "slug": "students-and-examinations",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 1280,
+   "title": "Students and Examinations",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:employees-with-missing-information",
+   "slug": "employees-with-missing-information",
+   "track": "sql",
+   "topic": "sql-joins",
+   "n": 1965,
+   "title": "Employees With Missing Information",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:employees-earning-more-than-their-managers",
+   "slug": "employees-earning-more-than-their-managers",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 181,
+   "title": "Employees Earning More Than Their Managers",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:rising-temperature",
+   "slug": "rising-temperature",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 197,
+   "title": "Rising Temperature",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:average-time-of-process-per-machine",
+   "slug": "average-time-of-process-per-machine",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 1661,
+   "title": "Average Time of Process per Machine",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:managers-with-at-least-5-direct-reports",
+   "slug": "managers-with-at-least-5-direct-reports",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 570,
+   "title": "Managers with at Least 5 Direct Reports",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:the-number-of-employees-which-report-to-each-employee",
+   "slug": "the-number-of-employees-which-report-to-each-employee",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 1731,
+   "title": "The Number of Employees Which Report to Each Employee",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:employees-whose-manager-left-the-company",
+   "slug": "employees-whose-manager-left-the-company",
+   "track": "sql",
+   "topic": "sql-self-joins",
+   "n": 1978,
+   "title": "Employees Whose Manager Left the Company",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:duplicate-emails",
+   "slug": "duplicate-emails",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 182,
+   "title": "Duplicate Emails",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:number-of-unique-subjects-taught-by-each-teacher",
+   "slug": "number-of-unique-subjects-taught-by-each-teacher",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 2356,
+   "title": "Number of Unique Subjects Taught by Each Teacher",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:classes-with-at-least-5-students",
+   "slug": "classes-with-at-least-5-students",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 596,
+   "title": "Classes With at Least 5 Students",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-followers-count",
+   "slug": "find-followers-count",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1729,
+   "title": "Find Followers Count",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:biggest-single-number",
+   "slug": "biggest-single-number",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 619,
+   "title": "Biggest Single Number",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:customer-placing-the-largest-number-of-orders",
+   "slug": "customer-placing-the-largest-number-of-orders",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 586,
+   "title": "Customer Placing the Largest Number of Orders",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:actors-and-directors-who-cooperated-at-least-three-times",
+   "slug": "actors-and-directors-who-cooperated-at-least-three-times",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1050,
+   "title": "Actors and Directors Who Cooperated At Least Three Times",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:game-play-analysis-i",
+   "slug": "game-play-analysis-i",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 511,
+   "title": "Game Play Analysis I",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:the-latest-login-in-2020",
+   "slug": "the-latest-login-in-2020",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1890,
+   "title": "The Latest Login in 2020",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-total-time-spent-by-each-employee",
+   "slug": "find-total-time-spent-by-each-employee",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1741,
+   "title": "Find Total Time Spent by Each Employee",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:sales-analysis-iii",
+   "slug": "sales-analysis-iii",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1084,
+   "title": "Sales Analysis III",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:top-travellers",
+   "slug": "top-travellers",
+   "track": "sql",
+   "topic": "sql-group",
+   "n": 1407,
+   "title": "Top Travellers",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:average-selling-price",
+   "slug": "average-selling-price",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1251,
+   "title": "Average Selling Price",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:project-employees-i",
+   "slug": "project-employees-i",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1075,
+   "title": "Project Employees I",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:percentage-of-users-attended-a-contest",
+   "slug": "percentage-of-users-attended-a-contest",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1633,
+   "title": "Percentage of Users Attended a Contest",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:queries-quality-and-percentage",
+   "slug": "queries-quality-and-percentage",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1211,
+   "title": "Queries Quality and Percentage",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:confirmation-rate",
+   "slug": "confirmation-rate",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1934,
+   "title": "Confirmation Rate",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:user-activity-for-the-past-30-days-i",
+   "slug": "user-activity-for-the-past-30-days-i",
+   "track": "sql",
+   "topic": "sql-ratios",
+   "n": 1141,
+   "title": "User Activity for the Past 30 Days I",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:triangle-judgement",
+   "slug": "triangle-judgement",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 610,
+   "title": "Triangle Judgement",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:calculate-special-bonus",
+   "slug": "calculate-special-bonus",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1873,
+   "title": "Calculate Special Bonus",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:swap-sex-of-employees",
+   "slug": "swap-sex-of-employees",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 627,
+   "title": "Swap Sex of Employees",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:tree-node",
+   "slug": "tree-node",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 608,
+   "title": "Tree Node",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:reformat-department-table",
+   "slug": "reformat-department-table",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1179,
+   "title": "Reformat Department Table",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:rearrange-products-table",
+   "slug": "rearrange-products-table",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1795,
+   "title": "Rearrange Products Table",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:count-salary-categories",
+   "slug": "count-salary-categories",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1907,
+   "title": "Count Salary Categories",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:monthly-transactions-i",
+   "slug": "monthly-transactions-i",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1193,
+   "title": "Monthly Transactions I",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:capital-gainloss",
+   "slug": "capital-gainloss",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 1393,
+   "title": "Capital Gain/Loss",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:odd-and-even-transactions",
+   "slug": "odd-and-even-transactions",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 3220,
+   "title": "Odd and Even Transactions",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:analyze-subscription-conversion",
+   "slug": "analyze-subscription-conversion",
+   "track": "sql",
+   "topic": "sql-case",
+   "n": 3497,
+   "title": "Analyze Subscription Conversion",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:second-highest-salary",
+   "slug": "second-highest-salary",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 176,
+   "title": "Second Highest Salary",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:nth-highest-salary",
+   "slug": "nth-highest-salary",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 177,
+   "title": "Nth Highest Salary",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:customers-who-bought-all-products",
+   "slug": "customers-who-bought-all-products",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 1045,
+   "title": "Customers Who Bought All Products",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:investments-in-2016",
+   "slug": "investments-in-2016",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 585,
+   "title": "Investments in 2016",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:friend-requests-ii-who-has-the-most-friends",
+   "slug": "friend-requests-ii-who-has-the-most-friends",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 602,
+   "title": "Friend Requests II: Who Has the Most Friends",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:movie-rating",
+   "slug": "movie-rating",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 1341,
+   "title": "Movie Rating",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:primary-department-for-each-employee",
+   "slug": "primary-department-for-each-employee",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 1789,
+   "title": "Primary Department for Each Employee",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:market-analysis-i",
+   "slug": "market-analysis-i",
+   "track": "sql",
+   "topic": "sql-subqueries",
+   "n": 1158,
+   "title": "Market Analysis I",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:fix-names-in-a-table",
+   "slug": "fix-names-in-a-table",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 1667,
+   "title": "Fix Names in a Table",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:patients-with-a-condition",
+   "slug": "patients-with-a-condition",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 1527,
+   "title": "Patients With a Condition",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:group-sold-products-by-the-date",
+   "slug": "group-sold-products-by-the-date",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 1484,
+   "title": "Group Sold Products By The Date",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:list-the-products-ordered-in-a-period",
+   "slug": "list-the-products-ordered-in-a-period",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 1327,
+   "title": "List the Products Ordered in a Period",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-users-with-valid-e-mails",
+   "slug": "find-users-with-valid-e-mails",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 1517,
+   "title": "Find Users With Valid E-Mails",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-valid-emails",
+   "slug": "find-valid-emails",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 3436,
+   "title": "Find Valid Emails",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-products-with-valid-serial-numbers",
+   "slug": "find-products-with-valid-serial-numbers",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 3465,
+   "title": "Find Products with Valid Serial Numbers",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:find-invalid-ip-addresses",
+   "slug": "find-invalid-ip-addresses",
+   "track": "sql",
+   "topic": "sql-text-dates",
+   "n": 3451,
+   "title": "Find Invalid IP Addresses",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:rank-scores",
+   "slug": "rank-scores",
+   "track": "sql",
+   "topic": "sql-rank",
+   "n": 178,
+   "title": "Rank Scores",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:department-highest-salary",
+   "slug": "department-highest-salary",
+   "track": "sql",
+   "topic": "sql-rank",
+   "n": 184,
+   "title": "Department Highest Salary",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:department-top-three-salaries",
+   "slug": "department-top-three-salaries",
+   "track": "sql",
+   "topic": "sql-rank",
+   "n": 185,
+   "title": "Department Top Three Salaries",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:seasonal-sales-analysis",
+   "slug": "seasonal-sales-analysis",
+   "track": "sql",
+   "topic": "sql-rank",
+   "n": 3564,
+   "title": "Seasonal Sales Analysis",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:delete-duplicate-emails",
+   "slug": "delete-duplicate-emails",
+   "track": "sql",
+   "topic": "sql-rank",
+   "n": 196,
+   "title": "Delete Duplicate Emails",
+   "difficulty": "Easy",
+   "minutes": 8
+  },
+  {
+   "id": "sql:game-play-analysis-iv",
+   "slug": "game-play-analysis-iv",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 550,
+   "title": "Game Play Analysis IV",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:immediate-food-delivery-ii",
+   "slug": "immediate-food-delivery-ii",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 1174,
+   "title": "Immediate Food Delivery II",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:product-sales-analysis-iii",
+   "slug": "product-sales-analysis-iii",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 1070,
+   "title": "Product Sales Analysis III",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:product-price-at-a-given-date",
+   "slug": "product-price-at-a-given-date",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 1164,
+   "title": "Product Price at a Given Date",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-students-who-improved",
+   "slug": "find-students-who-improved",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 3421,
+   "title": "Find Students Who Improved",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-consistently-improving-employees",
+   "slug": "find-consistently-improving-employees",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 3580,
+   "title": "Find Consistently Improving Employees",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-stores-with-inventory-imbalance",
+   "slug": "find-stores-with-inventory-imbalance",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 3626,
+   "title": "Find Stores with Inventory Imbalance",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-churn-risk-customers",
+   "slug": "find-churn-risk-customers",
+   "track": "sql",
+   "topic": "sql-first-last",
+   "n": 3716,
+   "title": "Find Churn Risk Customers",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:last-person-to-fit-in-the-bus",
+   "slug": "last-person-to-fit-in-the-bus",
+   "track": "sql",
+   "topic": "sql-running",
+   "n": 1204,
+   "title": "Last Person to Fit in the Bus",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:restaurant-growth",
+   "slug": "restaurant-growth",
+   "track": "sql",
+   "topic": "sql-running",
+   "n": 1321,
+   "title": "Restaurant Growth",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:exchange-seats",
+   "slug": "exchange-seats",
+   "track": "sql",
+   "topic": "sql-running",
+   "n": 626,
+   "title": "Exchange Seats",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-covid-recovery-patients",
+   "slug": "find-covid-recovery-patients",
+   "track": "sql",
+   "topic": "sql-running",
+   "n": 3586,
+   "title": "Find COVID Recovery Patients",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:most-common-course-pairs",
+   "slug": "most-common-course-pairs",
+   "track": "sql",
+   "topic": "sql-running",
+   "n": 3764,
+   "title": "Most Common Course Pairs",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:consecutive-numbers",
+   "slug": "consecutive-numbers",
+   "track": "sql",
+   "topic": "sql-islands",
+   "n": 180,
+   "title": "Consecutive Numbers",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:human-traffic-of-stadium",
+   "slug": "human-traffic-of-stadium",
+   "track": "sql",
+   "topic": "sql-islands",
+   "n": 601,
+   "title": "Human Traffic of Stadium",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:find-users-with-persistent-behavior-patterns",
+   "slug": "find-users-with-persistent-behavior-patterns",
+   "track": "sql",
+   "topic": "sql-islands",
+   "n": 3832,
+   "title": "Find Users with Persistent Behavior Patterns",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:analyze-organization-hierarchy",
+   "slug": "analyze-organization-hierarchy",
+   "track": "sql",
+   "topic": "sql-recursive",
+   "n": 3482,
+   "title": "Analyze Organization Hierarchy",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:trips-and-users",
+   "slug": "trips-and-users",
+   "track": "sql",
+   "topic": "sql-multistep",
+   "n": 262,
+   "title": "Trips and Users",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:find-product-recommendation-pairs",
+   "slug": "find-product-recommendation-pairs",
+   "track": "sql",
+   "topic": "sql-multistep",
+   "n": 3521,
+   "title": "Find Product Recommendation Pairs",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "sql:find-zombie-sessions",
+   "slug": "find-zombie-sessions",
+   "track": "sql",
+   "topic": "sql-multistep",
+   "n": 3673,
+   "title": "Find Zombie Sessions",
+   "difficulty": "Hard",
+   "minutes": 35
+  },
+  {
+   "id": "sql:find-overbooked-employees",
+   "slug": "find-overbooked-employees",
+   "track": "sql",
+   "topic": "sql-multistep",
+   "n": 3611,
+   "title": "Find Overbooked Employees",
+   "difficulty": "Medium",
+   "minutes": 18
+  },
+  {
+   "id": "pd:customers-who-never-order",
+   "slug": "customers-who-never-order",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 183,
+   "title": "Customers Who Never Order",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:calculate-special-bonus",
+   "slug": "calculate-special-bonus",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1873,
+   "title": "Calculate Special Bonus",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:find-users-with-valid-e-mails",
+   "slug": "find-users-with-valid-e-mails",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1517,
+   "title": "Find Users With Valid E-Mails",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:nth-highest-salary",
+   "slug": "nth-highest-salary",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 177,
+   "title": "Nth Highest Salary",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "pd:department-highest-salary",
+   "slug": "department-highest-salary",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 184,
+   "title": "Department Highest Salary",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "pd:rank-scores",
+   "slug": "rank-scores",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 178,
+   "title": "Rank Scores",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "pd:delete-duplicate-emails",
+   "slug": "delete-duplicate-emails",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 196,
+   "title": "Delete Duplicate Emails",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:rearrange-products-table",
+   "slug": "rearrange-products-table",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1795,
+   "title": "Rearrange Products Table",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:count-salary-categories",
+   "slug": "count-salary-categories",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1907,
+   "title": "Count Salary Categories",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "pd:group-sold-products-by-the-date",
+   "slug": "group-sold-products-by-the-date",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1484,
+   "title": "Group Sold Products By The Date",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:students-and-examinations",
+   "slug": "students-and-examinations",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 1280,
+   "title": "Students and Examinations",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "pd:managers-with-at-least-5-direct-reports",
+   "slug": "managers-with-at-least-5-direct-reports",
+   "track": "pd",
+   "topic": "pd-pandas",
+   "n": 570,
+   "title": "Managers with at Least 5 Direct Reports",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "sh:tenth-line",
+   "slug": "tenth-line",
+   "track": "sh",
+   "topic": "sh-shell",
+   "n": 195,
+   "title": "Tenth Line",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "sh:valid-phone-numbers",
+   "slug": "valid-phone-numbers",
+   "track": "sh",
+   "topic": "sh-shell",
+   "n": 193,
+   "title": "Valid Phone Numbers",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "sh:word-frequency",
+   "slug": "word-frequency",
+   "track": "sh",
+   "topic": "sh-shell",
+   "n": 192,
+   "title": "Word Frequency",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "sh:transpose-file",
+   "slug": "transpose-file",
+   "track": "sh",
+   "topic": "sh-shell",
+   "n": 194,
+   "title": "Transpose File",
+   "difficulty": "Medium",
+   "minutes": 20
+  },
+  {
+   "id": "py:two-sum",
+   "slug": "two-sum",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 1,
+   "title": "Two Sum",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:contains-duplicate",
+   "slug": "contains-duplicate",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 217,
+   "title": "Contains Duplicate",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:valid-anagram",
+   "slug": "valid-anagram",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 242,
+   "title": "Valid Anagram",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:ransom-note",
+   "slug": "ransom-note",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 383,
+   "title": "Ransom Note",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:first-unique-character-in-a-string",
+   "slug": "first-unique-character-in-a-string",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 387,
+   "title": "First Unique Character in a String",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:find-the-difference-of-two-arrays",
+   "slug": "find-the-difference-of-two-arrays",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 2215,
+   "title": "Find the Difference of Two Arrays",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:unique-number-of-occurrences",
+   "slug": "unique-number-of-occurrences",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 1207,
+   "title": "Unique Number of Occurrences",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:word-pattern",
+   "slug": "word-pattern",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 290,
+   "title": "Word Pattern",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:group-anagrams",
+   "slug": "group-anagrams",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 49,
+   "title": "Group Anagrams",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:longest-consecutive-sequence",
+   "slug": "longest-consecutive-sequence",
+   "track": "py",
+   "topic": "py-hash",
+   "n": 128,
+   "title": "Longest Consecutive Sequence",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:top-k-frequent-elements",
+   "slug": "top-k-frequent-elements",
+   "track": "py",
+   "topic": "py-topk",
+   "n": 347,
+   "title": "Top K Frequent Elements",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:top-k-frequent-words",
+   "slug": "top-k-frequent-words",
+   "track": "py",
+   "topic": "py-topk",
+   "n": 692,
+   "title": "Top K Frequent Words",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:most-common-word",
+   "slug": "most-common-word",
+   "track": "py",
+   "topic": "py-topk",
+   "n": 819,
+   "title": "Most Common Word",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:sort-characters-by-frequency",
+   "slug": "sort-characters-by-frequency",
+   "track": "py",
+   "topic": "py-topk",
+   "n": 451,
+   "title": "Sort Characters By Frequency",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:valid-palindrome",
+   "slug": "valid-palindrome",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 125,
+   "title": "Valid Palindrome",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:longest-common-prefix",
+   "slug": "longest-common-prefix",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 14,
+   "title": "Longest Common Prefix",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:reverse-words-in-a-string",
+   "slug": "reverse-words-in-a-string",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 151,
+   "title": "Reverse Words in a String",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:string-compression",
+   "slug": "string-compression",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 443,
+   "title": "String Compression",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:unique-email-addresses",
+   "slug": "unique-email-addresses",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 929,
+   "title": "Unique Email Addresses",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:subdomain-visit-count",
+   "slug": "subdomain-visit-count",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 811,
+   "title": "Subdomain Visit Count",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:reorder-data-in-log-files",
+   "slug": "reorder-data-in-log-files",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 937,
+   "title": "Reorder Data in Log Files",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:find-duplicate-file-in-system",
+   "slug": "find-duplicate-file-in-system",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 609,
+   "title": "Find Duplicate File in System",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:simplify-path",
+   "slug": "simplify-path",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 71,
+   "title": "Simplify Path",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:validate-ip-address",
+   "slug": "validate-ip-address",
+   "track": "py",
+   "topic": "py-strings",
+   "n": 468,
+   "title": "Validate IP Address",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:merge-sorted-array",
+   "slug": "merge-sorted-array",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 88,
+   "title": "Merge Sorted Array",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:remove-duplicates-from-sorted-array",
+   "slug": "remove-duplicates-from-sorted-array",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 26,
+   "title": "Remove Duplicates from Sorted Array",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:move-zeroes",
+   "slug": "move-zeroes",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 283,
+   "title": "Move Zeroes",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:two-sum-ii-input-array-is-sorted",
+   "slug": "two-sum-ii-input-array-is-sorted",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 167,
+   "title": "Two Sum II - Input Array Is Sorted",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:3sum",
+   "slug": "3sum",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 15,
+   "title": "3Sum",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:container-with-most-water",
+   "slug": "container-with-most-water",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 11,
+   "title": "Container With Most Water",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:product-of-array-except-self",
+   "slug": "product-of-array-except-self",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 238,
+   "title": "Product of Array Except Self",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:largest-number",
+   "slug": "largest-number",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 179,
+   "title": "Largest Number",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:sort-an-array",
+   "slug": "sort-an-array",
+   "track": "py",
+   "topic": "py-arrays",
+   "n": 912,
+   "title": "Sort an Array",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:running-sum-of-1d-array",
+   "slug": "running-sum-of-1d-array",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 1480,
+   "title": "Running Sum of 1d Array",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:find-pivot-index",
+   "slug": "find-pivot-index",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 724,
+   "title": "Find Pivot Index",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:range-sum-query-immutable",
+   "slug": "range-sum-query-immutable",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 303,
+   "title": "Range Sum Query - Immutable",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:subarray-sum-equals-k",
+   "slug": "subarray-sum-equals-k",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 560,
+   "title": "Subarray Sum Equals K",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:maximum-average-subarray-i",
+   "slug": "maximum-average-subarray-i",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 643,
+   "title": "Maximum Average Subarray I",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:best-time-to-buy-and-sell-stock",
+   "slug": "best-time-to-buy-and-sell-stock",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 121,
+   "title": "Best Time to Buy and Sell Stock",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:longest-substring-without-repeating-characters",
+   "slug": "longest-substring-without-repeating-characters",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 3,
+   "title": "Longest Substring Without Repeating Characters",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:find-all-anagrams-in-a-string",
+   "slug": "find-all-anagrams-in-a-string",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 438,
+   "title": "Find All Anagrams in a String",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:minimum-size-subarray-sum",
+   "slug": "minimum-size-subarray-sum",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 209,
+   "title": "Minimum Size Subarray Sum",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:sliding-window-maximum",
+   "slug": "sliding-window-maximum",
+   "track": "py",
+   "topic": "py-windows",
+   "n": 239,
+   "title": "Sliding Window Maximum",
+   "difficulty": "Hard",
+   "minutes": 45
+  },
+  {
+   "id": "py:summary-ranges",
+   "slug": "summary-ranges",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 228,
+   "title": "Summary Ranges",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:merge-intervals",
+   "slug": "merge-intervals",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 56,
+   "title": "Merge Intervals",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:insert-interval",
+   "slug": "insert-interval",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 57,
+   "title": "Insert Interval",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:non-overlapping-intervals",
+   "slug": "non-overlapping-intervals",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 435,
+   "title": "Non-overlapping Intervals",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:interval-list-intersections",
+   "slug": "interval-list-intersections",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 986,
+   "title": "Interval List Intersections",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:car-pooling",
+   "slug": "car-pooling",
+   "track": "py",
+   "topic": "py-intervals",
+   "n": 1094,
+   "title": "Car Pooling",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:valid-parentheses",
+   "slug": "valid-parentheses",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 20,
+   "title": "Valid Parentheses",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:min-stack",
+   "slug": "min-stack",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 155,
+   "title": "Min Stack",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:evaluate-reverse-polish-notation",
+   "slug": "evaluate-reverse-polish-notation",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 150,
+   "title": "Evaluate Reverse Polish Notation",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:daily-temperatures",
+   "slug": "daily-temperatures",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 739,
+   "title": "Daily Temperatures",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:number-of-recent-calls",
+   "slug": "number-of-recent-calls",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 933,
+   "title": "Number of Recent Calls",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:decode-string",
+   "slug": "decode-string",
+   "track": "py",
+   "topic": "py-stacks",
+   "n": 394,
+   "title": "Decode String",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:kth-largest-element-in-an-array",
+   "slug": "kth-largest-element-in-an-array",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 215,
+   "title": "Kth Largest Element in an Array",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:kth-largest-element-in-a-stream",
+   "slug": "kth-largest-element-in-a-stream",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 703,
+   "title": "Kth Largest Element in a Stream",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:k-closest-points-to-origin",
+   "slug": "k-closest-points-to-origin",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 973,
+   "title": "K Closest Points to Origin",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:task-scheduler",
+   "slug": "task-scheduler",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 621,
+   "title": "Task Scheduler",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:merge-k-sorted-lists",
+   "slug": "merge-k-sorted-lists",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 23,
+   "title": "Merge k Sorted Lists",
+   "difficulty": "Hard",
+   "minutes": 45
+  },
+  {
+   "id": "py:find-median-from-data-stream",
+   "slug": "find-median-from-data-stream",
+   "track": "py",
+   "topic": "py-heaps",
+   "n": 295,
+   "title": "Find Median from Data Stream",
+   "difficulty": "Hard",
+   "minutes": 45
+  },
+  {
+   "id": "py:design-hashmap",
+   "slug": "design-hashmap",
+   "track": "py",
+   "topic": "py-design",
+   "n": 706,
+   "title": "Design HashMap",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:lru-cache",
+   "slug": "lru-cache",
+   "track": "py",
+   "topic": "py-design",
+   "n": 146,
+   "title": "LRU Cache",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:time-based-key-value-store",
+   "slug": "time-based-key-value-store",
+   "track": "py",
+   "topic": "py-design",
+   "n": 981,
+   "title": "Time Based Key-Value Store",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:insert-delete-getrandom-o1",
+   "slug": "insert-delete-getrandom-o1",
+   "track": "py",
+   "topic": "py-design",
+   "n": 380,
+   "title": "Insert Delete GetRandom O(1)",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:design-underground-system",
+   "slug": "design-underground-system",
+   "track": "py",
+   "topic": "py-design",
+   "n": 1396,
+   "title": "Design Underground System",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:number-of-islands",
+   "slug": "number-of-islands",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 200,
+   "title": "Number of Islands",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:rotting-oranges",
+   "slug": "rotting-oranges",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 994,
+   "title": "Rotting Oranges",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:number-of-provinces",
+   "slug": "number-of-provinces",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 547,
+   "title": "Number of Provinces",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:course-schedule",
+   "slug": "course-schedule",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 207,
+   "title": "Course Schedule",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:course-schedule-ii",
+   "slug": "course-schedule-ii",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 210,
+   "title": "Course Schedule II",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:accounts-merge",
+   "slug": "accounts-merge",
+   "track": "py",
+   "topic": "py-graphs",
+   "n": 721,
+   "title": "Accounts Merge",
+   "difficulty": "Medium",
+   "minutes": 30
+  },
+  {
+   "id": "py:binary-search",
+   "slug": "binary-search",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 704,
+   "title": "Binary Search",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:reverse-linked-list",
+   "slug": "reverse-linked-list",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 206,
+   "title": "Reverse Linked List",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:merge-two-sorted-lists",
+   "slug": "merge-two-sorted-lists",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 21,
+   "title": "Merge Two Sorted Lists",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:linked-list-cycle",
+   "slug": "linked-list-cycle",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 141,
+   "title": "Linked List Cycle",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:climbing-stairs",
+   "slug": "climbing-stairs",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 70,
+   "title": "Climbing Stairs",
+   "difficulty": "Easy",
+   "minutes": 15
+  },
+  {
+   "id": "py:maximum-subarray",
+   "slug": "maximum-subarray",
+   "track": "py",
+   "topic": "py-classics",
+   "n": 53,
+   "title": "Maximum Subarray",
+   "difficulty": "Medium",
+   "minutes": 30
+  }
+ ],
+ "days": [
+  {
+   "n": 1,
+   "week": 1,
+   "problems": [
+    "sql:recyclable-and-low-fat-products",
+    "sql:find-customer-referee",
+    "sql:big-countries",
+    "py:two-sum",
+    "py:contains-duplicate"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 2,
+   "week": 1,
+   "problems": [
+    "sql:article-views-i",
+    "sql:invalid-tweets",
+    "sql:not-boring-movies",
+    "py:valid-anagram",
+    "py:ransom-note"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 3,
+   "week": 1,
+   "problems": [
+    "sql:combine-two-tables",
+    "sql:replace-employee-id-with-the-unique-identifier",
+    "sql:product-sales-analysis-i",
+    "py:first-unique-character-in-a-string",
+    "py:find-the-difference-of-two-arrays"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 4,
+   "week": 1,
+   "problems": [
+    "sql:customer-who-visited-but-did-not-make-any-transactions",
+    "sql:customers-who-never-order",
+    "sql:employee-bonus",
+    "py:unique-number-of-occurrences",
+    "py:word-pattern"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 5,
+   "week": 1,
+   "problems": [
+    "sql:sales-person",
+    "sql:students-and-examinations",
+    "sql:employees-with-missing-information",
+    "py:group-anagrams"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 6,
+   "week": 1,
+   "problems": [
+    "sql:employees-earning-more-than-their-managers",
+    "sql:rising-temperature",
+    "sql:average-time-of-process-per-machine",
+    "py:longest-consecutive-sequence"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 7,
+   "week": 1,
+   "review": true,
+   "mock": [
+    "sql:recyclable-and-low-fat-products",
+    "py:group-anagrams"
+   ]
+  },
+  {
+   "n": 8,
+   "week": 2,
+   "problems": [
+    "sql:managers-with-at-least-5-direct-reports",
+    "sql:the-number-of-employees-which-report-to-each-employee",
+    "py:top-k-frequent-elements"
+   ],
+   "minutes": 56
+  },
+  {
+   "n": 9,
+   "week": 2,
+   "problems": [
+    "sql:employees-whose-manager-left-the-company",
+    "sql:duplicate-emails",
+    "sql:number-of-unique-subjects-taught-by-each-teacher",
+    "py:top-k-frequent-words"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 10,
+   "week": 2,
+   "problems": [
+    "sql:classes-with-at-least-5-students",
+    "sql:find-followers-count",
+    "sql:biggest-single-number",
+    "py:most-common-word"
+   ],
+   "minutes": 39
+  },
+  {
+   "n": 11,
+   "week": 2,
+   "problems": [
+    "sql:customer-placing-the-largest-number-of-orders",
+    "sql:actors-and-directors-who-cooperated-at-least-three-times",
+    "sql:game-play-analysis-i",
+    "py:sort-characters-by-frequency"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 12,
+   "week": 2,
+   "problems": [
+    "sql:the-latest-login-in-2020",
+    "sql:find-total-time-spent-by-each-employee",
+    "sql:sales-analysis-iii",
+    "py:valid-palindrome",
+    "py:longest-common-prefix"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 13,
+   "week": 2,
+   "problems": [
+    "sql:top-travellers",
+    "sql:average-selling-price",
+    "sql:project-employees-i",
+    "py:reverse-words-in-a-string"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 14,
+   "week": 2,
+   "review": true,
+   "mock": [
+    "sql:managers-with-at-least-5-direct-reports",
+    "py:top-k-frequent-elements"
+   ]
+  },
+  {
+   "n": 15,
+   "week": 3,
+   "problems": [
+    "sql:percentage-of-users-attended-a-contest",
+    "sql:queries-quality-and-percentage",
+    "py:string-compression"
+   ],
+   "minutes": 46
+  },
+  {
+   "n": 16,
+   "week": 3,
+   "problems": [
+    "sql:confirmation-rate",
+    "sql:user-activity-for-the-past-30-days-i",
+    "py:unique-email-addresses"
+   ],
+   "minutes": 41
+  },
+  {
+   "n": 17,
+   "week": 3,
+   "problems": [
+    "sql:triangle-judgement",
+    "sql:calculate-special-bonus",
+    "sql:swap-sex-of-employees",
+    "py:subdomain-visit-count"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 18,
+   "week": 3,
+   "problems": [
+    "sql:tree-node",
+    "sql:reformat-department-table",
+    "py:reorder-data-in-log-files"
+   ],
+   "minutes": 56
+  },
+  {
+   "n": 19,
+   "week": 3,
+   "problems": [
+    "sql:rearrange-products-table",
+    "sql:count-salary-categories",
+    "py:find-duplicate-file-in-system"
+   ],
+   "minutes": 56
+  },
+  {
+   "n": 20,
+   "week": 3,
+   "problems": [
+    "sql:monthly-transactions-i",
+    "py:simplify-path"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 21,
+   "week": 3,
+   "review": true,
+   "mock": [
+    "sql:confirmation-rate",
+    "py:string-compression"
+   ]
+  },
+  {
+   "n": 22,
+   "week": 4,
+   "problems": [
+    "sql:capital-gainloss",
+    "py:validate-ip-address"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 23,
+   "week": 4,
+   "problems": [
+    "sql:odd-and-even-transactions",
+    "py:merge-sorted-array",
+    "py:remove-duplicates-from-sorted-array"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 24,
+   "week": 4,
+   "problems": [
+    "sql:analyze-subscription-conversion",
+    "py:move-zeroes"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 25,
+   "week": 4,
+   "problems": [
+    "sql:second-highest-salary",
+    "py:two-sum-ii-input-array-is-sorted"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 26,
+   "week": 4,
+   "problems": [
+    "sql:nth-highest-salary",
+    "py:3sum"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 27,
+   "week": 4,
+   "problems": [
+    "sql:customers-who-bought-all-products",
+    "py:container-with-most-water"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 28,
+   "week": 4,
+   "review": true,
+   "mock": [
+    "sql:capital-gainloss",
+    "py:validate-ip-address"
+   ]
+  },
+  {
+   "n": 29,
+   "week": 5,
+   "problems": [
+    "sql:investments-in-2016",
+    "py:product-of-array-except-self"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 30,
+   "week": 5,
+   "problems": [
+    "sql:friend-requests-ii-who-has-the-most-friends",
+    "py:largest-number"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 31,
+   "week": 5,
+   "problems": [
+    "sql:movie-rating",
+    "sql:primary-department-for-each-employee",
+    "py:sort-an-array"
+   ],
+   "minutes": 56
+  },
+  {
+   "n": 32,
+   "week": 5,
+   "problems": [
+    "sql:market-analysis-i",
+    "sql:fix-names-in-a-table",
+    "py:running-sum-of-1d-array",
+    "py:find-pivot-index"
+   ],
+   "minutes": 56
+  },
+  {
+   "n": 33,
+   "week": 5,
+   "problems": [
+    "sql:patients-with-a-condition",
+    "sql:group-sold-products-by-the-date",
+    "sql:list-the-products-ordered-in-a-period",
+    "py:range-sum-query-immutable"
+   ],
+   "minutes": 39
+  },
+  {
+   "n": 34,
+   "week": 5,
+   "problems": [
+    "sql:find-users-with-valid-e-mails",
+    "sql:find-valid-emails",
+    "sql:find-products-with-valid-serial-numbers",
+    "py:subarray-sum-equals-k"
+   ],
+   "minutes": 54
+  },
+  {
+   "n": 35,
+   "week": 5,
+   "review": true,
+   "mock": [
+    "sql:investments-in-2016",
+    "py:product-of-array-except-self"
+   ]
+  },
+  {
+   "n": 36,
+   "week": 6,
+   "problems": [
+    "sql:find-invalid-ip-addresses",
+    "py:maximum-average-subarray-i",
+    "py:best-time-to-buy-and-sell-stock"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 37,
+   "week": 6,
+   "problems": [
+    "sql:rank-scores",
+    "py:longest-substring-without-repeating-characters"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 38,
+   "week": 6,
+   "problems": [
+    "sql:department-highest-salary",
+    "py:find-all-anagrams-in-a-string"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 39,
+   "week": 6,
+   "problems": [
+    "sql:department-top-three-salaries",
+    "py:minimum-size-subarray-sum"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 40,
+   "week": 6,
+   "problems": [
+    "sql:seasonal-sales-analysis",
+    "sql:delete-duplicate-emails",
+    "py:sliding-window-maximum"
+   ],
+   "minutes": 71
+  },
+  {
+   "n": 41,
+   "week": 6,
+   "problems": [
+    "sql:game-play-analysis-iv",
+    "py:summary-ranges"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 42,
+   "week": 6,
+   "review": true,
+   "mock": [
+    "sql:find-invalid-ip-addresses",
+    "py:sliding-window-maximum"
+   ]
+  },
+  {
+   "n": 43,
+   "week": 7,
+   "problems": [
+    "sql:immediate-food-delivery-ii",
+    "py:merge-intervals"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 44,
+   "week": 7,
+   "problems": [
+    "sql:product-sales-analysis-iii",
+    "py:insert-interval"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 45,
+   "week": 7,
+   "problems": [
+    "sql:product-price-at-a-given-date",
+    "py:non-overlapping-intervals"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 46,
+   "week": 7,
+   "problems": [
+    "sql:find-students-who-improved",
+    "py:interval-list-intersections"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 47,
+   "week": 7,
+   "problems": [
+    "sql:find-consistently-improving-employees",
+    "py:car-pooling"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 48,
+   "week": 7,
+   "problems": [
+    "sql:find-stores-with-inventory-imbalance",
+    "py:valid-parentheses"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 49,
+   "week": 7,
+   "review": true,
+   "mock": [
+    "sql:immediate-food-delivery-ii",
+    "py:merge-intervals"
+   ]
+  },
+  {
+   "n": 50,
+   "week": 8,
+   "problems": [
+    "sql:find-churn-risk-customers",
+    "py:min-stack"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 51,
+   "week": 8,
+   "problems": [
+    "sql:last-person-to-fit-in-the-bus",
+    "py:evaluate-reverse-polish-notation"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 52,
+   "week": 8,
+   "problems": [
+    "sql:restaurant-growth",
+    "py:daily-temperatures"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 53,
+   "week": 8,
+   "problems": [
+    "sql:exchange-seats",
+    "py:number-of-recent-calls"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 54,
+   "week": 8,
+   "problems": [
+    "sql:find-covid-recovery-patients",
+    "py:decode-string"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 55,
+   "week": 8,
+   "problems": [
+    "sql:most-common-course-pairs",
+    "py:kth-largest-element-in-an-array"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 56,
+   "week": 8,
+   "review": true,
+   "mock": [
+    "sql:most-common-course-pairs",
+    "py:min-stack"
+   ]
+  },
+  {
+   "n": 57,
+   "week": 9,
+   "problems": [
+    "sql:consecutive-numbers",
+    "py:kth-largest-element-in-a-stream"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 58,
+   "week": 9,
+   "problems": [
+    "sql:human-traffic-of-stadium",
+    "py:k-closest-points-to-origin"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 59,
+   "week": 9,
+   "problems": [
+    "sql:find-users-with-persistent-behavior-patterns",
+    "py:task-scheduler"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 60,
+   "week": 9,
+   "problems": [
+    "sql:analyze-organization-hierarchy",
+    "py:merge-k-sorted-lists"
+   ],
+   "minutes": 80
+  },
+  {
+   "n": 61,
+   "week": 9,
+   "problems": [
+    "sql:trips-and-users",
+    "py:find-median-from-data-stream"
+   ],
+   "minutes": 80
+  },
+  {
+   "n": 62,
+   "week": 9,
+   "problems": [
+    "sql:find-product-recommendation-pairs",
+    "py:design-hashmap"
+   ],
+   "minutes": 33
+  },
+  {
+   "n": 63,
+   "week": 9,
+   "review": true,
+   "mock": [
+    "sql:human-traffic-of-stadium",
+    "py:merge-k-sorted-lists"
+   ]
+  },
+  {
+   "n": 64,
+   "week": 10,
+   "problems": [
+    "sql:find-zombie-sessions",
+    "py:lru-cache"
+   ],
+   "minutes": 65
+  },
+  {
+   "n": 65,
+   "week": 10,
+   "problems": [
+    "sql:find-overbooked-employees",
+    "py:time-based-key-value-store"
+   ],
+   "minutes": 48
+  },
+  {
+   "n": 66,
+   "week": 10,
+   "problems": [
+    "pd:customers-who-never-order",
+    "pd:calculate-special-bonus",
+    "py:insert-delete-getrandom-o1"
+   ],
+   "minutes": 60
+  },
+  {
+   "n": 67,
+   "week": 10,
+   "problems": [
+    "pd:find-users-with-valid-e-mails",
+    "py:design-underground-system"
+   ],
+   "minutes": 45
+  },
+  {
+   "n": 68,
+   "week": 10,
+   "problems": [
+    "pd:nth-highest-salary",
+    "py:number-of-islands"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 69,
+   "week": 10,
+   "problems": [
+    "pd:department-highest-salary",
+    "py:rotting-oranges"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 70,
+   "week": 10,
+   "review": true,
+   "mock": [
+    "sql:find-zombie-sessions",
+    "py:lru-cache"
+   ]
+  },
+  {
+   "n": 71,
+   "week": 11,
+   "problems": [
+    "pd:rank-scores",
+    "py:number-of-provinces"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 72,
+   "week": 11,
+   "problems": [
+    "pd:delete-duplicate-emails",
+    "pd:rearrange-products-table",
+    "py:course-schedule"
+   ],
+   "minutes": 60
+  },
+  {
+   "n": 73,
+   "week": 11,
+   "problems": [
+    "pd:count-salary-categories",
+    "py:course-schedule-ii"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 74,
+   "week": 11,
+   "problems": [
+    "pd:group-sold-products-by-the-date",
+    "pd:students-and-examinations",
+    "py:accounts-merge"
+   ],
+   "minutes": 60
+  },
+  {
+   "n": 75,
+   "week": 11,
+   "problems": [
+    "pd:managers-with-at-least-5-direct-reports",
+    "py:binary-search",
+    "py:reverse-linked-list"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 76,
+   "week": 11,
+   "problems": [
+    "sh:tenth-line",
+    "sh:valid-phone-numbers",
+    "py:merge-two-sorted-lists",
+    "py:linked-list-cycle"
+   ],
+   "minutes": 60
+  },
+  {
+   "n": 77,
+   "week": 11,
+   "review": true,
+   "mock": [
+    "pd:rank-scores",
+    "py:number-of-provinces"
+   ]
+  },
+  {
+   "n": 78,
+   "week": 12,
+   "problems": [
+    "sh:word-frequency",
+    "py:climbing-stairs"
+   ],
+   "minutes": 35
+  },
+  {
+   "n": 79,
+   "week": 12,
+   "problems": [
+    "sh:transpose-file",
+    "py:maximum-subarray"
+   ],
+   "minutes": 50
+  },
+  {
+   "n": 80,
+   "week": 12,
+   "review": true,
+   "mock": [
+    "sh:word-frequency",
+    "py:maximum-subarray"
+   ]
+  }
+ ],
+ "weeks": [
+  {
+   "n": 1,
+   "theme": "SQL: Select and filter · Python: Dicts and sets · SQL: Joins and anti-joins · SQL: Self-joins"
+  },
+  {
+   "n": 2,
+   "theme": "SQL: Self-joins · Python: Counting and top-K · SQL: GROUP BY and HAVING · Python: Strings and parsing records · SQL: Averages, percentages and ratios"
+  },
+  {
+   "n": 3,
+   "theme": "SQL: Averages, percentages and ratios · Python: Strings and parsing records · SQL: CASE, conditional aggregation and pivots"
+  },
+  {
+   "n": 4,
+   "theme": "SQL: CASE, conditional aggregation and pivots · Python: Strings and parsing records · Python: Arrays, two pointers and sorting · SQL: Subqueries and CTEs"
+  },
+  {
+   "n": 5,
+   "theme": "SQL: Subqueries and CTEs · Python: Arrays, two pointers and sorting · SQL: Text, regex and dates · Python: Prefix sums and sliding windows"
+  },
+  {
+   "n": 6,
+   "theme": "SQL: Text, regex and dates · Python: Prefix sums and sliding windows · SQL: Ranking and top-N per group · SQL: First, latest and last-N rows per key · Python: Intervals and time ranges"
+  },
+  {
+   "n": 7,
+   "theme": "SQL: First, latest and last-N rows per key · Python: Intervals and time ranges · Python: Stacks, queues and streams"
+  },
+  {
+   "n": 8,
+   "theme": "SQL: First, latest and last-N rows per key · Python: Stacks, queues and streams · SQL: Running totals, LAG/LEAD and moving averages · Python: Heaps and merging sorted data"
+  },
+  {
+   "n": 9,
+   "theme": "SQL: Consecutive rows: gaps and islands · Python: Heaps and merging sorted data · SQL: Hierarchies with recursive CTEs · SQL: Multi-step problems · Python: Design a data structure"
+  },
+  {
+   "n": 10,
+   "theme": "SQL: Multi-step problems · Python: Design a data structure · Pandas: The same problems in pandas · Python: Graphs: dependencies and connected records"
+  },
+  {
+   "n": 11,
+   "theme": "Pandas: The same problems in pandas · Python: Graphs: dependencies and connected records · Python: Classic warm-ups · Shell: Text files on the command line"
+  },
+  {
+   "n": 12,
+   "theme": "Shell: Text files on the command line · Python: Classic warm-ups"
+  }
+ ]
+}

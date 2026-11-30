@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeetCode</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <nav class="page-nav">
+      <a href="/">Python Deep Dive</a>
+      <a href="/databricks.html">Databricks Course</a>
+      <a href="/roadmap.html">Spark Roadmap</a>
+      <a href="/russian.html">Russian Roadmap</a>
+      <a href="/leetcode.html" class="active">LeetCode</a>
+    </nav>
+    <header>
+      <h1>LeetCode for data engineering interviews</h1>
+      <p class="subtitle">186 free problems in 80 days, grouped by the patterns data engineering screens ask: SQL and Python every day, then the same SQL problems in pandas, and shell. About an hour of new problems a day, plus re-solves of older ones when they're due. Day 7 of each week: catch-up and a timed mock. Solve SQL in MySQL or PostgreSQL.</p>
+    </header>
+    <section id="heatmap" class="hm-card"></section>
+    <div id="account" class="account"></div>
+    <div class="overall">
+      <div class="overall-label">Overall progress</div>
+      <div id="overall-progress"></div>
+    </div>
+    <div class="start-date">
+      <label for="start-date">Started on</label>
+      <input type="date" id="start-date" />
+      <span id="today-hint" class="muted"></span>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="reviews"></div>
+
+    <section class="daily">
+      <div id="week-grid" class="lc-weeks"></div>
+      <p class="activity-note">Green: all solved · ring: today · italic: catch-up and mock day.</p>
+      <div id="day-panel"></div>
+    </section>
+
+    <div id="topics" class="section"></div>
+    <div id="notes" class="section"></div>
+  </main>
+  <script src="lc-heatmap.js"></script>
+  <script src="leetcode.js"></script>
+</body>
+</html>

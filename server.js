@@ -14,6 +14,7 @@ const SECTIONS_FILE = path.join(__dirname, "data", "sections.json");
 const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
 const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
+const LEETCODE_PLAN_FILE = path.join(__dirname, "data", "leetcode-plan.json");
 
 // Progress storage: keyed by whatever email the visitor typed in, with no
 // password check. This is a convenience identifier, not authentication —
@@ -117,6 +118,73 @@ app.get("/api/russian-days", (req, res) => {
   }
 });
 
+// The LeetCode practice plan (data/leetcode-plan.json, built by scripts/build_leetcode_plan.py).
+app.get("/api/leetcode-plan", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(LEETCODE_PLAN_FILE, "utf8")));
+  } catch {
+    res.json({ problems: [], days: [], topics: [], weeks: [] });
+  }
+});
+
+// A LeetCode user's submission calendar and latest accepted solutions, for the LeetCode page's heatmap.
+// LeetCode's public GraphQL API sends no CORS headers, so the page asks this server, which keeps each
+// answer for a few minutes. No login is involved: it's the data on the user's public profile.
+const LEETCODE_USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
+const LEETCODE_TTL_MS = 5 * 60 * 1000;
+const leetcodeCache = new Map();
+const LEETCODE_QUERY = `query ($username: String!, $year: Int) {
+  matchedUser(username: $username) {
+    username
+    userCalendar(year: $year) { activeYears streak totalActiveDays submissionCalendar }
+  }
+  recentAcSubmissionList(username: $username, limit: 20) { titleSlug timestamp lang }
+}`;
+
+app.get("/api/leetcode/:username", async (req, res) => {
+  const username = String(req.params.username || "").trim();
+  if (!LEETCODE_USER_RE.test(username)) return res.status(400).json({ error: "invalid LeetCode username" });
+  const year = req.query.year ? Number(req.query.year) : null;
+  if (year !== null && !(Number.isInteger(year) && year >= 2010 && year <= 2100)) {
+    return res.status(400).json({ error: "invalid year" });
+  }
+  const key = `${username.toLowerCase()}|${year || ""}`;
+  const hit = leetcodeCache.get(key);
+  if (hit && Date.now() - hit.at < LEETCODE_TTL_MS) return res.json(hit.data);
+  try {
+    const response = await fetch("https://leetcode.com/graphql", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Referer: "https://leetcode.com", "User-Agent": "Mozilla/5.0" },
+      body: JSON.stringify({ query: LEETCODE_QUERY, variables: { username, year } }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error(`LeetCode answered ${response.status}`);
+    const body = await response.json();
+    const user = body.data && body.data.matchedUser;
+    if (!user) return res.status(404).json({ error: `LeetCode has no user "${username}"` });
+    const cal = user.userCalendar || {};
+    const data = {
+      username: user.username,
+      year,
+      activeYears: cal.activeYears || [],
+      streak: cal.streak || 0,
+      totalActiveDays: cal.totalActiveDays || 0,
+      // { "<UTC midnight in epoch seconds>": submissions that day }
+      calendar: JSON.parse(cal.submissionCalendar || "{}"),
+      recent: (body.data.recentAcSubmissionList || []).map((s) => ({
+        slug: s.titleSlug,
+        lang: s.lang,
+        ts: Number(s.timestamp),
+      })),
+    };
+    leetcodeCache.set(key, { at: Date.now(), data });
+    if (leetcodeCache.size > 500) leetcodeCache.delete(leetcodeCache.keys().next().value);
+    res.json(data);
+  } catch (err) {
+    res.status(502).json({ error: `Couldn't reach LeetCode (${err.message})` });
+  }
+});
+
 // Course progress and each roadmap's progress are stored under separate Redis
 // keys so each page can PUT its whole map without clobbering the others'.
 function progressRoutes(route, keyPrefix) {
@@ -174,6 +242,7 @@ progressRoutes("/api/progress", "progress");
 progressRoutes("/api/databricks-progress", "databricks");
 progressRoutes("/api/roadmap-progress", "roadmap");
 progressRoutes("/api/russian-progress", "russian");
+progressRoutes("/api/leetcode-progress", "leetcode");
 progressRoutes("/api/anki", "anki");
 
 app.post("/api/sync", async (req, res) => {
