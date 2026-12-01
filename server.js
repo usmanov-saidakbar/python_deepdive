@@ -15,6 +15,7 @@ const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
 const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
 const LEETCODE_PLAN_FILE = path.join(__dirname, "data", "leetcode-plan.json");
+const INTERVIEW_FILE = path.join(__dirname, "data", "interview-questions.json");
 
 // Progress storage: keyed by whatever email the visitor typed in, with no
 // password check. This is a convenience identifier, not authentication —
@@ -124,6 +125,16 @@ app.get("/api/leetcode-plan", (req, res) => {
     res.json(JSON.parse(fs.readFileSync(LEETCODE_PLAN_FILE, "utf8")));
   } catch {
     res.json({ problems: [], days: [], topics: [], weeks: [] });
+  }
+});
+
+// The Interview Questions tab: question sets copied from interview/<set>/ (data/interview-questions.json,
+// built by scripts/build_interview_questions.py).
+app.get("/api/interview-questions", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(INTERVIEW_FILE, "utf8")));
+  } catch {
+    res.json({ sets: [] });
   }
 });
 
@@ -243,6 +254,7 @@ progressRoutes("/api/databricks-progress", "databricks");
 progressRoutes("/api/roadmap-progress", "roadmap");
 progressRoutes("/api/russian-progress", "russian");
 progressRoutes("/api/leetcode-progress", "leetcode");
+progressRoutes("/api/interview-progress", "interview");
 progressRoutes("/api/anki", "anki");
 
 app.post("/api/sync", async (req, res) => {

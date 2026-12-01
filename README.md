@@ -379,3 +379,30 @@ patterns that SQL and Python screens ask.
   `GET`/`PUT /api/leetcode-progress/:email`, or this browser's localStorage
   without an email: the start date, the LeetCode username, every solve with
   its date and answer, the day-7 ticks and the notes box.
+
+## Interview Questions tab
+
+`/interview.html` (the "Interview Questions" tab) holds question sets from real
+data engineering selection rounds: the questions only, no solutions. Each set is
+a folder under `interview/`; the first is `interview/northbank-stage1/`, ten
+advanced SQL tasks on a PostgreSQL database of a digital bank.
+
+- **Page.** Every question is a card you open to read; tick it when it's solved.
+  Above the cards, a "Tables, schema and Ledger Rulebook" box holds what every
+  question depends on (the rulebook R1–R12, the schema, the answer format). One
+  notes box at the bottom. Progress is saved under `interview:<email>` in
+  Upstash via `GET`/`PUT /api/interview-progress/:email`, or this browser's
+  localStorage without an email.
+- **Content.** `data/interview-questions.json` is built by
+  `scripts/build_interview_questions.py`, which copies the text from the set's own
+  `TASKS.md`, `DATASET.md` and `sql/00_schema.sql` (nothing is retyped) and the page
+  renders it as Markdown. To add a set, put its folder under `interview/` and add an
+  entry to `SETS` in the script. Question ids are `<set id>:T<n>`, so keep them stable.
+- **Data.** The NorthBank dataset (107 MiB, 2.78 million transactions) is too big for
+  one GitHub file, so it is stored as six 20 MiB chunks in
+  `interview/northbank-stage1/dataset/`. In that folder, `./restore_data.sh` joins
+  them back into `northbank_public.tar.gz`, checks the SHA-256 and unpacks the CSVs
+  into `data/`; then `docker compose up -d` loads them into PostgreSQL 16. The
+  unpacked `data/` and the joined archive are git-ignored, so don't `git add -f` them.
+  Render clones the chunks with the rest of the repo, which adds about 107 MiB to each
+  clone; the server never serves that folder.

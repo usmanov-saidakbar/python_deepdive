@@ -1,0 +1,3 @@
+# Rebuilt by restore_data.sh from dataset/; far too big for git (the CSVs are ~390 MB).
+data/
+northbank_public.tar.gz
