@@ -1,0 +1,280 @@
+Hi.
+In this video, we're going to take a quick look at the for loop.
+Now.
+I want to first of all discuss the for loop in other languages in case you've actually used them before
+and run across them in languages like C or C, sharp Java and so on and JavaScript, because this is
+kind of the way that for loops might be written.
+So for then you declare some kind of loop variable maybe and let's you start it at some initial value.
+So that is code that will run one time before the loop starts executing.
+Next, you have the condition for the loop to continue executing.
+So you might have, let's say I is less than five.
+So every time that the loop finishes its code block, it goes back to the beginning and it checks that
+condition.
+If that condition is true, it will then execute the for loop again.
+And then finally, we have a piece of code that gets run at the end of every iteration.
+So very often, you know, this is how it's kind of written.
+And then you have your code block in here and you know that is your loop.
+So that's how loops for loops work in many other languages, in C style languages.
+But of course that's not at all the same in Python, Python, the python for loop in this kind of state
+doesn't exist.
+There is no such thing.
+So before we get to that, I want to then define something called an iterable.
+Now an iterable.
+And I'll just put in this definition right here.
+It's in the notebook that you can download, but an iterable is an object capable of returning values
+one at a time.
+So an iterable.
+And please note, I didn't say that an iterable was a collection of values that could be returned one
+at a time.
+I just said an iterable is an object capable of returning values.
+One at a time and we'll see what that means when we start looking into things like iterators and generators
+later in this in this course.
+But it's not quite the same thing as a just list of stuff.
+Now, lists are iterables, right?
+So we have lots of objects in Python that are iterable tuples are iterable strings are iterable and
+many others.
+So let me go back to this piece of code right here because I just want to show you that although we
+don't have this, this is something that basically just does repetition.
+The full loop is something that will allow us to iterate over an iterable so it will basically go and
+get the next value as it's running the loop, which is not the same thing as this thing over here.
+Now we do, we can write this equivalently in Python, and the way to do it is to use the while loop.
+So the while loop is probably the closest thing that you'll find to the full loop of these other c-style
+languages, which also have a while loop too.
+And in fact, in those languages you can always rewrite a for loop as a while loop because it really
+just means that it does certain things.
+So if I wanted to rewrite this over here specifically in Python, then I would write it this way I equals
+zero.
+Then the next thing is we have to do a while loop and we want to continue running as long as I is less
+than five.
+Okay, so here we go.
+Now we need to do our code block.
+I'm just going to print I.
+Okay.
+Now the next thing is that this is the piece of code that runs after the end of each iteration.
+Well, that's what we have to do here.
+We have to increment I and we don't have a plus plus operator in Python, but we can write it as I plus
+equals one.
+Now, the only difference is that once this full loop has finished executing the I variable goes out
+of scope, it goes away, basically it gets discounted.
+And so we can do the same thing.
+We can just say I equals none.
+Now you'll see that later on when we take a look at memory and memory references, you'll see that we
+don't actually need to do this.
+This will actually get done for us automatically.
+And in certain cases, actually this will not even help.
+So.
+You know, you run this, this is it.
+So we have the same for loop.
+But of course that's not what the for statement is in Python.
+It is something to iterate over an iterable.
+Now an iterable, a very simple iterable iterable that you can create is by using the range function.
+So you've probably seen this before for I in range, let's say five and then we'll print I.
+And there we go.
+Zero, one, two, three, four.
+So you might think that, hey, this is exactly the same as this over here.
+It's not.
+Again, this full loop was, in fact, run using code that looks like this.
+This is different.
+This is using an iterable object range five, which is iterable.
+And when it runs its loop, it just basically calls the next.
+It asks this object here for the next value and then it puts that value in I and then we have that value
+available in the loop.
+Now in languages like Java, you have the for each right for X in some object collection.
+So if you've done Java before and you're aware of that, this is more what the for in Python does,
+it basically iterates an iterable and I'm not saying a collection, just an iterable range is not a
+collection range is not a list.
+And we'll take a much closer look at all that in detail later on in this course.
+Of course, lots of other objects are iterable as well.
+So for I in range, we're not going to use range.
+Let's say we use a list, right?
+So we can do one, two, three, four and we can say print I And again, here we go.
+We've printed that we can say for C in Hello.
+So a string is just iterable.
+We can get each character one by one.
+There we go for you know, for C and hello we get the string and so on.
+You can even use tuples.
+Tuples are iterable as well.
+So for x in a, b, C so I've got a tuple that contains and let's throw in a number just for good measure
+and we can print X and we just get the individual elements of the tuple.
+Now, of course, you can also have more complex objects listed in an iterable type.
+So for example, you might have for X in and here I'm going to do a list containing tuples.
+So let's say one comma, two, three, four, five, six.
+Right?
+So this list contains tuples.
+And when we print x, you'll see that we actually get the tuples back.
+Now, of course, we can unpack the tuple.
+We might say I comma J.
+So it's going to take each tuple and it's going to take the first element of the tuple, put it in.
+I take the second element of the tuple and put it in.
+J So now we can do things like this.
+And we actually as you can see, we were extracting the individual elements of each tuple that was returned
+every time that the next object was requested in the for loop.
+So we'll take a look at that in a lot more detail as well later on.
+Now the break and the continue statements work just the same as with the while loop.
+So if we have something like for I in range five, if I equals let's say three, we'll continue and
+otherwise we'll print I.
+Okay, so basically this should skip when I equals three and there we go.
+012.
+It skipped three but it still continued running the loop.
+Now we can take the same thing and instead of doing continue, if we do break, then you'll notice that
+we stop, right?
+So we exited the loop at that point.
+So we stopped iterating at that point.
+Okay.
+Now you also have the else clause so we can do something like this for I in range and I'll start at
+one and end at four and we'll print I just to see what's going on and then we'll do this.
+If I mod, let's say seven equals zero print multiple of seven found.
+Okay.
+And what we'll do here is we'll break, so we're going to exit out of the loop.
+So once we hit the first multiple of seven, we'll break out of the loop.
+Okay.
+Now, in this case, are we going to hit the multiple of seven?
+Well, no, because we're going to have really we're going to be iterating over the numbers two, three
+and four.
+So that's never going to happen.
+So let's put in a break, an else statement and, well, what's going to happen to reach the else statement?
+How does that get reached?
+Well, it only gets reached if we never hit the break.
+So it means we didn't find a multiple of seven.
+So we can just write no multiples of seven in the range.
+Okay.
+Something like that.
+So if we run this, you'll see that we are printing out all the numbers here.
+One, two, three, four.
+And we exhausted the loop, right?
+We exhausted.
+We ran through this range, one through five, so one through four inclusive and we didn't find a multiple
+of seven.
+So the else ran.
+Now, if we make this a little larger, let's go to eight so that we include seven in there.
+Then you'll see that we found a multiple of seven.
+Now of course, there's better ways of actually finding if we have a multiple of seven in a range.
+But this is good enough as an example of the break and the else and how they work together.
+Also, if you use a try catch inside the for loop, it works exactly the same way as with the where
+clause.
+The finally statement will execute out whether you put break or continue inside your try your catch
+statements.
+The finally will still execute if those get encountered.
+So let's take a look at a quick example for I in range.
+Let's do again range five.
+And we're just going to print out some characters to indicate the beginning of the loop so we can see
+what's going on.
+And we're going to try doing this.
+We're going to try ten divided by I minus three.
+So when I is three, we're going to hit a problem.
+We're going to have a division by zero error.
+So we're going to catch that.
+So we're going to say except zero division, let's make sure I spell error correctly this time and we'll
+print divided, divided by zero.
+Okay.
+And we're going to continue the loop.
+We're not going to break out of it, but we're going to stop that current iteration and move on to the
+next one we don't want to deal with, you know, when we have a value of I that's going to cause a division
+by zero.
+And then we want to do something, though.
+We're going to put the finally in.
+Now, this is kind of, you know, not exactly practical code, but it's good to illustrate what's happening.
+So finally, it's just going to print, always run.
+You're probably not going to write anything like that in your code.
+You're going to do something that handles, you know, maybe closing a connection, maybe handle some
+open transactions, whatever it is you can put in there.
+Okay.
+And then we're going to print I in the main body of the block of the of the loop Block.
+Okay.
+So if we run this, let's see what happens.
+So you'll notice that no error happened here.
+So we printed the beginning of the loop, right?
+This was the print, the beginning of the iteration.
+We didn't get a division by zero error and then finally ran.
+Same thing with when I was and then we printed I, which was zero.
+Then we did the same thing again.
+So we start the loop again.
+We print always run, we print I which was one, etcetera.
+When we hit zero, then look what happened, right?
+We printed, first of all the beginning of the loop right here.
+Then we printed divided by zero right here.
+Now we, we put a continue in here, so technically we should have gone immediately to the beginning
+of the next loop.
+But that didn't happen.
+What first happened is that we printed Always Run and then we went to the beginning of the next loop.
+There are a standard number of techniques that you can use to iterate over Iterables.
+So the standard one, which we saw just now is this one for C in S, and then we print C and so we get
+that.
+What you don't get here is the index.
+If you're talking about a iterable that is indexable, right, that has indexes, for example, a string
+or a list or a tuple, All these are iterables that also have an index.
+You can talk about the first element and the second element and the third element.
+You can talk about that when you talk about sets.
+Well sets, and we'll see all this later in detail.
+But sets are iterable or dictionaries.
+They're iterable, but they don't have an index.
+You can't talk about the first element of the set or the first element of the dictionary.
+There is no concept of first and and last.
+You know, there is no ordering of objects inside a set or inside a dictionary, but they are still
+iterable.
+You can still start somewhere and then just call next to get the next thing.
+But we'll see how it works Exactly.
+With sets and dictionaries, it's a little different because sets well, dictionaries have keys and
+values and the keys actually are iterable and the values can be iterable, and then you can also iterate
+over the key value pairs.
+But it works just a little differently, but it's still iterable using a for loop.
+This is a little different.
+This has an index.
+Right?
+We can say that H is at index zero and one is at index one and so on.
+So we want to be able to get the index back.
+So you might be tempted to write something like this.
+Right.
+So we have s equals hello equals zero for C and S, So now we're going to iterate C over s and we're
+going to print this I, which is going to be our index.
+And we know we start at zero.
+So our first index will be zero.
+We'll print the character and then we'll increment I.
+So when we do this we get Yeah.
+0H1 was E two is L three is L, four is o.
+Okay, so that works.
+I mean, there's nothing wrong with this piece of code, but you have something that you can use that
+might be a little simpler, which is to just use indexing.
+So you might do something like this instead.
+Let's try again.
+S equals.
+Hello.
+And here we're going to say for I in and here we're going to use a range and we're going to range over
+what?
+Well, we're going to range from zero to the length of the string.
+S minus one.
+The last index will be the Len of S minus one.
+Right.
+So the range will be from zero to Len S minus one because as we know, the high number here in the range
+is not inclusive.
+Okay?
+So if we do that, we can then print I and s I.
+So that's another way of doing it.
+If we run this, we get the exact same thing.
+That's just another way of doing that.
+But there's an even better way that we can use.
+Now again, I'm not saying this is wrong.
+It is not.
+It's perfectly fine code.
+It's fine.
+This is well, this code works, but it might be a little easier to write and understand what's going
+on here for I comma c in and we're going to use a special function in Python called enumerate that can
+work and it will actually return the index and the element.
+So it's going to basically do this kind of thing that we did here manually and here it's just going
+to do that for us.
+So it's just a little cleaner.
+And here we can print i comma C and enumerate returns a tuple, the tuple, the first element of the
+tuple is the index.
+The second element of the tuple is the actual value that we're getting back from the iteration.
+And so we can store that into two local variables.
+And when we do that, we get the same thing.
+So that's the enumerate function very handy and it saves you having to write this kind of code over
+here, which although perfectly fine, this is a little simpler.
+It's also quicker to read and easier to understand what's going on.
+Okay, you're enumerating s here, I'd have to say.
+Okay, you're declaring I equal to zero and then you're just incrementing.
+Okay, so that's the index.
+You have to read the code a little bit and spend some time understanding what it does, whereas this
+is immediately obvious what you're doing because it's a standard function and we know what it does.
+All right.
+Thanks for watching and I'll see you in the next video.

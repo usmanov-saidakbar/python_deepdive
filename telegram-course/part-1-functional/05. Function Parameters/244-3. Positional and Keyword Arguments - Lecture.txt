@@ -1,0 +1,214 @@
+Hi.
+In this video we're going to look at positional and keyword arguments for functions.
+So the most common way of assigning arguments to parameters is via the order in which they are passed
+in.
+In other words, their position.
+Just a quick example.
+Suppose we define a function myfunc with two parameters A and B.
+If we call Myfunc using ten comma 20 as the argument.
+Well, the first argument is ten, so it will correspond to the first parameter.
+The second argument 20 will be assigned to the second parameter B.
+In other words, we'll end up with a equal to ten and B equal to 20.
+On the other hand, if we call Myfunc 2010, the same thing happens.
+Except that in this case the first argument is 20.
+So it will get assigned to the first parameter and ten will get assigned to the second parameter since
+it's the second argument.
+And so we end up with a will be equal to 20 and B will be equal to ten.
+So that's just positional arguments and it just basically looks at the position of the argument and
+assigns it to the corresponding parameter at the same position.
+Now we can define default values.
+And if we specify a default value on a parameter, we are essentially creating an optional argument.
+Let's take a look at an example.
+Let's say we define myfunc with a comma B, but now we also write equal to 100.
+This is how we specify a default value for a parameter.
+So we're basically saying if the user doesn't specify B, if the caller doesn't specify B, then set
+B equal to 100.
+So how would we call this function?
+Well, we can certainly call it the usual way ten comma, 20, and so ten will go into a 20 will go
+into B, that works as well.
+It's just positional arguments.
+The difference now is that we don't actually have to specify the second parameter.
+So we could write Myfunc five.
+Now when that happens, Python starts again.
+Positionally.
+Okay, first argument goes to the first parameter.
+So a will be equal to five, but there is no second argument.
+So python will look at the second parameter.
+Since it has a default value, it will use it.
+If it didn't have a default value, this would of course fail.
+You need to pass in as many arguments as you have the non default parameters.
+But in this case, we'll end up with a equal to five and be equal to the default value of 100.
+Now consider a case where we have three arguments and we want to make one of them optional.
+So suppose we have this.
+We have A, B and C are the three parameters and we're going to specify a default value for B, but
+we don't want one for C, we just want it for B.
+So let's say we do that.
+Then what happens when we call the function?
+How would we call this function without specifying a value for the second parameter?
+Maybe this Myfunc five comma 25.
+Well, you tell me, how would you assign these parameters to this function here?
+Well, it's pretty obvious five should go into a okay, that makes sense and 25 should go into or which
+one did I mean that 25 should be B or 25 should be C?
+Well, that doesn't make sense.
+Python doesn't know either.
+Python can't tell which one you meant to put it in.
+So in fact, this doesn't work at all.
+It won't run right.
+You'll get an exception.
+And in fact you can't define a function this way either.
+That will also result in an exception.
+What you have to do, the rule is that if a positional parameter is defined with a default value, then
+every positional parameter after it must also be given a default value.
+In other words, you cannot if you start putting a default value on B, then you also have to specify
+a default value for C.
+Now you can make the default value equal to none if that's what you want, but you still have to specify
+it.
+So let's take a look at this example now.
+So my funk with a B equal to five and C equal to ten.
+So this is now valid because we have a default value for B and we also have a default value for C,
+which is required.
+So now we can call Myfunc one.
+What will happen?
+It's going to put one into a that's positional and then it will use the defaults for B and C, since
+we didn't define a second or third argument and so we'll end up with A equals one, B equals five,
+C equals ten.
+Also we can say myfunc one comma two.
+What will happen?
+Well, it will put one into a two into B, and then C will be its default value.
+So we have A was one, B is two, and C will be ten.
+We can, of course, also specify all three values, and in this case, we'll get one, two and three.
+In A, B and C, respectively.
+None of the defaults will be used since we specified three arguments and there were three parameters.
+But here's the thing.
+Now what if we want to specify the first and the third arguments, but omit the second argument?
+So we want to call Myfunc.
+We want to specify a value for a, we want to specify a value for C, but we want to be we want B to
+take on its default value.
+How might we do this?
+How do we specify A and C, but let B be the default.
+Well, obviously, we cannot call it with just two parameters, two arguments.
+If we do that, we're going to end up with one in a two in B and then C will be the default.
+That's not what we wanted, right?
+We can't just leave it blank or put just a comma in there.
+That's going to be an exception.
+That's not valid syntax.
+So how do we go about doing this?
+Well, we have to use something called keyword arguments.
+They're also called named arguments.
+And basically it works this way.
+We specify the name of the parameter when we specify the argument value.
+So in other words, we might call Myfunc A equals one, C equals two.
+Python will look at this and say, Ah, okay, so you're putting one into a and a is the parameter,
+it's the name of the parameter.
+So these names here, these named arguments, the names must correspond to the names of the parameters
+in the function definition.
+So it will take one, put it into a it will take to put it into C, and since B has a default and wasn't
+specified here, it will just take the default for B and so we'll end up with A equal to one, B equal
+to five, the default and C equal to two.
+So those are keyword arguments or named arguments.
+We can also do it this way where we can mix things up a little bit.
+We can put a positional argument and we can also put in a named argument.
+So what happens here?
+Well, one is going to go to a that's a positional argument.
+B we're not specifying a value because we're specifying C equal to two.
+So Python looks at this and say, okay, you want to put two into C and that's it.
+So therefore it will again use the default for B, which will be five.
+So we end up again with the same thing.
+A will be equal to one.
+B will be five and C will be equal to two.
+So that works perfectly well.
+So positional arguments can optionally be specified by using the parameter name.
+That's what we just saw.
+And whether or not the parameters have default values.
+This doesn't work only when parameters have default values.
+Let's take a look at a quick example of that.
+Let's say we have this function here with three parameters A, B, and C, none of which have a default
+value.
+That means that we will have to provide three arguments to this function.
+None of the arguments will be optional since none of them have a default value.
+So we can call the function using the normal positional arguments one comma, two comma three and we'll
+get that a will be equal to one.
+B will be equal to two and C will be equal to three.
+Equivalently, we could call it this way one comma, two comma C equals three.
+Now, that's kind of silly doing that since we've already specified one and two.
+So C is the third argument.
+Positionally doesn't make sense to give it a name, a keyword argument, but you can it works.
+That's perfectly fine.
+And sometimes you want to do that just for readability of your code, right?
+You might want to specify that specifically so that the person reading the function call can tell,
+okay, that's what the third parameter is.
+You may just want to highlight that.
+Now of course, you can also call the function this way with a equals one, B equals two, C equals
+three.
+You can make all three named arguments or keyword arguments.
+So at this point, you may be asking yourself, well, what's what's the point of doing that if you
+don't have default values so you don't have optional arguments?
+So why would you even want to use named arguments if you just have non default parameters?
+Well, the reason for that is because now the order in which you specify the arguments doesn't matter.
+You can mix it up if you want to specify C first and then A and B, that's perfectly fine because Python
+will look at this and say, okay, you want to put three into C, one into a two into B, and you'll
+end up with the same result.
+So that's why we can use these keyword arguments even though we don't have default values, it's very
+useful for mixing things up.
+But there's, of course, a little catch to this.
+Once you use a named argument, all arguments thereafter must be named as well.
+It's a little bit like with the defaults, right?
+Once we had a default, everything else after that had to be defaulted.
+Same thing with named arguments.
+So this has nothing to do with the definition of the function.
+This is with how we call the function using arguments.
+If we start this way, C equals one comma, two, comma three.
+Well, Python looks at this and says, okay, I'm going to put one into C and then what?
+What is two and three?
+Is that A and B?
+Is that B and a.
+Was that B and C?
+Because it's second and third position, but I've already defined C.
+Right.
+So there's a lot of ambiguity there and therefore this doesn't work.
+The syntax is not valid.
+Same thing, right?
+If you do one comma B equals two comma three for the same reason, you've got a keyword argument here.
+You cannot specify a positional argument afterwards.
+Yeah, you and I can probably look at this and say, okay, I understand what you meant.
+One was supposed to go to a two, it goes into B and then three.
+Well, that's the last parameter there.
+You know, we don't have any other parameters that will go into C, but what if you had a comma, B,
+comma, C, comma D, right?
+And then D had a default value, for example, and you specified three.
+Well, what's three for C or three for D or you know, again, it's too ambiguous.
+That won't work.
+And in fact, you'll get an exception as well if you try that.
+The only thing that works is once you start using a keyword argument, a named argument, you must use
+keyword arguments thereafter for everything, for every other argument that comes.
+So this is okay, right?
+We can start with a positional argument one.
+So that will go to a and then we have these named arguments.
+We have these keyword arguments, B equals two, C equals three.
+That works.
+And of course the order of the keyword arguments does not matter, which means that this works equally
+well and does exactly the same thing.
+A will get one.
+C will get three and B will get two and we end up with the same thing and so that's correct as well.
+So as we just saw, all arguments after the first named or keyword argument must be named two, It must
+be a keyword argument as well.
+Now, of course, default arguments may still be omitted.
+Let's take a look at an example.
+Suppose we define this function myfunc with three parameters and B and C both have default values.
+Then we can call Myfunc one.
+It's just using the normal positional arguments.
+So one will get into a and then since we haven't specified B or C, they will get their default values
+of two and three respectively.
+Alternatively, we can just use keyword arguments.
+So A equals one and B equals five, which means that A will get the value of one.
+B will get the value of five, and then C wasn't specified.
+So it will just take on its default value of three.
+And so we end up with A equals one, B equals five, C equals three.
+Now of course, the order of keyword arguments doesn't matter.
+So we can also do it this way.
+We can call Myfunc with C equal to zero and a equal to one, in which case zero will go into C, one
+will go into A, and since we didn't specify B, it will just take its default value of two.
+And so this is what we end up with.
+All right.
+So let's switch to some code and let's just see how all this works.
+Thanks for watching and I'll see you in a bit.

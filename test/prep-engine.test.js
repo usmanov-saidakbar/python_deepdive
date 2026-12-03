@@ -68,6 +68,14 @@ test('all plans stay within the chosen budget and respect tool focus', () => {
     assert.ok(daily.tasks.every(t=>!t.skill||t.skill.area==='SQL'));
   }
 });
+
+test('a 60-minute budget can include learning and a 45-minute advanced exercise', () => {
+  const p=progress();p.profile={target:3,minutes:60,focus:'SQL'};
+  p.skills['sql-basics']={level:1};p.skills['sql-windows']={level:1};p.skills['sql-temporal']={level:1};
+  const daily=engine.dailyPlan(catalog,[{id:'hard',platform:'Real assessment',skills:['sql-temporal'],careerStage:3,difficulty:'Hard',minutes:45}],p,today);
+  assert.equal(daily.used,60);
+  assert.ok(daily.tasks.some(t=>t.type==='practice'&&t.problem.id==='hard'));
+});
 test('catalog prerequisites form a DAG and every practice item has valid skills and stable unique ids', () => {
   const byId=new Map(catalog.skills.map(s=>[s.id,s]));
   const seen=new Set(), visiting=new Set();

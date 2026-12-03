@@ -1,0 +1,492 @@
+Hi.
+In this video, we're going to look at yet another application of decorators.
+So far, we've seen some pretty straightforward decorators, a timing decorator, a logging decorator.
+We also saw we could stack them and have multiple decorators, but you might think that decorators are
+relegated to these very simplistic kind of tasks which kind of occur outside of the function.
+They don't really change the behavior of the function.
+They just call the function itself.
+And they did some extra stuff, so they added some functionality, but they really didn't modify the
+behavior of the function itself.
+But decorators can do a lot more than that.
+They can in fact modify the behavior of the function by doing some pretty interesting stuff.
+In this case, we're going to look at a technique called memoization.
+Now, Memoization is something that allows you to build a cache of the function's value of functions,
+return values based on the input parameters.
+So we'll take a look at a very simple example here, and it's going back to the Fibonacci sequence.
+So think back a few videos ago.
+We looked at the Fibonacci numbers and we looked at three different methods of calculating them.
+One was using recursion, another one was a loop and another one was using that reduce function.
+And we saw that the most elegant way of writing the Fibonacci algorithm was using recursion.
+It was very straightforward, but it was also the most inefficient way of doing it.
+And in fact the loop is the one that ran the fastest.
+So let's go back now to that recursive approach and let's see if we can do something to fix this.
+Now, obviously, there's going to be an associated cost and that cost is going to be memory because
+we're going to try and cache the values that have been already calculated so that the next time they're
+requested, we don't have to calculate them again.
+But of course that means you're storing them in memory or on disk.
+Maybe if you're trying to use a database for your caching.
+But in this case, we're going to use memory.
+So there's going to be a cost associated with that, but it's going to decrease the computational time.
+So let's go ahead and try that.
+So we can say def fib.
+We're just going to go back and use the same example.
+So I want to however print that we are calculating fib so that we can see the calculations that are
+happening.
+So we're going to say we're calculating fib of N and then we're going to return the Fibonacci number.
+So we're going to say return one If N is less than three.
+Else we're going to return f fib of N minus one.
+Plus fib of n minus two.
+Right.
+The sum of the two previous numbers.
+And that's it.
+That was it.
+So if we call fib, let's say of ten, then as you can see, we have all these interim calculations
+that these intermediary calculations that get repeated.
+Right.
+Seven gets repeated multiple times.
+And of course the twos and the ones and the fives even more often.
+So it's inefficient.
+So this fib of seven gets re asked for at a later time, if I can find it.
+There we go.
+Here's again another fib seven And because of that it was forced to calculate fib of six and five again
+because it had already been calculated.
+Right When we called FIB seven here we also calculated six and five before.
+So as you can see, it's tremendously inefficient.
+So now let's go ahead and see how we could implement some kind of caching.
+And our first method is going to be just using a simple class.
+So let's go ahead and write this.
+So class fib and we have to do our init and our initialization.
+We're going to create an instance property which is going to be our cache and our cache therefore is
+going to be a dictionary and the dictionary is going to contain key value pairs.
+The key is going to be the N and the value is going to be the nth Fibonacci number, the value itself.
+So in this case we are going to pre-populate our cache with two numbers.
+The first and second Fibonacci numbers, which is both.
+Both of them are one.
+Okay.
+And that's it.
+That's all we need for the init.
+Next we need to define the Fibonacci number itself.
+The sorry, the Fibonacci function itself.
+So that takes in a single parameter.
+N.
+Now this is an instance method.
+So what are we going to do here?
+Well, we're going to first look in the cache.
+If the element is not in the cache, what do we want to do?
+Well, we need to calculate it and store it in the cache.
+So let's go ahead and do that.
+So if N is not in self.
+Dot cash.
+So in other words, if N is not in the cash, what do we need to do?
+Well, we need to calculate it and store it in the cash.
+So we have to say self dot cash n equals fib of n minus one plus n minus one plus fib of n minus two.
+So now we've calculated it.
+But of course it's not fib, it's self dot fib.
+Right?
+Because we're using that method recursively.
+So we're using our instance method and then we have to return.
+Well, at this point it is in the cache.
+We've just added in.
+If it wasn't there already.
+Right.
+So if it wasn't there, we calculated it, stored it in the cache.
+So now we know it's in the cache and if it was already in the cache, well, it's already in the cache.
+We can just return it.
+The only other thing that I want to do is do the same thing as before and just say that, hey, you
+know, if we don't have a cache hit, that means we have to calculate fib.
+So let's just go ahead and indicate that we're doing so by just doing the same thing as before, just
+printing that out.
+Okay.
+So that should do the trick.
+That should have implemented caching.
+Let's go ahead and try that.
+So first we have to create an instance of our FIB class.
+Let's do that, assign it to F, and now we can call F, let's say dot fib on ten.
+And what you'll notice is that it calculated ten, nine, eight, seven, six, five, four, three.
+Yeah.
+Because those were not pre calculated so it had to go figure them out.
+And then two and one, it didn't have to calculate because they were already in the cache, two and
+one were already in the cache.
+But you'll notice it didn't have to redo any of those calculations.
+So instead of getting this huge long list of function calls, it was limited to a far fewer number of
+calls and the result is still 55.
+It still works correctly.
+So this is an example of how we can essentially cache our results in order to make our function, our
+recursive function more efficient.
+But as we saw in earlier videos, simple classes like this can also be written using closures.
+So let's do that.
+Let's go ahead and first write a closure approach to doing the same thing.
+So how are we going to do this?
+Well, let's go ahead and create this function fib.
+And it doesn't take any parameters and it's going to have a cache and the cache is just going to be
+a dictionary and the dictionary is going to be pre-populated with these two values, the first two Fibonacci
+numbers.
+So I'm doing kind of exactly the same thing that's happening in the class, except I'm using a closure
+Now here I'm going to call an inner function.
+I'm going to define an inner function and let's call it calc fib.
+Now it needs to know what N is, right?
+So this one is going to take our inner function, which is going to be our closure is going to need
+to know what N is.
+Why is it a closure?
+Because I'm going to do the same thing.
+I'm going to say if n not in cache, well, what is this cache?
+It's a non-local variable, which means that it's going to be the one in the outer function, since
+that's the first one that gets encountered on the way up from the nested scopes.
+So if N is not in cache, what do I want to do?
+I want to calculate it and store it in the cache just as before.
+So I'm going to say cache n is equal to what?
+Well, I need to calc fib of n minus one plus calculate fib of n minus two.
+And what did I do there?
+Okay.
+And then finally, I need to return cash of N, right?
+I need to return.
+So this is very similar to what I did in the class, except we're doing this via a closure.
+Of course we have to return the closure.
+So there we go.
+This is the same kind of caching algorithm, but using a closure.
+How do we use it?
+Well, we can just say f equals fib like so, and then we can call F of ten and we just get 55.
+That's because I didn't print out.
+So let's go ahead and redo this and let's not forget to print this out so we can see what's going on.
+We at least know the values, correct?
+Let's go ahead and copy and paste that in.
+And I'm using N, so that's good.
+So let's go ahead and redefine that, redefine and get our closure and now rerun it and you'll see that
+we have the same behavior, right?
+We didn't have any repeated calculations because it's using the cache.
+Now, obviously, you know, just as with the class, if I was to do G equals fib, right.
+And calculate G of ten, Well.
+G dot fib of ten.
+Well, it has to redo all the calculations.
+Again, it's a different instance of the class fib.
+And the same thing with the closure.
+If here, this is my closure f I can create another closure by calling fib again.
+And now if I calculate g of ten, well, I get the same thing.
+I have to recalculate.
+Those G and F are not the same closures, therefore they don't have the same cache.
+They have different caches, their own caches.
+Okay.
+So I just wanted to point that out and we've seen that before.
+So the next step now is to basically take a look at this and rewrite this in such a way that we can
+use a decorator.
+We want to use a decorator now to do the same thing, because as we saw, this is very close to a decorator.
+Right.
+So let's go ahead and copy paste this and let's fix that up.
+So the first thing I'm going to do is that this isn't going to be, you know, I'm going to make it
+specifically for the Fibonacci function, but it's not going to be the FIB function because this is
+just going to be a decorator and I'm going to pass in the FIB function as an argument.
+So let's call this memoize fib and I'm doing it memoize fib because it's specific to the fib function.
+Let's call it fib right here.
+We're going to pass in the fib.
+Okay.
+Now here.
+Actually, I can leave the cache as is.
+That's fine because it's specific for the Fibonacci, but I actually don't have to.
+And you'll see why in a minute.
+So I'll leave that for now.
+And let's just call this inner right.
+So this is our inner function, which is going to take the N and it's going to do the same thing.
+It's going to say, if N is not in cache, well, I'm not going to print things out here.
+Because the inner is not the recursive function.
+Inner is just our closure, right?
+And our decorator, If it doesn't have the nth Fibonacci number in cache, what should it do?
+It should calculate it.
+How is it going to calculate it?
+By calling the fib function.
+So here we don't have this whole thing here.
+We're just going to call F, we're going to call fib on N, That's it.
+We don't need to do anything else.
+This is the function, the Fibonacci function, which is going to do and calculate and do its stuff
+however it wants.
+We'll implement it using recursion.
+But this function here doesn't care if FIB is implemented using recursion or what.
+You know, all it's looking at is can it cache something and if it's in the cache, use it.
+Otherwise call the function, execute the function.
+So you see how it's a little different than what we had with just the plain closure where we had our
+recursion inside the closure.
+Right.
+That we had here.
+Here in this decorator example, we're not doing the recursion inside the decorator.
+The decorator is just caching.
+Okay, so this is good.
+This inner function requires one parameter, which is fine because that's what Fibonacci expects.
+One parameter because we're calling Fibonacci of N right here.
+So I think we're good to go there.
+So now let's go ahead and write our our decorated Fibonacci and I'm just going to copy paste it right
+from the top.
+So we'll go back to our original function.
+Let's copy paste that.
+But now I'm going to decorate it.
+So I'm going to call Memoize fib, right?
+So now I'm decorating it with that decorator and let's go ahead and call it, let's say fib ten.
+And what do we get?
+Lo and behold, we get the same behavior.
+Why?
+Because the decorator was returned a closure.
+And that closure is doing the caching just like we had in the prior example.
+That was just the closure.
+So here this decorator is basically doing the caching for us.
+Now, one thing you'll notice is that we're passing in this fib specifically, but if you look at this
+pattern, it's basically saying, Hey, I've got a cache where I've got the key.
+The key is what?
+It's the argument of this function here.
+Right.
+So let's go ahead and change this slightly.
+And let's see what's going on.
+Well, first of all, I want to point out and.
+Well, in here or here, we didn't need the cache to be populated with anything because if it's not
+in the cache, we go ahead and calculate it and it's got nothing to do.
+This cache doesn't have to know what the starting values are.
+If you want to check that, let's go ahead and do this.
+Let's just create it as an empty dictionary.
+If it doesn't find if it needs fib of one, what is it going to do?
+It's going to call fib one.
+Right.
+And fib two.
+It's going to call fib two.
+And that's going to get calculated correctly from our fib function right here.
+So that's why you don't need it.
+So let's go ahead and run this.
+Run this, run, this.
+Nothing has changed, right?
+Everything stayed the same.
+Okay.
+So we can remove this.
+We can be completely agnostic in terms of the cache.
+What about the function?
+Well, let's go ahead and just call it FN.
+Now, here, what I want to do, remember that we need to have a key for the cache and we'll get into
+dictionaries later on in this course and we'll see something called hashable values.
+And so here what I'm going to do is I'm going to keep it simple and I'm going to say that whatever function
+we pass in here should only take a single parameter.
+And that's just to make my life easier right now.
+We'll look at that later when we look into hashing techniques.
+For now, let's just say it's a single parameter.
+However, the function doesn't have to be the Fibonacci function.
+It could be anything.
+It could be the factorial function or any function that takes a single parameter, let's say with an
+integer n or a string n, but something that's called a hashable type.
+But you'll notice what it does.
+It says, okay, I'm going to look in the dictionary.
+If I find the result for this value, n use it.
+Otherwise, if it's not in there, calculate it and store it.
+It's very generic now, right?
+So this is an memoized fib anymore.
+This is just memoize, right?
+It's not memorizing just the fib function.
+So let's try this out and let's go back to our fib function that we have over here.
+And as you would expect, this is just going to work.
+Fine.
+So let's go ahead and call FIB ten and you'll notice it calculates those.
+Of course, I didn't show you that.
+But if you call FIB ten again, you don't have any calculations.
+It comes straight out of cache.
+And if you need to do FIB 11, well, it needs to calculate fib 11.
+But it didn't need to calculate fib ten and nine because it already had those in cache.
+Right.
+So we can do that now.
+Of course we can also do this.
+We can say memoize.
+Def factorial.
+Right.
+And factorial of n.
+Again, this is a function that takes a single parameter, a single integer.
+So this memoized decorator that we wrote will work just fine because it expects just a single parameter.
+So how do we calculate the factorial?
+Well, again, we're going to say print.
+Calculating
+that factorial and we'll pass in n And then what we want to do, we want to say return one.
+If N is less than two else, what do we want to return fact of?
+Well, we want to return n times factorial of n minus one.
+Now let's do it without memorizing first.
+Okay, Let's just go ahead and do that and let's call fact, let's say of six.
+And I've got an error String object has no format.
+Yeah, it's format.
+Okay.
+So you'll notice that in order to calculate six factorial, it had to calculate six, five, four,
+three, two, one, factorial.
+So now let's go ahead and memorize it.
+So let's do that.
+So now it's memorized.
+So if I call factor of six, you'll notice we get the same thing.
+Well, yeah, because none of these were already in cache, but if we call it again, you'll notice
+that it just comes straight out of cache.
+It didn't have to do any calculation.
+And if we do factorial of seven, then obviously it has to calculate seven factorial, but seven factorial
+is seven times six factorial.
+It already had six factorial right here, so it just had to do seven times 720.
+So of course it was much faster.
+And to show you another example of the memoization, you think back to the Fibonacci when we did that
+first example and we calculated the Fibonacci of 35 and 36, it took an awful long time to run.
+So if we grab this and I'm just going to rerun it to make sure it's been defined properly.
+Now I can call Fibonacci of 35 and you'll notice, okay, it has to do these calculations initially,
+but it came back real fast, right?
+And what I'm going to do now is I'm going to take out the print just so we don't get that in between.
+So let's do that.
+The other thing I'm going to do here is I'm going to going to say from our time import perf counter,
+okay, and then start equals perf counter.
+We're just going to time it quickly and then end equals perf counter and then we're going to say print
+end minus start.
+Okay.
+So just I'm not going to print the value out, but actually we could print it out.
+Why not?
+Let's just print the result and then time it as well.
+So you'll notice that to do the fib of 35 only took 0.0002 seconds, which is a far cry from the three
+four second time range that we had.
+When we looked at that initially.
+In fact, we could jack that up, even do, let's say fib of 200 and you'll notice it only took that
+amount of time.
+It's far more efficient.
+So the thing I want to point out is that if you look at the memoize decorator that we wrote, the one
+that was over here.
+There's a few things.
+One is that it didn't it really forced us to use functions that only used a single parameter so we could
+fix that.
+We could say something like args in here.
+So of course now args is what?
+It's a tuple.
+Now we can actually use a tuple as a key in a dictionary and we'll get to that later on in this course
+and we'll see precisely why you can do that, but why you can't use, for example, the list as a key,
+but you can use a tuple in certain circumstances.
+It depends what the tuple contains.
+And this all goes back to this thing called Hashable.
+But you'll notice that even though we could do that, we could use args and use args in here as the
+key for the cache.
+We didn't do that just to keep it simple and make sure it works.
+The other thing too is that we're not handling the style star, you know, the variable length keyword
+only arguments.
+Again, that gets more complicated because you need to generate a key out of the positional and the
+keyword only parameters.
+So there's more complexity here.
+If you really want to create a decorator that can work for just about any function.
+So we haven't done that.
+That's the one thing.
+The second thing that we haven't done yet also is to limit the cache size.
+In this case here, if I want to if I say calculate fib of 100 million, what it's going to create 100
+million records in my cache.
+And this is where you start getting problems with that trade off that I mentioned earlier.
+Yeah, we got a trade off with memory, but how big do you want this to get?
+So usually you want to put in some kind of limit and say, Well, I don't want the cache to grow beyond
+a certain amount, so maybe I only want to store, you know, 10,000 items in the cache or maybe 100
+items in the cache.
+And after that, I want to start discounting items in the cache.
+And typically a very common way of doing it is by using this least recently used items.
+So let's say your cache is limited to 20 items and you calculate ten items and you calculate another
+ten items different ones, you calculate another ten items different ones again.
+Then what happens is that the first ten items that were cached will get thrown out of the cache and
+you still are kept are keeping a cache with 20 items in it.
+It's just that as you add more items into the cache, it starts discounting the oldest ones.
+So that's a fairly common approach.
+So we could certainly write our own code to do that.
+But of course this is Python, so it's built in and that actually so that whole exercise to do the Memoize
+was really to show you kind of how it works, but it really gets more complicated.
+And so Python has that for us.
+So let's take a look at that.
+And it's in the Functools module.
+So yet another decorator that's in the Func tool module that's really interesting.
+So let's look at it.
+So from Func Tools import LRU cache, that's what it's called, right?
+It's LRU cache and it stands for least recently used caching.
+So that's the decorator.
+So let's go ahead and grab our Fibonacci sequence right here and let's go ahead and decorate it with
+LRU cache.
+Now there's a difference here as well.
+LRU cache just like wraps is actually a parameterized decorator.
+It can take parameters.
+We'll see that coming up shortly.
+For now, I'm not going to pass in any parameters.
+I'm just going to leave it blank.
+But I still have to make a call and you'll see why.
+So let's go ahead and run this.
+And so now I can call fib of ten.
+Well, let me change one thing here.
+Let's go ahead and say print calculating fib just so that you can see it is going to be doing its caching.
+Okay.
+So here I'm going to print out that we're calculating fib.
+If fib actually has to get calculated right, has to be called in order to calculate the Fibonacci number.
+So if I say fib of ten, what happens?
+Well, we get the same thing as before.
+Ten, nine, eight, seven, six, five, four, three, two, one.
+All those had to be calculated.
+But if I call fib of ten again, I'll just get the answer back.
+And if I call fib of 11, you'll notice that I have to calculate 11, right?
+But not the remaining ones.
+So this is doing the same thing.
+The only difference is that LRU cache does all those extra stuff that I talked about, including limiting
+the cache size.
+Now, by default, the cache size is set to, I think, 128 items in the cache and you can look that
+up in the documentation.
+I'm fairly certain it's 128.
+So what you can do though is you can modify that and this is where the parameters come in.
+So just like the function had a parameter to tell it which function is being decorated here, we can
+actually specify the cache size.
+So we can go in here and let me go ahead and copy paste that.
+And let's set the max size, let's say to ten.
+Okay.
+So let's set the maximum size of the cache to ten.
+So by default, it's 128.
+And actually, I'm not going to set it to ten.
+You should set it to a factor of two.
+I'm not going to get into the details of why, but it's more efficient if you set your cache size to
+a power of two.
+So in this case, I'm doing two to the power of three, so ten wouldn't be a good idea.
+You can also set it to none.
+If you set it to none, then you're basically saying it's an unlimited cache, so it will just keep
+caching until it basically runs you out of memory potentially.
+So in this case, I'm going to do eight because I want to show you how that works.
+So here I've got a cache size of eight, so let me go ahead and run fib of eight.
+And you'll notice that it had to calculate eight items.
+If I call FIB of eight again, it didn't have to calculate anything.
+So now let me call fib of 16.
+Let me calculate 16 items.
+So what's going to happen is that it's actually I don't even have to do that, but it's going to calculate.
+Let me do show you FIB nine.
+Let's do that.
+So fib nine it had to calculate fib nine but none of the others.
+Now if I call fib nine again, you'll notice it doesn't have to do it again because it's already in
+cache.
+But what was the first item stored in the cache?
+FIB one.
+Right.
+We had fib one through fib eight.
+Now we added fib nine.
+So fib one fell off the tail.
+Let's go ahead and take a look at fib one.
+It had to recalculate it.
+So it had to recalculate it.
+So I put that in the cache.
+So what fell off now?
+F2 Right now if I call FIB three, you'll notice it doesn't have to recalculate it, but if I call.
+FIB f2 it had to recalculate it because fib two was now the oldest item.
+Right?
+So that's that's the way it works.
+So let me start again.
+Okay, so let's go ahead and again call FIB eight.
+So now we, we have the eight.
+Well yeah, no, that didn't clear the cache.
+So let me go ahead and run it from here again.
+FIB eight.
+Right.
+And let's just get rid of all this.
+So just a slightly different example.
+So if I call FIB eight again, right, it doesn't have to recalculate.
+Hits the cache directly.
+Now let me call fib of 16.
+What's going to happen is that one through eight is going to get tossed out, right?
+So if I go FIB 16, it had to calculate 16 through nine.
+But now if I try and calculate FIB eight, it has to redo its whole bunch of calculations to get back
+FIB eight And now, by the way, FIB 16 is gone and so is FIB nine.
+So if I call fib of nine, that's out of the cache.
+That's why it had to be recalculated.
+So anyways, it's just a cache and it uses the least recently used.
+Basically the oldest item in the cache gets tossed out first.
+All right so that's it for decorators on this video with the Memoization.
+Hopefully it shows you that that can be really powerful things.
+They don't have to be just simple logging and timing things.
+You can see this can really enhance your code and you're really changing the way the behavior of your
+function, right?
+Instead of recalculating every time it's now caching.
+So it's doing other things that make it a lot more powerful, a lot more efficient.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

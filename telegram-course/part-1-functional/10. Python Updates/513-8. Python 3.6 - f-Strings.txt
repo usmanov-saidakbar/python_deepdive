@@ -1,0 +1,165 @@
+Hi.
+So in this video, I just want to talk about F strings.
+So that's the kind of the last highlight for now that I'm going to do on Python three, six and F strings
+is just short for formatted string literals and it has to do with string interpolation.
+And if you want more details, really go and read Pep 498.
+That kind of gives you all the details that you'd want to know about this, but it's really cool.
+So just as a reminder, we use the format function.
+We can also use the older style percent sign to do the string formatting, but I don't use that.
+I just use the format.
+So what do I mean?
+Well, let's say I've got this.
+Let's say I want to write that some number mod some number.
+So here I'm just using these kind of positional things, right?
+So I'm not providing a numerical value in here.
+It's just going to be kind of first come, first served and what am I going to pass in?
+Well, now I have to make sure I have the sequence right.
+So I'm going to say I'm going to say ten mod three is ten, Mod three.
+Okay, So what happens here is that we see ten mod three equals one, so that's great.
+Now we can also use a slightly different style.
+We can say zero.
+And here what I'm going to do, I'm going to mix it up.
+Actually, let me start with one mod two equals zero.
+Okay, So it's going to use now the positional arguments that I put into format.
+So the first thing I want, I want zero to correspond to ten Mod three.
+So I would put ten mod three here.
+Then I want the the item at index one to be this number here.
+So it's going to be ten and then three.
+Okay, so we get the same thing, but we can do it this way.
+If we use these positional numbers that corresponds to the positions of the arguments that we pass to
+format.
+And then the other way to do it is to do using names so we can say a mod B equals mod.
+Okay.
+And then here now we just have to pass keyword arguments.
+So we'd say a equals ten and again, we don't have to keep the order the same.
+It doesn't matter because they're not using keywords.
+So we'd say ten, mod three and B are equals three and again we get exactly the same output, so that's
+great.
+But you'll notice that there's a bit of typing to do, right?
+Especially here with the names.
+I've got to put A and A and B and B and mod and mod.
+So here's the idea behind F strings is that f strings look the same as these, but we prefix them with
+an F and let's go ahead and create two variables.
+These are global variables.
+They're in my module and now I'm going to create an F string.
+So I'll just prefix it with F and you can use capital F as well.
+It doesn't matter.
+Both will work and I'm going to say a mod B Now what is A and B here?
+A is going to actually be this A over here.
+It's going to find it in the global scope.
+And same thing with B, So that's what I mean by string interpolation is that we get this, we get ten
+mod three.
+So that's pretty cool.
+But furthermore, we can also now embed expressions.
+So now I could actually write the expression A mod B and we get that.
+So basically in F strings you can use expressions and you can reference variables inside your string
+which python will then interpolate.
+Okay?
+And it also uses all the existing string formatting options.
+So for example, let's say I have a equals ten divided by three.
+Okay, so what you can do here is you can say f A, I'm going to take a and I'm going to do five digits
+after the decimal point.
+Okay?
+And so we get that.
+Now, of course, I didn't even have to do that.
+I could have written it this way.
+So we'll say ten divided by 30.5 F actually, just yeah, okay.
+And we get that.
+So this is pretty cool.
+And it's more compact.
+I mean, you know, let's say that we had something like name equals Python.
+Okay.
+And we want to print out Python rocks.
+Well, all we need to do is just to say name rocks.
+Okay?
+That's all we have to do.
+The old style using format.
+You'd have to say something like this if you wanted to use a variable name rocks.
+Now, of course, with the format, it's not going to see this as a variable in the outer scope, in
+the enclosing scope.
+It's going to look for it as a keyword parameter in here.
+So I'd have to say name equals name, okay?
+Because this name here refers to the name in my outer scope.
+This is the name of the argument.
+And then that gets passed into the string here and gets interpolated.
+So you'll see in order to do this, I had to use name really just one time in the in the string here.
+I had to use it 1 to 3 times.
+So this is a lot more concise, a lot more readable.
+So that's pretty cool.
+Now, what about, let's say, closures?
+Let's see how this works with closures.
+So let's go ahead and define an outer function and let's say that name equals Python.
+Okay?
+So we have this closure here.
+And I'm going to and really what I want to see here is the scope, right?
+What are the kind of the scope rules for this F string?
+Is it going to look in the outer containing scopes or is it just limited to maybe picking up globals,
+you know, or just locals?
+What's going to happen?
+So here I'm just going to say return F and I'm going to reference name rocks.
+Now you'll notice I did not say non-local
+name in order to force inner to basically get a reference to name from the outer scope.
+I'm just reading the value and I'm hoping this is going to work, that this is actually going to see
+it and say, Oh, okay, I need to look in the outer scope.
+So it's going to look in the outer function's variables.
+It's going to find name in there inner.
+Now it's going to become a closure and now I'm going to return inner.
+Okay So pretty simple closure and now let's go ahead and print so I'm going to call outer outer is going
+to return what it's going to return that inner closure.
+So I need to call the closure again because I want to see what it returns and if it actually works.
+And yeah, it does.
+So this is actually pretty cool because the string interpolation here has this variable name and it's
+able to actually go back out and pick it up from the outer function and hence turning inner into a closure.
+So that's Python really rocks.
+I can see some abuses, though.
+And let's let's see some some abuses on this.
+Let's say we have this lambda.
+Let's create a lambda expression that just returns the square of a value.
+And I've got to spell it right.
+Okay?
+And let's go ahead and make a equal to ten and be equal to one.
+So I could do something like this.
+I could say, let me separate this better print.
+I'm going to use an F string and I'm going to print what I'm going to print the square of A and that's
+fine.
+That's that's okay.
+It's okay to do that, I think.
+But now I'm going to put a ternary expression.
+So I'm going to say if B is greater than five else, print A okay, and then I can say B equals ten
+and I'm going to just copy the same code again.
+And what do we get?
+Well, we get ten and 100.
+So this is kind of getting convoluted.
+I, you know, I can see where we're going to run into trouble with people trying to do things like
+this.
+We really shouldn't be putting, you know, expressions like this in the print.
+Maybe, um, you know, but I guess you could even make it worse.
+Let's try this.
+Let's say A equals ten, B equals one.
+Why define the lambda outside of the print function?
+Okay.
+I mean, it's supposed to be able to evaluate expressions, right?
+So let's, let's give it a shot.
+Let's create a lambda X that returns X squared.
+Now I need to evaluate that expression first.
+So I'm going to put into parentheses.
+Once it's been evaluated, it's going to be a function.
+It's an anonymous function.
+I'm going to call it on a and I'm going to keep my if B is greater than five else A, I wonder if that's
+going to work.
+Okay.
+So here's what we have now that's easy to understand, right?
+When you run across this kind of code.
+And yeah, that worked.
+Okay, so now let's try it and let's just change the value of B, let's make it ten and indeed we get
+the same thing.
+Yeah.
+Lord, help us.
+If people start doing this kind of stuff, it's going to get worse.
+All right.
+So anyways, the f strings really, really useful.
+Just don't abuse them, okay?
+Like anything else in Python, don't abuse it and make your code unreadable because it's going to look
+like, you know, junk.
+All right.
+Thanks for watching.

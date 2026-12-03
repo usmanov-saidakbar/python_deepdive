@@ -103,10 +103,6 @@
     }
     const needs = skillNeeds(catalog.skills, progress, problems, today, target).filter(x => focus === 'all' || x.skill.area === focus);
     const learn = needs[0];
-    if (learn && remaining >= 10) {
-      const minutes = Math.min(learn.skill.minutes || 25, remaining, 30);
-      tasks.push({ type: 'learn', skill: learn.skill, minutes, reason: learn.reason }); remaining -= minutes;
-    }
     const usedPlatforms = new Map();
     for (const p of problems) if ((progress.log?.[p.id] || []).length) usedPlatforms.set(p.platform, (usedPlatforms.get(p.platform) || 0) + 1);
     const fresh = problems.filter(p => !state(progress.log?.[p.id], p.difficulty, today).started && applicable(p)
@@ -118,6 +114,12 @@
       const score = p => (learn && p.skills?.includes(learn.skill.id) ? 10 : 0) - (usedPlatforms.get(p.platform) || 0) * 2 - ({Easy: 0, Medium: 2, Hard: 5}[p.difficulty] || 0);
       return score(b) - score(a) || a.id.localeCompare(b.id);
     });
+    if (learn && remaining >= 10) {
+      const nextPractice = fresh.find(p => (p.minutes || 20) <= remaining - 10);
+      const reserve = nextPractice ? nextPractice.minutes || 20 : 0;
+      const minutes = Math.min(learn.skill.minutes || 25, remaining - reserve, 30);
+      tasks.push({ type: 'learn', skill: learn.skill, minutes, reason: learn.reason }); remaining -= minutes;
+    }
     for (const p of fresh) {
       const minutes = p.minutes || 20;
       if (minutes > remaining || tasks.filter(t => t.type === 'practice').length >= 2) continue;

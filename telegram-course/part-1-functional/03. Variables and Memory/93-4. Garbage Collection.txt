@@ -1,0 +1,390 @@
+Hi and welcome to this lesson on garbage collection.
+Now, in the previous video, we took a look at something called reference counting.
+So remember what reference counting is as we create objects in memory, Python keeps track of the number
+of references we have to those objects.
+It could be one reference, two references, three references.
+But no matter what the number of references is, as soon as that reference count hits zero, the Python
+memory manager then reclaims.
+It destroys that object and reclaims the memory.
+So that's called reference counting, but sometimes that just doesn't work.
+And in particular, we have to look at a situation called circular references.
+So what are circular references?
+Well, let's take a look at an example.
+Let's say we have a variable myvar and let's say that Myvar points to object A, So, so far it's exactly
+what we've seen.
+If Myvar goes away, if we point it to another object or to none, then the reference count of object
+A goes from 1 to 0 and the python memory manager at that point destroys the object.
+So, so far, so good.
+But let's suppose that object A has an instance variable.
+Let's say, Val, one that points to another object.
+Let's say object B So at this point, what happens if we get rid of that myvar pointer?
+Let's say we point it to none.
+Then the reference count of object A goes down to zero.
+Now the reference count of object B is still one because object A is pointing to B, but the reference
+count of object A has gone down to zero.
+And so by reference counting, it will get destroyed once it gets destroyed.
+Object B's reference count also goes down to zero and it gets destroyed as well.
+So by destroying Myvar, by removing that reference, the Python memory manager through reference counting
+will get rid of object A and B.
+So so far, no problem.
+But now let's suppose that object B also has an instance variable.
+Let's say Val two and Val two points back to object A.
+Now we have a circular reference.
+So what happens if we get rid of the my var reference?
+So if that goes away.
+Then the reference count for Object A, you will notice, is one still right.
+It was two because my vowel was pointing to A.
+B was pointing to a so A had a reference count of two.
+My vowel went away.
+Right.
+So the reference count now on A is one, it's not zero and the reference count on B is also one because
+A is pointing to B.
+So in this case, reference counting isn't going to destroy either A or B.
+It can't because they both have references.
+They both have a reference count that is non-zero and that is called a circular reference.
+And because the Python memory manager cannot clean that up, if we were to leave things as is, we would
+have a memory leak, right because my vowel went away.
+But object A and B didn't and there's no way that they'll get destroyed.
+Not through reference counting.
+So that's where the garbage collector comes in.
+The garbage collector will look and we'll be able to identify the circular references and clean them
+up.
+And so the memory leak goes away.
+We we do get clean up.
+So the garbage collector can be controlled programmatically.
+Using the GCC module, there's a built in module to Python called GCC for garbage Collector, where
+you can interact with the garbage collector and you can even modify its behavior.
+So by default, garbage collection is turned on.
+Now you can turn it off.
+So you can turn it off.
+But you really have to be absolutely sure that your code is not creating circular references, because
+if it does, you will end up with memory leaks.
+And it's very easy to create circular references.
+And, you know, without even knowing that you've created that circular reference.
+So be very, very careful if you do turn it off.
+Now, why would you want to turn it off?
+Well, it's really just performance reasons.
+The garbage collector is something that runs periodically by default, about every minute or so.
+And it has to identify these circular references.
+So obviously, it takes a little bit of, you know, computing power to do so.
+And so you may want to turn it off, but this is really more advanced and you have to be careful.
+I would just leave the garbage collector turned on unless you have a specific need to turn it off.
+So it runs on its own.
+If it's turned on, you can turn it off.
+You can also call it manually.
+And you can also interact with the garbage collector to see what's in there that needs to be cleaned
+up, especially if you've turned it off and do your own cleanup.
+And so some people do that.
+There's other ways you can also avoid having to do your own cleanup.
+You can use weak references.
+There's a variety of things that you can do.
+We'll look at weak references when we get to the sections on object oriented programming.
+But for now, just be aware the garbage collector is there to really clean up circular references.
+It's turned on by default and you really should leave it on.
+So in general, it works just fine.
+But as always, there's a caveat.
+It doesn't always work.
+But this really applies to Python versions of less than 3.4.
+So as long as you're using Python three, four and above 3.6 as of this recording, then you're fine.
+What was happening before is that if even one of the objects in the circular references had a destructor.
+So for example, if you're creating your own class, you can create a constructor.
+A constructor for the class.
+Yes.
+But you can also create a destructor.
+Now, the destructor is code that you run when you're destroying the object.
+And typically you might put things in there that might be cleaning up files, maybe deleting files that
+you've created that were needed during the duration of that object, maybe closing a database connection,
+whatever it is, And you would put that code in these in this delete method in this Dunder del Dunder
+method.
+So if even one of the objects in the circular reference has a destructor, then the order of the destructors
+might be important.
+Right?
+The order in which you destroy your objects might be important.
+Maybe you cannot close the database connection until some other class that you have that was dependent
+or that was in the circular reference, maybe deletes or commits a transaction or rolls back a transaction,
+who knows?
+Right.
+There could be steps or a certain order in which those steps have to be taken.
+So the garbage collector doesn't know what that order should be.
+And it would basically knock those objects as uncollectible.
+They would say, you know what, I don't know how to handle this.
+I'm not going to do it.
+And so when you had that situation with a circular reference where at least one of the objects had a
+destructor, then they weren't getting cleaned up, not by the garbage collector, and of course not
+by reference counting.
+And we would end up with a memory leak.
+Now, that is no longer the case with version three, four and up.
+That particular problem has been resolved.
+So I really suggest that you do not use Python less than 3.4.
+Right.
+Use Python three, four and above.
+All right.
+So let's take a look at some code and just put the garbage collector module through its paces and see
+what happens with circular references.
+So the first thing we're going to do is we're going to import the C types library.
+Recall from the last video that we're going to use that to look at the reference count given a memory
+address.
+We're also going to need to import GC, which is the garbage collection module.
+Okay.
+And we're going to bring back that same method that we had before to find the reference count for a
+object at a given memory address and just return C types dot c long dot from address address dot value.
+Okay.
+So just what we had before.
+Nothing new here.
+Now what is new is we're going to look at a method that's going to dig into the garbage collector and
+it will tell us whether that object exists in the garbage collector or not.
+And we'll do that again by memory address.
+So we're going to define a new method.
+Let's call it object by ID, and we'll pass in the object ID or the memory address.
+And we're going to loop through every object in the garbage collector, and we're going to call the
+objects, get objects, method of the GC that will basically look at every object that's inside the
+garbage collector.
+There's a lot of objects that get generated, and that's going to be the easiest way for us to find
+the object we're interested in.
+And we'll say if ID of object equals equals the ID that we passed in, right?
+So we're just going to compare memory addresses.
+We're going to say return object exists, right?
+And if we don't, if we exhaust the loop, then we'll return not found.
+Okay.
+So this method is basically going to look at all the objects that are tracked by the garbage collector,
+and it will try and find the object that we're interested in by comparing the IDs.
+Okay.
+Now there's another way that we can compare memory addresses and we'll get to that in some future lesson.
+All right.
+So now comes time to create those two classes that are going to create a circular reference.
+So let's go ahead and create class A Now, if you don't know object oriented programming in Python,
+don't worry about it.
+These are pretty straightforward.
+And as I said, we'll dig into object oriented programming in a lot more detail in a future section.
+So we're going to create a constructor, and that constructor is basically going to call
+another class that we haven't created yet.
+And what it's going to do, it's going to set its B variable equal to the an instance of the class B
+passing self.
+Now self in this context means a right means this instance of A, so we're going to pass the instance
+of A to B, and then B's constructor will store that reference.
+So right now we're setting up that circular reference in exactly the same way we had in that diagram
+just a little while ago.
+So we have that and then we're going to print some stuff out.
+Let's go ahead and print a we'll print out what self is and then we'll print out what B is.
+And by print it out, we're going to print out the memory address.
+So dot format.
+So what are we going to print out for a self?
+So we're in the a instance.
+The self which is going to be the instance of A is going to be hex of id of self, right?
+And.
+For B we're going to print hex of id of self dot b.
+Okay.
+So basically, when the class instantiates itself, we're going to print out the memory addresses of
+the references.
+We're going to print out the memory address of our self, the instance of A, and we're also going to
+print out the memory address of the B instance that we created in this line here in the constructor.
+Okay, so that's class A.
+Now we need to do class B and class B.
+Again, we're going to declare an initializer and here we're going to say self.
+Now the initializer takes in an extra parameter.
+Let's call it a right.
+That is what's being passed.
+When B calls get gets called, gets constructed, we pass in this reference to A, So that's going to
+come in here.
+So be careful.
+The self here in the self there don't mean the same thing.
+Self refers to the instance of this class B self here refers and this self.
+And this self refers to the instance of class A in the code.
+So here we're going to set self dot A equals A right.
+So we're going to store the reference to A and we're going to print out something very similar.
+So I'm going to copy paste.
+But now of course we're in class B and we are going to print out ourselves.
+But now we're not going to print out B, we're going to print out A, that's the internal variable.
+A And so we're going to return the memory address of A.
+Okay.
+So now we've set up those two classes, A and B with a circular reference.
+The next step, we are going to disable the garbage collector so we can see what's going on.
+Because if we don't disable it, then as references go away, it's going to clean up the circular reference.
+But I don't want to clean it up now because we really want to take a look at what's going on.
+So we're going to disable the garbage collector.
+And now let's go ahead and create my Var.
+Now my var is just an instance of A and the initializer for a doesn't take any variable, any parameter.
+Okay.
+So as you can see, both the constructor for B ran, this is what it printed out.
+Okay.
+It said its reference was this number here and then the reference for a was that one eight to F 16 whatever.
+And you can see the constructor for a ran also.
+Now you can see that the memory address of a here is the same as the memory address of a here.
+Right?
+This one is the A object self.
+Right?
+And this is the B dot a memory address.
+Right?
+This is the circular reference.
+And then these two are also equal to each other.
+Again, this is the reference that A holds to B, right?
+This is the memory address of the instance of B, and it's the same memory address here.
+Now, in fact, we can look at the ID of my var now.
+What do you think that should be?
+I'll let you think about it for a few seconds.
+My var is pointing to a so the memory reference of my var should be exactly what a is, which is this
+one right here.
+So that matches.
+So that's good.
+Right.
+So far so good.
+Okay.
+So.
+Now.
+I mean, there's another way you can look at it as well.
+Right.
+We can look at print.
+Let's say my var dot B and my var.
+Remember B is an instance property of the class A.
+So my var, which is an instance of A has this property B and we can call hex of ID of my val, b we
+can also print.
+Now we're going to print my var dot b.
+Now my var dot b is an instance of class B and it has a property called a.
+So we can say dot A and again we're going to print the memory address of that as well.
+So if we print that, you'll notice that B this should be the memory address for B, right?
+Which is exactly this one here.
+And this is the memory address from A, which is this one right here.
+And you can see that we recovered the memory address from a by looking at the object instance of B.
+Okay.
+So we have that circular reference.
+All right.
+So now let's take a look at a few things.
+Let's go ahead and print.
+Let's print the reference count.
+So I'm just going to print it like this ref count.
+Remember that method that we created, right?
+Actually, before I do that, I need to hold references to A and B, so a.id equals ID of A and b id
+is equal to the ID of B.
+I don't need to store the ID of my vow because it happens to be the same as the ID of a since they both
+pointing to the same object and then I do here.
+Oh idea of a is my var.
+Sorry.
+Right.
+We don't have a variable a and the id of b is simply my var dot b.
+Okay, that's a little bit better.
+And again, we can check that just to be absolutely sure.
+Okay.
+We should probably I'm storing the decimal because that's what we need to pass to those two functions,
+but I'll print out the hex version.
+Okay.
+So as you can see again, a is this reference here and B my B is this reference dot here.
+Okay.
+And you'll see why I'm storing those memory addresses.
+We're going to need to have the stored memory addresses.
+Once those objects go away, we won't be able to access them by using my Var because we're going to
+get rid of my var, right?
+So we're going to need to store those addresses.
+All right.
+So let's take a look at the we're going to call our method ref, count of ID.
+Now, what should that be?
+Well, they should really be too, right?
+Because my var is pointing to A and B is pointing to A and that's indeed what we get.
+Now what about the ref count for the B object?
+Well, the ref count is one, right?
+Because only A is pointing to B, so that all seems to work out.
+Now we're also going to use that new method that we defined.
+Remember this one up here?
+Object by ID, we're going to look in the garbage collector to see is that object there?
+So we're going to say object by ID and we're going to pass in the ID of A and the object exists, right?
+Yeah.
+Okay, cool.
+That's what we expected.
+And let's do the same thing for B, and the object exists.
+All right, good.
+So we have those references.
+We see what the reference count is.
+Okay, so now let's go ahead and set my var equal to none.
+So basically I'm destroying that reference between my var and a object.
+Okay, so now let's look at the reference count of A and the reference count is one, and then the reference
+count of B is also one.
+So as you can see, we got rid of my var, but they're still pointers to A and B because that's a circular
+reference.
+A is pointing to B and B is pointing back to A and reference counting therefore is not going to help
+us out here because the reference count is not zero.
+That's where the garbage collector comes in.
+Now we can check still make sure that.
+Those objects are indeed still being tracked by the garbage collector.
+You can see the object still exists.
+And we'll do the same thing with B and we can see the object still exists.
+So those objects definitely are around.
+They have a reference count and the garbage collector is tracking them, but it hasn't cleaned them
+up.
+Why?
+Because we stopped the garbage collector, remember?
+Okay.
+So not something that you necessarily want to do.
+So now we're going to run the garbage collector manually and we're going to say GC dot collect.
+And that's how you can run the garbage collector manually.
+So now we've run the garbage collector and we're going to look at the object by ID of a underscore ID.
+It's not found.
+It's gone.
+Right.
+And let's take a look at object by ID of B underscore ID and it's not found.
+It's no longer in memory.
+So let's take a look at the reference count of a underscore ID.
+Oops.
+What is the method called ref underscore count.
+One.
+Hmm.
+Now, that's kind of weird, right?
+We.
+Should have destroyed that object.
+What about the reference count for B?
+Hmm.
+That's weird.
+Let's try that again.
+Whoa.
+One, two, five, four.
+Now, we have that many references to that memory address, but it should be zero.
+Well, what about a.
+Well, that's changed.
+Now it's some other big number.
+Now the odds are that when you run this code yourself, you'll get different numbers and you'll see
+them fluctuating.
+Possibly.
+So what's going on?
+You want to think about that a little bit?
+What is going on?
+Why we're not seeing the objects, right?
+If we try object by ID in the garbage collector, it tells us it's not in there.
+But I'm getting a reference count for that object ID and it seems to change over time.
+If we do it again, who knows what we're going to get?
+Well, we get the same number.
+But it's definitely not zero.
+Well, this is why we usually don't use memory addresses and we don't work with memory addresses in
+Python unless you're trying to debug stuff or you're trying to do your own memory cleanup, You've got
+to be really careful using memory addresses.
+What is that, that memory address right now?
+Remember the memory address that we stored for a right?
+It was up here somewhere.
+Okay.
+a.id, right.
+Was this value here.
+Right.
+We stored it in a.id.
+What's in there right now?
+Yeah, we don't know.
+It could be something else.
+It could be nothing.
+Who knows?
+But that object is no longer a right.
+It's no longer what this variable here was.
+It's no longer this instance of a it's something else.
+And so trying to get the reference count of a memory address that is no longer necessarily managed by
+Python even, or even if it is, it's been reclaimed.
+Remember the space, the memory address that was used by that variable was reclaimed.
+It's now being used for something else.
+Yeah, pretty obviously.
+Right.
+And so who knows what that means.
+So you've got to be very careful using memory addresses.
+It's okay to do this in this context.
+It's okay when you're trying to debug stuff and it's okay if you understand what you're doing and as
+long as you're using a memory address for an object that you know exists and you know what it is.
+But once the garbage collector ran, it destroyed all the objects involved in that circular reference.
+And those memory addresses we had stored are no longer applicable.
+Okay.
+So you really have to be careful with that.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

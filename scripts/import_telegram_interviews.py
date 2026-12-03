@@ -14,6 +14,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from question_levels import classify, RUBRIC
+from package_northbank import csv_contents, digest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path(sys.argv[1]) if len(sys.argv) > 1 else Path.home() / 'Downloads/Telegram Desktop'
@@ -135,6 +136,29 @@ for question_set in sets:
     for question in question_set['questions']:
         classify(question_set['id'], question)
 
+# NorthBank is already present as a canonical question set; retain its original task
+# archive without duplicating questions or the 107 MiB dataset in public assets.
+northbank_zip = SOURCE / 'NorthBank_Stage1_Tasks.zip'
+if northbank_zip.exists():
+    with zipfile.ZipFile(northbank_zip) as z:
+        for filename in ['TASKS.md', 'DATASET.md']:
+            member = next(n for n in z.namelist() if n.endswith('/' + filename))
+            if z.read(member) != (ROOT / 'interview/northbank-stage1' / filename).read_bytes():
+                raise ValueError('New NorthBank ' + filename + ' differs from the canonical set; review it before replacing questions.')
+    asset(northbank_zip.name)
+northbank_archive = SOURCE / 'northbank_public.tar.gz'
+if northbank_archive.exists():
+    dataset_dir = ROOT / 'interview/northbank-stage1/dataset'
+    packaged = json.loads((dataset_dir / 'PARTS.json').read_text())
+    if csv_contents([northbank_archive]) != packaged['contents']:
+        raise ValueError('The supplied NorthBank CSV data differs. Package the replacement explicitly with scripts/package_northbank.py before importing.')
+    source_hash = digest(northbank_archive)
+    manifest.append({'file':northbank_archive.name, 'sha256':source_hash, 'packagedAs':'interview/northbank-stage1/dataset/northbank_public.tar.gz.part-*', 'csvContentsMatch':True})
+    (dataset_dir / 'SOURCES.json').write_text(json.dumps({
+        'source_archive':northbank_archive.name, 'source_sha256':source_hash,
+        'packaged_sha256':packaged['archive_sha256'],
+        'verification':'All seven CSV filenames, byte sizes and SHA-256 hashes match the supplied Telegram archive. Gzip/tar packaging metadata may differ; the existing split archive is retained to avoid duplicate dataset history.'
+    },indent=2)+'\n')
 (OUT / 'seed.sql').write_text('\n\n'.join(seed) + '\n')
 (OUT / 'sets.json').write_text(json.dumps(sets, ensure_ascii=False, indent=2) + '\n')
 (OUT / 'manifest.json').write_text(json.dumps({'source': 'User-supplied Telegram Desktop files', 'files': manifest}, indent=2) + '\n')

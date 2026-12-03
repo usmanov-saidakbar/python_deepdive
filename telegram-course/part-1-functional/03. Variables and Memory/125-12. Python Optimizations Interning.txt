@@ -1,0 +1,129 @@
+Hi and welcome to this video on Python optimizations in turning Python optimizations will cover in a
+few videos and this one is going to focus on interning of integers in particular and what interning
+is.
+So one important note is that a lot of what we discussed with memory management and garbage collection
+and what we're going to discuss now with optimizations and memory footprints are really specific to
+the Python implementations you're using Now in this course we're using C Python, which is kind of the
+standard, the reference Python implementation, which is written in C, hence the name C Python.
+But that's kind of the version of Python.
+However, there are many other versions of Python that exist.
+For example, Python is written in Java and it can import and use any Java classes and in fact it even
+compiles to Java bytecode and so it then runs in a Java virtual machine.
+You also have IronPython.
+Now IronPython is written in C sharp and it targets the Net CLR or the Mono clr.
+You also have pi.
+Pi.
+Now, that one's interesting.
+It's a python interpreter written in Python.
+So and it uses a specific version of Python.
+It doesn't use C python, it uses R python r Python is a subset.
+It's a statically typed subset of python that is written in C, but that is specifically built to build
+interpreters, in particular Python for example.
+So that's pi pi and there are many others and if you're interested in that, you can take a look at
+that URL that's down here in that link and you'll see that there are many other Python implementations
+as well.
+But for this course and certainly for the purposes of these discussions, I'm referring to C Python.
+Now the version of C Python also makes a difference.
+Okay.
+Now in this version, in this course, I'm using version 3.6.
+And so depending on what you're using, your results may be slightly different.
+Okay.
+So earlier we saw that if we wrote that code by Python, code A equals ten, B equals ten, then A was
+a reference, a pointer to some object in memory integer with value of ten.
+But B was also assigned the same memory address, so Python automatically created a shared reference
+for us.
+But look at this.
+If we write a equals 500 and B equals 500, then A points to this object in memory.
+But Python doesn't create a shared reference.
+In this case, it points B to a new object at a different memory address.
+So it would be safe to create the shared reference because integers are immutable, but it doesn't.
+So what's going on?
+Well, it's something called interning.
+And interning basically is reusing objects on demand.
+So at startup cpython, preloads or caches, a global list of integers in the range -5 to 256 inclusive.
+So what that means is that any time we reference or use an integer in that range, Python is going to
+use the cached version of that object.
+It's not going to create a new one.
+It's going to look it up in its list and say, okay, I'm going to use this existing one already.
+So it's going to reuse that memory address.
+And that's what we saw when we took an integer like ten that was in that range.
+We saw that we were getting shared references.
+When we used 500, we saw that we were getting different references.
+That's because we're outside of that range.
+So essentially the integers in the range -5 to 256 are singleton objects.
+And we'll get into exactly what Singleton objects are when we get to the section on object oriented
+programming.
+But basically singleton objects are classes that can only be instantiated once.
+So whenever you try and reinstantiate them, you just get the original version back.
+So it's kind of the same thing that's happening here.
+Why do this?
+Well, it's an optimization strategy.
+Small integers show up relatively often in our code, and so Python decides, okay, I'm going to pre
+cache a certain range of integers.
+I obviously don't want to pre cache too many, right?
+Because now you're starting to incur memory overheads.
+This happens at startup, so a startup may take too long if you try and cache too many and there's a
+point of diminishing returns.
+But so they decided that -5 to 256 was a pretty good cross section of interning.
+So now when we write a equals ten, well Python just has to point to that existing reference for ten.
+It doesn't have to create that integer object.
+And creating an integer object does take some work and we'll see also what the memory overhead is every
+time we create an integer.
+But if we write a equals to 57, well, that's outside of the range -5 to 256.
+Then we python doesn't use the global list and we'll get a new object created every time.
+Okay, so let's take a look at some code and just see this in practice.
+So recall that Python will create singleton integer objects out of integers in the range -5 to 256.
+Okay.
+So that's the range.
+So if we create a equal to some number in that range, let's say ten, and then we also create B and
+make it equal to the same value, then remember what's going to happen is that the ID of A is going
+to be a certain memory address and the ID of B is going to be the same.
+So the Python memory manager basically will point you to that shared reference.
+Okay, so you have the same object being utilized that's safe because integers are immutable, so we
+cannot change the value of B by modifying the contents of the reference of the object being referenced,
+which means that A can never change because well, we can never change the object that A points to.
+So the only way to change A is to change A's reference to something else.
+Okay.
+And changing that on B isn't going to affect what A is referencing.
+Just to show you that if we take a equal to minus five and we take B equal to minus five, then the
+memory address we can do it this way
+are the same, right?
+Memory addresses are the same.
+Now the easiest way of comparing memory addresses, remember, is to use the identity operator is so
+A is B and it tells us yes it is.
+It is the same memory address.
+And if we take a equal to 256 and B equal to 256, then we can see if they have the same memory address
+and they do if we take a equal to 257 and B equal to 257, then A is B will return false.
+Right?
+We are no longer using this singleton collection.
+Right?
+So same thing, minus six and so on.
+Now remember, we can create integers in different ways, right?
+We have a equal to ten for example.
+Right?
+We can also say B equals int ten.
+We can declare a new integer object using the constructor.
+Okay.
+So we can pass in ten.
+That way we can also say C is equal to int and pass in a string.
+Okay.
+And that string that constructor will default to trying to create an integer base ten based on that
+string.
+If we want to try a different base, we could say int and let's do 1010 in base two, right?
+Which is actually ten in base ten
+actually.
+Let me go back and let's make that equal to D, right?
+So we have A, B, C and D, so if we print A actually we'll print a comma, B, comma, C, comma D,
+Okay, they're all ten and we can now print the ID of each one.
+ID of a ID of B ID of c ID of D.
+That is because I'm sure the cell type changed to markdown.
+So instead let's run it as code.
+So there we go.
+All right.
+And as you can see, the memory address of each of these variables is the same.
+So it didn't matter how we created that because the end result was an integer of value.
+Ten.
+It basically then looked it up and said, Hey, I've got that already in my list of interned integers.
+And there it is, I'll use that one.
+Okay.
+Thanks for watching and I'll see you in the next video.

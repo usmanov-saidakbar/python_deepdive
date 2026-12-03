@@ -1,0 +1,436 @@
+Hi.
+In this video, we're going to look at something called named tuples.
+So first, let's remember that we've been considering tuples as a data structure and we've seen how
+we interpreted tuples as data structures, essentially by letting the position of the elements in that
+tuple container give it meaning.
+So, for example, we could represent 2D coordinates as ten comma 20, and by convention we said, okay,
+the first item in the tuple will be the x coordinate.
+The second item will be the Y coordinate.
+So if point is a position tuple, we can retrieve the x and y coordinates using for example tuple unpacking
+x comma y equals p t that will unpack the ten into x and 20 into y.
+We could also just access them directly this way x equals p t and use indexing to reach into the tuple
+and grab the first element and then grab the second element.
+So for example, if we wanted to calculate the distance of this point from the origin, right, that
+would be the square root of the X component squared plus the Y component squared.
+So we'd have to write something like this math dot sqrt 0.0 squared plus 0.1 squared.
+So this isn't very readable.
+And if someone sees this code, they're going to have to know ahead of time that zero means the x coordinate
+and p t means the Y coordinate.
+So this isn't very transparent.
+So we may be thinking that to make this clearer to the reader, we should use a class.
+Now, obviously, we're not trying to clarify this to the compiler.
+The compiler doesn't care.
+Remember that very often we want our code to be readable by human beings, by other developers or even
+ourselves six months later.
+So we might want to approach this using a class instead.
+So we might try something like this.
+Class 0.2 d def dunder init self comma x comma y self dot x.
+We set up the two properties x and y.
+We usually give the same name for the parameters.
+That way when we actually instantiate the class, we can also use keyword arguments to instantiate the
+class and so on.
+So we might do something like that, which means now we can create a point by just saying point to D
+ten comma 20, or we could say zero point 2DX equals ten comma y equals 20.
+And then for the distance, well, that's more readable and it makes more sense to a human being.
+Reading our code, we say the distance is the square root of x squared plus y squared.
+That's a lot more readable and understandable than using the positional indices zero and one, although
+for a point I think that's probably acceptable.
+But let's say that we have this class, we have class stock and this has symbol year, month, day,
+open, high, low, close.
+And then we set up all our properties this way and you might actually run across Python code that does
+exactly this and that's all the class does.
+Maybe it has a few other things like, you know, dunder wrapper for the representation, maybe a dunder
+equals because you want to be able to compare two different instances of the same point and see if they're
+equal using the equals equals equality.
+And you check to see that the X and the Y coordinates are equal.
+If you find yourself doing stuff like this, take a step back.
+You really do not need to define your own classes to do this.
+There's a much better approach to doing that.
+Python, of course, batteries included.
+There's got to be a better way.
+So using a class approach, it's a little simpler because in order to get let's say I have an instance
+of stock, which is the Dow Jones, and I can retrieve the symbol for that particular stock by just
+saying dot symbol for the tuple, I'd have to say the Dow Jones and then index zero because this is
+a tuple.
+If I use a tuple as a data structure, I have to now know what index value I'm looking for.
+Same thing with open.
+If I do the open, which is the 01234, it's at index four, therefore I'd have to index it at four.
+The close.
+Well the close is that last one over here which would be zero one, two, three, four, five, six,
+seven.
+Okay.
+Seven.
+So again, this is more opaque to the user.
+They would have to every time go back and think, okay, what is the what value is stored at index four?
+It's the open.
+Okay.
+A lot more difficult to read code that way.
+In fact, also look at how I might calculate the difference between the high and the low.
+Well, I just have to say, Dow Jones High minus Dow Jones dot low.
+That will give me that spread.
+If I have the tuple approach, I have to write something like this.
+This is not self-documenting code.
+The user is going to have to go figure out saying, okay, so five is high, six is low.
+That's what that that's what's going on here.
+So the class approach has some distinct advantages in terms of readability.
+But this extra stuff that we really need to provide to that class, at the very least, we should implement
+the Dunder repr method so that we get this nice output of our point.
+I'm just using our point as our example, so we'd have to implement the Dunder wrapper method.
+The other thing too is that we should probably implement the dunder equals method as well, because
+we want this to evaluate to true.
+If we have two different points, two different objects, two different IDs.
+Obviously this point is not this point.
+However, in terms of using the double equality, then we actually want this to return.
+True, because they have the same coordinates that doesn't come for free.
+We have to implement that ourselves in the class.
+So now we have this code for our class.
+We started with something that was pretty straightforward just two properties and now all of a sudden
+we have to add more things in there.
+There are other reasons to seek another approach, and I'll cover some of those in the coding video.
+But amongst other things, one thing that's important to note with this point two D class that we just
+created is that point to the objects are actually mutable, which may not be something we want.
+We may want to keep our points immutable.
+Now, tuples are immutable, but that class is not right or the class instances are not.
+So there's a lot to like using tuples to represent simple data structures.
+The real drawback is that we have to know what the positions mean and we have to remember this in our
+code and other people reading our code.
+It may not be that transparent.
+And if we ever need to change the structure of our tuple in our code, for example, let's say we forgot
+to add a value to the tuple.
+It's very easy to break our code.
+Let's see what I mean by that.
+Let's say I start off and I have this Eric equals idle comma 42.
+So that's a person and I've got the last name and the age.
+And so now I can unpack it using last name, comma age equals Eric.
+Now I go back and so let's say that this is at the top of my, you know, function or something, or
+it's maybe somewhere in a in a variable.
+And then this happens later on.
+You know, there's no here I have no separation between the two lines of code.
+Imagine that you've got a ton of separation between them.
+This might actually be in a function that receives this as a parameter.
+Now, the problem is that I go back and I say, Oh, wait a minute, I forgot the first name.
+So I go back and I change my tuple in my code, right?
+I mean, I'm not changing this at runtime.
+Once the code runs, the tuple is immutable.
+But this is just code.
+This is a text file.
+So I add in Eric.
+Now the problem is that every time I do this unpacking, things broke because now this is this is broken.
+This is not going to work anymore.
+First of all, we're only unpacking two values and there are three.
+And even if that worked, there's still going to be a problem.
+Eric is going to go into last name, right?
+That's not going to be correct anyway.
+It's not going to work.
+So that's broken.
+Now, if we had used a class approach, then we would probably have in our code things like Last name
+equals Eric Dot last name and age equals Eric Dot age.
+So that's another thing to like about classes versus tuples.
+It's that the code is a little bit more robust.
+So what if we could combine kind of these two approaches?
+Essentially creating tuples where we can, in addition to having the positional meaning.
+Assign names to the positions so that now we have meaningful names against each position.
+And that's exactly what named tuples do.
+So they subclass tuples so named tuples are.
+Subclasses of tuples.
+They inherit from tuples.
+So they are tuples.
+But this named tuples thing.
+Adds a layer of property names to the positional elements.
+Now named tuple is not a type.
+It's located in the collections Standard Library module, but named Tuples.
+So we would use it this way.
+We'd have to say from collections import named tuple.
+But named tuple is a function.
+It is not a type.
+It is a function, though that generates new classes.
+It generates classes, it generates new types.
+It is a class factory.
+So the classes that are generated by calling named tuple inherit from tuple.
+So named tuple is not a class that inherits from tuple.
+Named tuple is a function that generates a class that generated class inherits from tuple, and it also
+provides named properties to access the elements of the tuple.
+But the instance of that class is a tuple and it will become clear now.
+So just remember, named tuple is a class factory.
+When we use it, we're creating a new class.
+Just as if we had used that class keyword ourselves.
+Like when he said class point to D named tuple essentially does that.
+But for us.
+So it needs a few things to generate the class.
+What do you need to create a class?
+Well, you need a name.
+So it's name tuple is a function that's going to require the class name that we want to create.
+It also is going to require the field names.
+What are the properties that we want?
+And the only thing is that the field names have to be passed to name tuple in the same order in which
+the values are going to be stored in the tuple.
+Because remember, we still using a tuple as the underlying data structure here because we are inheriting
+from tuple.
+So field names can be any valid variable name.
+The only thing that's that we cannot do is that the variable names.
+The field names that we pass to name tuples cannot contain an underscore.
+This is not a limitation of classes and class property names.
+This is something that name tuple enforces.
+Now the return value of calling name tuple will be a class.
+The class name will be whatever class name we provided and it will have properties mapping to the field,
+names that we provided.
+So now we need to assign that return value, which is a class, not a not a not an object instance of
+a class.
+It's a class.
+So we can use that now to create objects.
+So we need to assign whatever gets returned from name tuple to a label to a variable name so that we
+can use it to construct instances.
+So in general, we use the same name as the name of the class that was generated.
+So we might do something like this.
+We might say, point to D and you'll notice that I'm capitalizing this because this is not a variable,
+a regular variable.
+This is a class point to D is a class.
+That's what gets returned from name tuple.
+What is the name of the class?
+It's point to D this name here and the name of this variable here have nothing to do with each other.
+We just typically choose them that way.
+And I'll explain what what's happening and why we do that in a in the next slide.
+So we pass to name tuple the name of the class.
+So this is just a string.
+Here's the name of the class we want to create, and here's a list of the fields that we're going to
+want.
+So in this case, zero point to D is basically going to have tuples with two values.
+The first value is going to be labeled X, the second value is going to be labeled Y.
+So we can create instances of 0.2 D, just as we would with any class since it is a class.
+So now we can say some point equals 0.2 D ten comma 20.2 D is this label here?
+It's not this one over here.
+It's this label here.
+0.2 D This is the variable that I have.
+I'm using that variable which is pointing to a class and I'm passing it ten and 20.
+So the variable name that we use to assign to the class generated in returned by name tuple is arbitrary.
+We could have said p t to D equals name tuple zero point to D.
+So now what's happening is that to create instances of this 0.2 D class, we need to use whatever name
+we have here.
+So p, two, D, ten, comma, 20.
+So be careful.
+Don't get confused between those two things.
+It's no different than the following.
+Let's say that we actually define the class ourselves and we say class my class and I'll just pass what's
+happening here?
+Well, there's actually two things that Python does for us here.
+The first thing is it creates an object of type class.
+So this is a class object in memory at some memory address with a name of my class.
+That's the name of the class, my class.
+But in addition, what Python also does, it creates a variable in our local scope that points to that
+object.
+And it calls that variable my class.
+So Python does that for us.
+It does two steps here, creates the class and then assigns a label to that object.
+That object has a name property of my class.
+This is the variable name that points to that object.
+But of course we could do this.
+We could say my class alias equals my class.
+What have we done?
+We've created another variable name label that points to the same class object.
+So my class alias also points to my class and now we can instantiate this my class object using my class
+because my class is the label that points to that object.
+So we call it and we get an instance of my class, but we could also do it using my class alias.
+That works the same way because it's pointing to the same class.
+Both of these instances are going to be instances of my class.
+They instantiate the same class.
+It's very so.
+Similarly, this is what happens in named tuples.
+We have this alias here, right?
+We have just the name, the variable that points to the class generated named tuple.
+You can think of it basically returns a class.
+So it's like having a lambda function that basically is a function, but it's an anonymous function.
+It doesn't have a name here.
+The class does have a name because classes have names, but it just returns it.
+So we need to assign it to something just like we would assign a lambda to a variable name and that
+variable name is arbitrary.
+So the same thing when we create a named tuple.
+So what's happening here?
+Well, named tuple creates this class and returns it to us.
+And now we take a variable p dt to D alias and we point it to that class.
+So now we can instantiate 0.2 DS by calling DT 2d alias with the parentheses and then passing in the
+values, let's say ten comma 20.
+So this is why in general we make this variable name the same as the class name.
+It's less confusing if we do that.
+So there are many ways that we can provide the list of fields to the name tuple function.
+We can pass it as a list of strings.
+And we've seen that.
+We've seen that example, but we can also pass it a tuple of strings.
+And really, in fact any sequence and I say sequence because remember that the order matters because
+the sequence of the field names maps to the sequence of the elements in the tuple.
+So but any sequence type will work.
+Any any sequence of strings.
+It has to be strings.
+And of course they have to be valid.
+They have to be valid variable names, valid identifiers.
+And they can't start with an underscore, but we can also pass a single string where the field names
+are separated by whitespace or commas.
+This is just something that named tuple implements for us and does for us.
+So for example, we could create a named tuple class point to D by passing in the field names as we've
+done before.
+We could pass in a tuple, but we could also write it this way.
+We could have a single string with the field names just separated by a comma or if we want, just by
+a whitespace so we can use a single space, we could use two spaces.
+In fact, you can even use multi-line strings and separate by using, let's say, a carriage return
+or a new line.
+And we'll see examples of that in the code.
+So after we've created a named tuple class, of course we can instantiate them just like any ordinary
+class.
+That's what they are.
+In fact, the Dunder new method of the generator class uses the field names that we provided as parameter
+names.
+Right.
+Just like we saw when we created our own 0.2 D class.
+We did that under init method Dunder new.
+We haven't talked about, but that's how also we can create classes that comes before the initialization
+stage.
+We'll talk about that in the object oriented sections, but basically it's a method and the field names
+that is in that method that was generated by named tuple by calling named tuple is the field names that
+we provided in that list.
+So this means that after we've created this point to the class because named tuple generates that class,
+we can use positional arguments to create an instance ten comma 20.
+But because the name tuple class that we have here uses the field names as the parameter names in its
+initialization, we can actually call it with keyword arguments.
+So we can say zero point 2DX equals ten, y equals 20, just like we could with an ordinary class.
+So that's really handy.
+And it also makes sometimes coding much more readable, which is of course important.
+And so in this case, ten would be into X, 20 would be into Y.
+Okay, so how do we access data in a named tuple in that point two D class, for example, how do we
+get data out of that structure?
+Well, remember that named tuples are just tuples so we can still handle them like any other tuple.
+So we can retrieve values by index.
+We can retrieve values by slicing the tuple and we can also iterate over the tuple.
+So for example, if we have 0.2 D equals the same one as before, and we create an instance of 0.2 D,
+by the way, if you then check is instance PT1 of tuple, the answer will be true because this 0.1 is
+a tuple.
+It's a subclass of tuple.
+It has some extra stuff, but it is a tuple.
+So we can unpack it using unpacking of tuples just as before because it is a tuple.
+We can also retrieve items by index and we can also iterate over the tuple.
+So we can say for E and PT1 print e, this is just going to print ten and then 20.
+But now, in addition, we can access the data using the field names, just like we did with classes.
+So let's do again the same example.
+We can now access the x value of one by just saying dot x and we can.
+That will return ten and then we can access the Y coordinate by just saying dot y and that will give
+us 20 x and y again, come from the field names that we provided.
+So since the name tuple generated classes inherit from tuple, it's the same thing as doing class zero
+point to D and inheriting from tuple.
+And we'll see actually what it looks like.
+But basically this is what's going on.
+I'll point to D class is a class, but it just inherits from tuple.
+But because of that, what's really important here to note is that it is immutable.
+Tuples are immutable.
+So now p one is immutable.
+I just threw in two integers that are also immutable.
+I can no longer change the contents of the object that P21 is pointing to.
+Of course I can change what object p one points to refers to, but I cannot actually mutate that object
+and that can be quite handy.
+But it also means that if you try and write something like this, p one dot x equals 100, that won't
+work with a class that we had earlier that point to the class that would have worked here.
+It won't work.
+Why?
+Well, because it's a tuple.
+You cannot modify the contents of the tuple, or at least you can mutate elements inside the tuple if
+they're mutable.
+But you cannot change, you know, you cannot replace a value or add values or remove values from the
+tuple.
+The tuple is a container is immutable.
+Now, I also want to talk about the rename keyword only argument that's in the name tuple function.
+So it does take also a keyword only argument called rename and that one might be of interest to you.
+And remember that field names for named tuples must be valid identifiers and they cannot start with
+an underscore.
+So for example, this would not work.
+I wouldn't be able to say name tuple, person name age, underscore SSN that underscore here is not
+valid.
+I also couldn't use, let's say a one or a numerical value or something like that.
+So this will blow up.
+If you try and do that, you'll get an exception and will tell you, No, you can't.
+This is invalid field name, but if you use the rename keyword by default, it's false.
+But you can set rename to true when you call name topple and it will actually replace any invalid field
+name automatically for you.
+And the way it will do it by basically uses a convention where it will actually use the underscore.
+So name topple will use the underscore and it doesn't allow us to use it however.
+And in part that's why because that way it can rename without risk of collisions with other names.
+But then what it does, it uses as the name of the field, the position index.
+So, for example, this will now work if we say person equals name, tuple, person, and then we have
+name age underscore SSN that is invalid, but we have rename equals true.
+What it's going to do is the field names will be name because that was valid, age was valid underscore
+SSN was not valid and it's at index two.
+So we'll actually get the field name as underscore two.
+So that's what the rename function does.
+Now introspection.
+How do we find out what the field names are in a named tuple?
+Right.
+We can do that.
+And it's a class property called Underscore Fields.
+So let's try again this named tuple here.
+Now we can say person dot underscore field.
+I'm not using an instance.
+I'm using the class.
+The field names are stored in the class.
+So by calling underscore fields, it will give me back this tuple with name age and underscore two.
+One other thing in introspection is that remember that name tuple is a class factory.
+In other words, it generates a class.
+So we could write a class that's similar to a named tuple by saying class point two D, and then we'd
+have to implement a lot of things and of course we'd have to inherit from tuple as well to be more like
+name tuple.
+In fact, we can see what the code is that was generated by name tuple, and that's by using against
+a class property called underscore source.
+So if we create this named tuple here, point to D with two fields x and Y, we can now look at the
+underscore source property of point two D, and if we print that out, here's what we get.
+Now, I've omitted a lot of the code.
+We'll see all of the code in the code section and the code video.
+But for now, here's just kind of an excerpt of what was actually returned.
+What was created by named tuple?
+Well, it created a class in memory that could be defined using this code.
+So you can see we have a class point two D that inherits from tuple.
+We've got a documentation string right here, 0.2 D, x comma y.
+We have this new Dunder new which it's not like Dunder init.
+It's something that happens before the dunder init.
+The dunder init is not what actually gets.
+What actually creates the class creates instances of the class.
+The London new is what actually is used.
+So if you're used to a language like Java and so on, the London New is more like the constructor that
+we have in Java.
+The dunder init is a step that happens after the constructor is run, after the object has been created.
+It's a second step that allows us to basically inject things into the class like values we can call
+it with parameters, with arguments, and then we can create class properties and things like that.
+But you can also do it in the Dunder new method and you'll notice those two names, X and Y, They're
+exactly the field names that we had.
+If we had called them, you know, name and age, we would see name and age over here as well.
+We'll see that in the code section and you'll see that it's creating a tuple.
+So and I know there's an underscore there.
+I'm not going to get into that.
+That's for a different reason.
+You'll notice that it also implements the Dunder wrapper property method.
+So we have here that it's going to return the class name.
+So in this case, point two D, if we have an instance of point to D, the point to D is not hardcoded
+here because we can subclass point to d, we can actually inherit from this class that gets generated
+by name tuple if we so wish.
+Right.
+And it uses the old style formatting, but essentially it's going to give us point to D, x equals y
+equals whatever the values are.
+It also has these again, it's a different way of creating properties and we'll see that in the object
+oriented section.
+I'm not going to worry about it.
+Now.
+Just think of this as essentially having, you know, self dot x equals and then it's, you know, it
+basically defines how it's going to get the so it's not self dot x, it's basically a property and it
+figures out what is it going to do.
+It's going to go basically grab the first argument of the tuple.
+The Y property is going to grab the second element of the tuple.
+And again, those names, X and Y are dependent on what we pass to name tuple.
+Okay.
+And the last thing that I want to talk about in this video is that there's a way to easily extract the
+data from the name tuple and throw it into a dictionary.
+And this now is an instance method because obviously the values.
+Right.
+Are going to be the values in the tuple.
+So we need instances of the name tuple and we can look at the underscore as dict method instance method,
+and that will create a dictionary of all the named values in the tuple where the keys are going to be,
+the field names and the values are going to be the field values.
+So if we have this example like before, if we call underscore as dict on one, we'll get a dictionary
+that will have x as a key ten as a value y is a key 20 as the value.
+So that can be really handy to go from named tuple to dictionary.
+And in a later video we'll look at how we could maybe reverse that process.
+It's a little more complicated, but that's doable too.
+All right, let's switch to some code and let's see all that in action.

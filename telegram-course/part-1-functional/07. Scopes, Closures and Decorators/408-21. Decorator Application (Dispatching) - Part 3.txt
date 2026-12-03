@@ -1,0 +1,408 @@
+Hi and welcome back to part three of the single Dispatch generic function.
+So we've seen how we could write this decorator.
+Right.
+We have a decorator that decorates the default function.
+Right.
+Which was this function that we had here initially.
+When we create, we use the single dispatch decorator.
+This becomes the default function associated with the object key in the dictionary.
+And then that single dispatch decorator returns a decorated HTML eyes, which itself now has an attribute
+of register that we can use to register other types and inject that into the dictionary.
+In addition, we saw how we could actually expose the registry dictionary, which I wouldn't do, but
+you certainly can.
+And we also were able to create this dispatch function that we could use to ask the HTML iser which
+function are you going to use if I pass you this specific type?
+So we also saw that we had some problems where things weren't very general.
+We couldn't, for example, register a sequence or an integral number and then expect it to work the
+way we intended to because we're using type instead of using things that use inheritance.
+So we need to fix that up.
+And there's a very, very simple way to fix it up, of course, because this is Python.
+And Python, as you know, is known as a batteries included language, which means that it actually
+includes a decorator that's in the standard library for doing exactly what we've done.
+So all the work that we've done so far, we're not going to use.
+However, you should now have a really good understanding of how the single dispatch decorator in Python
+works, how its internal mechanics work.
+It's more complicated than what we've done because we've got to handle a few different things.
+And when we start handling also these more generic kind of types, there's other factors that become
+important as well that could become bugs if we don't handle them properly.
+So let's go ahead and look at that decorator that's built in and I'll show you what some of the bugs
+are and what you have to watch out for when you start using things like sequence, for example, instead
+of list and tuple and string, which is also a sequence type.
+So let's go ahead and say from funk tools, import single dispatch.
+That's what it's called, the same name that we used.
+So from funk tools, import single dispatch, that means that single dispatch now is the one from the
+standard library.
+And of course it's in the Funk Tools module.
+Lots of useful tools in the Funk Tools module.
+We already have numbers and our sequence, but I'm just going to re import them and if you've restarted
+your notebook then you should do that as well, otherwise you won't have them.
+So let's go ahead and import those two things.
+And now let's go ahead and do our HTML iser again, but this time using the built in single dispatch
+decorator.
+So we're going to decorate it just as normal.
+This will now become the default function that gets used when that argument type is not specifically
+registered in the that registry dictionary.
+And we're going to return escape and of string of the argument.
+So now we have that and HTML is is the decorated function and the single dispatch decorator provides
+a number of things.
+One is that it is a decorator itself, just like our single dispatch was.
+It has a registry attribute just like we had, except we ended up by removing it.
+But it is in there.
+You can actually access the dictionary.
+So let's see.
+And you have this.
+Now, this is not exactly a dictionary.
+It's a different object.
+We won't get into that.
+But here's the essentially the key and the associated function, just like we had in our example.
+And then we also have the dispatch function.
+So HTML is dot dispatch.
+And let's say we tell it, Hey, what happens if I give you a string?
+What are you going to do?
+And it tells us I'm going to use HTML eyes.
+So it's going to use the default, right?
+So think of this HTML eyes when you create when you start a single dispatch function, then the first
+one that you do that you use with the single dispatch decorator becomes your default function, essentially,
+just like we had in our own example.
+Now we can go ahead and register.
+It also has the register attribute so we can go ahead and say HTML is, which is that decorated function
+dot register and let's go ahead and register the integral.
+So remember that this wasn't working in our case.
+So let's go ahead and see how this works here.
+Integral and we're going to say HTML is int a and what is it going to do?
+Well, again, I'm going to go back and just copy paste.
+So there we go.
+That and I'm not going to call it int, I'm going to call it integral number, just like we had before
+and it's going to return that.
+Okay, So now we've injected that into that dictionary and we can check that by looking at the registry.
+And the registry is there.
+We have numbers, integral is that and now we can actually, before we call it, we can look at the
+dispatch, we can say, what are you going to use if I pass you an integer?
+And you remember that with owls it used the default here.
+However, you'll notice that it's going to use the integral number.
+The HTML is integral number.
+Why?
+Because it handles this correctly and INT is an integral because we have is instance.
+Let's take an integer number.
+So it's type is int.
+Right.
+The type of ten is.
+INT But in terms of an instance, yes, it is an instance of int, but it is also an instance of integral
+number.
+And.
+Of integral.
+That's the class name.
+So it is an instance of integral numbers as well.
+And the same thing with Boolean is instance.
+Let's say of true.
+The answer to that is true as well.
+So if we now also asked it to dispatch, what would it do if we pass it a boolean?
+You'll notice that HTML is not dispatch.
+You'll notice it also correctly uses the integral number function that we associated with an integral
+data type when we registered it here.
+So now of course we can call HTML Eyes on ten.
+We get what we expect.
+We can call HTML eyes on true and we get what we expect as well.
+We can also now register sequence types like lists and tuples.
+So let's go ahead and grab that code.
+So here's what we did right?
+And actually I can copy even the decorator because it's actually the same decorator, right?
+It's HTML eyes.
+That's the one we're using register.
+And this time we're going to register a sequence.
+Now let's see what the sequence does.
+It says, okay, it's going to take every item in the sequence.
+I'm using this comprehension and or this generator expression, and I'm taking every item in there and
+I'm going to HTML ize each item because I need to in case the item that's inside the list is maybe an
+integer, in which case I want it to be HTML ized as well.
+Right?
+But so let's go ahead and do that.
+Okay.
+So that's what it does.
+And then it creates those strings and then it concatenates them basically, and then wraps them up in
+those Ul tags.
+So now we have this HTML sequence that's defined for sequence types in general.
+So we can say HTML is one comma, two comma three, and you'll notice we get that back.
+That's great.
+That works exactly as intended.
+But there is a problem, right?
+It works with tuples as well.
+I'll show you that.
+One, two, three.
+Okay, we get that back.
+But the problem is this.
+Let's say I pass it a string.
+Let's say I pass it.
+Python.
+What is Python?
+What's the type of python?
+Yes, it's a string, but what else?
+It's a sequence type.
+In fact, let's see.
+Is instance python of sequence.
+And the answer is true.
+So guess what's going to happen when we pass that in?
+What happened?
+Maximum recursion depth exceeded.
+What happened.
+So we basically had an overflow error, right?
+We we exceeded the number of error of recursive calls that we can make.
+Remember when we discussed recursion earlier in Python, there is a maximum.
+You can change the maximum.
+But the point is, something's going wrong here and there's something that's going wrong is because
+Python is itself a sequence, right?
+A string is a sequence.
+And let's go back to this code.
+Let's see what we're doing here.
+We're saying that if you take a if you get a sequence, a string is a sequence.
+If you get a string, go ahead and grab every item in the string.
+What is the item in the string?
+Well, remember what we would have if we want to see that we can just do something like this for s in
+Python.
+Print.
+S We get the characters, each character.
+So basically what this is doing here, what this loop here for item in L, it's grabbing the characters
+in the string python one by one.
+What is each element?
+What is the type of each element?
+It's a string and we're calling HTML on the string again.
+So it's saying, Oh, okay, I have a sequence because the string is a sequence, so it's going to call
+HTML sequence on the item on the P, let's say, as the first character.
+So it gets that.
+And so this runs and it says, okay, for every item in P well there's only one, but it's still doing
+the same thing.
+It again calls HTML is on P, which means it's going to end up calling the sequence again.
+And so we have an infinite loop.
+We have a problem here.
+So these are things that, again, we have to be careful with in our own code.
+How would we fix this?
+Well, with the built in one or the one in the in the standard library, it's quite simple.
+All we need to do is to actually define the function that we need to use for strings.
+We don't want to handle strings like we do a regular sequence, like, for example, a list or a tuple.
+We want to handle strings a little bit differently.
+So let's go ahead and grab the function that we use for strings, and it's somewhere we'll find it.
+It's somewhere.
+I think all the way at the top.
+There we go.
+Here's how we handle strings, Right?
+So let's go ahead let's go back to the bottom and let's say HTML is dot register.
+This time I'm going to register for a string, specifically this thing over here.
+Okay.
+So now we have a specific registry entry for a string type.
+So now if we say HTML is Python, you'll notice it actually does it correctly.
+If I put in some, you know, extra characters and we'll leave it at that, I'm not going to do a multi-line
+string, but you'll notice it does it correctly.
+It doesn't get into that infinite recursion.
+But you'll notice that it's not that simple because when we pass this in, right, this is a string.
+It is also a sequence.
+So what the what the decorator does, what the what that lookup function does inside our inside our
+single dispatch decorator or from from the standard library, it finds the closest match.
+So yes, it gets a string.
+A string is a sequence, but a string is also a string.
+And there is something specific for strings in the registry which is less generic than sequence.
+So it's kind of lower in the class hierarchy and the inheritance hierarchy, if you want to think of
+it that way.
+A string.
+So Python is a string.
+A string is a sequence, but Python is closer to string than it is to sequence.
+So it's going to use string.
+So that's what I meant when I was saying that earlier.
+If we implement this ourselves, it actually gets quite complicated.
+Not only do we have to handle these more general types like sequence or integral, but we also have
+to find the closest match up in this hierarchy of class inheritance chains.
+So it gets a little bit more complicated and it is in the standard library.
+And if you want to see how it's done, again, you can bring up something like PyCharm.
+You can import the, um.
+You can import the single dispatch from the Functools and you can go and basically look at the code.
+Let's take a look at that very quickly and see what it looks like.
+So here I just have a blank python file.
+So I'm going to say from func Tools, import single dispatch, and all I'm going to do is I'm going
+to double click and I'm going to say double click.
+I'm going to right click on Single dispatch and go to the Declaration.
+And here we have the single dispatch decorator.
+And so you have the code available right here if you want to see how it's done.
+And it gets quite complicated.
+But essentially it's kind of what we did, except they have more work to do in order to figure out what
+the best type match is in the registry.
+Okay.
+So back to our Jupyter Notebook.
+And let me show you, for example, also where something like this might be useful.
+So we've registered sequence, right?
+So if we say HTML is of a sequence, let's say a list, one, two, three, we get this representation
+and if we do it for a tuple, we also get the same representation because a tuple and a list are both
+sequences.
+But let's say that we want something that's a little bit more specific for tuples.
+We don't want that.
+We don't want it to use the more generic sequence representation.
+We want something specific for tuple.
+Well, just like we did with String, we're just going to create a function that we're going to register
+that's going to handle tuples specifically.
+So let's say that and argument is T and let's say we want to do something else with the tuple.
+We want to maybe just take all the items that are in the tuple and we're just going to escape each item
+because again, we want to make sure that we have correct HTML for item in T, So we're just going to
+create all our items.
+And so we're just going to return.
+This the tuple and we're going to format it with we're going to basically join all the items that are
+in items now which basically were in the tuple but escaped.
+And we're going to join that up.
+And actually join so called join.
+Okay.
+And so that's going to be what we use.
+And of course I have to call HTML is not HTML dot register.
+Okay.
+So HTML.
+So now that's in there.
+We should be able to see the registry.
+And as you can see, we have something for tuple.
+We also have something for sequence.
+So now when it encounters a tuple, instead of using the sequence like we saw over here, it's actually
+going to use the more specific version and call the one that we've defined for tuple.
+So let's try this one again and you'll see we get something very different.
+We just get this representation now, but the list will still work as before.
+That hasn't changed because we didn't provide something specific for lists.
+One last thing I want to mention is maybe some code that you will run across when people use the single
+dispatch.
+Keep in mind that once we've actually registered the function with our single dispatcher, we don't
+really care about that function anymore.
+So that label that we have here is really irrelevant because we don't call tuple directly, we call
+it by calling HTML and then it figures out which function to call.
+And if it's a tuple, it will call whatever HTML tuple was, whatever that function is.
+But we have to remember that these are just labels.
+Labels point to objects.
+And so in this case, we're not interested in this label once we've actually registered it.
+So what will happen is something like this and let's go back and I'm going to start a.
+A single dispatcher again from scratch.
+So let's start here.
+Okay.
+We're going to take single dispatch and we're going to create it like so.
+But then what will happen is that people will, let's say, register something for an integral.
+So let's go ahead and let's find that somewhere.
+There we go.
+So I'm just going to copy paste this code and I'm going to put it here.
+Actually, we'll put it in the next cell.
+But what they'll do is that they'll say, Well, I don't really care about the name of the function,
+and so they'll replace that with an underscore or maybe a double underscore, and then they'll do the
+same thing again with maybe string.
+Okay, So actually, let's take the sequence.
+So let's go.
+Let's add in the sequence.
+And then let's add in the tuple as well.
+The string.
+So we don't create that infinite recursion problem.
+Okay.
+And again, they don't care about the label here.
+And they'll do this and then they'll do this.
+Okay, so you might see code written this way.
+Personally, I don't like this approach very much, but it does make a point.
+And the point is that you shouldn't be calling these functions directly.
+You should be only calling them via the single dispatch function, the html's function.
+It's going to pick which function to call.
+So it would be done this way.
+Now, that can be confusing because if you look at the registry for Html's, you'll notice that we have
+object is going to run Html's integral is going to run, underscore sequence is going to run underscore
+and string is also going to run underscore.
+So at this point, you may be thinking hang on, there's something wrong because I can't all be the
+same function.
+That's what it looks like, right?
+It's telling us that this one is this function.
+This one is this function.
+And this one's the same function, right?
+The same name.
+But this is where you have to distinguish between the name, the label that's assigned to the function
+and the function object.
+Remember that the label just points to an object in memory.
+So in fact, if we call HTML Eyes on 100, it does it correctly.
+If we call HTML eyes on a list, it does that correctly as well.
+So what's going on?
+Well, remember that when we call this register function, right?
+So html's dot register integral is a function.
+It's a decorator and we pass it.
+This function here that's labeled underscore, we see that as a label.
+Python doesn't look at the label, it doesn't really care what that label is.
+It cares about what the function is and what is the function.
+It's the object in memory.
+So what gets registered in the registry isn't the label, it's whatever that label is currently pointing
+to.
+And the same thing happens here.
+When we call register again, we again use this underscore as the label.
+And Python gets this.
+It doesn't care about the label.
+It just says, Hey, what's this label currently pointing to?
+It's pointing to this function over here.
+It's in memory somewhere at some memory address.
+It binds itself to that memory address as a reference.
+And the same thing again with the when we do the last register, the same thing happens again.
+So in fact, if we were to look at each of these functions, the ID is not going to be the same.
+It's going to be the ID of those three different functions.
+Even though by now, of course, my underscore and remember underscore is a legal variable name.
+So there's nothing magical about the underscore.
+The underscore is just a variable name.
+I could have just called it Python and done it this way and then call this python and do it this way.
+Right.
+It doesn't matter.
+It's just a convention that people use to indicate that they don't really care about a particular variable.
+And we've seen that, for example, in unpacking Iterables.
+So if we look now at this function, this is this main function.
+Which one is it?
+Well, it's really this one over here because that's the last one.
+Right?
+That's the last underscore that we defined.
+So it's that one over there.
+And in fact, we can look at the memory addresses of these functions in the registry.
+Very simply, we can call the dispatch.
+So if we call dispatch on, let's say, integral.
+And it's nameless.
+I keep doing that.
+Then we get this thing here.
+If we call Html's dispatch on String, we get this, which again looks like the same function.
+And if we call the last one on a sequence again, we get the same label because that was the name of
+the function when it was bound to it.
+However, if we look at the memory address of each one, you'll notice that.
+I just put in the IDs for each one.
+And now let's execute that.
+This is the memory address of the function that's associated with the integral data type.
+This is the memory address of the function associated with strings, not the same.
+And lastly, this is the memory address of the function associated with the sequence.
+And if we look at the ID of our underscore variable underscore label, we'll see that it's the string,
+right?
+It's the same memory address as string, which makes sense because that was the last one that we used.
+That was the one that we defined when we registered a string.
+So don't get confused if you see something like this in code.
+It's just because we don't care about the name.
+So we end up throwing it away just like we were doing when we were doing our iterable unpacking.
+For example, we unpacked arguments or we unpacked a tuple.
+For example, if we have this, actually we don't even need the parentheses, remember for a tuple.
+So if we have this then A is one, C is three and underscore is a real variable, right?
+It's a real variable label.
+It's pointing to this object here to.
+It just means, though, by convention that we don't care.
+We saw that as well.
+If we had something like, you know, if we use this kind of unpacking.
+So now the same thing happened.
+We unpacked one into a C was five.
+The last one and then underscore is now actually a list that contains two, three and four.
+Again, this is just a convention that says I don't really care about this variable.
+Some people will use an underscore.
+Some people will use a double underscore.
+Kind of depends.
+But that's all it means.
+So hopefully that's not confusing.
+If it is, I have some extra notes in the Jupyter Notebook that you can look at that you can download
+along with this video, but that should be pretty straightforward.
+So this concludes our look at single dispatch generic functions.
+We saw how to build it ourselves, but of course there were some shortcomings in what we built.
+We couldn't use more generic types like sequence or integral.
+But if you don't need to you that would still work properly.
+However, Python has that already in the standard library.
+For us it's in the Functools module.
+It's called Single Dispatch.
+It had basically the same kind of base functionality that we had, except that it went far beyond what
+we implemented and had some more things, for example, handling the sequence and integral types.
+But of course we saw as well that we can introduce bugs if we're not careful.
+We saw that when we had a function, you know, a handler essentially for sequence types.
+We ran into problems with strings.
+We got into an infinite recursion.
+So we saw how to get around that problem and we saw how the built in single dispatcher is able to pick
+the closest match of the type in, you know, in your hierarchical chain of inheritance.
+So hopefully you found this interesting.
+Thanks for watching and I'll see you in the next video.

@@ -1,0 +1,506 @@
+Hi.
+In this video, we're going to look at something called single dispatch generic functions.
+So before I get to that, let me just talk about overloading of functions.
+If you come from a traditional object oriented programming background, you know what overloading is.
+It basically allows us to define functions with the same name, but as long as they have a different
+signature, which is basically the types of the parameters or the number of parameters of the function.
+So as long as you can distinguish between the different functions based on the types and the number
+of parameters, you can essentially create the same name for the function.
+You're overloading the function.
+And then when you call the function, the compiler or the interpreter will figure out which one you
+meant.
+That's called overloading.
+Now, we don't have that in Python.
+And if you think about it, it makes sense that we don't have it.
+We don't have typing, we don't have static typing in Python.
+So what happens is that we don't declare a variable as being of a specific type, which means we don't
+have a method signature.
+We don't have a function signature, really.
+Now, maybe you could do it based on the number of arguments, so you could differentiate two functions
+with the same name, but different arguments.
+Well, maybe.
+But then you get into problems when you have variable positional arguments and variable variable number
+of keyword arguments.
+So it just gets ugly.
+So we don't have overloading in Python.
+So instead we can do something called single dispatch generic functions, which allows us to do something
+similar, but based on the type of the first argument.
+Now if you want to do multiple arguments and that's called multi dispatch, I'm not going to get into
+that.
+I'm just going to look at single dispatch.
+So let's take a look at that and let's start building up a use case where we might want to use this.
+So in this example, I'm going to use a function.
+We want a function that we can use to format HTML data.
+So, for example, we want to be able to format strings.
+We want to be able to format integers and floats in different ways in HTML and lists, for example,
+and dictionaries and things like that.
+So if we have a list, we want to emit an unordered list with bullet items.
+If we have a dictionary, we want the same thing, but with a key value pairs integers, we're going
+to want to print out the integer as well as maybe the hexadecimal value for floats.
+We'll just want to keep it to two decimal points.
+Strings will want to make sure that we escape the string and then we replace any newlines with BR tags,
+things like that.
+So let's get started.
+It's actually pretty straightforward to to get started.
+Let's do this.
+So from HTML import escape.
+So this is just a function we're going to use to do HTML escaping of strings.
+So that's going to be pretty handy.
+We don't have to write that ourselves.
+So let's write the function called HTML escape.
+So.
+It really doesn't do anything other than just stringify the argument, whatever the argument is.
+So any arbitrary object stringify it and then escape it and return that.
+So very straightforward.
+Now let's work on the integer.
+So let's say we have, you know, we want to HTML5, if I can use that some integer A So we're going
+to return and let's go ahead and do it this way.
+So we'll return the integer itself and then in italics we will return the hexadecimal version of the
+number.
+So let me make sure I've got that right.
+Yeah, that looks good.
+And that format.
+A Well, we want a and then we want the string of the hexadecimal representation of a All right, so
+that's our integer.
+Now let's do the real numbers.
+So let's say def HTML real and here we want to do is just limit it to two decimal points.
+So we're going to return zero and we'll say two decimals or two digits after the decimal point dot format.
+And now we're going to round the number to two.
+Digits after the decimal point.
+So that's how we're going to do the reals.
+That's pretty straightforward.
+Let's do the string as well.
+The string is going to be quite easy as well actually.
+They're all easy, right?
+So HTML escape s dot replace and we're going to replace.
+So first we escape the string and then we replace any new line character with a BR tag.
+And I'll use that and I'll keep the newline character as well just so that when we print it out, let's
+say to the standard out, it will look a little neater.
+And we have the list.
+So how are we going to handle lists?
+Well, first thing is we're going to build the items up in the list.
+So we're going to write a generator expression or if you want to if you wanted to do a list expression,
+you could do that.
+You could do a loop, But it's more pythonic to use these generator or list comprehensions I should
+say not expressions,
+but I'm going to use a generator here which is similar.
+I know we haven't covered that yet, so we're going to build up our items in list items.
+Okay.
+And we want to format and we want to escape the items.
+Okay.
+So to see what's going on here, let me bring this on the next line.
+We are going to take every item.
+In the list.
+So for every item in the list, we're going to generate this string over here and we are going to escape
+the items because they could be strings themselves and we want to make sure that we're handling that
+correctly.
+Now, that's not entirely going that's not going to do entirely what we're looking for, but we'll come
+back to it.
+And then at the end, we want to return that concatenation of all the items but wrapped in Uls.
+So we're going to start by well, we put a Ul, okay, that's the first thing.
+And to keep it again neat when we print it out, I'm going to add a carriage return or a new line.
+Then I'm going to use the join function on the string.
+So I'm going to join the items.
+Okay, So this is a way that I can concatenate all these strings.
+You could do it using a loop, but don't, don't do don't use a loop to concatenate strings.
+First of all, you're doing a plus, which means that you're going to be creating a new string every
+time so it's not as efficient and join is just a better way of doing it.
+And then we're going to end with, again, a new line.
+Do we need a new line here?
+We have we're not putting any new lines in in the items.
+We could we could put a new line in the items, I guess.
+Oh, no.
+Actually, sorry.
+We are putting the the new line in front.
+Okay.
+So we need to add another new line here.
+And there we go.
+It doesn't really matter.
+The new lines is just for making it look nice.
+Okay, so that's our basic way of handling a list.
+And for the dictionary, it's going to be very similar.
+So let's call it HTML dict.
+We're going to pass a dictionary, let's say, and again, we're going to do a generator and we're going
+to do the same thing.
+We're going to have our items that we're going to put in, except here, of course, our items are going
+to be key value pairs.
+So so we need to put the key value pairs dot format and we're going to say format K comma V.
+4k comma V in D dot items.
+So we're going to iterate through tuples, which will consist of the key values.
+That's what items does.
+It allows us to basically retrieve or iterate through the key value pairs as tuples packed as tuples
+of a dictionary, and we unpack them into K and V, and then we can use K and V as the key and value
+of the dictionary item in the formatting of the string.
+Okay, so we have that and then we need to just return our list.
+So we're going to do the same thing that we did our list because now this is the items.
+So this is a sequence of items.
+So again, we're just going to pack them around.
+We're going to use the join method.
+So join items plus and we close off the list.
+Okay, So there we go.
+Now, of course, this isn't complete.
+I should really be checking for, you know, maybe none being passed in for some of these things.
+I should be checking that the types are correct, you know?
+So there's a lot of things that we should be checking.
+I'm just trying to keep it very simple here to show you how we can implement single dispatch.
+And then, of course, I'll show you how we all have to do it ourselves, because this big python batteries
+built in it has it as well.
+But I want to show you how we go about writing this so that if you want to be able to modify this or
+maybe do multi dispatch, then you at least have a starting point.
+So let's let's use this.
+Let's say we say print and let's print HTML.
+Let's stringify something and let's do a multi-line string just to see.
+So this is because I want these carriage returns in there, a multi-line string with special characters.
+Let's say ten is less than 100.
+As you know, that's considered really a special character.
+The less than.
+So if we run this, as you can see, we have br tags where we had the newlines.
+Now we still have the new line.
+That's why it's still printing over three lines.
+That's why I kept that new line in.
+And then with special characters, you can see the less than was encoded with HTML encoded to an ampersand
+LT semicolon.
+We can also do the same thing.
+We can say HTML int let's say to 55 and as you can see, we get to 55 and then in parentheses in tags
+we get the hex equivalent of that number.
+We can also maybe look at something that we haven't defined.
+So print, HTML, escape, Let's go ahead and print a complex number, right?
+We don't have anything for a complex number, so we're going to use this just base kind of default of
+escape, which is just going to escape whatever it can.
+And so as you can see here, what comes back in is just these parentheses, three plus ten.
+So it's able to escape things that aren't specific like int real string list and dict that we haven't
+specifically handled.
+We'll just use the plain escape to do the other ones.
+So first thing I'm going to want to do is because I want to I want to support decimals as well as floats.
+I'm going to say from decimal import decimal, just.
+Just to play around with this.
+Okay, so let's write this dispatcher.
+Let's write this function that will take one argument and it's going to decide which one of these,
+you know, specific functions to call.
+So let's go ahead and let's call it HTML.
+It will take a single argument, Let's call it ARG.
+And what is it going to do?
+Well, it's going to check basically the type of the argument.
+So it's going to have to do a bunch of if statements.
+So if is instance ARG n so if it's an integer instance, then we're going to return HTML int arg.
+Now the one thing I want to point out is I'm writing all this is again, this isn't the best way of
+doing this because here I'm only checking for integers, but we have other integral number types like
+a boolean for example, is an integral number type.
+And we'll see the same thing, for example, with lists, right?
+A list is a sequence and we have something to handle.
+A list, right?
+This thing over here.
+But if you look at the way this is written, it really could be used for a tuple as well.
+And in fact, it could be used for any sequence type.
+And this here can be used for any mapping type.
+It's not just the dict.
+We also have things like ordered dict and default dict.
+So you know, these are more generic than just a list or a dictionary a dict.
+But this is what we're looking at.
+We're going to be using an instance of dict and list and int.
+So really we should be using something a little more generic.
+These are called abstract base classes.
+We haven't covered that yet, so I'm really not going to do too much with it.
+I'll show you later on in this video where we might use it.
+But for now I'm going to stick just with these plain types, you know, the int these built in types.
+But really we should be using abstract base classes and if you don't know what those are in Python,
+that's okay.
+If you come from an object oriented programming background, you can think of those as interfaces.
+So you can think of abstract base classes as interfaces and the interfaces could be.
+For example, we have an interface for sequence types, so we could use that in the Is instance instead
+of using list and tuple specifically as we're going to have to do here.
+But we haven't covered that yet.
+Okay.
+So if the argument is an integer, we're going to call int else if is instance arg comma float and I
+also want to handle the decimal, so I'm going to have to do it this way.
+Okay.
+So if it's either a float or a decimal, then we're going to return HTML real of arg.
+Okay.
+Else if.
+What do we have to do still?
+Well, we have the string, so let's do the string and we're going to return HTML string of the argument.
+Okay.
+What else if is instance of comma list but list tuple can be handled the same way.
+So I'm going to have to do this as well.
+If is instance arg comma tuple we'll return HTML list of the argument and if is instance on comma dict,
+let's say we do dictionaries, we're going to return HTML dict of the argument.
+Okay.
+And if the argument is none of those, it's some other object, some other type, then we're just going
+to use a default of HTML.
+What did we call it?
+HTML escape the argument.
+Okay.
+So that's our dispatcher.
+Essentially, we can now call HTML eyes on, let's say 100.
+It will know what to do.
+HTML eyes on a string.
+Let's say Python rocks and as you can see, it knows which function to call because it's looking at
+the type of the argument being passed in.
+So this is a dispatcher, essentially, it's a dispatch function.
+The problem.
+And there's a number of problems here.
+One is in our code itself and the other one is in how we're approaching this.
+So first of all, in our code, let's take a look at this.
+We have HTML eyes.
+Let's go ahead and.
+HTML is a plain list.
+Let's say one, two, three.
+Okay, that works just fine.
+And if I print it so we can actually see the kind of how it lays out.
+Okay.
+We have our unordered list and our list items, so that works fine.
+But let's go ahead and let's print HTML eyes.
+And I'm going to do a list, but my the first thing in my list is going to be a multi-line string,
+let's say.
+So it's going to be Python rocks.
+And then the second item of my list is going to be a tuple, let's say ten, 20, 30.
+Okay.
+With three integers.
+And maybe the fourth item in my list is going to be just a plain integer, let's say 100.
+Okay.
+So I've got a list with three items, a multi-line string, a tuple that's got three integers in it,
+and then just an integer and let's see how it actually creates this.
+Well, here we have our unordered list for the outer list.
+That's good.
+Then we have list item Python rocks.
+Now you'll notice that we're not seeing the B tag, so it looks like something's missing.
+In fact, Python rocks.
+And let's say that zero is less than one.
+Okay?
+You'll notice that it escaped it.
+So that's.
+That's good.
+But we're missing that B tag.
+There's something going on.
+Well, there's something going on is that this is inside the list.
+Right.
+And if you look at the tuple that wasn't written out as a list either, and if you look at the integer
+that wasn't HTML defined, it didn't get the the integer and the hex value for it.
+So what's happening is that when it's running this HTML list, look at what it's doing.
+The HTML list is simply escaping the item.
+It's not realizing the item.
+Right.
+Because it doesn't know, right?
+So here what's nice now is that we have this HTML eyes so we can fix this by essentially fixing this
+thing here, by putting HTML eyes instead of HTML escape, then that should fix it.
+But at this point, you should be thinking, hold on, there's a circular kind of reference here.
+I mean, it's we've already created HTML list, okay?
+And we have this HTML eyes property function.
+Sorry, that was defined after we defined HTML list and now we're going back in and changing this to
+HTML eyes when it's been defined after well, it's okay.
+In Python you can reference a function, you can call a function in the body of a function before that
+function has been defined.
+As long as the function is defined by the time you call the function.
+What I mean by this very simply is that I can have a function here def func one let's say, and all
+it does it calls func two.
+Okay, this is perfectly legal.
+I haven't defined func two yet.
+Now if I call func one.
+Yeah I've got an issue right because func two is not defined, but as long as I define function two
+before.
+Let me just say print here.
+Um, so as long as I define function two before I call function one.
+Okay, I can define function one that calls function two, but remember it doesn't actually execute
+func one until I call it.
+So now if I call func one, everything is okay because at that time func two was defined.
+So that's what I mean.
+So we don't really have a circular reference.
+So what we can do, if you don't believe me, I'm going to take this code over here and I'm going to
+reset my kernel.
+So I'm going to go kernel and I'm going to say restart.
+Okay, so restart.
+What this means, by the way, is that I've lost everything that I've done so far.
+Okay?
+So I don't have my my inputs, so I'm going to have to re-import those things.
+I'm going to say from decimal import, decimal from HTML, import escape.
+I think those were the only two that we had.
+Then I'm going to copy paste this thing here, this HTML function.
+Okay, which is our dispatcher.
+I'm going to execute it.
+So it's been created, I can't call it right.
+I can say HTML is let's say 100 because it's going to tell me you can't because HTML int doesn't exist.
+But that's okay.
+Now we're going to take this code over here.
+And we're going to copy paste that in.
+Okay, so let's go ahead and do that.
+And now we can HTML ify, let's say 100.
+And I've got to spell it correctly or HTML5 is not defined.
+HTML is sorry.
+Okay.
+So that's working correctly.
+And so you'll notice that it's perfectly fine to reference a function that hasn't been defined yet.
+As long as we as long as we have the function defined before we call it.
+Okay.
+So now with that in mind, let's go ahead and fix that problem that we had where we're calling HTML
+escape.
+What we really want to do here is to call HTML.
+Eyes on that.
+Okay.
+Now the value I just noticed here, I should have done also HTML escape.
+Okay.
+Of the value.
+But I didn't.
+So but let's go ahead and do htmls of the value and might as well.
+HTML is okay as well.
+Actually you know the key I really don't want to HTML is I may want to HTML is the value but the key
+I'm just going to basically HTML escape it in case there's some special character in there or something
+funky going on.
+But I really don't want to HTML ize it in full.
+Okay.
+So because if the key is a tuple, I don't want to have the key and it's going to look very weird.
+Okay.
+So that should do it.
+And now if we go back to this example that we had over here, I'm just going to copy paste it.
+That should hopefully work.
+All right.
+And so as we can see, we have our outer list.
+We have the list of the first item was a multi-line string.
+We have our tags that's back.
+We can see that the integer was formatted correctly and we can see that our second item, which was
+a tuple correctly again got rendered as a list.
+We have the unordered list and then the each individual list item.
+So great.
+So that's working just fine.
+Okay.
+So we solved the first problem.
+Now the second problem is more fundamental.
+The second problem really is in terms of how we're writing code.
+And if you look at this, what's happening is that if we want to register a new type, let's say we
+want to now start implementing something for sets, right?
+Then we'd have to go here and we'd have to say HTML set.
+Ong Okay.
+And really I wouldn't need to implement set.
+I could actually run a set through the list because you can iterate through a set in the same way.
+But I'm just trying to make a point.
+If I wanted to make a new type, let's have a custom object and I need to be able to go in and say,
+Well, here's how you should HTML ify this custom object.
+In this case, I'm just going to use the built in set and I'm just going to take this.
+Actually i'm going to return HTML list of Ong.
+Okay.
+So now I've got this HTML set and here I'm going to have to go in and say Elif is instance.
+Org comma set return HTML set of org.
+Okay.
+So now we have the set done.
+Now I can say HTML five a set one, two, three.
+And its allies.
+Right.
+And again, we get our list.
+So the issue is not that we had to write this function.
+That's okay.
+The issue is that every time we want to register a new type, that we want to handle a new type, we
+have to go in and just keep increasing this ugly looking if and else if.
+So this is really not a good approach.
+First of all, it means that we have to keep going back to this function and we have to go and tell
+it.
+Okay, add this thing here.
+Now add this is instance offset and here's the function you call.
+It would be much better if we could somehow from outside just register and say, hey, you know, for
+the htmls if from outside this the body of this function be able to say here's a new function that should
+be associated with this type.
+In other words, we want to maintain we would like to maintain maybe a dictionary of the type and the
+function that it should call, and that function can live outside of htmls, right?
+Just as these functions are living outside of HTML eyes, HTML eyes just needs to know which one to
+call for which type.
+Right?
+And so instead of using this whole horrible if else, if and else we could maybe use a dictionary and
+we can put that in a dictionary.
+So let's take that as a first step to cleaning this up a little bit.
+So let's create this function.
+Let's recreate HTML eyes.
+That takes an argument, and this is code that I'm going to throw away.
+I'm not going to actually going to do it this way, but let's see what we want to do.
+We want to take this right.
+The idea is we want to be able to do something like this.
+We want to create instead of all these if else, if statements, I'm going to create some kind of registry
+that's going to be a dictionary.
+Okay?
+And in that dictionary, I'm going to put in some key and values.
+I'm going to put in int I'm going to put in the type actually I'm going to start with object.
+Object is going to be the default.
+Everything is an object.
+So if I don't have something specific for a type, then I'm going to use whatever's associated with
+the object.
+So we'll make object the key and then the value is going to be the function we should be calling.
+So this one would be HTML escape.
+And then I'm going to do the same thing with INT.
+I'm going to say int and this should be HTML, int and we can do the same thing with float, which is
+going to be HTML int and we have to do the same thing with decimal which is HTML.
+INT Again, we should really be using abstract base classes here.
+Float.
+What do we need?
+We need string.
+Okay.
+So we need HTML string.
+What else do we need?
+We need a list which is going to be HTML list.
+We need a tuple which is going to be HTML list.
+We need a set that's going to be HTML set and then we need a dict that's going to be HTML dict.
+And again, you know, for things like list tuples, we should be using abstract base classes, but
+I'm not going to get into that right away.
+I'll show you how to do it, but I'm not really going to discuss it much.
+Okay.
+So now we have this registry that has all the functions that we had over here, right?
+And then the default is going to be object, which is going to be HTML escape.
+So instead of all this, we can get rid of all that.
+And what do we want to do?
+Well, now we want to look at the the instance, right?
+So we're going to look at the instance of the argument and decide which one of these are we going to
+use.
+So the way we're going to do this is to look at the type of this argument and see if it's in the registry.
+Now, again, this is going to be, you know, there's a better way of doing this, but let me go ahead
+and do this.
+So the function is going to be I'm going to look up in the registry.
+I'm going to look up the type of the argument, and then I'm going to do this default.
+So the.
+Its registry.
+Get sorry.
+So when I'm getting the key out of the dictionary registry, if it doesn't exist, if it's not found,
+it will then return this instead.
+So that's my default, right?
+That's the default item that I want to get.
+If I can't find this.
+Now, of course, the problem is that using this kind of approach, if my argument, let's say, is
+not a list, but is something that's inheriting from a list, right?
+So it's a the argument is a subclass of list.
+This isn't going to work.
+So it needs to become more complicated than this.
+But I'm not going to get into it because it really does get complicated and we don't actually have to
+implement all this ourselves.
+But I want to show you how you might go about it.
+So here you would have to be a little more clever about how we're going to look up the type of this
+argument in this dictionary.
+Okay, so now we have the function, right?
+We have basically the function.
+So if the argument was a string, then we looked up string in here and we got HTML string back.
+That's what's in function.
+So now what do I need to do?
+I just need to return.
+I need to call the function.
+And return that.
+Okay.
+That's all I need to do.
+So let's go ahead and try it.
+So now if my HTML is 100, you'll notice that it worked.
+And if my HTML is, let's say a list, one, two, three, let's print it.
+So we keep the formatting.
+Okay, I get my list.
+So that's kind of the idea that we want to build towards.
+So that's the first thing is we eliminated all these F and LFS and we really did it by using a dictionary
+that contained the type and the function that we want associated with that type.
+And then we just look up the type in the dictionary and execute call the corresponding function.
+But we still have this problem where we are basically, we basically have to go back if we want to add
+something and modify this dictionary.
+So instead, I want to be able to add to this dictionary from the outside world.
+I want to be able to add to that dictionary of Html's, but without having to go back and change the
+code of Html's.
+So hopefully you're thinking right now closures and decorators, because that's exactly how we're going
+to approach it, right.
+If we had a closure here, that reference that had a free variable of registry, maybe there's a way
+that you can return the closure instead of just the function html's In other words, decorate html's
+in such a way that we can still call html's but that we also have a way to inject a new item into the
+registry dictionary.
+So if we can do that, then we'll have a way of modifying this registry from outside the HTML function.
+So we'll take a look at that next.
+And this is a good stopping point for the video starting to get long.
+So I'll stop here and we'll continue this in the next video.
+Thanks for watching and I'll see you in a bit.

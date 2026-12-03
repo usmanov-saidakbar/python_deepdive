@@ -1,0 +1,80 @@
+Hi.
+In this video, I just want to talk very quickly about variable reassignment.
+And we've already seen this before, but I want to emphasize a certain point.
+So suppose we have this line of code, my var equals ten.
+Now we know already what's happening, right?
+We have an object in memory that gets created at some memory address type integer value ten and my var
+is simply a reference to that object a pointer.
+If we later write a line of code like my var equals 15, then we are not changing the value inside that
+object.
+That's the point that I want to make in this video.
+Instead, what's happening is that a new object also of type integer, but with a value of 15 is created
+at some different memory address and the reference of my var changes to this new object.
+So my Val now points to this new object, but we have not changed the value of this object at memory
+address.
+Let's say a thousand.
+Okay.
+Instead we created a new object at a different memory address.
+So that's a really important point that I want to stress that.
+And in fact, even if you look, let's say at this code, so let's start again, my var equals ten,
+my var is a pointer to that object.
+If we write my var equals my var plus five, the same thing happens.
+Don't be fooled.
+Don't think that because we have my var on both sides of this expression that somehow something changes
+and now we're changing the value of that object.
+We are not.
+Python first evaluates the right hand side, so it looks at my var says hey, I have to add five to
+my var.
+Okay.
+What's my var?
+My var is an integer with a value of ten.
+Okay, that's integer addition.
+Ten plus five is 15.
+It creates a new object in memory.
+Okay?
+At a different memory address with a value of 15.
+And my var now points to that new object.
+But we did not change the contents or the value or the state of the object at address 1000.
+In fact, the content of integers can never be changed.
+And we'll look at that in the next section when we look at mutability and immutability of objects.
+So that will be coming right up.
+But first, let's take a look at some code and just see this in action very quickly.
+Okay.
+So let's just look at this in some code.
+So we create this variable A, we assign it the value of ten.
+So we created an object in memory of type integer.
+At some memory address, we can look at the memory address.
+That's the memory address.
+We can, even if we want, look at the type of A which is integer.
+So let's now say a equals 15.
+Okay.
+Now we can again look at the memory address of A and you'll notice that the memory address of A has
+changed it.
+It was ending in AF0 and here we see it ends in B90 different object.
+So that's what happened when we changed the value of a we actually just reassigned the reference of
+A to a different object.
+And it's no different.
+If we say A equals A plus one, then we'll get something similar.
+We'll see that the memory address now of A has changed yet again.
+Right now, A is a value of 16 and it's a different object in memory.
+EB zero in this case.
+Now, before we finish up, I want to show you something that might surprise you.
+Let's say we have a equals ten again, and let's create another variable.
+B equals ten.
+And let's look at the memory address of A and let's look at the memory address of B.
+You'll notice the memory address of A and B are the same.
+In other words, A and B are both pointing to the same object.
+They're both pointing to an object at that memory address that happens to be an integer with a value
+of ten.
+So we'll look at that in the next video.
+We'll consider immutability and immutability and we'll see then after that why it's actually safe for
+that to happen.
+And then in a future video, probably 4 or 5 videos from here will look at why this is happening.
+Why is Python doing this?
+Why is it reusing that memory address essentially?
+Okay.
+So but first, we're going to look at mutability and immutability and then we'll see why it's actually
+safe for Python to do something like that.
+And then we'll look at why it actually does it.
+All right.
+So I'll see you in the next video.

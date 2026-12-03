@@ -4,8 +4,9 @@
 node_modules
 __pycache__
 interview
-*.ipynb
-*.py
 test
+test-results
+playwright-report
 *.log
 .DS_Store
+**/.DS_Store

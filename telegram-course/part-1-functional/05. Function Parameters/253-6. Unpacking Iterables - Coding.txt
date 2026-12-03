@@ -1,0 +1,317 @@
+Hi.
+In this video, we're going to continue our discussion on unpacking Iterables.
+So the first thing that we looked at in the lecture were tuples.
+So let's just review that very quickly.
+So for example, we can make a tuple this way.
+We use this parentheses and then we use these commas between the different elements of the tuple.
+And the round parentheses here we think indicates that this is a tuple.
+So if we look at the type of A, it is in fact that, but the parentheses are not required to actually
+define a tuple.
+What really defines the tuple is the comma.
+So we can write this as well.
+This way this is just the same thing.
+And if we look at the type of a well, it is still one comma, two comma three.
+In fact, if we print a, we get one comma, two comma three with the parentheses.
+So the parentheses in cases like that are really just there for display purposes.
+They don't actually define the tuple itself.
+In fact, if we want to create a tuple that has a single element, you might be tempted to do this A
+equals one thinking that this these parentheses here is actually creating the tuple.
+In fact, the type of A in this case is just an integer.
+It just saw a single value, an integer value in here and said, Hey, this is an int.
+If we were to write something like this, let's say, then the type of A would be a string, right?
+A contains the value.
+A So it is not the parentheses that kind of defines or creates the tuple, it is the comma.
+So if you want to create a tuple with a single element, then you would have to create it with a single
+comma so we could do something like this.
+Now if we look at a, it is a single element tuple and the type of A is indeed a tuple.
+Of course you don't need the parentheses, so you can just write a equals, let's say 100 comma, and
+this will also create a tuple with a single element of 100.
+So if we print a out, we get the 100 comma.
+Again, the display just adds the parentheses around this.
+It more clearly delineates the tuple itself and we'll see that there are certain cases where you have
+to use the parentheses also.
+And the first case that we'll look at in this lecture is when you want to create an empty tuple.
+So for some reason you want to create an empty tuple, then you have to use just the round parentheses.
+You would do this and now you get the type of A is that you cannot say a equals comma.
+That's just bad syntax that won't work and you can't say.
+Um, a equals comma in parentheses either that will not work.
+That is also invalid syntax.
+Okay, so that's how we create tuples.
+And just remember that tuples don't need the parentheses.
+So with that said, let's go ahead and look into unpacking.
+So we're first going to look at how to unpack a list, which is an iterable type into a tuple.
+Remember that we can unpack any iterable type so we can unpack lists, we can unpack sets, we can unpack
+tuples, we can unpack dictionaries.
+Whether the collections are ordered or not doesn't matter.
+We can still unpack as long as it is iterable, we can unpack.
+In fact, you can create your own custom classes that are iterable.
+We'll see how to do that later in this course and it will work the same way you'll be able to unpack
+it in exactly the same way.
+So let's go ahead and take a look at an example.
+Let's say we have two, three variables A, B and C and we're going to unpack into it the values one
+A and 3.14.
+So what happened here is that we're doing positional unpacking.
+So one is going to go into a A is going to go into B and 3.14 is going to go into C, In other words,
+it is going to be this A is one, B is A and C is 3.14.
+So we just unpack that list into the tuple.
+Now, you could write it this way, right?
+Because the left hand side just has to be a tuple.
+So you could do this, that works just as well.
+And A is one, B is two and C is three.
+All we did was just unpack.
+One, two, three, the list into the tuple A, B, c.
+Again, since tuples don't really require the parentheses, we can write it this way.
+You can also unpack the tuple into a tuple.
+So you could say a comma, B, comma, C equals Well, let's just do two for now.
+A comma B equals one comma two.
+Right?
+So here we have two tuples.
+You can, even if you want, put in the parentheses here, if you want to make things a little clearer
+and we get that A is one and B is two.
+So we just unpacked the iterable tuple on the right hand side into the iterable tuple on the left hand
+side.
+Now you have to remember what happens and we discussed that in the lecture.
+But Python will first evaluate this completely in memory first.
+So when it sees this, it's going to create a new tuple object that will contain references to the integer
+one and references to the integer two.
+And then it does the assignment.
+So then it's going to take the reference for the first position and put it into the first position variable
+reference, and it's going to take the reference from the second position and do the same thing and
+make B equal to that reference.
+So what this means is that we can do things like this.
+So we can say a comma B equals ten, comma, 20.
+And this is sometimes called parallel assignment.
+Some people call it parallel assignment.
+But what it really is, is just unpacking.
+It is unpacking this iterable, which is a tuple into this tuple over here.
+And so now we have that A is ten and B is 20.
+And of course you can expand on that.
+You don't have to stay with just two.
+You can go three as many as you want.
+So ten, 20, 30 and now we have A is ten, B is 20 and C is 30.
+Right?
+So that's a very common way when you have a few number of variables that you want to assign literals
+to, you might do something like this.
+You don't have to even stick with homogeneous types.
+Here we can say ten A and 3.14.
+That works just as well.
+It doesn't matter what the types are.
+Right.
+You can even have a comma, B, comma, C equals ten comma.
+And then here we'll do a set with two elements, and here we'll do a list with two elements as well.
+Let's do A and B, So you can even do things like this.
+It starts getting a little more difficult to read, but it's still okay in this case.
+And so A is ten, B is the set one, two, and C is the list A, B, So that works just fine as well.
+Okay.
+So one of the consequences of this unpacking and also the fact that Python evaluates the right hand
+side completely is how we can very easily swap two variables in Python.
+And we saw in the lecture and if you've already used other programming languages before, you've probably
+used a temp variable to to swap two values, you have to store the value of one variable before you
+overwrite it with the other one.
+In Python, you don't need to do that.
+So let's say we say a comma B equals ten, comma 20.
+So now we've just done this assignment, right?
+We've unpacked ten comma, 20 into A and B, so if we print A and B, then we have ten and 20.
+Okay.
+So now let's go ahead and swap the two values.
+Well, all we have to say is that A comma B equals B, comma A, That's all we have to do.
+And that works.
+Why?
+Normally in other programming languages, you've seen that as soon as we take a and we overwrite it
+with the value of B, well, we've lost the value of A, so we can't put it into B, But you have to
+remember Python evaluates this right hand side completely first.
+So it creates a tuple in memory with its first element being the memory address that B is referencing,
+and the second element being the memory address that A is referencing.
+In other words, you can think of it this way, that it's doing a tuple with ID of A or ID of B, in
+this case an ID of A right.
+That's kind of what it's doing.
+And if we print C out, we just get these two memory addresses.
+That's kind of what it's doing and it's creating this tuple here.
+So this thing now is in memory.
+Okay?
+This python has a handle on this thing, and then it says, okay, now do the assignment to a comma
+B Now, obviously it's not going to assign know when we print A, we can't do the assignment this way.
+We can't say A equals C, right.
+Because or a comma B, I should say equals C, because A then is going to be that memory reference.
+That's not what we want.
+We technically these are memory references, but we don't want a memory reference.
+So let's get rid of all that.
+So it has these two memory references in memory and they're fixed now, right?
+So now it goes ahead and says, okay, A is going to point to that memory address and B is going to
+point to that memory address.
+So there's no overriding of variables here and hence why this works perfectly fine.
+Actually, let's just run the whole thing again.
+And now if we again print a comma B, we will get the variables have been swapped 2010.
+All right.
+So that's just a nice side effect of this unpacking that we have in Python.
+So let's go ahead and look at some more examples.
+We can unpack any iterable type.
+So a string, for example, is iterable.
+We can say for E in X, y, z print E, and that will just print the characters X, Y, and Z.
+It iterates through every character in the string.
+So whatever is iterable, we can unpack.
+So we could say a comma, B, comma, C equals X, y, z.
+And if we have that, then we have A is x, B is Y, and C is Z.
+So we just unpack the string into that tuple on the left hand side.
+Now, of course, since it works for any iterable, it will also work for things like dictionaries and
+sets.
+Now these are unordered collections, so the concept of position is kind of odd here because there is
+no concept of position.
+If you're looking at a string, right, if you have, let's say X equals X, y, Z, then you can look
+at the first character.
+There is a concept of the first character, there is a concept of the second character, right?
+But if we look at a set, let's say the set is one comma, two, comma three, then there is no such
+thing.
+You cannot write as zero.
+That will give you an error because the set object does not support indexing.
+Well, yeah, there is no order in sets and the same thing with dictionaries.
+So let's go ahead and take a look now how we unpack.
+You just have to remember that when you unpack, there is no guarantee of the order in which the assignment
+is going to be done.
+So in other words, let's do this.
+Let's say S equals P, we want a set.
+So let's do python.
+P y, t h o n.
+Okay, so here's our set.
+Now, if we print s, what do we get?
+Well, you can see it's not in the same order that we defined it in.
+Now your mileage may vary here, you may get something different.
+It will depend on the Python implementation that you're using, the version of Python that you're using.
+So you may not even get the same result I get here and we'll get to what's happening with sets and dictionaries
+and why we don't have that ordering.
+And I mean, there is some ordering in the sense that it's coming back in some order, Right?
+But that's because of the way the data is being stored in memory and how, you know, how the data is
+being stored and how it's being retrieved.
+So that has nothing to do with how we specified it here.
+Let's go ahead and iterate.
+S s is iterable so we can say for E in s and we can print E and as you can see, we get that iteration
+here.
+Again, the order is not guaranteed.
+However, we can still unpack it.
+It may not be very useful though, in this case to unpack it, you know, but maybe there's a reason
+for it.
+So A, B, C, D, e, F, Right.
+We have six elements, so we'll need six variables in the in the tuple on the left hand side to unpack
+to and we can unpack s into that.
+So if we do this then we get a is h, b is P and so forth.
+And you can see that it's coming back in the same order that it was iterated because in fact that's
+what happens.
+Python will iterate through this right hand side and do the assignment to the left hand side variables.
+Dictionaries work the same way.
+So let's say we have dict one.
+Actually I'm going to use D because I want to point out something as well.
+So let's say we have D with three key value pairs.
+Okay.
+So again we can iterate D now what happens when we iterate the dictionary?
+So let's say for E and D print E you can see that we get just the keys back.
+Now they just happen to come back in the same order, not guaranteed, so don't count on that.
+So it just iterates the keys.
+So if we are going to do an unpacking, it's going to unpack the keys.
+So if we do a comma, B, comma, C equals D, then we get that A is a.
+B is b, C is C, right.
+And D of course, is still just the dictionary.
+But let's go ahead and let's add one more element to the dictionary.
+I'll just copy paste this down here and let's go ahead and create D four.
+Okay, so now we've got a dictionary with four elements and I'm going to unpack A, B, C, D, right?
+I'm going to unpack D into Abcd now.
+See what's happening here.
+I've got this de variable here.
+They're the same name.
+So don't be confused by this.
+Remember that what's going to happen is that first Python is going to take De and it's going to have
+this dictionary.
+It's not going to have De, it's going to have whatever De is referencing, which is this object here
+in memory.
+Okay?
+Once that's done, that's it.
+De is no longer in play.
+But here we're now assigning the first element, the first key to a, the second key to B, the the
+third key to C and the fourth key to D.
+So at that point, the memory reference of D is going to change from pointing to this object in memory
+to pointing to this object in memory.
+So if we run this code and we get A is A obviously B is B, C is C and D is in fact the string D, It's
+no longer pointing to that dictionary.
+So that's maybe a little confusing, but let me maybe do something a little bit different.
+Let's go ahead and recreate the dictionary since we just overwrote it.
+And now I'm going to actually unpack D first.
+So again, just to emphasize D, the right hand side is evaluated first.
+So Python now has a reference to this dictionary, not to D, it has a pointer.
+Essentially, it's pointing to this object here.
+D happens to be pointing to the same object.
+But now we have two pointers, right?
+So the the reference count, if you want to think of that when we did this, when we did this unpacking
+here, the reference count for D just went up by one.
+Here we are unpacking the first element of d the dictionary into this first variable d.
+So what's going to happen is that it's going to take the memory address of this key here and assign
+it to D so D will be essentially equal to the string A.
+And now we continue the unpacking.
+Yes.
+D is no longer pointing to the dictionary, but by the time the assignment occurs, that doesn't matter
+anymore because Python is now directly unpacking this object into this object over here.
+So this is why this will work just as expected.
+So we get D is the string A A is the string.
+B, C is the string D and D is the string A.
+All right.
+So that's the unpacking of dictionaries.
+Again, just remember that the order doesn't matter, right?
+You don't have ordering guaranteed, so there's no guarantee it will come back in the same order in
+which you specified the dictionary literal or in which you added it to the dictionary.
+And same with sets and same with any unordered type.
+The last thing that I want to talk about is the dictionary again.
+Now you saw that if we have D, I need to recreate it since I overwrote it.
+If we iterate d.
+Then we are iterating the keys.
+Now, sometimes you may want to unpack not the keys, but the values of the dictionary.
+Well, that's possible as well.
+It's very simple because there is a method in the dictionary class that allows us to create essentially
+an iterable of the values.
+By default, the iterable will be iterating the keys.
+But we can do this.
+We can say for E in D dot values.
+Now, values is a method that will allow us to iterate the values of the dictionary and let's see where
+we get.
+And indeed you can see that now instead of getting Abcd, we are getting the values.
+One, two, three, four.
+So we can do that now and unpack that into the dictionary, into four different variables so we can
+say A comma, B, comma, C, comma, D equals D dot values.
+So again, Python is just going to evaluate this right hand side.
+We're not unpacking a function into this.
+We're unpacking the result of a function which happens to be an iterable and it will go into A, B,
+C and D.
+So now if we look at A, we get one.
+B is two, C is three, and D is going to be four.
+That's the last remaining one.
+Again, the order in which this happens is not guaranteed.
+Okay.
+So that allows you to unpack the values.
+Now, you may also want to maybe unpack both the key and the value.
+Well, there is another method.
+And again, all this will come back into much greater detail in the videos on dictionaries.
+But you can also look at the items and we can say for E in D dot.
+Well, in this case, let me skip the variable name in D dot items.
+If we do that, then items is actually going to return a tuple with the first element of the tuple containing
+the key, the second element of the tuple containing the value.
+So maybe we say for E in D items and then we can print E out.
+Are.
+I again overwrote my dictionary.
+So let's go ahead and rerun this.
+But I'm going to change it.
+I don't want to run into that problem again, ever.
+So let's do it this way.
+I'm going to run it first.
+Okay, So what's happening?
+You can see that the element that we're iterating, that we get back at each iteration is a tuple,
+a comma, one, B, comma, two, C, comma three.
+Again, the order is not guaranteed, but this is a tuple.
+So now you would have to say, well, a comma B equals E, right?
+And then you could say print.
+And we could say key equals.
+And value equals that and we'll pass it A comma B.
+So if we do that, then you can see that we unpacked the tuple that we get in the iteration into two
+separate variables A and B, So this was just unpacking.
+Of course, you don't actually have to do it this way.
+We can take this out and instead of saying E, we can say a comma, B, we can unpack directly into
+this tuple here, A comma B, and it will work exactly the same.
+All right.
+We'll see this again in more detail when we get to the section on dictionaries.
+But thanks for watching and I'll see you in the next video.

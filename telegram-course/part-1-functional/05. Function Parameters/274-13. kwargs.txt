@@ -1,0 +1,153 @@
+Hi.
+In this video, we're going to take a look at the last little bit of functionality that we have to define
+parameters for functions.
+So let's take a look at this star Kwong's, which really stands for keyword Arguments.
+So just recall that star args is used to scoop up a variable amount of remaining positional arguments,
+so you can define specific positional arguments and then you can scoop up any additional ones that the
+user may provide when they call the function by using star args.
+Now of course this returns a tuple.
+It's going to be, you know, stored inside a tuple and args.
+The name itself is arbitrary, right?
+The real star here, the real performer is star.
+Okay.
+Now Star Kwargs is kind of the same thing.
+It's used to scoop up a variable amount of remaining keyword arguments.
+So the single star scoops up the positional arguments and the double star scoops up the keyword arguments,
+and it will be stored in a dictionary under the name of whatever variable name you use.
+Here.
+It is customary to use args for keyword args, but again, you can change that depending on the context
+you're in.
+It may make more sense to call it something else.
+So again, the parameter name is arbitrary.
+The real performer here, the real star is the double star.
+So the thing is that the double star can be specified even if the positional arguments have not been
+exhausted.
+Right.
+Which is unlike the keyword only arguments that we saw in the last lecture where you first had to exhaust
+your positional arguments before you could start essentially defining keyword only arguments with star
+star.
+You can actually put that even if you haven't defined anything that exhausts the positional arguments
+like a star or a star args, for example.
+And the only other thing too is that no parameters can come after the star star KW args kind of makes
+sense because while the named arguments, the keyword only arguments have to come last and this scoops
+up anything that wasn't actually specifically defined as a keyword only argument.
+So therefore you can't have other arguments after that.
+That's kind of the end of the line.
+So let's look at an example that will be easier to understand so we can define this function this way,
+right?
+So we have the star here, basically.
+Remember what this does.
+It basically says we don't have any positional arguments in this method because we don't have any defined
+before.
+The star and star essentially indicates the end of positional arguments.
+Then we have a keyword only argument called D, which is mandatory because it has no default value.
+And then we scoop up any remaining ones that may be present when the function is called in the arguments.
+So we can call it this way, we can say func D equals one, but we need to put D equals one and then
+we have A equals two and B equals three.
+Now the order of those, as usual with keyword arguments doesn't matter.
+And in this case, what we'll get is that D will be equal to one.
+And then this parameter here kw args is going to have these remaining two keyword arguments in a dictionary
+where the key of the dictionary will be the key right of the keyword argument and the value will be
+the value that you provided, hence the name keyword argument.
+And then funk D equals one.
+You can do that as well.
+Since again, the Style Stout doesn't mandate that additional keyword arguments have to be present only
+that they can be present and then it will just scoop them up.
+So in this case we'll get D equals one and kw args will just be an empty dictionary.
+So let's look at another example.
+Of course, we don't even have to specify anything before the star star.
+As I mentioned in the first slide, you don't have to exhaust all your positional parameters before
+putting that in.
+Python will automatically understand that.
+Okay, from this point forward, I'm only looking for keyword arguments.
+So you can call the function this way, in which case kw args will just be that dictionary with those
+key value pairs in them.
+You can call func without anything, in which case the key args will just be an empty dictionary.
+You could also do this.
+You can say star args comma star star kwargs.
+And so what that's going to do, it's going to collect all the positional arguments into a tuple and
+all the keyword arguments into a dictionary.
+So here if we call it this way, then args will be the tuple one containing one and two and kw args
+will be the dictionary containing the key value pairs for A and b.
+We can also, of course, again, call it with no parameters at all, no arguments at all, since each
+one of those doesn't mandate a positional or a keyword argument.
+And so here we would end up with an empty tuple for args and an empty dictionary for args.
+So let's take a quick look at some code to see this in action.
+So let's start by looking at the kwargs functionality so we can just define it this way.
+Now, again, this doesn't have to be called args.
+That's the general way that we name it, but it's just a convention.
+You can use something else if it makes more sense in your context.
+So I'll use, for example, C In this case you probably wouldn't want to use something like ARGs by
+the way, because that's going to be confusing to people because usually they're expecting star args,
+not star star args.
+So at the very least don't use that.
+Use something else if you want to like maybe others, right?
+We can call it star, star others and we're just going to print it out.
+So we'll print the variable out.
+And now you can call this function with as many keyword arguments as you want.
+So A equals one, B equals two, C equals three, whatever you want.
+And then you'll get that.
+Others will become a dictionary with the key value pairs being the key and the value of your keyword
+arguments.
+So pretty straightforward.
+Now if you want, you can of course combine the double star with the star as well so we can do something
+like this.
+Def func and star args Star Star kwargs.
+And here we'll print args and we'll print kwong's.
+So by doing this well here what we're saying is that we have an arbitrary number of positional arguments
+and here we have keyword only arguments, an arbitrary number of them as well.
+So we can call it this way, we could say one comma, two as many as we want, and then at some point
+we can switch over to keyword arguments.
+So we might say X equals 100, Y equals 200.
+Now, you cannot at this point revert now back to positional arguments, right?
+If you try and do this, you'll just get an error that tells you that the positional argument follows
+a keyword argument that's not allowed.
+So you have to specify your positional arguments first, exhaust them and then move on to your keyword
+arguments.
+So when we do that, you'll see that one and two went into the args tuple and x and y went into the
+kwargs dictionary.
+So pretty straightforward.
+Now of course, if you want, you don't have to use star args, you can use actual positional.
+So we can say let's say A and B are two positional parameters.
+And let's say now you want to collect your keyword arguments using a star star.
+Now remember when we were doing the section on star args then if you wanted to name a keyword only argument,
+you had to use a star to indicate that this is the end of the line for positional arguments.
+Now with Star Star, let's say I want to do this.
+This is actually not going to work because this already basically says, Hey, there are no more positional
+arguments after this point because that's already known, right?
+Once we start using keyword only arguments, then all the positional arguments are no longer, you know,
+allowed after that point.
+So if we try and do something like this, I'll show you what happens.
+So we'll just print all the variables out.
+We get this that named arguments must follow a bear star.
+So the only time you would want to use this is if you want to have a named a specific named keyword
+argument in that position.
+So that will work just fine because now you can call the function saying one comma two D is going to
+be equal to maybe 20 and then X will be 100 and Y will be 200.
+That will be the additional ones.
+Also, the order of this doesn't matter, right?
+If we want, we can specify D over here, that's perfectly fine.
+And so we end up with A equal to one, B equal to two, and then the dictionary.
+And of course we didn't print D, but the dictionary contains X and Y, so let's go ahead and print
+D rerun that and there we go.
+D is 20.
+Okay.
+So if you want to have only style style quotes, but no named keyword only arguments, then you could
+do this.
+So A comma B So we'll start with our position arguments and then we just directly write style star quotes.
+Print A will.
+Print B, and then we'll print coins.
+Okay.
+And so now you can call the function, let's say one, two, and then X equals 100, Y equals 200.
+And when we execute that, we get as expected A is one, B is two, and then Kwargs is a dictionary
+contain the X and Y keyword pairs.
+Okay.
+Um, there's other things that you can do to kind of play around with the style args.
+The star star kwargs and we'll get into that into the next video when we'll look at putting everything
+together and we'll kind of recap everything we've seen so far.
+But again, I urge you to just play around to find simple functions like this where you just print out
+the parameters, print out the values.
+I should say that you get in those parameters in the function and see what you can or can't do and how
+it kind of works.
+All right.
+Thanks for watching and I'll see you in the next video.

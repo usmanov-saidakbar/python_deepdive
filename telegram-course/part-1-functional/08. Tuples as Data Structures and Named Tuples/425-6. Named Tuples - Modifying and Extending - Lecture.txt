@@ -1,0 +1,239 @@
+Hi.
+In this video, we're going to look at how we can modify and extend named tuples.
+Now named tuples are immutable, so how can we possibly modify them and extend them?
+And the answer is we can't.
+A named tuple is a tuple, so it's immutable.
+So we can't do it.
+It's just like a string.
+Now we can modify strings in the sense that we can take an existing string, do some manipulations on
+it, and essentially create a new string.
+And the same thing happens with tuples and therefore named tuples as well.
+Let's take a very simple example.
+Let's look at this point 2D, which is our our point 2D named tuple that we have.
+It has two fields X and Y.
+These are the X and Y coordinates.
+And we create a point at the origin zero zero.
+And now let's say that we want to change the value of the x coordinate.
+Well, we cannot change the value of the x coordinate.
+We cannot mutate point.
+What we have to do is we have to create a new point and provide a new value for X and retain the old
+value for Y.
+That's how we're going to create a new point.
+That's how we're going to change this point.
+So we would do it this way.
+It's very simple.
+We say point equals.
+Now you'll notice what's happening here is I'm creating a new object point 2D and assigning it to the
+same label.
+So the memory address of P here and here has changed.
+But what have I done?
+I've changed the value that I want for X.
+I've now made it 100 and I went and looked up the old value of the Y coordinate and use that in my new
+point.
+So now I have a new point that has the modified x value, but the memory address of P has changed just
+as it is with strings.
+If you say S equals S plus A, if you concatenate, let's say the character A to your string, you've
+created a new string.
+Now, there is a drawback, though, and it's a pretty major one.
+Let's take a look at a more complicated name tuple.
+Let's let's go back to our stock name tuple, which has symbol year, month, day.
+Open, high, low, close.
+That's quite a few fields if we want to use the same technique to basically change something in here,
+then let's say it's the close field.
+Here's how we would have to write it.
+We would have to write stock and then we'd have to pull the old symbol year, month, day open, high
+low from our existing variable DJIA, and then just provide a new value for close.
+Well, that's pretty painful to do.
+Okay.
+This really isn't very clean code.
+It's difficult to read and it's a pain to type.
+So maybe we can use slicing or unpacking.
+Let's take a look.
+Let's say we have the stock again and again.
+We want to modify the close right so we could look at the slice this way we could go up to but not including
+the seventh element.
+So this would basically give us a tuple containing all these values up to and including the low right,
+the 26, 2060.
+So we can also use tuple unpacking instead of using slicing.
+And we can do it this way.
+We can basically take everything and accept the last item that we'll throw into this variable called
+underscore.
+So it's going to put close the last item into underscore and the rest.
+All these items here up to and including 26 to 60 will go into the variable current.
+So we can do it either way.
+The only difference is that when you use a slice, you get a tuple back and when you use the unpacking,
+you get a list back.
+So just be aware of that.
+Now, how do we create a new stock based off of that?
+Well, we have to pass stock eight parameters, eight arguments.
+That's what it expects.
+So we can take the arguments that are in current and we unpack them into positional arguments.
+So this will work.
+Whether current is a tuple or a list, it doesn't matter.
+So we're going to unpack those seven values into seven positional arguments.
+And then we provide the eighth positional argument that we want.
+And essentially this will now create a new Dow Jones and a new stock that we're assigning to the DJIA
+variable that will contain all these values.
+But the last one now will be 26, 394.
+There is another thing that we can do.
+There is an underscore make class method that named tuples provide, but in order to use that, it basically
+expects a single argument which is an iterable.
+So in other words, it expects a tuple or a list or any kind of iterable that will contain eight values
+and then it will use that for the eight values for the fields.
+So the only difference here is that we have to build that iterable first.
+So in the case of the current where we get a tuple back, so using the slice we would have to extend,
+we'd have to create a new tuple based off the current tuple.
+Plus we concatenate another tuple onto the end of it.
+So this now will give us a new tuple that will contain those eight values.
+If we were doing it using the unpacking, then current would be a list and that's maybe a little simpler.
+We just append this value to the list.
+And now that we have that we have now that new values is going to be this sequence, whether it's a
+tuple or a list will depend on whether we started off with current as a list or current as a tuple.
+But at the end of the day, we get an iterable that contains these eight values, and now we can call
+this underscore make method on stock passing it the single argument, which is the iterable.
+So that's the only difference is that this is a single argument, but it must be an iterable and it
+must contain those eight values.
+But of course even that approach has some drawbacks.
+Let's take a look.
+Let's say that we have that example again.
+And what we want to do here is we want to change the value of the day.
+So somewhere in the middle of this list.
+Well, we can't use extended unpacking.
+I mean, if you think about it, here's the way we might try and approach this.
+We'd have everything before the day, the day and everything after the day.
+Well, the problem is that this makes absolutely no sense because Python has no idea where this day
+is.
+Is it the first element?
+Is it the third element?
+It doesn't know that.
+So when we do extended unpacking, we can only have one of these star operations.
+We can't have more than one.
+So this isn't even valid python and it makes no sense.
+However, we can use slicing so we can do it this way.
+We can slice A and take everything before the index three, which is the day, and then take everything
+after index three.
+So starting at four all the way to the end of the tuple.
+So if we do that, we can now create a new tuple with pre concatenated with 26, which is the new value
+we want for the day concatenated with everything that came afterwards.
+So now this would give us a new tuple that contains all the values that we want.
+So that's great.
+Now we can create a new stock using those new values.
+Again, remembering to unpack new values.
+If we're going to use the constructor of stock, or you can just use the underscore make and just pass
+in the iterable directly, which would be new values.
+So either way, you know that will work.
+But of course it's still has some drawbacks.
+And here's what it is.
+Let's say we want to modify both the day and the high values.
+So now we want to modify the day, which is at index three and the high which is at index five.
+How would we go about doing that?
+Well, now it becomes more complicated.
+Now I have to take everything up to but not including three.
+I've got to put in the new value for the day.
+Then I have to take everything from here, but not including five.
+I've done it as a slice.
+You could have done it as a parentheses, four square bracket comma to make a tuple out of it.
+But if you do a slice, this will just get a single element out of this and return it as a tuple.
+Because slices return the same original data type and then I have to put in the new value for my high
+and then I have to put in the rest.
+So this is really, you know, and then you can create your, your new stock instance this way.
+So that's really unreadable.
+It's very difficult for someone else to come in and understand what what's going on here.
+And it's very error prone.
+Do you have the right indexes?
+Are you stopping where you need to and so on.
+It's really a pain.
+So there has to be a better way and indeed there is.
+There's a better way.
+The name Tuples will actually also create an underscore replace method that is going to be an instance
+method.
+And the way it works is that it will copy an existing named tuple, so an instance into a new one,
+but it will replace any values based on the keyword arguments that are passed to the underscore replace.
+And the keyword arguments are simply the field names in the tuple and the new value that we want to
+assign to that particular field.
+The only caveat is that the keyword name must match an existing field name in the tuple that you're
+calling.
+Underscore replace on.
+So let's see a simple example.
+Let's go back again to our stock and we want to change now the day, the high and the close.
+Well, that's very simple.
+We take our existing instance, DJIA, and then we call the underscore replace method and we pass it
+as keyword arguments, the name of the field and the new value that we want.
+So we want to change day to 26, high to this, close to that.
+And now we have a new instance of the stock class, right?
+The ID of DJIA here and the ID of DJIA over here is no longer the same.
+After we've called the underscore replace, it had to create a new tuple and we have the values that
+we wanted modified.
+So now let's talk about extending a named tuple.
+So sometimes we want to create a named tuple that just extends another named tuple.
+And what I mean by extending extension here is appending one or more fields to the existing tuple.
+So, for example, let's say we have our stock named tuple and now we want to create a new tuple class,
+a new named tuple class called stock ext that just adds a single field to this list over here called
+Previous Close.
+I want to track the previous close from the previous day or the previous trading day.
+So when dealing with subclasses, you might do something using Subclassing to add a field essentially
+to an existing class.
+But with named tuples, it's more complicated than that because we have an underlying tuple.
+These are immutable.
+We can't just add something to it.
+So it's more complicated and there's a much cleaner way of doing it.
+Anyways, let's take a look.
+So let's just start simple.
+Let's take a point 2D class that has two fields X and Y.
+And now we want to create a point 3D named tuple that has an extra parameter.
+So we want X, Y, and Z in it.
+Now, obviously, the simplest approach here is just to do it this way.
+0.3 D equals name tuple 0.3 D, x, y, z.
+But that's not what I'm trying to show.
+I want to show how we might want to use the existing 0.2 D to generate 0.3 D.
+Because what happens if you have a lot of fields, let's say the stock, right?
+We have a lot of them.
+How would we add previous close to this now?
+Well, using that technique, we would have to write something like this out, which again is a pain.
+It's error prone.
+I even had to make the font smaller here in order to fit it on the slide.
+So that's not the best approach either.
+Instead, why don't we just use the field, the field names that we can recover from.
+0.2 D Remember the underscore fields property.
+Let's go ahead and use that instead.
+So let's take a look at that example again.
+And if we look at the underscore fields property, it's going to give us a tuple containing all the
+fields in a string.
+Okay?
+The field names are strings and that will be a tuple of those strings.
+So now all we need to do is just extend this tuple here.
+We need to add an additional element to it previous close in order to get a new tuple of field names
+so we can do it this way.
+We can say new fields equals stock dot underscore fields plus the string previous close.
+Now I'm concatenating tuples so I need to make this into a tuple.
+I can't just concatenate the string.
+So this is just a very common way of doing it.
+And now I can create my new extended stock using name tuple stock xt New fields.
+Okay, so now I've essentially extended my my stock into stock.
+XT but it was pretty simple because all I had to do was reference the underscore fields property of
+my original name tuple.
+So that's what I mean by extending a named tuple.
+It's creating a new name tuple class, but it's using the previous ones underscore fields property in
+order to create the new one.
+So now how about extending the values?
+Let's say that we have an instance of a stock named tuple and we want to create a stock XT named tuple,
+but we want to try and grab all the values from stock and then just append the new value that we have
+for previous close.
+So again, let's take a look at this example.
+We have that stock, okay?
+And then we have our stock, XT, which is the extended one, which has the previous close field.
+So now we have this instance of stock which has that, but it's missing the close value that we want,
+the close, the previous close value that we want.
+Well, it's very simple.
+We can just create an instance of stock XT, we can unpack the values in the tuple.
+So that's going to unpack this into positional arguments.
+DJIA 2018 125 and so on.
+And then we're just going to add one more positional argument 26,000.
+So that's going to create our extended stock.
+Now of course we can also just use the underscore make if you want.
+Remember, the underscore make just requires an iterable.
+So what we need to do here is we need to take DJIA, which is itself an iterable and then we need to
+concatenate onto it the new value that we want for previous close.
+And again, we've got to do tuple concatenation so we can do it that way.
+All right, let's switch to some code and let's just see all this in action.
+Thanks for watching and I'll see you in a bit.

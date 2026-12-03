@@ -1,0 +1,201 @@
+Hi.
+In this video, we're going to look at something called Lambda expressions.
+So what are lambda expressions?
+Well, we already know how to define and create functions in Python using the def statement.
+Right.
+We have def myfunc.
+Some parameters may be none or few and then a colon followed by the body of the function underneath
+of that with a return statement.
+Optionally that returns something.
+Of course, if we don't supply a return statement, Python puts one in for us and essentially returns
+the non-object.
+But a function is something that has a name, that has parameters and that has some code that allows
+you to return something from that function.
+Lambda expressions are simply another way of creating functions.
+They're also called anonymous functions, and we'll see why in a bit.
+So let's look at the syntax for creating a lambda expression.
+The first thing is we have this keyword called lambda.
+That's a required keyword.
+It basically says, Hey, I'm creating a function just like the def keyword says, Hey, I'm creating
+a function.
+It's followed by the parameter list.
+The parameter list is not enclosed in parentheses.
+It's just a parameter list, which is optional.
+In other words, it may not contain any parameters, in which case you wouldn't have anything after
+this lambda here.
+It must, however, be followed by the colon.
+That's basically what says this is the end of my parameter list.
+And then that is followed by this expression.
+Now, when the lambda function is called.
+Right, So when the function is called, this expression is evaluated and returned.
+So you can think of this as the body of the function.
+But the expression itself returns a function object.
+When you run this piece of code lambda, your parameter list colon, the expression, it's not actually
+evaluating the expression at that point.
+Just like when you call def, when you run the def statement, right?
+It's actually creating the function.
+It's not running the function.
+Well, the same thing here, except that this will actually return a function object.
+So this expression here creates and returns a function with these parameters.
+And this is the body as the return value basically of the function.
+So when you run the lambda, when you call the lambda function, this function object that gets returned
+here, then what happens is that it will actually evaluate and return that expression, but only when
+it is called, not when it is being created.
+Just like the def, the functions used that we create with def aren't getting called when we run def,
+they're getting called later when we call the function with the parentheses.
+So this expression can be assigned to a variable.
+It can be even passed to an argument or as an argument to another function.
+But you'll notice that it doesn't have a name, right?
+In Def we provide a name for the function here.
+We don't provide a name for the function.
+It's just a function object that exists in memory, but it hasn't been assigned to a variable.
+So it's basically anonymous, right?
+We don't have a name that we can attach to it.
+That's why they're also called anonymous functions.
+But it is a function just as if we had created it using def.
+Except def also assigns a name to the function.
+So let's see some examples.
+Lambda X colon X to the power of two.
+This is basically a function with a single parameter x that will return x squared.
+The next example here we have lambda X, comma y.
+So this is a function that takes two parameters X and Y, and we'll return x plus Y.
+We can of course, also have a lambda expression that has no parameters.
+So when we call this function, it will just return the string.
+Hello.
+We could also get more complicated.
+Of course we can say lambda x colon, so we have a parameter s and we take s, we reverse it and then
+we take it to an uppercase, right?
+So if you don't know about slicing, if you don't know what this does, don't worry about it.
+We'll cover that in an upcoming video.
+But if we take a look at this, if we do look at the type of this expression here that will actually
+return a function, it is a true you know, it's an honest to goodness function in Python.
+Now, again, note that these expressions, all these expressions here, here are function objects.
+They return a function object, but they are not named.
+And that's why we call them anonymous functions.
+Now, I want to point out something right now that and you may have run across this maybe when you were
+studying other languages or reading this, but there's sometimes confusion.
+People think that lambdas or anonymous functions are closures.
+No, they're not.
+They are not the same thing.
+They are not equivalent.
+Lambdas or anonymous functions can be closures, but they don't have to be.
+They just regular functions.
+So, you know, if you're thinking that, oh, a lambda is a closure, no.
+And we'll look at closures later on in this section.
+So what can we do with a lambda?
+Well, we can assign it to a variable name.
+So we could do something like this.
+We could say myfunc equals.
+And then this lambda expression.
+Remember, this is an expression that returns a function.
+We can assign it to a variable name.
+So now we have my func and my func is of type function.
+So if we call type of my func we'll get function.
+We can now call it.
+We can say my funk, call it passing it three.
+Well, it's going to call this function and X is going to take on the value of three, so we'll get
+nine out of that.
+So as you can see, it just behaves like a regular function.
+You can do myfunc of four that will return 16 This would be identical to doing this line of code.
+Def myfunc x return x squared.
+Well, actually two lines of code, right?
+But it's exactly the same thing if you look at type of myfunc, you'll also get that it's a function,
+you'll get that Myfunc of three is nine and myfunc of four is 16.
+So this line of code here and this line of code here is exactly the same thing, right?
+It's not different.
+It's not that this is a special type of function versus this one.
+No, it's the same thing.
+Now, you can also pass it as an argument to another function.
+So let's say we have this function here in our code called def apply underscore func, which takes in
+two variables.
+It takes in a variable x and it takes in another variable that I've named f n for function.
+So I'm expecting a function in the second argument.
+And all this thing does, it's just going to call this function with the initial value that we pass.
+So basically it's just going to call f n of x, right?
+It's going to return that.
+Now what we can do with Lambdas is we can call it this way.
+We can say apply func three.
+So three is going to go into X and then the function is going to be this thing right here, right?
+This is a function.
+So when I call that, what is it going to do?
+Well, it's going to call f n of X, it's going to call this function passing in three.
+So we're going to get nine for that result.
+Similarly we could say something like this.
+Apply func so I'm still using the same apply func.
+Now I've got a variable value of two, but my lambda expression is changed so I'm using a different
+function saying it's going to be x plus five.
+So in this case two plus five, so we'll get seven.
+So you can see it's pretty handy to kind of do these inline functions, write these very short little
+functions and we'll see where it comes in handy in other places as well.
+Now, of course, you can get a little bit more complex if you want.
+You can call apply func of ABC and the function is going to take some.
+Variable X that is indexable.
+So we can do some slicing.
+It's going to take the second character or the one index character all the way to the end and then multiply
+it by three.
+So for example, when we pass A, B, C, it's going to take B and C and times three.
+So we'll get BK, bk, BK Right.
+So equivalently, we could have done it this way, right?
+We could have said def FN1 of x return x slice that one forward times three.
+Okay.
+So we could have done that and then we can just call apply func A, b, C with FN underscore one.
+We've seen that before.
+How to pass functions as parameters to other functions.
+Well, this is no different.
+In fact, this function here that returns this is the same really as this function here does the same
+thing.
+Now obviously this function and this function are not the same objects, right?
+This was created here at some memory address.
+This was now another function created at some other memory address.
+But in terms of functionality, they do the same thing.
+So now there are some limitations, though, to lambdas.
+The body of a lambda is limited to a single expression, so it has to be a single expression, which
+means you cannot do assignments inside a lambda function.
+You can do assignments, create variables and all kinds of stuff, right?
+In a regular function.
+Well, in a lambda, you're limited to a single expression.
+So you can't do this, for example, right?
+You can't say lambda X and then set x equal to five.
+That's not going to work.
+Same thing with this, right?
+This is also just an assignment.
+I'm just saying X plus five and then assigning it back to x, that's the same as this.
+Really.
+It won't work either.
+You can't do that.
+You can't do annotations either.
+So, for example, when you write a regular function, you can annotate your arguments, your parameters
+to say, Well, you know, I really would like this to be of type int.
+That's what I expect.
+Of course Python ignores this when it runs and if you want to pass in a string it will be happy to do
+that for you.
+Of course, with this code that's going to fail.
+But if you pass in a float that's going to work, you know, and so on.
+But for example, you cannot do this with a lambda, right?
+You can't put a type annotation in in lambda expressions.
+How does it know what's going on here?
+Right.
+With this.
+So I suppose you could have something where, you know, maybe the definition could be changed so that
+you can put a parentheses around your arguments, in which case you might be able to annotate them.
+But that's not going to work.
+Now you can still give them default values and we'll see that when we look at the code.
+But it's perfectly fine to say lambda X equals five and then X times two.
+So if you don't specify X when you call the function, it will put in the default value.
+So that still works.
+Okay, but no annotations.
+Basically your the body, that expression, right, has to be a single logical line of code.
+Now you can use line continuation.
+That's okay because that's a physical.
+Right?
+Separation, not a logical separation, as we discussed earlier on in this course.
+So, for example, it's perfectly fine to write it like this.
+I mean, it's not perfectly fine from a readability standpoint, but from Python's perspective, it's
+okay with that.
+But in general, you shouldn't have to split your lambdas over multiple lines.
+If you are, then you might want to rethink what you're doing and maybe use a dev.
+Dev is something that allows you to have more complex functions.
+Lambdas are meant to be used for simple, you know, simple expressions that you want to do something
+with, and we'll see some examples of that.
+So let's switch to some code and see how that works.
+Thanks for watching and I'll see you in a bit.

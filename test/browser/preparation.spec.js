@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('growth recommendations, multi-platform practice, evidence and local persistence', async ({ page }) => {
+test('growth recommendations, multi-platform practice, evidence and local/server persistence', async ({ page, browser, request }) => {
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto('/preparation.html');
   await expect(page.getByRole('heading',{name:'Your data engineering growth path'})).toBeVisible();
@@ -41,6 +41,17 @@ test('growth recommendations, multi-platform practice, evidence and local persis
   await expect(skill.getByRole('button',{name:'Applied at work / in a lab'})).toHaveAttribute('aria-pressed','true');
   await page.reload();
   await expect(page.locator('#skill-sql-basics summary')).toContainText('Applied');
+  const email=`codex-ui-${Date.now()}@example.test`;
+  await page.locator('#email-input').fill(email);
+  await page.locator('#email-submit').click();
+  await expect(page.locator('#account')).toContainText(email);
+  await expect.poll(async()=> (await (await request.get(`/api/leetcode-progress/${email}`)).json()).skills?.['sql-basics']?.level).toBe(2);
+  const other=await browser.newContext();
+  await other.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
+  const fresh=await other.newPage();
+  await fresh.goto('/preparation.html');
+  await expect(fresh.locator('#skill-sql-basics summary')).toContainText('Applied');
+  await other.close();
   expect(errors).toEqual([]);
 });
 

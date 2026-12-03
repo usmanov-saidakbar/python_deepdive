@@ -1,0 +1,77 @@
+Hi.
+In this video we are going to continue looking at our representation of floats.
+So the first thing we can do is look at the help if we want for floats so we can use the help command.
+And you can see that the float has a single constructor that takes some parameter X and it will try
+to convert a string or number to a floating point number if possible.
+So this means we can do something like float ten, we can take an integer and we can make a float out
+of it.
+As you can see, we get 10.0.
+Of course, we can also use a floating point number already, so that will work too.
+It's kind of superfluous, but we can do it.
+We can also use strings that can be evaluated as numbers.
+So let's say 12.5 that will come back as the float 12.5.
+Now you remember with dealing with fractions, we could do something like 22 over seven.
+Well, that's not going to work here, right?
+We are going to get this value error.
+It could not convert it.
+If you really want to be able to do that, you're going to have to first create a fraction and then
+cast it as a float so we can do it this way, right?
+So we can import fractions, fractions.
+And actually let me do this from fractions import fraction, we're just going to import the fraction
+class itself.
+We don't need the other ones.
+So here we might say a equals fraction of 22 over seven and now we can say float of a, we can take
+a fraction and convert that to a float.
+That's perfectly fine.
+Okay.
+So the next thing I want to point out very quickly is this whole problem that we have with the internal
+representations being infinite.
+And we can take a look at something like, you know, 0.1.
+Well, if we print 0.1, it looks just fine.
+It's like, well, what's the problem?
+That's 0.1.
+Well, the problem is that Python is kind of, you know, fooling us here with the display.
+When we're printing 0.1, it's kind of formatting it to a smaller number of digits.
+You know, a smaller precision, if you want to think of it that way.
+But in fact, behind the scenes, that number is not 0.1 and we can do something like this to show it.
+So maybe we think, well, you know, I'm not sure that 0.1 is exact.
+What if I decide to show, you know, maybe 15 decimal points?
+Well, that still looks pretty good, right?
+Even with, you know, 15 digits after the decimal point, we still have a 0.1.
+It looks like it is exact.
+So let's push that out a little bit more and let's go to 25.
+And now you can see that we do not have exactly 0.1.
+It's slightly off.
+All right.
+And of course, now if we use something that can be represented.
+Exactly.
+And remember that we looked at 0.125.
+Right.
+And we saw that we can represent 0.125 as an exact value.
+Right?
+Because what is one divided by eight?
+It's 0.125.
+So one eighth.
+That's one over two to the power of three, which is basically, you know, part of that expansion,
+that representation that we had using powers of two.
+So if we format 0.1, two five and we go to 25 digits after the decimal point, you'll see that it is
+exact.
+So we have 0.1, two, five and everything else after that are zeros.
+So just something we have to watch out for.
+And why do we have to watch out for that?
+Well, I'll give you a little preview of what we're going to look at in the next video.
+Let's say we define a to be 0.1 plus 0.1 plus 0.1.
+And then we define B to be equal to 0.3.
+Now we test the equalities, A equal to B, and the answer to that is no, they're not equal to each
+other.
+Why?
+Well, again, let's just look at format of a at with 25 digits.
+This is what we get.
+And let's format B with 25 digits after the decimal point.
+And as you can see, they're not exactly equal.
+And that's because we have these approximate representations for our floating point numbers, even though
+they have an exact representation in base ten.
+0.3 is exact in base ten.
+0.1 is exact in base ten.
+They are, however, not exact when you use base two representations.
+All right, thanks for watching and I'll see you in the next video.

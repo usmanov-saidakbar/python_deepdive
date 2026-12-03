@@ -116,10 +116,12 @@ function renderDailyPlan() {
     card.innerHTML = `<div class="prep-step-heading"><span class="badge">${task.type === 'learn' ? '1 · Learn / deepen' : task.type === 'review' ? 'Review' : '2 · Practise'}</span><span class="muted">${task.minutes} min</span></div><p class="activity-note">${escapeHtml(task.reason)}</p>`;
     if (task.type === 'learn') {
       const s = task.skill;
-      card.insertAdjacentHTML('beforeend', `<h3><a href="#skill-${s.id}">${escapeHtml(s.title)}</a></h3><p><strong>Useful at work:</strong> ${escapeHtml(s.work)}</p><p><strong>Interview check:</strong> ${escapeHtml(s.interview)}</p><p>${downloads(s.resources)}</p><p><strong>Then practise:</strong> ${followupProblems(s).map(p => `<a href="#practice-library" data-practice-skill="${s.id}">${escapeHtml(p.platform)}: ${escapeHtml(p.title)}</a>`).join(' · ') || escapeHtml(s.exercise)}</p><button type="button" class="secondary-btn">Open learning card and assessment</button>`);
+      card.insertAdjacentHTML('beforeend', `<h3><a href="#skill-${s.id}">${escapeHtml(s.title)}</a></h3><p><strong>Useful at work:</strong> ${escapeHtml(s.work)}</p><p><strong>Interview check:</strong> ${escapeHtml(s.interview)}</p><p>${downloads(s.resources)}</p><p><strong>Then practise:</strong> ${followupProblems(s).map(p => `<a href="#practice-library" data-practice-id="${p.id}">${escapeHtml(p.platform)}: ${escapeHtml(p.title)}</a>`).join(' · ') || escapeHtml(s.exercise)}</p><button type="button" class="secondary-btn">Open learning card and assessment</button>`);
       card.querySelector('button').addEventListener('click', () => focusSkill(s.id));
-      card.querySelectorAll('[data-practice-skill]').forEach(a => a.addEventListener('click', () => {
-        libraryFilter.area = s.area; libraryFilter.search = ''; libraryFilter.platform = 'all'; libraryFilter.limit = 12; renderPracticeLibrary();
+      card.querySelectorAll('[data-practice-id]').forEach(a => a.addEventListener('click', () => {
+        const problem = byId.get(a.dataset.practiceId);
+        libraryFilter = { platform:problem.platform, area:'all', status:'all', difficulty:'all', stage:'all', search:problem.title, limit:12 };
+        renderPracticeLibrary();
       }));
     } else {
       const ul = document.createElement('ul'); ul.className = 'list'; ul.appendChild(renderProblem(task.problem, { showTrack:true })); card.appendChild(ul);
@@ -142,7 +144,14 @@ function renderSkillPath() {
     evidence.addEventListener('input', () => {
       evidence.setCustomValidity('');
       progress.skills[s.id] = { ...(progress.skills[s.id] || {level:0}), evidence:evidence.value, date:todayIso() };
-      if (!evidence.value.trim() && progress.skills[s.id].level >=2) progress.skills[s.id].level = 1;
+      if (!evidence.value.trim() && progress.skills[s.id].level >=2) {
+        progress.skills[s.id].level = 1;
+        details.querySelectorAll('.prep-assessment button').forEach((button, n) => {
+          button.classList.toggle('chosen', n === 1);
+          button.setAttribute('aria-pressed', String(n === 1));
+        });
+        details.querySelector('summary .muted').textContent = `${LEVEL_LABELS[1]} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Senior'}`;
+      }
       persistSoon(); renderGrowth(); renderDailyPlan();
     });
     for (let n=0;n<=3;n++) {

@@ -1,0 +1,697 @@
+Hi.
+In this video, we're going to start looking at a very important topic of closures.
+So let's talk about closures and free variables.
+And let's think back to what we did in a few videos ago.
+We were looking at non-local variables.
+So just as a reminder, let's say we've got this outer function that creates a local variable X currently
+set to Python.
+Then inside outer we defined another function that referenced X.
+It didn't assign any value to x, it just referenced it.
+So Python saw that when inner was created at creation time, which happens when it will happen when
+order is called right when outer is created.
+It doesn't create inner because remember the contents of outer don't get executed until the function
+is called just the creation happens.
+So inners creation doesn't happen until outer is called.
+When order is called, it sees this X when it's creating inner.
+And so it says, okay, X will be non-local again.
+We've done all that before.
+So this x and this x are the same.
+We sometimes said very loosely that this x refers to this one, but it's not a direct reference.
+And this is going to become really important when we talk about closures, and I'll explain that more
+in a bit.
+So this X and this x are the same.
+Then after we've defined inner we call inner from inside outer.
+And so this X refers to the one in the outer scope, right?
+This non-local variable X is also called a free variable.
+That's the more technical term.
+When we talk about these kinds of non-local variables, we also refer to them as free variables.
+Now we can call outer.
+And what happens when we call outer?
+We get Python rocks, right?
+It actually went looked up the value for X.
+Now, remember when inner was created, when outer was called.
+Right.
+First thing it did was create inner.
+It didn't look up the value for x until inner was called.
+So at that point that's when x was evaluated.
+Python saw that its value was Python and so it printed out Python rocks.
+So I'm keep stressing this creation time and runtime because that's really important.
+So when we consider inner, we're really looking at two things, right?
+We're looking at the function inner, yeah, because we've got the inner function, but we also have
+this X, right?
+So the inner function has its local scope, but x is not in the local scope of inner, it's living somewhere
+else, right?
+It's this free variable that's living outside of inner.
+So when we consider inner, when in here we're really talking about two things inner and the free variable
+X, that's two things along with it, right?
+Because x isn't inside inner.
+So we have to consider that these two things kind of live together.
+They have to be bound together.
+And that's called a closure, right?
+And that's because we say inner basically encloses its free variables.
+So it's a closure.
+So now let's do something a little different, right?
+Instead of calling inner from inside the outer function, we're just going to return it, right?
+You can return functions in Python.
+It's just going to be a higher order function.
+So let's go ahead and do that.
+So it's the same code.
+The only difference is that I'm removing the call to inner and I'm just returning inner.
+I'm not calling it, I'm just returning the function.
+So we still have a closure, right?
+When we call outer, we are still going to have a closure inner plus it's free variable, right?
+So we have those two things.
+Now this happens when outer runs, then the the closure is created, but inner is not called anymore
+inside outer.
+Instead it's returned.
+So we have this closure.
+What are we returning when we say return inner?
+We're returning the closure, not just the function bare of its free variables.
+It's the function plus its free variables.
+It's the function plus a little extra bit.
+Right.
+So when we return inner, we're returning the closure.
+We have to consider that.
+Now we can assign that return value to a variable name.
+Right?
+When we call outer, we get a function back, we get a closure back, but we get this function with
+its extra variables so we can assign it a label.
+FN So now FN is that closure?
+And if we call FN, since FN is really nothing more than inner with the free variables, it will print
+out Python rocks kind of makes sense, but does it really?
+Okay.
+So when we called n, remember that python doesn't evaluate x until it needs it.
+Which means when we call inner, then it will go and look up the value for x.
+So it's going to look at the value for x.
+Where is it going to find x?
+X was a local variable in outer when we called inner from inside the outer function.
+That kind of made sense that yeah, you know, Python sees this x so it just looks finds it in outer
+and then it says, oh, it's equal to Python.
+But in this case, when we call f n by that time outer has finished running.
+Right.
+It's finished running.
+It's scope is gone.
+How can f n now go ahead and say oh x equal to python in the outer scope?
+The outer is gone.
+And yet it still worked.
+It still retained its value.
+Right.
+So that should be weird.
+That should sound odd.
+It's like, what's going on?
+How can it possibly retain that value of X?
+Right?
+Even though the function that defined it, the scope where x was defined, went away?
+Well, that's because of that closure.
+That closure captured this variable X, right.
+And so it did something a little special to handle it so that when outer finishes running, the closure
+still has whatever that variable was.
+So let's take a look at how that works.
+And we're going to take a look at Python cells and in general, multi scoped variables.
+What happens when you have a variable that is inside two scopes as we have here with the closure, right,
+the variable inside the inner function and the variable in the enclosing function, two different scopes,
+same variable.
+So it's shared between those two.
+So we say that that variable has multiple scopes.
+So just to keep it very, very simple, here we have outer X equals python.
+We have our inner function, which prints x.
+X is a reference to the outer X, so therefore inner and x is a closure, right?
+So the value of x is shared between two scopes, the outer function and the closure, the inner function.
+So this label X is in two different scopes, but it's really the same x, right?
+It has to be the same x.
+So that's kind of weird, right?
+It's this x label.
+We have to differentiate between the label and the value.
+So the label is in two different scopes, but the value that it's referencing is the same.
+How does Python do that?
+Well, Python does that by creating an intermediary object.
+And so here's how it does it.
+Let's we're going to call this a cell.
+Python calls this a cell.
+It's an object that has a memory address, just like any object.
+But what it does, it basically contains a reference to another object, and that object is our string
+object that we set X to.
+Right.
+And it has a memory address and a value of Python in this case.
+So what happens is that under normal circumstances, if we didn't have inner and print X here, right,
+if we just had def outer x equals python, return X for example.
+Then what would happen is that X would be a pointer directly to this object here in memory, the string
+object.
+However, here, because we have a closure, because we have a shared variable right between two different
+scopes, Python sees that and says, Oh, okay, I need to do something special here and it creates
+this cell.
+And now what happens is that the x in the outer scope, right?
+So I'm writing it as outer dot x.
+Don't think of this as object notation.
+It's not.
+I'm just saying this is the x in the outer scope points to this cell and the cell in turn points to
+the string python and the inner x.
+The x inside inner does the same thing.
+It points to that cell.
+And that cell in turn points to Python.
+And this is what happens when you deal with non-local variables, right?
+This has nothing to do with just being a closure.
+It's just that you have a variable in two different scopes.
+So thinking back to when we discussed non-local variables and remember we were thinking of chaining
+things and I said, Well, it's not really a chain, it's really pointing to the same object.
+But I didn't really explain how that can point to the same object.
+It points to the same object by using this intermediary, this cell, that cell is going to have the
+same memory address.
+In this case, I took an example, a 500.
+So the real memory address of X is a 500.
+The real memory address of x here is also a 500.
+But when we refer to X, when we want to get the value for X, for example, then Python is going to
+use this indirect reference.
+It's going to essentially do a double hop, right?
+So the variable x and outer and inner point to the same cell.
+But Python knows that we're dealing with a cell and so it will go and look at the indirect reference.
+So you can think of it that way.
+It's double hopping every time we retrieve the value.
+And then when we work with setting the value, it will be the same thing.
+We'll be changing what this cell points to, right?
+So if we had non-local x and x equals hello, then what would happen when we called?
+The inner function that gets returned is that it would change what cell points to to now point to.
+Hello.
+Right.
+Because that's a shared variable.
+So the value changes.
+But Python is able to keep track of what's what by using this intermediate cell.
+So now you should understand why when that outer function finishes running and we call the returned
+value, it still knows what X is because it still knows what cell is.
+Cell, right.
+Didn't go away.
+Cell was the reference that x that outer X pointed to when outer finished running.
+This goes away, but inner X still points to the same cell.
+That object is still reference.
+It's not garbage collected yet.
+All right.
+Okay.
+So now sometimes you want to think of closures in more practical terms.
+You kind of need to remember that whole cell thing, that whole indirect right way of getting to the
+value because it helps understand how variables are shared.
+What happens with shared scopes, right?
+It will help you kind of keep that straight.
+But very often we just think of it.
+We say, Hey, it's the same variable, however Python does it.
+Yeah, it uses this intermediate cell, that's fine, right?
+But so you think of the closure as a function plus the free variables that extended scope that contains
+the free variables.
+Now the free variables values is the object that the cell points to, Right?
+So that could change over time, right?
+The cell address won't change, but what it points to can change.
+So every time the function in the closure is called then and the free variable is referenced, then
+Python looks up the cell object that the free variable points to and does the double hop, right?
+It basically does that double hop to see, okay, what's the actual value?
+But it doesn't do that until you call the function, right?
+When you create the function, it's just creating the pointer to cell.
+And then when you call the function, it does the double hop to look up the value.
+So in this case here, right, let's say we have this function.
+Outer has a local variable, A is 100, local variable X equals python.
+Then we define a function inside.
+It also defines a equal ten.
+But you'll notice there's an assignment.
+I didn't say non-local, so a is a local variable to inner.
+It's not the same A as the one in outer.
+We've seen that before.
+And then we print something that references X.
+Well, this x wasn't assigned a value.
+So python, when inner is created, says aha, this is going to be a non local variable.
+In other words, inner is a closure and it's going to create that double hop.
+So A is going to be a direct pointer to the object 100, but X is going to be a pointer to a cell and
+this X is going to point to the same cell as well.
+Right?
+So this is our closure.
+And these two Xs point to the cell which indirectly references the string python.
+You'll notice that A is not part of the closure, right?
+Because A is a local variable here and A is a local variable here.
+They're not the same as they're not part of the closure, therefore.
+Okay, so now we can call outer and assign that to FN and outer is going to return what?
+It's going to return a function.
+Right.
+So this function is going to be what?
+Well, it's going to be the inner function that gets returned.
+But remember, this is a closure.
+So it really also includes its captured variables, its extended scope.
+So it includes the free variable X, which again is what the X the free variable X in this closure is.
+Remember this cell over here and Python will know to do the double hop when it needs to evaluate X when
+it does the print, then, right?
+So at this point it hasn't evaluated x Right now it just said, okay, here's inner and it has this
+variable x that points to this value here, right to this cell.
+When we call f n, right?
+If we call f n, then it's going to execute inner and then that will print out Python rocks as we saw
+before.
+At that point, X will get evaluated via the double hop and Python will come back.
+And so we'll print out Python rocks.
+Okay.
+Let's look at introspection.
+So again, same example as before.
+Right.
+So remember, again, we have these this X is bound of the closure.
+Therefore it's pointing to a cell and indirectly is referencing Python.
+So we run outer, we assign it to f n, and we can look at this property called Dunder code.
+And that Dunder code property itself has another property called free variables, code free values that
+will tell you, that will give you a tuple listing out all the free variable labels that are in use.
+In this case, it tells us X is a free variable and that's the only one because A you'll notice is not
+a free variable.
+Now we can also call FN double underscore Dunder closure.
+That's kind of an interesting one.
+That's going to give us the following back.
+It's going to give us that.
+This is an object.
+So again, it's going to be a tuple because there could be more than one free variable in the closure,
+but it's going to contain in the tuple this cell object, the same cell object we talked about.
+And it's going to tell us the cell object is at this memory address.
+And you'll notice that's the same memory address as this one here in the diagram.
+And it contains a string object.
+It's pointing to a string object at some other memory address.
+Yeah, this one over here.
+Right.
+So when you do Dunder closure, it actually tells you exactly what's going on with your free variable.
+And if you've got more than one, you'll get multiple entries in the tuple.
+Now, the one thing I was telling you about this double hop is that, you know, one of the reasons
+why you don't really have to think about that double hop all the time is because Python takes care of
+that for you.
+Right.
+So when we're in here, when we print x, python knows that, yeah, X is in this cell at a 500, but
+I need to go and look up the value at FF1 hundred.
+And so it does that automatically.
+We don't have to think about it.
+And so we get Python rocks, right?
+But now what's interesting is what about the memory address of X in the outer function and the memory
+address of X in the inner function?
+What are we going to get back?
+Are we going to get back the cell?
+That's technically what X is pointing to.
+Well, again, Python does kind of some heavy lifting for us.
+Not that we really need to work with the memory addresses, but still it's useful for debugging purposes
+to know well what what object is X pointing to in the double hop.
+So that's what Python gives us back.
+It gives us the indirect reference back.
+So if we print x of ID of x here, we'll get FF1 hundred.
+Which is the the object that contains the string python.
+Write this one over here.
+And the same thing inside the inner function.
+It will give us the indirect reference right to the python object.
+So it's it's kind of hidden from us, right?
+It's very opaque that python is using this intermediary cell, but it is doing that.
+You can you should think of it that way.
+And that will help sometimes figure out what's happening with scopes.
+Okay.
+How about modifying the free variables?
+Well, remember when we did non-local in one of the past videos?
+Right.
+We were able to basically change the value of the non-local variable count.
+Right.
+In this case.
+So here's a very simple closure, but pretty prototypical of what you might do for closures.
+So here's this counter function.
+It creates a local variable called count.
+Then it creates a function inc right.
+Or defines a function Inc and the function Inc says, I'm going to use this variable count and it's
+going to be non-local.
+For when counter is called.
+Right.
+When it's called at that time inc will be created and count will be a non-local variable, which means
+that Python is going to create a cell and count in counter and count in Inc are going to reference that
+cell.
+Right.
+Just as we saw before.
+So the closure, the free variable is count.
+So the closure is inc and count.
+Right.
+Counts the free variable.
+It's bound to the cell count to the cell.
+Right.
+Not to the variable count, not to the object that count was pointing to to that cell because it's a
+free variable in the closure.
+So when we call counter, we get the closure back, right?
+We get inc and count.
+So f n is the closure Inc and count, which is currently zero.
+So when we call f n, what do we get back?
+Well, initially count is zero, right?
+So when we call Inc, what happens?
+It says count is equal to count plus one.
+So count equals to one.
+Right.
+Sets it to one, returns count and we get one back.
+Makes sense, right?
+Counts indirect reference changed from the object zero to the object one.
+If we call f n again, we get to well, yeah, count was one, we add one to it, that's two.
+And then we return that.
+So we get two back.
+Right.
+Okay.
+What about multiple instances of closures?
+And that's really again, important to understand.
+But if you understand when that cell is created and how it's created, then this is very easy.
+So every time we run a function, a new scope is created.
+So if that function generates a closure, well, a new closure is created every time as well.
+Let's look at an example of what that really means.
+So just going to use the same example as before, right?
+This is our closure and now we're going to call counter and assign it to F one.
+We're going to call counter and assign it to F two.
+Okay.
+What happens when we call counter?
+Well, when we call counter, it creates at that point the closure.
+Right?
+Because we've called counter.
+So it creates inc and the closure.
+But now because count is a free variable count is going to point to some cell, some memory address
+somewhere.
+Okay.
+And then we return the closure and assign it to F one.
+Now we call counter again.
+Well, this is now a different call to counter.
+It has its own local scope and it creates its own closure.
+So guess what?
+The cell that gets created with the free variable count and the second time around, well, that cell
+doesn't have the same memory address as the first time it was created.
+Right.
+There's no reason why it should have.
+So we have two different closures that don't have a shared scope, right?
+The that cell that's being used for count has a different memory address with F one and F two.
+And in fact, if you do F one Dunder closure for F one and F two, you'll see that it doesn't the cell
+doesn't live at the same memory address, even though you might notice the value that both cells point
+to is the same.
+Right?
+Because remember that zero is going to be a singleton object.
+If you don't remember that, go back to some of the earlier videos that we had on integers and how some
+of them are stored and pre built into memory as singleton objects.
+Okay.
+So when we call F one, what happens?
+Well, we get one, right?
+Same thing as before.
+If we call F one again, we get two and then again we get three and so on.
+What happens when we call F two?
+It's its own closure.
+At this point we call F two.
+What's the value for count?
+It's zero, right?
+We call F to count is currently zero.
+Right.
+It's a different scope and then it adds one to it.
+So it's going to return one.
+All right, so F one and f two do not have the same extended scope.
+They're different instances of the closure because they were created inside different scopes.
+Right.
+Every time we call a function, a new scope is created.
+And if the closure is created in that new scope, well, obviously the closures can have the same scope.
+And that's because the cells are different, are created differently from one call to the next.
+So can we share extended scopes?
+And the answer to that is yes.
+Let's see how we might do something like that.
+So let's say we've got this outer function and we have a local variable count, and then we create this
+function here called Inc one, which references count as non local.
+So that's a closure, right?
+So right away we know Inc one is a closure count here and count there have the same cell reference,
+right?
+The reference the same cell so counts the free variable and it's bound to count in the extended scope.
+But Inc two does the same thing.
+So it also is a closure and its count is the same as the count that's out here.
+In other words, what's happening is that this count is pointing to the same cell as this count, and
+this count points to the same cell.
+So all three counts are pointing to the same cell.
+So you can see that count inside this first closure and count inside that second closure are the same,
+right?
+It's the same count.
+So we have a shared scope right there.
+Right.
+Or a count is shared between multiple scopes, not just outer.
+It's shared between these two closures as well.
+And now we can return the two closures in a tuple.
+So if we do that, then we can assign we can call outer and unpack the tuple into the labels.
+F one and F2F1 is going to be the closure Inc one and count and F two is going to be the closure Inc
+two and count, but the count is going to be the same between the two.
+So now if we call F one, we get one.
+If we call F two, what do we get?
+Well, it's the same count, right?
+So when F one is finished running, what's count equal to one When we call F two, at that point when
+we call F two, we're calling Inc two.
+At that point, when we say count equals count plus one python goes and says, Oh, I need to look up
+the value for count.
+So remember, I was harping upon that right in the beginning.
+You've got to understand, when is the closure created versus when are the free variables evaluated?
+Right.
+The closure is created.
+When the function is created, that's when Python decides it's a closure.
+It's going to use that cell and it's going to do the double up eventually.
+But it doesn't actually evaluate the value of the free variable until you call the function in that
+closure.
+At that point, it runs the function and then it needs to evaluate count in this case.
+So when F two is called, then it needs to go evaluate, count, but count is already one, so it's
+going to add 1 to 1.
+That's going to be two.
+It's going to assign it to count and then return count, which is two.
+So when we call F two, we actually get two back.
+So that's an example of how you can share the extended scope between two different closures.
+Those are two different closures, but they have a shared free variable.
+So you might think that, well, this is kind of highly unusual, right?
+I mean, how often are you going to do something like that?
+Probably not that often.
+Well, it's actually it actually happens a lot more than you might think.
+And it happens by mistake.
+I think that's the main thing.
+That's why I want to point it out, because it's very easy to fall into a trap here.
+Let me show you what I mean.
+Let's say we want to create this function adder.
+So Adder is going to take a parameter N and it's going to define inside another function inner.
+That itself takes another parameter X and it's going to return X plus N.
+So essentially I'm adding two values together, but I'm using a closure to do that.
+Okay.
+So what's the closure?
+Well, in this case, the closure is inner and N, right, because N is being referenced, but it's
+the one that's in outer.
+So the closure is inner in n this n and this n point to the same cell.
+Okay.
+So now I can call Adder with a value of one.
+So this is going to give me a closure, which is going to be this inner function with N pointing to
+some cell that currently points to the value one.
+I can call Adder again.
+It's going to return another function inner right, but this time it's going to point to another cell
+that is itself going to point to some object that contains the integer two.
+And then the same thing with three.
+So in fact, when we call Add one, it's going to add one to whatever we pass in as the parameter for
+Add one.
+Because remember, Add one is just inner.
+So it expects one parameter as well, right?
+The point though, is that those are three different closures.
+No shared scopes.
+They were created from different calls to the function, different scopes, therefore different closures.
+So if we call add one on ten, right, X is now ten and it's going to say, okay, well add one X closure
+the value for N, what is it?
+Oh, it's one.
+Okay, add one to it and return it.
+We get 11 when we call add two on ten.
+Python says, okay, what's Add two.
+Well it's the closure add right inner with n equal to two different cell and its reference is two.
+So okay I've got to add two to x and returns therefore 12.
+And the same thing with Add three, it returns 13.
+So so far no shared scopes.
+Right.
+Good.
+The only thing is though, as soon as you start writing code like this, add one, add two, add three,
+you notice it's so repetitive.
+Immediately we think of loops, right?
+We think, well, I don't want to write the same thing more than once, so I'm going to write a loop.
+In this case, I probably wouldn't for three, three times the same thing.
+And it's such easy code, but you may have more than that.
+Or you may have something more complicated and it's like, I'm going to write it in a loop.
+Okay, fair enough.
+So we can do that.
+But there's a caveat.
+Let's say we tried it this way.
+So I'm going to create this empty list adders.
+And essentially adders is going to contain my closures and I'm going to build those closures inside
+a loop.
+I'm going to create a loop for N in range one through four.
+So it's going to go one, two and three, right?
+And it's going to start at one.
+And then the next iteration N will become two and then N will become three.
+You'll notice I'm saying n will become.
+It's not creating a new N every time this iteration runs, right?
+Every iteration, it's still the same variable.
+N It's the same label.
+N It just that it's going to point to different values one, two and three, right?
+But it's still the same label.
+N Okay, so now we still need to create the adder function.
+So we're going to use a lambda expression.
+And what does the lambda do?
+Well, it's going to take in a single parameter X, just like that.
+Add that increment function did and we're going to return x plus n Now, N is not defined as a parameter
+for lambda, so N is a free variable.
+We've just created a closure and what do we do?
+We then append it to the adders array, to the adders list.
+Now, a side note.
+There's a misconception that Lambda expressions are the same thing as closures.
+They're not.
+Lambda expressions just create functions.
+A function is a function.
+A function only becomes a closure if it has a free variable.
+Lambda expressions are functions.
+They don't have to have a free variable.
+They don't have a free variable.
+They're not a closure.
+Right.
+So the thing is that we often create closures using lambdas, like in this example here.
+And so very often, you know, lambdas and closures are introduced at the same time, but they have
+nothing to do, right?
+A lambda is not necessarily a closure and a closure is not necessarily a lambda closure just means this
+extended scope.
+Right.
+That concept we talked about.
+Okay.
+So what's happening here with the free variable is n.
+What n is this?
+Well, it's obviously not the N inside the scope of that lambda function because it wasn't defined in
+there.
+Right.
+So it has to be from the outer scope.
+Which outer scope is that.
+Well this one out here.
+So it's this label N so this N and this N mean the same thing.
+So what happens?
+A cell now is created and this end points to that cell and that end points to the same cell.
+And that cell currently points to the value n equals one when we have our first iteration.
+So when N equals one, the free variable in the lambda is n, and it's bound to the end that we created
+in the loop, essentially.
+Right?
+Now, when we run n equals two, what happens?
+Well, again, we create another closure, right?
+X plus n equals two now.
+But what does that mean?
+It means that remember, N is going to point to the same cell as the N in the loop.
+Right?
+And then it's going to.
+Set that n equal to two, right?
+Because N equals two.
+So what's happening is that it's bound to the same end we created in the loop, but n equals two now,
+right?
+We set n equal to two.
+In the outside scope.
+But all it does remember is that it changes the indirect value.
+The direct value, the direct pointer of this n and this n that was created in these two different loops
+is all pointing to the same cell.
+And if you do that again a third time, same thing happens.
+It's bound to the same end, which means it's bound to the same cell.
+But now the cell is pointing to a new value n equals three because we changed the value of N in the
+outside, right in the in the external scope, in the in the enclosing scope to three.
+So now we have three three closures that each have this free variable n that are all pointing to the
+same cell and the n in the for loop is also pointing to the same cell.
+So now you can hopefully see the problem, right?
+I can call the closures this way.
+Right.
+Because I've got my three closures in the adders.
+When we call the last one, we get 13 back, ten plus three.
+That's what we expected.
+But if we call the first one back, we also get 13.
+Why?
+Well, N was changed to three and the very last iteration.
+So now all the ends are pointing to one cell that points to three.
+Now because we changed it to three when the last iteration ran.
+And remember, when does N get evaluated?
+And I keep going back to that because that's important that N gets evaluated when the closure is called.
+So when we call Adders zero on ten, at that point, Python says, okay, what's n I need to know what
+n is.
+O n is an indirect thing.
+Go to the cell.
+Cell points to three.
+Okay, It's three.
+So return ten plus three, it returns 13 and you get the same thing if you add one.
+Right?
+So I've seen this problem come up again and again in various discussions online.
+And this is why it's because of that cell that gets used when you have a closure.
+Right.
+And in this case, we're sharing it with this N out here, which is the same n So it's a shared these
+free variables are sharing, right?
+The same cell.
+So not uncommon to get into situations like that.
+All right.
+The last thing I want to talk about are nested closures.
+We can nest closures.
+We can nest functions.
+Right?
+You can.
+We saw that we had one level of nesting outer and inner, but you can nest nest multiple levels.
+So let's see what I mean by that.
+Let's say we have this increment of function and basically I want to kind of expand on the increment
+closure that we had where remember, the count was just set to zero inside the counter, the outer function,
+right?
+And then the increment function just added one to it.
+So what I want to do is I want to be able to set the start value and the step value for something like
+this.
+So very simple way of doing it might be this.
+And here we're going to define this incrementer and the Incrementer is going to take in the step value.
+So N is going to be the step.
+And what does increment do?
+It defines inner.
+That itself takes in a parameter start.
+Okay.
+So n is local to increment or start is local to inner.
+And here I set current equal to start.
+That's just because I want to rename that label.
+So just to keep it more consistent or at least for it to make more sense inside the nested function
+below.
+And the next thing that I do inside inner is I create another function, right?
+So you see now we're two levels deep and I say non-local current.
+Which current is that?
+Well it's this one over here, right?
+So inc has a free variable current.
+Then I say current equals current plus n.
+I haven't assigned n.
+So Python looks at that and says, well, that's non-local and therefore this is a free variable as
+well.
+So if you look at ink, right, the closure is ink with current and n.
+That's the closure current lives here.
+And where does n live?
+N doesn't live in inner.
+N is actually lives in incrementer.
+That's where it was defined.
+It was the parameter to increment it.
+So this n and this n share the same cell.
+And this current and this current share the same cell.
+Right.
+It should be pretty straightforward to understand what's going on.
+So now let's look at what happens when we call incremental and we give it a value of two.
+Well, we've just called Incrementer.
+What is it going to return?
+It's going to return that inner closure, right?
+That inner function with the closure.
+But what's the closure of inner?
+Well, it's inner and N, right?
+So if you look at the free variable free variables, the free vowels in Python, it will give you a
+tuple with a single element.
+N And the current value of N is two.
+So now FN is itself a function that we can call.
+It's this inner function.
+So we can call it with a start value, let's say 100.
+Right?
+So what happens here?
+Well, it's going to return Inc, right?
+So it's going to return another function, another closure.
+What is the closure?
+Well, the closure is current and N, right, because we're referencing current and n so the free VARs
+will tell you it's current.
+And n now you'll notice that inner right, the inner closure included.
+N Even though we didn't reference N directly inside inner, we still referenced it within inner, but
+inside another function that's still inside the inner function.
+So N is still, you know, a free variable in inner, even though it's not used directly in the body
+of inner, it's used indirectly inside this nested closure.
+But it's still there, right?
+So currently current is 100 and n is equal to two.
+So now if you call inc two, what happens?
+Well, current is 100 and equals to what is it going to do?
+It's going to add two to it and return it.
+So it's going to return, it's going to call Inc and it's going to return 102 and then current will
+now be 102 and N stays at two.
+And if you call it again, you'll get 104 current will be 104 and will be equal to two.
+So nested closures is actually pretty common.
+It's something that we'll see when we get to decorators later on in this section.
+We'll start with simpler decorators that don't require nested functions.
+They do require closures, but we'll see where we might start requiring nested closures in order to
+do certain types of decorators.
+All right.
+So thanks for watching.
+It's an important topic.
+It's been long.
+Take a break and then come back and we'll dive into the code.
+So thanks for watching and I'll see you in a bit.

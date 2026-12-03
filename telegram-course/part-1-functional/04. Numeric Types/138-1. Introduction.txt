@@ -1,0 +1,45 @@
+Hi.
+In the next few videos, we're going to look at the numeric types in Python.
+So basically how we can represent numbers in Python.
+So very quickly, we have four main types of numbers.
+We have the integers which are basically zero plus or minus one plus or minus two plus or minus three,
+etcetera.
+So basically all the integral numbers from minus infinity to plus infinity, although obviously we can't
+go to infinity in a computer, there has to be a finite limit and that's represented by the python type
+int.
+Then we have rational numbers, which is represented in mathematical terms by this fancy little Q and
+that is basically fractions of the form P over Q, Where P and Q are integer numbers and Q is not equal
+to zero.
+So I want to make sure that you understand that these are fractions, but fractions of integers, not
+fractions of let's say pi over three.
+That is not a rational number.
+Okay.
+That's not a regular fraction because pi is not an integer.
+And that's represented by the fraction object that's in the fractions module.
+Then we have real numbers.
+Real numbers are the numbers that we're used to working with every day.
+You know, zero is a real number.
+Minus one is a real number.
+0.12513 pi E all those are regular real numbers represented by the symbol R, and those can be represented
+in two different ways in Python.
+Usually the most common one is to use a float.
+That's kind of the default that we have in Python, but we can also use the decimal class in the decimal
+module when we want to have more control over the precision of those numbers and we'll look at that
+in detail as well.
+Lastly, we have complex numbers which are of the form A plus B where A and B are real numbers.
+They're basically numbers that have a real part and an imaginary part.
+And in Python, we can use the complex data type and we would write it as, let's say three plus four
+J.
+So we'll get to that as well in a upcoming video.
+So you'll notice that the integers are a subset of the rationals.
+The rationals are a subset of the reals and the reals are a subset of the complex numbers.
+So it goes from the smallest set to the biggest set.
+Now the one thing that's different about Python is that it introduces actually a fifth data type that
+is also considered a numeric type.
+And those are the Boolean truth values.
+And it does that basically by saying that zero is considered false and one is considered true.
+So the Boolean data type exists and we can use these names true and false, but in fact, behind the
+scenes, they're just two numbers, zero and one.
+So really in Python, we have five main types of numbers and we will look at each one of those in some
+detail in the upcoming videos.
+Thanks for watching.

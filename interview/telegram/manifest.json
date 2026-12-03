@@ -90,6 +90,17 @@
       "file": "Technical Task.xlsx",
       "asset": "Technical-Task.xlsx",
       "sha256": "0017b8023e966e1b6f2a0ef38f9fbbf6bb0a7339dec3fcffb44bed7c71343639"
+    },
+    {
+      "file": "NorthBank_Stage1_Tasks.zip",
+      "asset": "NorthBank_Stage1_Tasks.zip",
+      "sha256": "5a8a9ffa9664a6e78345db04ba7028700ec6075bba5189da65e771d53300ab82"
+    },
+    {
+      "file": "northbank_public.tar.gz",
+      "sha256": "cc20f451737f79a09446f651cb09ddff572132a3bf6f78c9b1cde7f354cb34d7",
+      "packagedAs": "interview/northbank-stage1/dataset/northbank_public.tar.gz.part-*",
+      "csvContentsMatch": true
     }
   ]
 }

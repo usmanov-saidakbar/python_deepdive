@@ -1,0 +1,253 @@
+Hi.
+In this module we're going to look at the code for the global and local scopes.
+First I want to point out that when you have a Jupyter notebook like this, then it is actually running
+inside a module.
+It is a module.
+So when I type this line of code A equals ten, I've essentially created a global variable to the notebook
+or to the module.
+It's no different than if I had gone to maybe PyCharm and I've got a module and I type A equals ten
+in here and then I can print a right.
+It is a equals.
+Ten is now a global variable.
+It's scoped globally, which means it has a module scope.
+So if I run this, we get what we would expect.
+It prints out ten.
+All right, so this is really no different.
+So don't get confused by the fact that I'm running this inside a notebook.
+It doesn't make any difference.
+It's still a module.
+So let's switch back to the notebook.
+So now obviously we have this global variable and it's global.
+Let's say we define a function myfunc N So it's a parameter.
+N And then we say C equals N to the power of two.
+So we're squaring N and then we're going to return that value.
+C Now what we have here, Myfunc has two local variables.
+C is obviously local because we're assigning a value to this label inside the function.
+So it's determined to be local to myfunc.
+And then any parameter is also a local label.
+So N lives in the local scope of Myfunc.
+Now Myfunc can access the global variables as well.
+So if we say def myfunc and we'll keep it as before, but now I'm going to print, I'm going to say
+Global A and we're going to retrieve the value of A You'll notice that this is not an assignment.
+I'm retrieving the value of a I haven't assigned anything to A in Myfunc, which means that Python will
+say, okay, it has to be somewhere in, you know, a scope above it.
+In this case, Myfunc is in the global scope directly, so it's going to look in the global scope and
+then the built in scope.
+If it doesn't find it there, and if it doesn't find it in the built in scope, then we'll get an error.
+So now we can also say C equals A to the power of N.
+Um, that's fine.
+We can access a right.
+We're not assigning a value to a here and then return C So now if we call Myfunc, let's say F2, then
+we get global as ten.
+So it printed that out and then it returns C which was ten to the power of two 100.
+Okay.
+Now you've got to be careful if you want to assign a value inside the function, because if we do this
+def myfunc let's do the same thing again.
+And here I'm going to say a equals 20 and then I'm going to say C equals A to the power of N and return
+C, Okay, Then what happens here is that I've assigned a value to A So if we look at the value of a
+currently and remember now this line of code is being executed in the module.
+So it's going to look at the global variable A which has a value of ten.
+If I call Myfunc with a value of two, so N is two inside my func it's going to set a to 20.
+Okay.
+And then we return that value here.
+But let's look at the value of a again, it is still ten.
+This line of code right here, A equals 20 did not modify the global variable because Python saw an
+assignment and said Aha, this is an assignment.
+I didn't see a global keyword anywhere.
+So A is going to become a local variable.
+So essentially what happens here is that inside my func A is a local variable.
+We've essentially masked or shadowed the outer scope variable A and you can no longer see that variable
+inside Myfunc.
+So something to be careful of.
+So if we want to access and modify the global variable A, we have to tell Python explicitly that this
+is going to refer to the global variable.
+A So here we would have to say def myfunc and let's keep it exactly the same.
+The only difference is that I'm going to now put this line in Global A and then set a equal to 20 C
+equals A to the power of N return C, Okay.
+So now if I call or if I print out a now my func hasn't run yet, right?
+So nothing's changed.
+But if I call my func say with a value of two then it returns 400 just as before.
+But now look at what happens when I print a out.
+A is now indeed 20, which was what I changed it to from inside the myfunc function.
+When you use the global keyword, the global variable doesn't actually even have to exist.
+Let's see what I mean by that.
+Let's def myfunc and I'm not going to put any parameters.
+We'll simplify it now a little bit and I'm going to call this.
+I'm going to say, Hey, I've got a global variable called Var, and then I'm going to assign a value
+to it.
+Say Hello world.
+Okay.
+And I'm just going to return nothing.
+Okay.
+So now if I print out the value of Var, well, that doesn't exist, right?
+Yes, because we never defined var in the module, we never said var equals something or other.
+However, if we now run myfunc, okay, nothing happens because we don't return anything.
+But look at what happens when I print out the value of var.
+Now it exists.
+What happened is that Python saw this and said, okay, this is a global variable.
+Then we assign the value to it very happily.
+Did it?
+Said Sure.
+So it created the variable in the global scope, assigned a value to it, and then we returned out of
+the function.
+And because it was global, that variable label is still available and still points to whatever this
+was pointing to before.
+Now there is something you have to be careful of, and that is the fact that you use this global keyword.
+If you use it anywhere in the function, Python will then say this functions, this variable is global
+no matter where else you use it in the function itself.
+So what do I mean by that?
+Well, let's say we have a global variable, let's say a equals ten and let's go ahead and define my
+func.
+And here what I'm going to do is I'm going to say print global.
+A.
+Okay, so now if we run myfunc, then it just prints a equals ten.
+Okay, Well, and good.
+Now let's say I go ahead and say global A and then a equals.
+Hello?
+Okay.
+Now, if I call Myfunc, what's happening?
+Remember, A is going to be global.
+Right.
+So now we're assigning hello to the global variable A and then we're printing out the global variable
+A so we print out hello.
+And if we now look at a, its value is indeed hello, but let's say we had this, let's say we have
+a equals ten.
+I'll do that again.
+I'll reset it back to ten and let's create this function and let's print out the global value of a.
+Okay, so now we're printing out a now A isn't, we don't have a global that that we defined for a so
+python is going to look at a and say well you're using this variable without assigning to it first.
+Therefore it can't be local scope, it's going to be in the global scope.
+So it's going to look for it in the global scope in this case.
+And when we do this, let's say we go ahead and say now a equals hello, okay, let's do the same thing
+as before.
+Let's do a equals Hello world.
+And now let's print a again and let's call Myfunc.
+So what do you think is going to happen?
+We're going to print out the value of the global value A, which is ten.
+Then we're going to change A to Hello world, right?
+And of course, this is going to become a local variable at that point, and then we're going to print
+a out.
+And so we shouldn't have affected the global variable and let's see what happens.
+And we get an error.
+Okay.
+We get this local variable A was referenced before the assignment.
+Well, yes, what happens, remember, is that Python determines at compile time.
+Compile time happens here when I hit my shift, enter on this function.
+Okay.
+Now it's created the function.
+My func now exists.
+It's been compiled.
+It hasn't been executed yet.
+Okay.
+That's why nothing happens here after I run this.
+Okay.
+After I essentially create the function.
+Nothing's happened yet.
+I have to call the function now.
+But at compile time, Python looked at this and said, okay, A is going to be local because here I
+have an assignment and I didn't say it was global, so it's local.
+So now when the function runs, it looks for a in the local scope.
+And it doesn't find it.
+And yet it was marked as a local variable.
+Hence why when you call it, it says no, well, you can't do that, right?
+You get a local variable A is referenced before assignment.
+It's just as if I'd been in my module and I said print B when I never defined B, right.
+I get the same kind of error.
+It says no, right?
+B is not defined.
+It's the same kind of thing here.
+So watch out for that.
+If you have a piece of code, right, and you make an assignment to a variable even after you've used
+it, supposedly in the global context, it won't work because it will then be marked as a local variable.
+So that's kind of an important thing to remember.
+The next thing I want to point out is that this works with Lambdas as well.
+Lambdas are just functions.
+So if you do something like maybe F equals lambda, lambda takes some variable N right?
+And it's going to say print A to the power of N, Okay, now I can print F of two and I get ten to the
+power of two, which is 100.
+It was able to reference the global variable.
+Now of course we can do all this stuff with marking things as global and then assigning values to it
+because lambdas are a little bit different, right?
+You really only have a single thing that you can do, right?
+A single statement, but it works the same way.
+A lambda is just another function.
+The other thing too, is that functions are objects and functions have names, so they also reside in
+a scope somewhere.
+So when you look when you say, let's say print hello, right?
+Or even let's do one like this print.
+True, it prints out this value here.
+The string.
+True.
+What happened?
+Well, print was a function.
+It's got to be defined somewhere.
+So Python first looks for it in the local scope.
+In this case, the module scope doesn't find.
+It says, okay, well, let's look one level up.
+So now it looks in the built in scope and fortunately print is in the built in scope.
+So it found it found the function next was true.
+Well again it looked for true in the local scope.
+Our current local scope which is our module scope, our global scope.
+It doesn't find it there, so it looks in the built in scope.
+This means, of course, that you can do things that redefine, for example, functions.
+So, for example, let's say we do this.
+Let's say we say print.
+Equals and let's just use a lambda and you don't have to use a lambda.
+You could just say def print, right?
+And it's going to take X and it's going to return Hello?
+X, right.
+Whatever X was.
+Um, like so.
+So now if I say print world.
+Okay, what does it do?
+It actually returns the string.
+Hello world, right?
+You'll notice that this wasn't actually the print function, right?
+The print function, remember, can take multiple parameters.
+So if we put, let's say hello world that okay, we get an error because print takes one positional
+argument, which of course that's our function print here.
+So be careful with reusing built in names because you're essentially going to replace the functionality
+of whatever that built in does.
+So right now we can't print anything out.
+Because we've lost the print function.
+It's now using our own print function.
+So how do we get it back?
+Well, we can delete the variable.
+And so we're going to delete this variable label called print.
+And now it's going to go out of scope.
+And now if we say print world, it's just going to print world, right?
+It's gone back to the regular print function.
+One last thing I want to talk about and that's really more applicable if you've worked in other programming
+languages like Java and maybe C Sharp, There's also there are additional scopes within your code that
+that occur and they occur within something called code blocks.
+So for example, if you have a and let me switch now to kind of a code because obviously I can't execute
+Java here, but let's say I write this for int, I equals zero.
+I is less than ten.
+I plus plus.
+And so we have this loop and inside this loop we define a variable called x and we make it, let's say
+two to the two times I.
+Okay, Now if we go out here and we say System.out.println X, this would error out because what happens
+here is that this variable X has been created inside this loops code block and it is therefore local
+to the code block.
+It is not global.
+It doesn't live outside of the code.
+Block even though this is directly you'll notice in my module, right, or in my class if you're working
+in Java.
+And so you might be asking yourself, well, does the same thing happen in Python?
+If I've got a for loop and I declare a variable inside the for loop, does it then become available
+outside of the for loop?
+And let's say I'm running this directly in the global module.
+Well, the equivalent would be in Python to say for I in range ten.
+Right.
+And then here we'll say X equals two times I.
+Okay.
+And so if we execute that, that ran didn't show any output but it ran.
+However what happens now is that X actually does exist outside and after the for loop is finished running.
+So it's not quite the same.
+It's not like you have variables that go in and out of scope inside the inside your code block that's
+inside the loop, for example, or an if statement even, right?
+So if you're used to other programming languages, be careful.
+It doesn't work the same way in Python.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

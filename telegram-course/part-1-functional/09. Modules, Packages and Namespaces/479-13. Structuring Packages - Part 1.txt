@@ -1,0 +1,614 @@
+Hi.
+In this video, we're going to start looking at how to do package imports.
+And when we nest packages under packages and modules under packages, how we can roll things up into
+kind of a nicer namespace infrastructure for the users of our package, even if it's ourselves, if
+we're using, let's say, a bunch of packages that we're writing in our application, we'd like an easy
+way to get to things.
+So let's start by creating a package and I'm going to create a package using the Python package in PyCharm,
+which remember, just creates the directory and the Dunder init.
+And I'm going to call this common because this is where my common stuff is going to go.
+So as you can see, I've got the directory and I've got the init.
+Next I'm going to create a validators package under here, so let's go ahead and call it validators.
+And now I've got this validators package and this is just going to be sample code, but it's going to
+be things like for testing.
+If something is an integer or maybe converting something to an integer.
+So there's going to be converters, there's going to be, you know, testers to see if things are in
+a certain format.
+Maybe I want to validate emails, validate URLs, things like that.
+So I'm going to keep it simple.
+Let's say that we have a module now, so I'm just going to create a python file and I'm going to call
+it Boolean.
+I'm not going to call it Boolean validators.
+It's already under validators, so I keep the names as short as possible.
+And in context, I know what it means.
+It's validators dot boolean, so let's go ahead and write the file.
+I will just write the file name up here and maybe we'll do an is Boolean that takes an argument and
+it's going to pass.
+So this is not about writing code, so I'm not going to be writing code.
+But what I want to do to show you is that I might actually have other functions in here that go beyond
+the is Boolean that I'm going to be using in the end.
+And so maybe I've got some boolean, you know, helper function that I need to use and it's just going
+to pass as well.
+And then maybe I've got another one.
+Okay, so maybe I've got a couple of functions that I really want to use for the implementation of Is
+Boolean.
+And maybe there's a few other functions too, but let's say I've got this.
+Okay, let's go ahead and do the same thing.
+Let's say we have something for dates, so let's go ahead and create a date module.
+And here as well I'm going to have def is date.
+Take some argument and it's just going to pass.
+Okay.
+And then maybe I've got some helper functions that I need in here as well, so we'll do that.
+Okay, so we've got that and maybe I've got validators for Json, so let's go ahead and write a Json
+module, json.py and def.
+Maybe it's as Json takes, an argument passes and as usual, we'll maybe have some helper function helper
+one and maybe we'll have another one as well.
+Okay.
+And lastly, let's do one more.
+Let's do an as.numeric So let's write a python file.
+Just a module not is numeric just numeric?
+Okay.
+And in numeric, let's say that we have a few things, like maybe def is integer.
+Then maybe we'll def is numeric.
+Okay.
+So we want to be able to distinguish if something's numerical or integer.
+Let me pacify this.
+Um, what else do we want?
+Maybe I've got some helper functions now.
+Okay, so here I've got like two functions really that I'm interested in.
+And here we have the helper functions that are going to be used inside this module, but that's not
+really for use outside of the module.
+Okay.
+So now we have this package called validators inside the package called Common and validators has its
+init.
+This is the code for the validators module and this init here is the code for the common module.
+So let me go ahead and just say that this is the validators.
+I'm just going to call it that validators.
+And this one is the common.
+Okay.
+All right.
+Now let's go ahead and write a main file.
+So we'll do this and I'll just call it main.py.
+I'm not going to dunder it.
+I'm not going to be running this directly from outside the application directory as we saw that done
+domain can do.
+So in this one, if I want to use those validators, how am I going to have to do that?
+Well, I'm going to have to import them.
+So let's go ahead and import all these different validators.
+So I'm going to have to say import.
+So I need to give the full path import common model models.
+We're not getting to models yet.
+Validators.
+Okay.
+And then I need to import boolean.
+Okay.
+Then I need to import common dot validators dot date and then I need to import common dot validators
+dot Json and then I need to import common dot validators dot numeric.
+Okay.
+And if I had more things inside this common package, I would have to import each one of those.
+So now we can actually use them.
+Now we can say common dot validators dot.
+Let's say we want to do if it's a Json test, so Json dot and you'll notice here what's happening.
+First thing is that Json helper shows up and so does Json helper two.
+So one and two show up and then is Json is really the only thing I'm interested in.
+So that's what I'm going to use.
+I'm going to pass it, you know, just maybe an empty string, an empty Json dictionary.
+So this is how you would go about doing it.
+If you wanted to test for something to be a valid date, you'd say validators dot date dot.
+And again, you'll notice that we have these two helper functions that show up.
+They are available, but I only really want is date and maybe I'll pass it a date like 2018 0101 something
+like that.
+Okay, so this will run just fine.
+We can go ahead and run it and you'll notice it ran just fine.
+But it's not that easy to write all this stuff.
+Okay.
+You have to write a lot of imports.
+The imports are quite a bit nested and so on.
+Now let's just take a look at what we have in the namespaces, though.
+Let's take a look as well.
+I mean, we kind of see that because when we did the import, when we said, you know, common dot validators
+dot, you can see that Json date, Boolean numeric, well, they're available because, well, first
+of all, I imported them.
+But let's we can continue and we saw like if I take for example numeric, then you can see that I have
+all these four functions that were defined in that module is integer is numeric, which are the ones
+of interest to me as a user of the validators, but numeric helper one numeric helper two I'm not really
+interested in and yet they show up.
+Well, that's because they're in the namespace which namespaces.
+Let's just go figure that out very quick.
+So let's do this.
+Let's Right, Um, let's just look at our self.
+So this module here and let's see what we have in our globals now.
+Now I could try and do this.
+I want to show you this actually, this is kind of interesting and you'll see that this is going to
+generate an error.
+I just want to print all the keys in my globals, okay?
+But I want to print them on one line each.
+Well, the problem, if I do this, you'll see.
+Let's run it.
+And I get this runtime error.
+The dictionary changed size during iteration.
+Well, what's happening is that I'm iterating through the globals dictionary, right?
+I'm iterating using the keys.
+But you'll notice what happens is that I have for K, so K is.
+A symbol in my global namespace As soon as I do this for K in the first thing it does, it sets up the
+iterator for globals.
+Then it goes ahead and loops through it and assigns each key as it comes out of the iterator into this
+symbol, this variable k.
+But where does K live in the global namespace?
+In other words, I've modified this iterable, this global dictionary, I should say, while I'm iterating
+through it.
+We can't do that.
+So instead what I'm going to do is I'm going to make a copy of it by creating a new dictionary.
+So we'll do it this way.
+And actually I don't need that extra space and they're okay and dict global dot.
+Yeah.
+No, that's it.
+Okay.
+There we go.
+Got to get my parentheses straight.
+All right, so now let's go ahead and run this and now you'll see that runs just fine.
+So what's in our global namespace?
+In our main main.py main dot pi namespace?
+Well, we've got the usual, the name, the doc, the loader, the spec and so on.
+But we also have this one here Common.
+Why do we have common?
+Because we imported common from over here right in here.
+So we imported common dot validators dot boolean.
+Remember what Python had to do.
+It had to first import common, then it had to import validators common dot validators and then it imported
+common dot validators dot boolean.
+And what gets put into our namespace is common.
+Right?
+It's not validators and boolean that's going to be available through the dot the dotted path notation,
+but common is what goes into our namespace.
+Okay.
+So next, let's take a look at what's in our common namespace right in this common here.
+So
+let's go ahead and loop.
+Now here I'm going to loop for k in common dot.
+The way to get the namespace is just to look at the dict at the dunder dict property and we'll just
+look at the keys again and know by default it'll be the keys.
+But I like to be explicit.
+Now here I don't have to make a copy of the dictionary because this k over here is living in my global
+namespace, not in the common namespace.
+So it's not we're not going to have that problem.
+Only two underscores on the end.
+So let's go ahead and run this now.
+And so here's what we have.
+So in common, you'll notice that we have the validators package.
+So now let's go ahead and dig into that one and see what's in there.
+So I'm just going to copy paste this valley dataset and here I'm going to look at common dot validators
+dot dunder dict.
+Okay, so we're going to do the same thing here, but just for the validators.
+So now let's see what we have inside the validators package.
+We've got the usual Dunder properties, but we also have boolean date, Json and numeric which were
+what they were these modules that we created.
+So it has all these in that namespace.
+So let's go ahead now and finally just run it for one.
+Let's say we'll take the validators, we'll take the numeric, okay, and we'll do validators dot numeric
+dot dunder dict and now let's run this and see what we get.
+And so you can see that in numeric namespace we have is integer is numeric, numeric helper one numeric
+helper two All right.
+So that kind of helps establish where everything is located.
+And so things are nested within each other because that's what packages are for.
+So now let's go back to this original problem, which is, you know, this this certainly works.
+We can do this, but it's kind of tedious.
+It's also tedious having to write it out every time.
+Common validated Json is Json.
+If you wanted to, you could change this.
+And for example, for numeric, instead of doing this, I might say something like from common dot validators
+dot numeric dot import r dot just import and what do I want to import?
+I want to import the is integer and I want to import is numeric and that's all I want to do.
+Okay.
+So I could do it this way again, this is kind of tedious.
+So now if I want to use is integer or is numeric, I could just say is is numeric, let's say ten,
+something like that or is integer 100, whatever the function does.
+So this is fine.
+But this is even more tedious, right?
+I have to now do this from this import this.
+What would be nice if I could just maybe say import common dot validators and maybe I even do this as
+validators and then I want to be able to just access directly all these validators directly in the validators.
+Okay, I might want to do something like this.
+Now, obviously this isn't going to work.
+Let's try it.
+But that's not going to work.
+It's going to complain And tell me that common validators has no attribute is numeric.
+This worked just fine.
+That's fine.
+I can import validators, right?
+But I'm still going to have to load up the things inside boolean and date.
+So here we'd have to say validators dot.
+We're looking at numeric.
+So numeric dot is numeric and here validators dot numeric dot is integer.
+Now that will work just fine.
+Okay, That's going to reach into the numeric namespace and grab the numeric function, that symbol.
+But it's still, you know, tedious.
+So there's got to be a better way.
+So let's go ahead and remove all this.
+Let's go back to what we had before, which was this basically.
+Okay.
+And let's go ahead and fix this up using the package.
+We have a package.
+So what we might want to do is the following.
+So inside the validators module, we're going to import.
+So we're going to say import.
+Now what do we want to import?
+We want to import common dot validators dot boolean.
+Okay.
+And then we want to import common dot validators dot date and then we want to import common dot validators
+dot Json and then we want to import common oops.
+Common dot validators dot numeric.
+Okay, so now we have these imports being done by the validators module, right?
+This is the module.
+It's a package, but it's a module.
+It's running these imports.
+This is the package code, this dunder init.
+So now if we go back to Main instead of doing all this, what we can now do is to say import common
+dot validators.
+And if we want we can even say as validators.
+Okay, but I'm not going to do that.
+I'm just going to import common dot validators and we'll spell it right.
+Okay.
+So now I can do the following.
+I can go ahead and say common dot validators dot and I can access, let's say Boolean dot and then I
+can access the is Boolean.
+Okay?
+And maybe I'll give it a value of true, for example.
+Okay, So this now is going to work.
+You'll notice I didn't have to import common dot validators dot boolean because the validators package
+did it for me.
+It imported boolean.
+So now if I run this, everything works just fine.
+Okay.
+So that's great, but I'm still putting this boolean in front of as boolean, and maybe that's how I
+want this package to be.
+In this case, I don't.
+These are all simple functions.
+Is boolean, is integer, is numeric is date.
+Is Json.
+I just want them all bundled up under the validators namespace.
+I don't want to have to reach into the sub namespaces to grab what I want.
+The user of validators doesn't need to know that is boolean lives is in is boolean.
+They don't need to know or have to worry about the fact that if they want the is Json function they
+first have to reach into the Json module, into the Json namespace and then call is Json right on.
+So that works.
+But I don't want in this case, I don't want my users to have to do that.
+So instead what I want to do in this init is I actually want to import the symbols that are in boolean
+and in date and in Json and in numeric.
+So this actually is a great reason for using import star, right?
+Typically not something we want to do, but in this case this is a great use case for the import star.
+So what I'm going to say is from common dot validators dot.
+Let's start with Boolean import star.
+Okay, Let's say that I have this and I'll keep those three
+still there as well and I'll just have to fix whatever I did there.
+Okay.
+So now let's go back to Main and.
+This will still work just fine.
+Okay?
+This is going to still work just fine.
+But what happens now is that for the Booleans, I don't actually have to reach in to the Boolean because
+what happens if I rerun this?
+And let's take a look at the namespace that we have for self.
+So self we have common, okay, common and under common we have validators.
+Let's see what's inside validators.
+Well, you'll notice that we have date, we have Json, we have numeric, we have Boolean, so we have
+all these.
+But we also have is Boolean, which is the one that we're interested in.
+This is why this runs.
+This works just fine.
+Now we also have, however, these two over here, Boolean helper one Boolean helper two.
+I actually really don't want those in there.
+I only want is Boolean because now if I go back here, sorry, in this one and I change all this now,
+so I'm going to remove all of these and I need to stop using my Mac shortcut keys.
+And use Windows shortcut keys instead.
+Okay, so I'm going to do the same thing for all of those.
+I'm going to say from common dot validators.
+Oops dot date import star.
+I'm going to say from common dot validators dot Json import star and from common dot validators dot
+numeric import star.
+Okay, so now I've got this kind of import structure.
+So if I run my program again and by the way, now I can say common dot validators dot is numeric for
+example, and I can call common dot validators dot is date.
+I have access to all of these.
+Okay.
+As date and so on.
+Of course I can still use if I want.
+Comment validators dot boolean.
+Right.
+Dot is boolean.
+That that will still work just fine.
+Okay.
+So now if I run this, everything runs just fine.
+And let's see what's inside.
+Now.
+Our validators.
+Namespace while we've got boolean.
+Okay.
+That's the module we've got date.
+That's the module Json.
+That's the module numeric.
+That's the module we've got is boolean.
+That's great.
+We've got is date is Json is integer is numeric.
+But then we have all these helper functions as well.
+So I don't like that.
+Okay.
+So we want to fix this up.
+That's one thing.
+The other thing, too, is that I'm looking at all this and I decide, you know what?
+I want to change this package name.
+I want to make this something else.
+I don't want to call it common.
+I want it to be called shared.
+So I'm going to go in here and I'm going to refactor this and I'm going to call this shared.
+Now, I'm not going to do a safe refactor.
+I'm just going to change the name as is right here.
+Okay.
+So now I've changed it to shared and now the problem is that inside the main well, it's not called
+common dot validators anymore.
+It's going to be called shared dot validators.
+Okay.
+So now I'm going to import shared dot validators and I'm going to change this all these things to shared.
+That's what I have to do.
+Same thing in here.
+This has to be called shared.
+This should be shared and this should be shared.
+Okay, so I've changed the top level namespace, right?
+The top level name, I should say of that common package.
+It's now the shared package.
+So if I go ahead and run this, you'll notice that we get errors and it comes from where?
+Well, it actually comes from the dunder init of validators.
+Okay.
+Which is this file over here.
+Why?
+Well, I would have to go in here now and change this to shared validators and shared dot validators
+and shared.
+That's you know, a pain.
+If I rename my parent package, I'm going to have to wherever I reference that package name, I'm going
+to have to change it.
+So instead, a better way to do this here is to call is to use what's called a relative import.
+So in my validators package, my validators package lives where it lives inside the package above it.
+Now where do I want to import boolean from?
+I want to import boolean from where I am where this init is.
+Right?
+These files are basically siblings to the dunder init, so I want to import it from the same current
+location where I'm running right now.
+So right now this code is running inside the dunder init this file over here and I just want to run
+an import I should say boolean and date and json.
+So instead of specifying this entire path, I'm going to make what's called a relative import.
+I'm going to say look at the current directory and find the boolean module in there.
+And I'm going to do the same thing over here.
+Now I'm going to do this and I'm going to change this one and this one.
+So now I have a relative import and you can use more dots if you had, let's say, a package that was
+sitting parallel to validators as a sibling to validators, you could use a double dot to go outside,
+to go up one level.
+So now you'd be inside the shared package and you could then reference the module or the package that's
+in the shared package.
+If you were three levels deep, you could put three dots and work your way up three levels and so on.
+So just count the number of dots.
+That's the number of paths you're going to go up in the hierarchy here.
+I only need to be in my current path.
+So now let's go ahead and run this again.
+And everything ran just fine.
+So all I had to do was really change the main impulse here.
+Shared validators.
+If I'd done this, okay, then I would have had to change the validators over here, right?
+I wouldn't have had to do this.
+I would have had to change shared, but here I wouldn't have had to do it.
+They would have just have used validators.
+Okay.
+Now, in this case over here, I can still just do this right and do this.
+So now I'm kind of independent of the name of the shared module.
+So if I run, everything runs just fine.
+Oh, shared is not defined.
+Where are we?
+We're in Main.py line 17.
+Oh yes.
+It's not shared because this is the shared package.
+So I've imported shared dot validators as validators, but I don't actually have shared itself in order
+to list out what's in shared.
+So let's do that.
+And now that works just fine.
+Okay, so now let me rename this back to Common.
+Okay, so I'm going to rename this back to Common.
+So I'm going to refactor it.
+I prefer calling it common and shared, but it doesn't matter.
+So now of course, here I have to do this.
+I have to change these to references because those were the ones that were affected.
+Okay.
+And then after that, everything should run just fine.
+So let's test that.
+And as you can see, everything ran just fine.
+I didn't have to worry about these imports.
+Okay.
+So that's one problem that we fixed by using relative imports, then we don't really worry about the
+name of the package that we're in.
+Right.
+If even if validators if that name changes, it doesn't matter.
+Right.
+I can refactor this now.
+And let's say I rename this to validators too.
+Okay.
+And let me refactor that now things are going to break.
+But what's going to break?
+Well, this import here is going to break because it's not called validators anymore.
+It's called validators, too.
+Right.
+And now if we run it, everything ran just fine.
+You'll notice that this didn't break because we just used a relative import.
+Okay.
+So I'm going to change this back.
+Two validators.
+And then in the main, we'll change it back as well.
+So now the next thing that I want to look at is this whole thing where we saw when we were in main that
+if we wrote Validators now we had our is Boolean is numeric, but we also had that Boolean helper,
+Json helper and so on, right?
+We had all this stuff that I really didn't want and the way that I can avoid that is because I'm using
+the import star.
+So when I do import star, it imports everything in the module, every symbol that's in the module.
+So let's take a look at for example, Boolean.
+So it's importing is Boolean Boolean helper one.
+Boolean helper two.
+It's taking those symbols and adding them to wherever they're getting imported.
+So here all those symbols that came from the Boolean module are now in this Validator's namespace right
+there in the validators dictionary.
+The under dict.
+One way that you can avoid that is by prefixing your methods with underscores.
+And so underscores is really only applicable to the import star.
+And everything actually I'm going to talk about now are with these imports is applicable to the import
+star.
+How does import Star decide what symbols to import?
+We can actually control that so we can control what gets exported from our module.
+So here by putting the this underscore is just a basically a Python convention that it follows.
+If it sees an underscore in front of a function, it is not going to put it into the namespace with
+the import star is being called from.
+So let's go ahead and try that.
+Let's run this and let's take a look now at the namespace for validators.
+You'll notice that we still have Boolean and is Boolean, but all those two, those Boolean helper functions
+are no longer there.
+They're gone.
+So that's one way of controlling what gets exported.
+When we do an import star, there is another way.
+And that's by using a special property called Dunder O.
+So in this property, we basically specify a list of the symbols that we want to export from our package.
+So here I want to export is date and nothing else.
+Okay?
+So if we look at the right now, what got exported right when we looked at our.
+Validator's package our Validator's namespace.
+We saw that we had boolean is boolean.
+Those two helper functions were gone and then for date we only have date and is date, but we also have
+date helper one date helper two.
+So now let's go ahead and run this.
+Now that we've done this dunder all and see what happens.
+So let's take a look at the validators again.
+So now we have date and is date.
+But those two helper functions for date are gone.
+Right?
+These two date helpers, one and two are gone.
+They're no longer showing up in that namespace.
+So we can do the same thing with Json.
+We can just go here and define a role and here what do we want to export?
+We just want to export as Json.
+So that's what we have to do.
+What about numeric?
+Well, numeric all equals.
+What do we want to export here?
+We have two of them, so we want to export as integer.
+Comma is numeric.
+Okay, so now we've done that export.
+Let's go ahead and run this and.
+The numeric still has that write these.
+The these functions here are still part of the numeric namespace.
+What I'm interested in is in the containing namespace.
+The Validator's namespace is that in there?
+And the answer is no.
+They're gone.
+Right?
+Boolean is boolean is there is date is Json is integer is numeric, but all the helper functions are
+no longer in that namespace.
+So I was able to clean that up.
+So now if we go back to the main module.
+Nothing has changed.
+Everything still works as is.
+The difference now is that I know I can access all these functions directly.
+I don't need to put Json as Json because as Json is in my validator's namespace.
+So his date.
+Right.
+So is boolean.
+So the one we have up there, right?
+All these things are there.
+So if we run this, everything will runs just fine.
+Now you'll notice that in the validator namespace we also have the module boolean, right?
+And we have the module date and Json and numeric.
+And so I may not want those to be in there.
+I just want to keep it clean.
+I just want to have these is, you know, validator methods.
+Well, again, we can control this through the validators module code.
+So in here, what did we do?
+Well, we've done all these imports.
+So now all these things over here are sitting in our namespace.
+Okay?
+And so if somebody does, let's say an import from, you know, from the common validators import star.
+So if they do something like this from common dot validators dot import star.
+So this isn't something that's recommended.
+Right.
+This is going to basically take all these symbols that are in the Validator's namespace and add them
+to our namespace.
+So you'll notice what our namespace looks like right now on namespace is pretty clean.
+It's got validators in common, right?
+And then the other standard stuff.
+Now if we run this, however, look what happens to our namespace.
+We have validators and common just like before.
+But now we have boolean and is boolean and date and is date and Json and is Json and numeric and so
+on.
+At least we don't have all the helper methods, but we still have all these things and this is kind
+of redundant.
+Having numeric and is integer and is numeric we really would only like is integer is numeric.
+Now we probably shouldn't be doing an import star anyways, but if you want to be kind of nice and allow
+somebody to still do an import star and not pollute their stuff with, let's say the module names that
+are that these other methods are actually coming from, these functions are coming from we can control
+it here.
+We could say Dunder all right equals.
+And now you would have to list out every single thing that we want.
+We want is Boolean is date is Json.
+So we could say is Boolean for example, and then we'd have to list is Json and so on.
+So let's try this just as it is right now and let's see what we get in our namespace.
+So if we go back to our self namespace, you'll notice that we now we only have is boolean and is Json
+and that came from the import star that came from this one over here.
+We only got is boolean and is Json because the all here, the dunder all method only a property.
+Sorry was set to only export these two symbols.
+Now this is going to get tedious if there's a lot of packages or modules to import from and somehow
+I've got to know in here.
+So now I have to in boolean.
+Well here I'm using the dunder.
+Let me actually change that.
+Let's be consistent.
+Let's use all equals is Boolean.
+Okay, so now I've got that.
+I don't need to call these with an underscore, so we'll do it that way.
+But inside here.
+So I have to keep this dunder all.
+If I add a method here that I want to be exported, I have to remember to add it to the dunder all.
+But now I also have to remember to add it to this dunder all.
+So now I've got two places I have to go and grab this.
+So instead, a much simpler way is to basically make the dunder all here, everything that is Dunder
+all in each of these individually.
+Right?
+Because those are already maintaining what we want exported.
+And so we want that export to trickle back up to the top in this case.
+So here what I'm actually going to do is I'm going to take Boolean Dunder Dict, so I'm going to take
+this and I'm going to add on to it date.
+Um, not dunder dict.
+Sorry, Dunder.
+All okay, I'm going to grab these properties and I'm just going to string them together.
+I'm going to basically concatenate those lists into a single list and do that.
+Now, if you've got many of those, you're going to start getting a lot, you know, a long line so
+we can break it up by essentially making an expression out of this and by doing it this way.
+Okay, so we're just going to do that.
+So this just allows us to break it over multiple lines.
+Okay.
+So now let's go ahead and run main and let's see what happens.
+So everything again ran just fine.
+Nothing changed.
+We only changed what we exported.
+And if we now look at our self, um, which is our global namespace for Main, then you can see that
+we have is boolean, is date is Json is integer is numeric directly in our namespace.
+So we did that by basically specifying the dunder all for the validators package.
+But typically that is not what I would use.
+I would never say from com validators import star.
+I would just do it this way.
+I would import common validators as validators maybe and then leave it at that.
+Okay.
+So if we run this, everything runs just fine again.
+So this is a good place to break.
+And the next video, we'll take a look now at packages and sub packages and a slightly different approach
+and how we can start rolling things up not just now with these modules, but when we have sub packages
+underneath the package as well.
+The best thing that you need to do with this, The best approach for you is to just play with this.
+Just write packages and modules, nest them and try different inputs, Try to see how it works and what
+happens.
+Then you'll get a good feel for what you can and can't do.
+The import system in Python, I think is one of the most complex parts of Python, so the only way to
+really learn it and to know it well is through practice and just trying stuff out and see what works.
+All right.
+Thanks for watching and I'll see you in the next video.

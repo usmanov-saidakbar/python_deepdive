@@ -20,3 +20,20 @@ mkdir -p data && tar -xzf northbank_public.tar.gz -C data
 ```
 
 `data/` and the joined archive are in `.gitignore`: only the chunks belong in git.
+
+`PARTS.json` records the length and SHA-256 of every part, the joined archive,
+and each CSV. `SOURCES.json` records verification against the archive supplied in
+Telegram Desktop: the seven CSVs are identical, even though gzip/tar metadata differs.
+The original task ZIP is available as a small download in Interview Preparation.
+
+From the repository root:
+
+```bash
+python3 scripts/package_northbank.py --verify
+# To package a future replacement dataset:
+python3 scripts/package_northbank.py /path/to/northbank_public.tar.gz
+```
+
+Each part is at most 20 MiB. Commit the six parts and manifests; leave the joined
+archive and unpacked CSVs ignored. The main Compose stack reassembles, verifies and
+loads them on first startup, so no manual extraction is needed after a fresh clone.

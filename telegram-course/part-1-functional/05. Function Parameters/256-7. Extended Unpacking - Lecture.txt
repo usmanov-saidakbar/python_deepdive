@@ -1,0 +1,304 @@
+Hi.
+In this video, we're going to look at extended unpacking.
+So we're going to look at the first operator, the star operator.
+And much of this section applies to Python greater than or equal to 3.5.
+A lot of these functions and this functionality that we're going to talk about was introduced in Python
+3.5.
+So you should be running at least Python 3.5 for this video.
+You should probably be running Python 3.6, which is current as of the recording.
+So we don't always want to unpack every single item that's in an iterable.
+We may, for example, want to unpack the first value and then unpack the remaining values into another
+variable.
+Right?
+We want to just stuff everything else into another single variable.
+So let's take a look at an example of what I mean by this.
+So let's say we take this list one, two, three, four, five, six.
+Now we can do this by using slicing.
+So we could say A is equal to L zero, and then B is equal to L starting at one up to the end of the
+list.
+And so we end up with a will be one and B will be two, three, four, five, six.
+Or we can just use simple unpacking and combine these two lines of code into a single line.
+Using this.
+We're just doing unpacking, right?
+We're unpacking L zero into a and we're unpacking L one colon into B.
+This, by the way, is also sometimes called parallel assignment, but it's just unpacking.
+So we can certainly write it this way, but we can also use the star operator in the following way.
+We can say a comma, Star B equals L, and it does exactly the same thing.
+It's basically saying when you look at L at this list here or whatever iterable it is, take the first
+element of that iterable stuff it into a and then everything else make it into a list and put it into
+B.
+So it's cleaner syntax.
+First of all, it's a little simpler writing this than writing that.
+But the other main difference is that it applies to any iterable, not just sequence types, right Sequence
+types.
+We need sequence types in order to be able to slice, right?
+We need an indexable type.
+In order to be able to slice, we need the concept of an index of element zero, Element one.
+Element two.
+But not all iterables have that property.
+For example, sets and dictionaries.
+You can't slice them, right?
+There is there is no ordering in sets and dictionaries.
+So this, however, will work with any iterable type.
+So let's take a look at the usage with ordered types first.
+So let's say we write this a comma, Star B equals this list.
+Now we've already seen what it does, and we know that we end up with minus ten in A and then B is a
+list that contains the remaining elements.
+Now, of course, we can also unpack a tuple.
+It doesn't have to be a list.
+So if we take a tuple or a tuple, then the same thing is going to happen.
+Negative ten is going to go into a and then five two and 100 are going to go into B, and here's what
+we get.
+So you'll notice that B is still a list.
+So we always unpack into a list, right?
+Even though we started off with a tuple that doesn't matter.
+B, that B that gets created by unpacking will get unpacked into a list type.
+Now we can look at a string.
+A string is an iterable as well.
+And so when we write this well, we end up with a being the first character and B will be Y and Z.
+But of course it's also a list, right?
+It's going to get unpacked into a list.
+So the following also works.
+You don't have to just have to one element, you can have two.
+So you can say unpack the first element, then the second element and then the rest.
+Right.
+So you can just read this star C as the rest.
+So we're going to unpack this, which is a tuple as well into this tuple here.
+So we'll get A equals one, B equals two, and then C will be the rest as a list.
+So three, four, five as a list.
+We can also add elements after the star C So in this case, we're saying make A the first element B,
+so that should be the second element.
+Then D should be the last element, which is five, and then C will be the rest, which is three and
+four.
+And so we end up with that style of unpacking.
+Of course, it works with strings as well, since strings are iterables.
+So again, we're going to get ASP, we'll get that B is y, t, h, and then C is O and D is N, right?
+C and D are the last two elements of the string.
+A is the first, and then B therefore is the rest, which is these three characters again as a list.
+Now that should be pretty obvious.
+But since that star operator means the rest, it can only be used once in the left hand side of an unpacking
+assignment.
+So you can't write a comma, B, comma, star C.
+I mean, what does that mean?
+Right?
+B is supposed to take everything else.
+It's supposed to take the rest.
+But still, C is also saying take the rest.
+So obviously that's not going to work.
+All right.
+So we've seen how we can use the star operator on the left hand side of an assignment to unpack the
+right hand side.
+As a reminder.
+Right, we saw that syntax, but we can also use it this way.
+We can use it in the right hand side of an assignment.
+So let's take a look at that.
+Let's take two lists, L1, L2, and we can write this.
+We can create a new list by using these square brackets, and then we're going to unpack L1 and unpack
+L2.
+So unpacking L1 means what it means that we're essentially going to create all these individual elements
+one, two and three.
+And then same thing with L2.
+We're going to unpack four, five and six into its individual elements and we essentially will end up
+with the combined list, right?
+So essentially we're able to merge two lists in this way by using the star operator.
+Of course, it works with strings as well, right?
+It works with any iterable.
+So if we do this, then we'll end up and we do again.
+Star L one star L two.
+We'll end up with one, two, three, X, Y and Z.
+Right.
+So this is how you can use the star operator on the right hand side of an expression.
+Now let's take a look at usage of unordered types.
+So types such as sets and dictionaries have no ordering.
+So, for example, let's say you create a set this way and we print s, we just simply do this, type
+this in your python console and then print s and see what you get.
+I got this.
+Your mileage may vary.
+You may get something else.
+Most likely you'll get the same.
+But you could, depending on the version of Python you're using or the implementation, you could get
+something very different.
+But at least notice that the order was not preserved.
+Right?
+So there is no ordering in sets.
+There's no guaranteed order of any kind.
+It doesn't matter how you created the set or whether you know or how you appended values to the set.
+If you did that, it's not going to maintain any of that order.
+So be careful.
+But the star operator still works, right?
+We said it works for any iterable, so you can certainly do something like this, right?
+So we can take a star B comma, C equals S, But the problem is what's the first element?
+What's the last element that really doesn't have much meaning?
+So you'll get something right?
+In this case, we get A is ten, B is three, and D and C is -99, which by the way, corresponds to
+how we iterated through the set.
+So, you know, the results that you get when you're iterating the set using, let's say a for loop
+or printing it out.
+Well, printing it out, maybe not, but you'll get the same thing there.
+But the bottom line is you can't count on any kind of order.
+So using unpacking this way is rarely used because it doesn't, you know, there's not a whole lot you
+can do with it.
+However, it is useful when used on the right hand side of an expression.
+So, for example, let's say we have this dictionary here and I'll use dictionaries now and we have
+another dictionary D two and we have a third dictionary.
+D three.
+So you'll notice that H is in both D2 and D3.
+Now if we iterate a dictionary, what do we get?
+Well, we get the keys, right?
+So iterating a dictionary is actually iterating the keys of the dictionary so we can actually unpack
+the dictionaries inside a list.
+And what's going to happen is that it's essentially going to unpack the keys into this list.
+And so we'll end up with this list here.
+And you'll notice, by the way, that H is repeated twice.
+Now.
+Maybe you want to get a list of all the keys that are in those three dictionaries, but without any
+repetition, right?
+If you keep the repetition, that might be useful to count the number of times a key is used, for example,
+because then you could go ahead and write some code to count each individual key value in here and how
+many times it occurs.
+But if you just want to know what the individual keys are, then instead of unpacking into a list,
+well, you could unpack into a set, right?
+And so we'd end up with a set.
+And of course sets don't have repetitions, so h would only show up once again.
+The order is not guaranteed.
+I'm just writing it out this way so it's easy to read, but you know it's not going to come back in
+that order necessarily.
+Okay.
+So when we worked with dictionaries, we saw that star essentially iterated the keys, right?
+So just as a reminder, if we did that, we just got the keys of the dictionary, not the values we
+lost the values.
+Again, ordering is not guaranteed.
+I'll keep repeating that and harping on that because that's important.
+So we might ask the question, can we unpack the key value pairs of the dictionary was can we retain
+the values as well as the keys?
+And of course, the answer is yes.
+And for that we have to use this double star operator.
+So let's take a look at how that works.
+Let's do again those same three dictionaries that we had.
+Again, note that H is in both D2 and D3 and they have different values.
+H has a value of four and D two and a value of five in D three.
+So now we can unpack and we're going to unpack these dictionaries into another dictionary.
+Now you have to note that the star star operator cannot be used in the left hand side of an assignment.
+That's a restriction on that operator.
+You can only use it on the right hand side, so you can't use it to unpack things into.
+Right?
+But you can unpack the dictionary itself.
+So here we're going to stuff it inside a dictionary and as you might expect when we get back is basically
+that those three dictionaries have been merged together.
+So this is a quick and easy way to merge dictionaries.
+There's a little added caveat, though.
+If you look at the value of H, it's five.
+Well, remember we had H show up twice, so we can only have one value though.
+Keys and dictionaries have to be unique, but because D three was merged last, that means that the
+value for H of five basically overwrote the value of H.
+That at this point here when we merge D two had a value of four that got overwritten essentially by
+five.
+So that's actually pretty handy.
+You can use that in different scenarios where maybe you have configuration settings where you might
+have a config setting that's like your default, and then you have maybe user specific settings and
+it might use the same keys because the user is overriding or you can merge the two dictionaries this
+way by merging your defaults and then your user configs and they will essentially overwrite any existing
+keys from the default with the user's settings and it will then fill in the gaps when things are missing
+from either dictionary because you just get a merge essentially.
+Again, the order is not guaranteed.
+So you can also use it to add key value pairs from one or more dictionaries into a dictionary.
+Literal.
+So what do I mean by dictionary?
+Literal?
+Well, just this right D one here was defined using a dictionary literal and we just typed in the key
+value.
+Now of course you can do this.
+You can start writing a dictionary using literal key value pairs and then you can decide to merge in,
+you know, another dictionary.
+So that works perfectly fine.
+And if you do that, we end up with A's.
+One Y is a one, A's was ten.
+Well, we merged in D one after we had defined A to be ten, so it's going to get replaced with one
+and then B is two and C is three.
+Of course, if you want, you can also start by unpacking your dictionary first and then tagging on,
+You know, whatever you want as key value literals, in which case you will get A's ten Because even
+though A started its life off as one in D one, we redefined it to be ten later on.
+And so that takes effect.
+Again, the order is not guaranteed.
+I'm going to keep harping on that.
+All right.
+The next thing to look at is nested unpacking.
+So Python will support nested unpacking as well.
+What do I mean by that?
+Well, let's look at this list.
+This list has a nested list inside.
+The third element of this list is itself a list.
+It's itself an iterable.
+So we can unpack it this way, right?
+We can just say a comma, B, comma, C is equal to L.
+So what's going to happen is that we're going to take the first element of L and put it into a well.
+First element is one, we're going to take the second element, stuff it into B, and the third element
+is what?
+Well, it's the list three comma four, and we're going to assign that to C, So C will actually be
+a list.
+Now once we have that, we can also furthermore unpack C into two variables by just writing D, comma
+E equals C, right?
+So now we've unpacked this whole list into its individual elements, even the nested ones into individual
+variables.
+But we had two steps here, right?
+We had to first unpack the last element and then unpack that element itself.
+Well, you can just write that.
+So we get D is three and is four, but you can just write that in this way.
+You can just say a comma, B, comma, and this element here is a tuple and that's equal to that.
+So it's going to do the one into the A right, the two into the B, and then it's going to unpack three
+four into CD.
+So it's going to unpack three into C and four into D, So that's pretty neat.
+And it works with any levels of nesting.
+Now, since strings are iterables too.
+You can also write something like this.
+This will work just as well.
+And what are we doing here?
+Well, we're assigning the first element to a So one goes into a.
+Um, C, D, and E is going to be assigned X, y, z.
+Right.
+That's the last element.
+And this is the last element.
+So B will be the rest, which is two and three, and then c, d, E, this tuple CD will be X, y,
+z.
+But what does that mean?
+Well, it's going to unpack X into C, Y, into D and Z into E, So we end up with A is one, B is two,
+three, and then C is x, d is y.
+E is Z.
+So again, that's just nested unpacking.
+Okay.
+So lastly, I want to come back to a statement that we made earlier that we can only use the operate
+the star operator once in the left hand side of an unpacking assignment.
+So how about something like this then?
+Right?
+A comma, star B, comma, C, comma, star D and a tuple.
+Well, it looks like we have two different star operators on the left hand side.
+Well, that's okay, because even though it looks like we're using the style twice, this star is nested
+inside another expression.
+So it actually doesn't belong to the initial tuple.
+It belongs to a nested tuple.
+So that works just fine.
+Let's see how well one will go into a C comma.
+Star D is the last element, right?
+That's a that's essentially a variable.
+You could have said X, right?
+So x would be Python.
+So the rest is two and three.
+So B will be two and three.
+And this tuple here, this X will be equal to Python.
+So now Python is going to get unpacked into C and D, so you can see the style D has nothing to do with
+what's going on as we're unpacking the outer tuple.
+And so C will be P and D will be the rest.
+So remember how we talked about slicing earlier and how you could do a lot of this using slicing?
+And we saw that it didn't look that much simpler by using the star operator compared to slicing.
+Yeah, the star operator applies to Iterables and the slicing, you know, is more restricted.
+In this case, though, you can slice we're dealing with lists and strings.
+You know, you can index them so you can slice them.
+So I challenge you to try writing this, what we have right here, but using slicing instead of using
+this unpacking and this nested unpacking, try using slicing and don't hardcode your values.
+So write it in such a way that it will work for any number of elements where the last one is a string
+or is any iterable for that matter, and write it in such a way also that you're not restricting yourself
+to a hardcoded length of that string or whatever iterable it is that's going to be in there.
+So try that before we move on to the code.
+In the next video, we'll actually look at the solution for that.
+All right.
+Thanks for watching and I'll see you in a bit.

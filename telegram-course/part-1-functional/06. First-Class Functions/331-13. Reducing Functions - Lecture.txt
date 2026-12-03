@@ -1,0 +1,453 @@
+Hi.
+In this video, we're going to talk about reducing functions.
+So what are reducing functions?
+Well, reducing functions are functions that recombine an iterable recursively ending up with a single
+returned value.
+They're also called accumulators, aggregators or sometimes even folding functions.
+I'm just going to keep referring to them as reducing functions.
+But let's look at an example that will make it quite clear as to what this means and what's going on.
+For example, we want to find the maximum value in an iterable.
+That's a reducing function.
+It's taking a sequence or an iterable in more general terms, and from that it's giving us a single
+value back based on all the elements in that sequence.
+So essentially it's a mapping from an iterable to a value, and it's a mapping that happens in a very
+specific way.
+So let's take a look at an example.
+How might we find the maximum in a sequence?
+So our sequence, let's say we have n values from a zero to a N minus one.
+So here I'm indexing, which is why I'm calling this a sequence, not just an iterable.
+There's a kind of there's a notion of order in this so we can take elements out.
+We can talk about the first element, the second element, and so on.
+Next, let's define a small function that is going to take two parameters A and B, and it's going to
+return the maximum value of those two arguments.
+So that's all it does.
+Just returns the max of two values.
+Now, let's do this.
+Let's say that we want to find the maximum of our iterable, so we want to end up with a result that's
+going to be the maximum of all the values in this sequence here.
+We start by setting result equal to the first element.
+Right.
+That's usually how you're going to find a max in the list.
+You're going to say, okay, well, make the maximum equal to the first element that might be correct.
+And then what do you do?
+You look at every element thereafter and you check, is it bigger?
+If it is, well, okay, that's the biggest element.
+And you keep going until you've exhausted the list.
+So we're going to do that exactly here.
+We're going to say result is the maximum of that result, that current one, which is a zero with a
+one and whichever one is bigger, we're going to put that into the result and say, well, that's the
+maximum now and we're going to keep doing that for every element in the sequence.
+So after we've done that and exhausted all the elements of the sequence, we've essentially found the
+maximum value in that sequence.
+So you can see what's happening is that we're just applying this max value recursively or iteratively,
+right?
+We're doing it multiple times and I'm saying recursive because what's the result here?
+Well, it's the previous one, but what's the result here?
+It's the max, right?
+So this is the max of the max of result, a comma, one with a comma two.
+So you can think of this as a recursion.
+But think of it in terms of loops.
+That's probably going to be simpler for now.
+So this allows us to find the maximum value in that sequence.
+Now, we haven't studied it in general, so I'm going to stick to sequences in all the examples I do.
+But as we'll see later on, this will actually work with any iterable, not just sequences.
+So using a loop, let's actually write this out in code using a loop.
+So we'll start with a list, right?
+This is a list.
+We're going to define this function called max value.
+And it's basically just a small lambda function.
+And it's going to take two arguments.
+So again, this is critical.
+It's always two arguments.
+And what is it going to return?
+Well, it's going to return A if A is greater than B, otherwise it's going to return B, So basically
+it's going to return the maximum of those two values.
+Next, let's look at this code.
+Let's define this function max sequence.
+It takes in a parameter called sequence, which is which will pass L as an argument when we call this
+function.
+And what does it do?
+It says result is sequence zero, right?
+So in other words, result equals five.
+That's the first element.
+Now we're going to loop through every element in sequence and for every element in sequence starting
+at one, right?
+We're not going to redo the first one.
+There's no need.
+We've already handled it.
+It's now in our result.
+So we always start at the second element.
+And we're going to set the result equal to the maximum value of our previous result with E.
+So in this case, we're going to set the result to the maximum of five, which is our current result
+and eight.
+So eight being the second element here, right.
+Or the first element in this loop.
+But we start the loop at the second element.
+So we're at eight.
+So the result is eight.
+We do that again.
+So now we say result is the max of eight and six, which is the next value in our sequence.
+So the result is still eight.
+We do that again and we take max of eight with the next value in the sequence, which is ten.
+So now we get a value of ten for our maximum for our result.
+And we do that again and we take the max of ten and nine.
+Well the max of ten and nine is still ten.
+So the result is ten and that's it.
+We're done with the loop and now we return the result, which is ten, which happens to be the maximum
+value in the sequence.
+So notice the sequence of steps.
+We initialized our result to five.
+Next we set our result was equal to the maximum of five and eight.
+The next element in the sequence that gave us some value.
+Eight.
+That's now our new result.
+We now apply this again and we say take the max of the current result and six well, the max of the
+current result.
+Current result is eight.
+Six max is still eight.
+So now our current result, our new current result is eight.
+We again rinse and repeat max of eight that eight here that we obtained in the previous step with ten.
+So now the max is ten.
+The result is ten.
+And we apply it once more.
+Max of ten and nine.
+And that result is ten.
+And that's what we return because we're done.
+We've exhausted the list or the iterable.
+So the result is ten, and that is the maximum of that list.
+So it's pretty straightforward if you think of it in terms of that loop that we wrote in that code.
+So we could do the same thing for other things.
+Let's say we want to find the minimum.
+Well, the only thing that we need to do to find the minimum instead of using a function that returns
+the maximum of two values, we're going to use a function that returns the minimum of two values.
+So every time we're going to find something that's smaller potentially.
+So how would we do it?
+Well, this is the same code as before.
+The only difference is that I've renamed this function here, and the function that I'm applying inside
+the loop is the min value function.
+That's this function here.
+It's not that max value.
+That's the only difference.
+Everything else stayed the same.
+So we could do this instead, right?
+You start to see a pattern that everything changed.
+Everything stays the same.
+The only thing that changes is min value.
+So let's write a reduce function that's a little bit more general and we're going to need to know what
+this function is.
+So we're going to need to pass it as a parameter, as an argument to this function.
+So the parameter f n will take the function and then the sequence will be what it was before.
+What is the sequence that we want to apply this to?
+And then our code will be identical result equals sequence zero for x in sequence, one result equals.
+And now this is the key difference.
+We're going to take f n and apply that right.
+So we're not going to pass.
+We're not going to hard code the function that we're using.
+We're just going to pass that in as an argument.
+And then once we're done, we return the result.
+So if we call underscore reduce with this lambda A greater than b, b, what is this lambda do?
+It returns the maximum right of A and B.
+So this will give us the maximum of the list.
+And if we use the other lambda that we saw before, if A is less than b, b, that's calculating the
+minimum of two values.
+We'll end up with the minimum of the list.
+What about adding all the elements?
+We can also reduce by adding all the elements in a sequence or in an iterable in general?
+Well, we just need to define a lambda, a function that basically adds its two arguments.
+So let's do that and let's apply it to L.
+So and let's run this code and let's see if we run through this code what's happening.
+Right?
+So this code is the same as that reduce function that we just wrote.
+I haven't changed that at all.
+The only thing I've changed is that we're going to pass the Add function right for the function in this
+underscore reduce function.
+So if we call underscore, reduce, add comma l, what happens?
+Well, let's step through it.
+The result is going to be sequence zero.
+So the result is going to be five.
+Next, we're in the loop now and we're going to add the function is Add, right?
+That's what we passed in.
+We're going to add result with eight.
+So we're going to add five and eight, and that's going to be our new result.
+That's going to be 13.
+Rinse and repeat.
+We now move on to six and we're going to add the previous result, 13 with six.
+That's 19.
+You see how we're creating this cumulative sum?
+We do that one more time.
+We have 19.
+The previous result and ten we get 29.
+And for the last element and the last therefore iteration in this loop, we're going to take 29 and
+add it to nine.
+And so we end up with 38.
+That's our result.
+That's what gets returned.
+And that is the sum of all the elements in this list.
+So this reduce is is a really important kind of concept.
+It's an important function.
+And Python actually has it for us.
+We don't have to write it ourselves.
+I created this underscore reduce to help you understand how it works.
+But Python has it and it doesn't have the restriction of only you being able to specify sequence types.
+You can use any kind of iterable.
+We had to stick to a sequence because we were using indexing and slicing, right?
+We had sequence zero that was an index.
+And then we had, you know, for X in sequence one colon that was a slice.
+You can only do that with sequence types and you can't do that, let's say, with a set that won't work.
+However, Python's reduce function will work with sets as well, and we'll see that in the code when
+we switch to that.
+So we would have to import it from the Functools module.
+That's where it resides in the Functools module.
+So let's do this again with our example.
+Now here I'm using a list, which is a sequence type, but again, we don't have to use a sequence type.
+And now I'm calling Python's Reduce.
+And you'll notice that's why I called my reduce function underscore reduce just so I'm not stepping
+over the toes of this reduce function.
+Otherwise I might be shadowing it.
+If I do a from func tools import and then later on I do a def reduce.
+Well guess what?
+Whenever you call reduce it's going to call your definition your implementation of reduce not python's.
+So it's generally a good idea not to use Python's methods in for your method names, for your function
+names.
+And also go ahead and just put an underscore in front that works just as easily or call it something
+else, whatever.
+But the underscore is fairly common.
+So if we call reduce just as before, we're calling it with this lambda here that's going to return
+the maximum of A and B, and we apply that to L, then it's going to give us the maximum, which is
+going to be ten.
+Similarly, if we use a lambda that's returning the minimum of A and B, then when we do that, it's
+going to return the minimum just as before, except we're using Python's built in Reduce.
+Again, we can also use an addition for the lambda function and it's just going to return, therefore
+the sum of everything in that list.
+So reduce works on any iterable.
+As I mentioned.
+I may just show you that now if we have a set this wouldn't work with the underscore reduce that will
+fail because this is a set and you can't find you know, the zero element of a set.
+There is no such concept.
+But in python's reduce that will work just fine.
+So if we do this, we're again looking for the minimum and it will work and return the minimum of that
+set, which is two.
+Now we can also apply it to other things, like, for example, a string.
+A string is a sequence type.
+It's a sequence of characters.
+So our underscore reduce function would actually work in this case.
+And all we're doing here is we're finding the minimum.
+Well, what does it mean when we talk about the minimum of characters?
+Well, we're talking about lexicographical ordering.
+So if you think of the Ascii table, for example, that's lexicographically ordered on characters and
+it will actually work out the same thing here or the same way.
+So the smallest character in here is going to be H That's going to have the lowest character code,
+if you want to think of it that way.
+So when we apply reduce to that we are going to get H back because that is the smallest element.
+We can also do something like this.
+This is kind of a little different and it's still a reducing function.
+But what is it doing?
+Let's take a look.
+Our lambda here is saying a plus, A space plus B, So we're doing string concatenation here and that's
+why I'm passing in strings.
+So here I'm passing a tuple, which again is an iterable.
+And so the first element is Python.
+So Python.
+And then what are we going to do?
+Well, that's going to be our result.
+Our result is going to be Python plus a space plus the next element.
+So plus is so we're going to get Python, space is and we apply again.
+We're going to get Python.
+Space is space.
+Awesome.
+And so we end up with Python is awesome.
+Now there's actually a better way of doing this.
+The string, when we get to the string library and the string data type later on in this course, we'll
+see.
+But there is a join method in string objects that we can use instead.
+But I just wanted to show you that you can get something that you may not have expected.
+Also by using a reduce right here, we've just concatenated strings together.
+Okay, so let's look at some of the built in reducing functions because Python has a few built in functions,
+a few built in reducing functions.
+It's got a lot of built in functions.
+But if you're reducing functions, join is one that I just mentioned, but we have some other ones as
+well.
+Like Min.
+It's so common to try and find the minimum value in an iterable that's built in.
+You don't even have to import it.
+It's just right built into the standard library.
+And so we get this min of this list will return the minimum so we don't have to do reduce and then the
+lambda, none of that.
+It's just built in.
+Same thing with Max.
+Max is built in that will return the maximum inside that iterable sum is also defined.
+It's so common to try and add up all the elements of an iterable that that's built in as well.
+So if we call sum of some iterable in this case, this list, we'll get the sum of all the elements
+in that iterable.
+In this case 38 Now we have two more and these are related to Boolean expressions.
+So we have any and all.
+So let's look at any first and any is defined this way.
+You call it by saying any and then your iterable and it will return true.
+If any element in L is truthy it will return false otherwise and all is called by all with whatever
+iterable and it will return true if every element in l is truthy and false otherwise.
+So what's happening with any and all is that it's looking at the truth value of each element in your
+iterable.
+And in any case it will return true if any of them are truthy.
+So basically it's doing an or between the truth values of every element in your iterable and returning
+that result.
+The all on the other hand is putting an end between all the values.
+So if every element in L is truthy, so if the truth value of element one and the truth value of element
+two and the truth value of element three and so on is true, that's what gets returned.
+True.
+So that's a reduction as well.
+Let's see how we might actually implement it ourselves using the reduce function.
+So let's say we start with a sequence zero empty string none.
+And 100 zero has a truth value of false.
+It's falsy.
+The empty string is also Falsy.
+None is falsy and 100 is truthy.
+So if we were to look at our result and make that equal to the truth value of zero or the truth value
+of the empty string and so on, well, we'd get true.
+Or true or false.
+Sorry, we'd get false or false or false or true.
+The whole thing will be true.
+Right?
+So our result will be true.
+Now note that I'm not doing zero or empty string or none or 100, because if you remember what we did
+when we looked at the Boolean operators, that's not going to return a Boolean value that's actually
+going to return one of the elements in the ORs.
+And in this case, it's going to return 100 because that's the first truthy value, right?
+So be careful with that.
+That's not what we want.
+We actually want to return a true or false.
+We don't want to return the element in this case.
+So we're going to cast everything to a bool.
+We're going to basically look at the truth value first and then do the ORs.
+So you'll see.
+What are we doing repeatedly?
+We're taking two values.
+We're looking at the truth value of both values and we're ordering them.
+And we're doing that repeatedly.
+Well, that's a reduction we're reducing.
+So we do this right?
+We say result equals bool of zero.
+That would be false.
+Next we say result equals result or bool of the empty string while bool of empty string is false.
+So we have false or false.
+That's still false.
+Then we have result equals our previous result, which was false or bool of none.
+Again bool none is false.
+So we have false or false.
+That's false.
+And then the last element when we handle that we have result equals result or bool of 100.
+Bool of 100 is true.
+100 is truthy.
+So we have now false or true.
+So the net effect is that result is not equal to true.
+And so that's what we return.
+So we can do this now by just using reduce, right?
+We see this pattern here and we know what it means, right?
+Even this pattern here by now you should start realizing we can use a reduce for this.
+So what are we going to pass in for the function?
+Well, we're going to pass this.
+Lambda is going to take two parameters A and B and it's going to look at the truth value of A or the
+truth value of B, and then we'll apply it in this case to the list L, And when we do that, we get
+true as well.
+So this is the same thing as any any is just an implementation for us.
+So we don't have to go through this.
+But that's how you would implement it yourself.
+And you can do the same thing with all as well, of course.
+So let's look at another example, which is finding all the product or finding the product of all the
+elements in an iterable that's not built into Python.
+The sum is but not the product.
+Sometimes you may want to do that.
+So let's see how we might do that.
+So it's very similar to adding, right?
+The difference is that let's say for this list here, we just want to find the multiplication, right?
+Instead of doing a sum, instead of doing an addition, we want to find the product of all the elements
+in this list.
+So as you might think, all we need to do is just change our lambda.
+Lambda is the product, right?
+A times B and then we apply that to the sequence.
+So what's our result?
+Our result starts with one that gets initialized to the first element of the sequence.
+Next we go into a loop that basically will iterate through the remaining elements of the iterable.
+And we're going to multiply it with the previous result.
+So the next result is going to be the previous result times three, which is three.
+The next result is going to be the previous result times five.
+Well, previous result was three.
+So three times five is 15.
+And once more, our next result is going to be the previous result times six, the last element in the
+sequence.
+So we have 15 times six, which is 90.
+And so we end up with the product of one, three, five and six.
+So that's how you might find the product of elements in an iterable.
+So of course, this has actually an application we can calculate n factorial using that.
+Let's take a look at what n factorial is.
+Just to refresh your memory.
+It's one times two times three all the way up to N, right?
+So we're multiplying the sequence of numbers one, two, three, up to N, right.
+So for example, five five factorial would be one times two times three times four times five.
+So if we look at this range function and if we look at the range starting at one and ending but not
+including six, that will generate a basically an iterable containing one, two, three, four, five,
+right?
+It's going to generate the sequence of numbers one, two, three, four and five.
+If we can then multiply all these numbers together, we've just calculated five factorial.
+In general, we do range from one to N plus one.
+We'll end up with a sequence of numbers from one up to n.
+So to calculate n factorial, we just find the product of all the elements in the range.
+Well, that's straightforward.
+We have a reduce function.
+So we call reduce.
+The function we use is going to be this A times B, which is multiplying and we pass in the range.
+So for five factorial we pass in six a range of one through six and that will actually calculate five
+factorial.
+We then have to write a recursive function.
+In this case we use reduce, which has kind of all that built in for us already.
+Okay.
+So the last thing that I want to mention is that the reduce function actually has an initializer.
+And in the code, I'll show you how we might implement something like that ourselves, although I won't
+do a full implementation of it.
+But the reduce function has a third optional parameter that defaults to none, which is why we haven't
+talked about it so far.
+And you can think of it essentially as adding something to the front of the iterable.
+Remember in the code when we wrote our own reduce, we had an initializer, right?
+We were initializing the result to the first element of the sequence or the first element of the iterable.
+What they initialize it does in the reduce function in Python.
+It basically overrides that and say, no, no, don't use the first element right as your initial value
+for a result.
+Use this, initialize a value instead and then do the same thing, but apply to all the elements of
+the iterable.
+So it's like adding a value basically ahead of the remaining iterables ahead of the, you know, elements
+of the iterables.
+And then Python will use that as its start value as it starts doing its recursion.
+So it's often used to handle the case when your iterable is empty.
+Because what happens if we have this piece of code where L is an empty list and then we call reduce,
+we want to add all the elements in L.
+Well, if we do that, then we're going to get an exception.
+We're going to get a runtime error.
+Python is going to basically bark at us and say, I can't do this because this is empty.
+So to avoid that problem, we pass it the initializer and we tell it, hey, use an initializer of one.
+In this case, I'm saying use an initializer of one.
+Now, we've got to be a little careful in this case.
+What's going to happen?
+Well, the list is empty, so it's going to return one because that was the initial value of that result.
+So it's going to return one.
+But now you have to be careful because if it's not empty, then let's say our list is one, two, three,
+and we give it an initializer of one.
+Remember that we are essentially adding this.
+We're putting this in front of everything and saying that's the initial value.
+So the initial value is not this one over here, it's this one over here.
+So in fact, we're going to end up adding one plus one plus two plus three.
+And so we would get a result of seven.
+So just to make it clear, let's say that I specify the initializer to be 100, then what we would have
+would be 100 as our initial value plus everything else that's in the list.
+So in this case, we'll end up with 106.
+So be careful with the initializer, right?
+So to do a summation of a list, I would not use an initializer of 1 or 100.
+I would use an initializer of zero because it won't affect the sum if something is in there.
+Zero plus one plus two plus three will still be six.
+If the list is empty, it will give me zero back.
+In the case of a product, let's say I want to find the product of everything.
+I would use an initializer of one because one isn't going to modify the product of one, two and three.
+But if my list is empty, it will return a one.
+That may not be what I want, in which case I'd have to put an if statement in front of that and test
+for it and so on.
+So be careful with the initializer.
+So with that said, let's jump into some code and see how all that works.
+Thanks for watching and I'll see you in a bit.

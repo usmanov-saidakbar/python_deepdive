@@ -1,0 +1,66 @@
+{
+  "part_bytes": 20971520,
+  "archive_sha256": "4ec47123c86efe7398da91a97291ac9ae4a9f6585246118b1f48ea8fd6d771db",
+  "parts": [
+    {
+      "file": "northbank_public.tar.gz.part-aa",
+      "bytes": 20971520,
+      "sha256": "4ec32c0a719734482700eec7cce372db94da2fec2589a5ff7becc47d8a923bf2"
+    },
+    {
+      "file": "northbank_public.tar.gz.part-ab",
+      "bytes": 20971520,
+      "sha256": "99cf09ea9a2dc1993d3e172cdc4ade0048857aea40a14c5a354d5f46cfa44841"
+    },
+    {
+      "file": "northbank_public.tar.gz.part-ac",
+      "bytes": 20971520,
+      "sha256": "3556153a698454c379e99293547437d4bdc5364f2ab61909ae43aac5b9087a12"
+    },
+    {
+      "file": "northbank_public.tar.gz.part-ad",
+      "bytes": 20971520,
+      "sha256": "30e4e5d938318616b75feabebbc1f2424351760835df808b5c923339d042a0e5"
+    },
+    {
+      "file": "northbank_public.tar.gz.part-ae",
+      "bytes": 20971520,
+      "sha256": "191277c5a7184edb36366e82b46d7c738eec05301ab769ab10bd44768acec55a"
+    },
+    {
+      "file": "northbank_public.tar.gz.part-af",
+      "bytes": 7529636,
+      "sha256": "0492a0b88a14813c37a697370b70b10bcb336da28f349041f5e3298a663e5bd8"
+    }
+  ],
+  "contents": {
+    "accounts.csv": {
+      "bytes": 5463282,
+      "sha256": "8b5165bcf3ebbe821c049d3e0e57dd1575e323fb0bdf6c486072747f0a043ceb"
+    },
+    "aml_alerts.csv": {
+      "bytes": 335,
+      "sha256": "29292c0b2543d7f83ec818fef85fa4d401ed99c265bbdd0dcbe74b84dc551a98"
+    },
+    "balance_snapshots.csv": {
+      "bytes": 10761495,
+      "sha256": "3b429ffb3f480356dffdaf988f6698e6e1976456113a7ae4000d4c691ae19a31"
+    },
+    "customers.csv": {
+      "bytes": 4680322,
+      "sha256": "d650ddc7a7b0f5177fe1bd76fe9a35f79c4599c7bfdf32c494105dccf9c6eb88"
+    },
+    "fx_rates.csv": {
+      "bytes": 54267,
+      "sha256": "985c0cb8f66af9490755771eef2df453bf8cec633f18a7e8b07b8c24f30e1284"
+    },
+    "merchants.csv": {
+      "bytes": 61255,
+      "sha256": "75834fe14772df90cda7507908c443dcfb2cb333eaccaaaebaef9422e8553604"
+    },
+    "transactions.csv": {
+      "bytes": 370142789,
+      "sha256": "05a80bc525f687bdb04d6127f79c8397ebd4a50b83958627590558eba844f35a"
+    }
+  }
+}

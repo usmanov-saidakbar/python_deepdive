@@ -1,0 +1,252 @@
+Hi.
+In this video, we're going to take a look at the Boolean operators and we're just going to go jump
+straight into the code.
+And this is all based, of course, on the previous video on the lecture.
+As a reminder, let's look at how R is defined in Python.
+So it basically works this way.
+If X is truthy, well, if X is true in a regular or operation, if x is true, then the result of true
+or anything is going to be true.
+So the way it works in Python is that if X is truthy, it just returns x, it doesn't return.
+True, it returns x, right.
+X has a true truth value, so it returns it However, and if you look at a regular or operation, if
+you have false or something else, then the result is really going to be whatever that something else
+is.
+And in this case, therefore, if X is not truthy, so otherwise it evaluates y and returns it.
+Okay, so that's how X or Y works.
+So we can see that in action.
+Let's take X to be truthy first so we can take, let's say a string, right?
+So we can say string or and I'll do something really weird, but we'll do that string or this list.
+Now the string is truthy, so it's going to return the string.
+But if I were to do this right, then the string is going to be falsy, right?
+It's an empty string.
+Falsy It has a length of zero.
+And so when that happens, it's actually going to evaluate and return y, which was the list one comma
+two.
+Now, there's other things that this is useful for.
+For example, you might have zero or well, let's do 1 or 1 divided by zero.
+And what I want to illustrate with this point is that this side doesn't get evaluated.
+If X is truthy, if this operand, if the left operand is true, it has a true value, a true truth
+value, then it will not even evaluate this side.
+And so it returns one.
+But if we were to do 0 or 1 divided by zero, well, in this case X is false.
+So therefore it will evaluate the right hand side and return it.
+And of course that's going to cause a problem.
+We have a division by zero error.
+Okay.
+So this allows us to sometimes get rid of problems like that.
+But the point here, the real point I want to make is that it is short circuiting.
+Right.
+For precisely the reason we saw there.
+Now, there are some uses also to using the Or operator beyond just boolean expressions in if statements.
+We can use it for things like, for example, default values for variables.
+Let's say that we have a set of strings s equals none.
+Okay, so that's not a string, that's a Non-object But we have this variable s one that we typically
+would expect to have a string in, but maybe it's coming from a database, so it could be null, which
+would be none.
+It could be just the empty string, right?
+Or it could actually contain some contents.
+Okay.
+So we have these three strings.
+And what we want is we want to make sure that those three strings always contain a valid string.
+Right.
+And an empty string is valid as far as we're concerned.
+But we certainly don't want none to be in there.
+Right.
+We want to put something else.
+And maybe if the string is empty, we want to put something else as well.
+So we might do something like this.
+S1 equals S1 or maybe we just say not available and then we'll do the same thing with S2.
+We'll say S2 is equal to S2 or not available, and we'll do the same thing with S3 equals S3 or not
+available.
+Okay, so now we have S1S2 and S three, and let's see what they are.
+Right?
+Well, as you can see, S one is now na.
+Well yeah, because this was none.
+Right.
+So that was falsy So it returned y.
+S two was the empty string.
+So it's also falsy.
+So it returned the right operand, the Y and S three however, contained characters.
+So that was truthy.
+So it just returned itself.
+And so we have ABC.
+So that's one way of basically assigning default values.
+And you can do this with anything, right?
+You can do this with the let's say that you're dealing with lists and you don't want to have an empty
+list, right?
+You want to have a list that contains at least one element and maybe it has to default to zero.
+Who knows what the use case is?
+But there you go.
+You won't end up with an empty list.
+Same thing will work with if you have none or that.
+Right.
+So it works the same way.
+So this is a great way just to get default values.
+All right.
+Next thing is to look at the end X and Y.
+How is that calculated?
+Well, if you think back to the truth table for and if we take X and Y and X is false, then false and
+anything is still false.
+So false and false is false.
+False and true is also false.
+So if X is false, we don't need to even consider y, we can just return false right away.
+So if x is false, we return x, right?
+Because it doesn't matter what y is.
+But otherwise, what do we need to do?
+Well, otherwise everything is now dependent on y, right?
+So if we have x is true and the result of true and false is going to be false, and the result of true
+and true is going to be true.
+In other words, it's only dependent on Y.
+So otherwise we're going to evaluate and return y.
+Okay, so that's the definition of x and Y and how it works in Python.
+It doesn't return the booleans, it returns the objects based on their truth values.
+Same thing as with or so.
+For example, let's say we take a false and something else.
+So a false might be none.
+So maybe we take none and zero.
+Well, not zero because that's also false.
+See, I want to do something that's not false.
+Okay?
+And let's print it, since that's not going to show us.
+But it's the none, right?
+It returned.
+None.
+It returned X because X was falsy and it would work the same way if you had, let's say, the empty
+list and let's say this list here.
+Right?
+So this is different from the Or.
+Right?
+This returns the first one when it's false the or returns the second one when the first one is false.
+So we have that.
+So that can actually be used as well in certain cases.
+I mean, for example, suppose that you have a calculation and you have a is equal to, let's say two,
+right?
+And then we have B is equal to maybe four.
+Okay.
+And we want to look at A divided by B, Okay.
+And we have that.
+That's 0.5.
+But suppose now that B is going to be zero, right?
+Well, if we have that, we get a division by zero error and we don't want that.
+We want to say that, you know what if B is zero, just return zero, otherwise return A divided by
+B, So that's what we want to do.
+We want to return A divided by B in general, but return zero when B is zero.
+Okay.
+So we could do that using an if statement.
+We could say if B is equal to zero return zero else return A divided by B, okay.
+And not return.
+Sorry, we're not inside a function, so we'll just print it.
+Okay, so there we go.
+So it prints zero.
+Now let me put in A equals two, B equals zero.
+Okay, so that's what we get.
+Now let's make B equal to four.
+Okay, so it's going to print 0.5.
+So this is doing what we want.
+We can certainly write it this way.
+But another way of writing it would be to say the following print Well, we're going to print what we
+want to print zero if B is zero.
+So we're going to say print B and A divided by B And let me again put in A and B here just so that we
+can see it in context.
+And so we print 0.5, right?
+B was four.
+That is truthy.
+So it's going to evaluate and return A divided by B, which was four.
+On the other hand, if B is zero, then we get zero.
+And so we avoided this division by zero error by doing it this way.
+This was exactly equivalent to doing this.
+Okay.
+All right.
+So given that, let's take a look now at a slightly different variance on this.
+Let's say that we have a value that we're retrieving from a database, a string.
+So the same example that we had before.
+And actually I'm just going to copy paste these three examples right here.
+Now we saw how to assign a default value right to each one of those, but now let's say it's not a default
+value that we want.
+We want to check or we want to return the first character of the string if that first character exists.
+Otherwise we want to return something else, maybe an empty string.
+Okay, so using this, you might say, Well, all I need to do is just do S10 or S20 or S30.
+Right?
+These are the three variants.
+But of course that's going to cause a problem because none.
+Well, it doesn't have, you know, it's not indexable, it doesn't have an elements.
+So that doesn't work.
+So, okay, let's take that out.
+And that still doesn't work.
+Well, why this s two is a string, but it doesn't have characters.
+So obviously it doesn't have a first element of index zero.
+So that doesn't work.
+And the last one, however, does work.
+But we'd like something that works in general, no matter what this variable s is going to be, whether
+it's non empty string or an actual string.
+So one way to go about it might be to say, well, let's take S one and S10.
+So remember, if s one is truthy, what is it going to do?
+It's going to evaluate this side.
+If s one is falsy, it's just going to return itself.
+Right?
+So let's go ahead and print this and we'll do that for all three and you'll see that we're almost there.
+We almost have what we need.
+So.
+Let's run that.
+So you'll see that the first one returns.
+None.
+The second one returns the empty string.
+We don't see it, but that's there.
+And then the third one returns the first character of a.
+So we're almost where we need to be.
+The only thing is that we don't want to return none in this case, we also want to return the empty
+string.
+So what we can do here is change this and instead of just doing that, we're going to or it remember
+how we got default values?
+Well, we're going to order it with the empty string.
+So if this evaluates to none, that will be falsy.
+And so we'll default it to this by using or and of course, it actually works exactly the same way in
+all three cases.
+So the second one is obvious because S2 is the empty string.
+It's falsy, so it returns a falsy thing here, which means that it's going to go ahead and then choose
+to return this empty string over here as three will actually work exactly as we expect it because s
+three is truthy.
+So this expression here actually returns S30, which is a single character, which is also truthy.
+So it's so the or is going to return the left operand, it's going to return that first character.
+So now if we run this, we get exactly what we expect.
+Empty string, empty string and a Now, of course, what's interesting is that this doesn't just work
+with the empty string for the default value.
+You can do whatever you want, right?
+You might do something like that, in which case you'll get an A and A and a right.
+So it kind of works with any default value here.
+So the last thing that we need to look at is the not operator.
+Now, the not operator isn't part of the Boolean class.
+In fact, if we look at help on the bool class, we'll see that we see like and.
+Right, we'll see.
+Or and we'll even see the X or in here.
+But one thing that's notably missing is the not operator and the not operator doesn't work quite the
+same way as and and or remember that and and or will actually return the objects that are the operands.
+It will return one of the objects depending on whether they falsy or not or truthy or not, depending
+on which operator it is.
+But not doesn't work this way.
+Now the not with regular booleans is pretty straightforward.
+Just negates true.
+It becomes false and not false becomes true.
+And these are true booleans.
+Now the same thing works with objects.
+Now objects have a truth value, so it will work kind of the same way.
+If we look at bool, let's say, of a string that contains characters, then that truth value is true.
+ABC is truthy.
+If we look at bool of the empty string, well we get false because that's falsy.
+So if we do this we can do not bool ABC well not bool of ABC is going to return false and not bool of
+the empty string will return.
+True.
+But we don't have to put bool in here.
+We can just take it out so we can just say not ABC and Python will go in and actually apply the bool
+and look at the truth value of ABC and it will then do a not of that truth value and return the boolean.
+So when we do not ABC we get false.
+And in fact if we look at the type just to be sure we see that the type is indeed a bool, so it's returning
+a bool.
+Same thing with none.
+Bool of none is false.
+So we can say not none and we'll get true.
+So that's all it does.
+It really looks at the truth value of the operand and then returns not of that truth value.
+So in this case we always get a Boolean value back.
+All right, so that's it.
+Thanks for watching and I'll see you in the next video.

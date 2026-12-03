@@ -1,0 +1,421 @@
+Hi.
+In this video, I want to take a look at the usage of the double underscore main double underscore kind
+of special string in Python.
+So let's go ahead and just create I'm going to do this in PyCharm.
+I can't do this in a Jupyter notebook.
+So if you want to follow along, you can do this either using your favorite Python editor or you can
+just basically use a text editor save to file and then just run Python from the command line to invoke,
+which is actually what I'm going to do here.
+So let's go ahead and create a Run.py file.
+So I'm just going to create basically my program, which is of course a module.
+And let me just comment at the top the file name.
+So I'm going to use an F string and I'm going to say loading Run.py But I also want to specify what
+the name is.
+Okay, name equals, and we're going to look at the double underscore name property of this module.
+So if I go ahead and run this and I can run this very easily basically by saying, so I'm in that directory,
+I can call sorry, Python and I can call run.py, so I get my output.
+It's the same thing as if I'd right.
+Clicked here and clicked on run.
+Okay, I get the same thing.
+So the thing that you should notice is that the module name was Run.py, and yet the double underscore
+name property of the module came back as double underscore main, not run.py.
+Let's go ahead and create another file.
+So I'm going to create this time a module called Module one.
+So.
+Well, this is a module also.
+So module 1.py.
+And here I'm going to do the same thing.
+I'm going to say print and I'm going to print an F string.
+I'm going to say loading module 1.py and then we'll say the name equals and I'm going to interpolate
+the name of the module.
+Okay, so we'll do the same thing here.
+And in run all I'm going to do is I'm going to now import module one and I want you to see what happens.
+Now when I run the program, I'm still going to run, run.
+And you'll notice that loading runs said that the name was double underscore Main under Main.
+But then we got this print from the module one saying Loading module one done.
+The name equals module one.
+Right?
+So in fact it picked up the name of the module.
+Now if I was to run module one instead.
+So instead of running and calling Run.py, let's say I call module 1.py.
+Then look what happens.
+The name now is done domain.
+So basically whenever you invoke a module from the command line, when you execute basically your program,
+there's an entry point to the program and it's a module.
+And when you do that, then the modules name is changed by Python to double underscore main, which
+means that you can do certain things, for example.
+And it's very common to do things like this.
+So say if done name equals equals Dunder Main.
+Okay, so if it's the string done domain, that means that module was executed.
+Okay.
+So it was executed by invoking it directly basically as a script.
+And then you might do certain things.
+So now if I call module 1.py, you'll notice that I get the print output module was executed.
+But if I call run.py with just import module one, then you'll see that it didn't print this statement
+over here and that's because its name was not double underscore main.
+So why can that be useful?
+Well, let's go ahead and do a small utility module.
+So let's create a new module.
+Let's call this timing.py not timing, timing.py.
+So now we have this module and let's go ahead and do a few things in there.
+So first of all, let me comment the name over there and let me give it a docstring.
+So times this is what this module is going to be.
+Times how long a snippet of code takes to run.
+Over multiple iterations.
+Okay.
+And so all we're going to do here, we're basically going to create a function called time it that's
+going to receive a string of valid Python code and it's going to time it, it's going to execute it
+and time it.
+So let's go ahead and do our import.
+So we're going to need we're going to need perf counter from time from collections.
+I'm going to import named Mod named tuple because I want to return my results from my time function
+using a named tuple.
+That's a nice thing to do for our users.
+And for now I'm not going to import this one.
+Let's go ahead and just import this now I'm going to create a timing class, A named tuple called timing,
+and it's going to have three things in there.
+It's going to have the number of repeats that we did, the total elapsed time and the average elapsed
+time.
+And you'll see what those mean.
+Let's go ahead and write the function.
+So here I want a function that's going to receive a chunk of code, basically, and I want a repeat
+argument with a default of ten.
+That's going to be how many times we're going to run this code and then we're going to time it and we'll
+time the entire amount of time it takes to run it, you know, X number of times the repeats number
+of times.
+And then we'll also calculate the average per basically, you know, per run of the code.
+So what I could do here, we have an exact function.
+You've seen this before.
+We could execute the code like this.
+But of course what it does is that it first has to compile the code and then execute it.
+So I don't want to incur the cost of recompiling the code every time.
+So instead what I'm going to do, it's very similar to what we did when we wrote our own importer.
+I'm going to compile the code first, so I'm going to compile the code.
+Now we have to specify the file name, but the file name there is no file name.
+So a common thing to do is just to say it came from a string.
+Okay?
+And then the mode is going to be a exec.
+Now I'm going to start I'm going to look at my start value for perf counter and then I'm going to repeat.
+I'm going to execute that code that number of times and I'm going to now execute the code.
+So that's all I have to do to execute the code.
+I'm not looking for an output value.
+I just want to execute the code and then we'll again take a look at our current value for perf counter.
+So elapsed equals n minus dot, the average equals the elapsed divided by the number of repeats.
+And then we're going to return a timing.
+That's it.
+We've timed it.
+So now we're going to return how many times we repeated it?
+What was the total amount of elapsed time and what was the average elapsed time?
+Okay, so now we have this module called timing.
+So now in run, I can go ahead and invoke it.
+So I'm not going to do import module one anymore and I'm going to take this out.
+We don't really need this anymore and let's go ahead and time something.
+So my code is going to be something maybe like calculate x squared for x in four.
+I'm just doing a list comprehension for x in range, let's say a thousand.
+Okay.
+So we're going to basically calculate the squares of the first 1000 integers starting at zero.
+And this is the code that I want to execute.
+So now I have to, of course, import timing.
+Okay?
+So I have to import my module.
+And you'll see what happens.
+And let me put over here print loading, timing.
+Okay, so we're loading that module.
+Okay.
+Now and run.
+That's the code that I want to do.
+And so I'm going to say result equals timing, dot time it the code that we want.
+And then let's say I want to repeat this 100 times and then I'll print the result.
+Okay, So very straightforward.
+So here I'm going to run run.py and we get loading timing and then timing repeats equals 100 elapsed
+was that amount of time.
+The average was that amount of time.
+So that's how long it took.
+So if I want something that's going to be a little slower, we'll say in range 1000.
+Then we'll execute that.
+And of course, it's going to take a little longer because I'm repeating it a hundred times as well.
+Okay.
+So it came back, took 34 seconds total to run an average of 0.3 seconds to basically create this list
+of a million numbers squared right from based off the range.
+So, okay, so now what happens is that this timing module actually could be pretty useful if we were
+able to also call it from the command line.
+So not only do I want this timing function to be available as a module, essentially being imported
+from a module, but I also would like to be able to call it from the command line.
+So let's go ahead and code that up.
+So let me hide this.
+And now what we're going to do is we're going to import argparse.
+So this is going to allow this is a module that will allow us to basically pick up arguments from the
+command line.
+So I might be able to run it like this saying timing dot pi and I might want to give it some arguments.
+You must have seen this before and what I want to do is be able to give it an argument like, for example,
+the code.
+Okay, so the code that I want to run in here and I'd like to say the number of repeats, maybe I want
+100 repeats.
+So that's kind of my goal right here, is to be able to do something like that.
+So let's go ahead and code that up.
+Now, the thing is, I don't want this code when I'm invoking timing dot pi, I don't want that code.
+Whatever I'm going to write.
+Right?
+I'm going to write something here.
+I don't want that to run.
+If I'm importing the timing module, I only want this to run if I'm invoking it by calling it directly.
+By calling this module basically.
+Directly.
+Well, that's very easy.
+We just have to say if name is equal equals to done domain.
+Okay, so if the name is Main, then we know that we've been called from here.
+Right.
+Let me just go ahead and just say here, print running this command line code.
+Okay.
+So it's not really doing anything right now.
+I can't pass that in.
+But if I do this, we get loading timing, which we would get if we imported it anyways.
+But this running this command line code, if we were to run run.pi, we won't see that.
+We'll just get loading timing and I'm going to stop that because this is creating my, um, my list
+comprehension 100 times.
+So I'm going to pause the video and cancel this thing out.
+Okay.
+So I just closed the terminal window.
+So now let me change this to something that's a little more reasonable and we'll run it ten times.
+I just want to show you that now, if I call Python Run.pi, I don't get right the.
+Um, running this command line code.
+But if I was to call python dot timing, I do get this right.
+So that's the difference.
+So now I can leverage that fact.
+So let's go ahead and set up our arguments for the command line.
+So we want to get code from arguments and we want to get repeat as well.
+We want to get code and repeats and we'll call it repeats to keep it consistent with how we've named
+our variables in the timer function.
+We don't have to.
+I'm just want to be consistent.
+That way it's easier to match things up.
+So we're going to basically get an argument parser
+and again, there's a really good tutorial on this.
+It's part of the standard library.
+And if you're interested, just send me some messages.
+If you want me to do a video on argument passing, and I'll certainly do one of those.
+Okay, so the argument parser, I can pass it a description and if I'm on my command line and I type
+a a dash H for help, it will actually return this description.
+Well, I have a description kind of already.
+I did a quick docstring over there, so I'm just going to grab the docstring of my module and return
+that as the description.
+The next thing I need to do is I need to tell this parser that I have some arguments that I'm looking
+for.
+So the first one is going to be a positional argument.
+So it's just named basically with whatever it's going to come back as.
+When I look at the results of passing the arguments, I'm going to specify that the type should be a
+string.
+I'm going to specify a help and I'm going to say this is the Python code snippet to time.
+Okay, something like that.
+Then I'm going to do another argument.
+This one is going to be a dash.
+So this is going to be an argument that's going to be kind of a keyword argument.
+And I can either use Dash R or the long form repeat.
+So that's how you specify those.
+And the type here is going to be an int.
+I'm going to set that the default should be ten.
+So if the user doesn't pass, the repeats in will default it to ten.
+And then the help, we're just going to say number of times to repeat the test.
+Okay, so this is our argument parser and then we can get the arguments by basically saying pass owns
+on the parser.
+Once it's been set up.
+We just call that just to show you what we get.
+Let me show you that we can get args dot code and we can then get args dot repeats.
+So let's go ahead and run this code.
+So I'm going to run timing dot pi and I'm going to say code goes here and I'll type it right and then
+I can do either A minus R Well, I can do a minus R, let's say 20 times and you'll see that we got
+loading timing.
+Yes.
+Because we ran that.
+Okay.
+So we ran the module so it had to execute the module.
+So we printed that out.
+So now I'm going to actually take this out.
+We don't really need it anymore.
+And you'll notice that it printed out my code goes here, which is what I passed here as a positional
+argument.
+And then 20 is what I passed here as essentially a keyword argument to args.
+Okay.
+So now that we have that, it's pretty straight, straightforward.
+Oh, and by the way, let me show you that if I do a timing of P minus H for help, it will tell me.
+Okay, so I get the this is this times how long a snippet of code takes to run over multiple iterations.
+That's just my doc string a positional arguments of code the python code snippet two time and then I
+have my optional arguments that minus h and dash dash help comes for free.
+The dash r and dash dash repeats is the one that I specified here.
+Okay.
+That I specified in this piece of code over there and the help file comes back.
+Okay.
+So now that we have the arguments that we can take arguments from the command line, all we need to
+do is basically time it.
+So the first thing I'm going to do is I'm just going to print back the code.
+So I'm going to say with timing args dot code.
+Okay.
+So I just want to print that we're timing this piece of code and then we're going to time it.
+So let's time it and then we'll set the code equal to args dot code.
+It's a string already, but if you want to be absolutely sure, I guess you could put, you know, you
+could force it to a string and then repeats equals args dot repeats.
+Okay, that's it.
+And then we just want to do what we want to print this out.
+And because it's a named tuple, it's going to print out pretty nicely.
+So let's go ahead now and run this.
+So we have to specify the code.
+Well, for the code, I'm going to say X squared for X in range, and I'm not going to use that big
+number that I had last time just to keep this sane.
+So we're in that range.
+So this is the code.
+And I want to repeat this, let's say 15 times.
+Okay.
+We run this.
+It tells us timing that and here we go.
+Here's the result.
+So what did we achieve here?
+Well, we were able to call essentially this module and have it do something for us when we called it
+directly on the command line.
+But if I'm running, I can still run this and let me just run it from here.
+It doesn't matter.
+It's the same thing.
+I can run.py and let me change that.
+So you don't think it's the same code?
+Let me say x cubed.
+Okay.
+So now if I run.py it timed running x cubed.
+And here let me maybe say print code.
+I'll just do it this way.
+Okay.
+So let's go ahead and run this so you can see it's running this.
+Okay.
+But you notice that it didn't run all this code over there.
+And so this is something that's done that's fairly common.
+It allows your programmers to give modules certain functionality when they're invoked from the command
+line.
+But those things don't kind of muddy the waters when you're actually importing the module because you're
+using it somewhere else.
+And so Python actually has some modules and packages that behave that way.
+For example, we have the zip file.
+So Python.
+Well, let me go ahead and show you what's in our directory here.
+So I have module one run.py timing.py and I want to create an archive, a zip archive of all that.
+Now Python has a library for that.
+It's called zip file.
+So here's zip file.
+You can work with zip archives and it has all these methods and objects and things in there.
+Okay, so it's a regular package and it has a lot of functionality, but it also has an ability for
+us to actually call it from the command line.
+So let's go ahead and do that.
+So we're going to say Python, we're going to call zip file.
+Now zip file is a package.
+So I have to use it's inside a package.
+So I need to use this, this minus M and I'll get to that later when we discuss packages.
+For now, just think that I'm calling this module called zip file.
+So I've got zip file and what do I want to do?
+Well, I want to create.
+So again, I'm just passing these command line arguments, right?
+So I want to create an archive.
+So I'm going to call it maybe app dot zip and I'm going to add to it.
+Module 1.py run.pi and timing.py.
+So let's say I want to add all of these.
+So now I've got a zip file that was created, as you can see, app dot zip, and it definitely has content
+in it.
+In fact, we can list the content we can call zip file minus L on app dot zip and it will tell us what's
+inside.
+So inside this archive we have module one run.pi and timing.py.
+So this kind of functionality was achieved by using this kind of technique where if you import zip file,
+it's not going to have all this stuff.
+And if we actually call it from the command line now we have some extra functionality that uses the
+contents of zip file to give us extra functionality and add the command line.
+And there are other libraries that do it as well.
+We'll see that.
+Actually I have a video in the extras section on using the timeout module and that's why I kind of use
+timing over here.
+There's maybe a little bit more sophisticated because you can specify namespaces and things like that,
+but basically it's the same idea where you can either use timeout inside your code, you can import
+the timeout module or you can use it from the command line.
+The way I showed you right here, we could use it either way.
+Okay.
+So one more thing that I want to show you regarding the double underscore main.
+There is another usage for that.
+And let me go ahead and I'm going to rename.
+Run well before I do that.
+So I'm in my directory here.
+Main usage, right?
+That's my project directory.
+So let me go one level up and let me call Python on main usage.
+And as you can see, it complains.
+It says I can't find the double underscore main module, the Dunder main module.
+What Python does.
+If I try and execute this directory, basically it actually goes inside and it looks for a module called
+double underscore main and it will then be the starting point.
+So it would be the same thing as, you know, going into main usage and calling main directly.
+So let me show you that.
+Let me go ahead and rename this Run.py.
+I'm going to call it double underscore, main double underscore.
+So done the main.
+Okay, So now this is just a regular module.
+It just has this special name.
+So if I go to main usage.
+Okay.
+We can see that it's right here.
+It's right there.
+So now I can just call python.
+double_main.py.
+Okay.
+That will run just as if it was run.py.
+Except it's got this kind of funky name over here, but it does the same thing.
+But because it was called double underscore main dot domain, I can now go one level up and I can say
+python and main usage.
+So now main usage isn't really a module, it's a directory that contains my code.
+But look at what happens.
+It ran it.
+Right.
+So that's kind of pretty handy.
+And I'll show you something else that comes along with that.
+Um, actually, I'll I'll show you right now.
+Let me go ahead and what I want to do now.
+So let's back, let's go back into main usage.
+And I'm going to delete app dot zip.
+Okay.
+Because that's in there.
+Then what I'm going to do is I'm going to use Python minus M zip file.
+Remember, I just showed you that I'm going to create, let's say, a zip file, a zip archive, and
+let's call it my app.
+And I'm not even going to give it an extension.
+I'm just going to call it my app and I want to put in it.
+What?
+Well, I want to put in it every py file.
+So all the py files.
+Okay.
+So let's go ahead and let me check that.
+That worked correctly.
+So we'll say python minus M zip file minus L my app.
+And no it didn't work correctly.
+So I'm going to have, I think I have to put them.
+I don't remember.
+I thought there was a way to do this.
+So let me remove let me delete this is Windows delete my app.
+Okay.
+And I'm going to do this again, except I'm going to actually name them.
+What do I want?
+I want module one.
+Actually, no, I want double underscore main.
+Okay.
+Dot py.
+That's the main point.
+I'm putting that double underscore main inside the zip archive.
+And of course I need the timing.py because it imports timing.py and I don't think the done the main
+imports anything else.
+So we're good.
+We don't need to include module one.
+Okay.
+All right.
+So now let's double check again that I do have the files now and it was called my app and yes they're
+in there now.
+Now you'll notice that this is a zip archive.
+My app is a zip file and it contains main done the main.py and timing.py.
+But look at this.
+I can call my app which is a zip file and it executes.
+So Python is able to actually reach into zip files and get code out of them and in a upcoming video
+I'll show you how we can actually put modules in zip files and import modules from inside zip files.
+All right.
+I think that's a good point to stop.
+So thanks for watching.
+And I'll see you in the next video.

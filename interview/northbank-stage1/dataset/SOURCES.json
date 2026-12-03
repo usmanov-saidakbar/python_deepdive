@@ -1,0 +1,6 @@
+{
+  "source_archive": "northbank_public.tar.gz",
+  "source_sha256": "cc20f451737f79a09446f651cb09ddff572132a3bf6f78c9b1cde7f354cb34d7",
+  "packaged_sha256": "4ec47123c86efe7398da91a97291ac9ae4a9f6585246118b1f48ea8fd6d771db",
+  "verification": "All seven CSV filenames, byte sizes and SHA-256 hashes match the supplied Telegram archive. Gzip/tar packaging metadata may differ; the existing split archive is retained to avoid duplicate dataset history."
+}

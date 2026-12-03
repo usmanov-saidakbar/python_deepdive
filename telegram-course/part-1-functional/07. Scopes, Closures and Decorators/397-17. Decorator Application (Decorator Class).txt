@@ -1,0 +1,145 @@
+Hi.
+In this video, we're going to take a look at how we can use classes to decorate functions.
+So we've seen how to use functions to decorate functions, but we can actually also use classes.
+And that's because Python class instances can be made callable themselves.
+So we'll get to that in a minute.
+Let's start by recalling how we did our decorators and we wanted a parameterized decorator, so we had
+to use a parameter factory.
+So let's do a very simple one.
+Let's say def my deck will take two parameters A and B, Then inside we're going to now create our decorator,
+define our our decorator,
+and oops, what did I do here?
+And here we're just going to say print decorated function called A equals and B equals.
+Okay.
+Now the A and B, remember is coming from the outer function.
+From the factory function.
+And then finally, we're just going to call and return the value of the function called with args and
+star args and star star quarks.
+Then we have to return inner.
+And then we have to return the decorator itself because this is a decorator factory.
+So there we go.
+That was a very, very simple decorator factory example.
+So now we can decorate a function this way and let's say def myfunc and s and we'll say print.
+Hello.
+S Okay, so now we have this function myfunc that's been decorated using my right.
+We passed in the parameters to the factory function and they were referenced inside the decorators inner
+function.
+So the inner function was a closure.
+Dec itself is also a closure and we can reference A and b, those are the three variables that came
+from my Dec.
+So if we call Myfunc
+world we get the decorator function called.
+I'll fix the typo.
+A was ten, B was 20.
+And then we get Hello world.
+The result of calling myfunc.
+So this was a very simple decorative factory type of example.
+Now, I want to switch gears and talk about the fact that class instances can be callable in Python
+as well.
+So let's go ahead and create a class, let's say class my class, and we'll do a Dunder init method.
+So it will take in two parameters and I'm going to set the instance variables A and B to those two parameters
+A and B, okay, now I'm going to create this special method called Dunder Call.
+And Dunder call can take in parameters.
+Maybe it will take in a parameter C and all we're going to do here is just print called A equals parameter
+zero B equals parameter one and C equals parameter two.
+And then we'll pass in to our format self.
+I've used I have to use self dot a because this is the instance variable a self dot b for the instance
+variable B that remember we're stored when we actually created an instance of my class and then C is
+just a parameter of this method Dunder call.
+So there we go.
+We have this class.
+So now we can create an object which is going to be an instance of my class and let's pass in ten and
+20 to the initializer needs two parameters.
+So now we have this.
+Now object is an object.
+It is an instance of my class that lives at some memory address.
+But because we actually defined this Dunder call method, the object is itself callable.
+So yes, I could call call this way, right?
+I could call it this way and say let's say 100.
+So I get called A equals ten, B equals 20, C equals 100.
+This is just a method.
+It's an instance method defined in my class.
+So I can call it this way.
+But because it has this special name, Dunder Call, I can also call it this way so I don't have to
+use the dunder call the dot dunder call.
+I can just call the object and Python will see that it will look for the Dunder call method and execute
+that.
+And so we get the same thing.
+A equals ten, B equals 20, C equals 100.
+So now hopefully you can start seeing some parallels between what's happening here and what's happening
+here in the decorator.
+In this decorator factory, we defined two variables A and B in the initializer, we define two variables
+A and B.
+Then this was the decorator.
+The decorator was returned when we called my deck here.
+This class is callable.
+Well, what if the Dunder call returned the decorator?
+What if Dunder Call was the decorator?
+Let's try that.
+So let's go ahead and let's do it this way.
+So instead of calling, printing that out, I'm going to take this over here.
+Right?
+This is the inner function that gets returned from the decorator.
+So my decorator now is going to be this Dunder call.
+So obviously it needs the function, right?
+So this think of this Dunder call as the decorator function, not the factory.
+The factory is actually now the class.
+But think of this Dunder call as nothing more than Def Deck.
+Okay, so this is the decorator function and it's going to create this inner function.
+So decorative function called a B, right?
+The A and B are which which ones they the instance variables A and B, So the only difference here is
+I have to use self dot A and self dot B and then I have function which was passed into call and then
+it gets called and we return the value of that and then we return inner.
+So now we have a class, my class that can be instantiated.
+We can pass in two parameters and this Dunder call method is the decorator.
+So if we call the instance of my class, it will actually call this function here.
+It will take in a single parameter the function.
+This is the decorator.
+So now we can decorate a function.
+This way we can say my class ten comma 20.
+So what is that going to do?
+That's going to return an instance of my class, which is itself callable.
+So we can use this shortened syntax and then we use the same function we had before.
+So let me just go ahead and copy and paste it.
+So now we've decorated my funk.
+And in fact, when we call my funk,
+we get decorated function called A was ten.
+B was 20.
+Yeah.
+Those were the variables, the parameters, the arguments that we passed to my class when we instantiated
+it and then we just ran Hello world.
+We could have also decorated it this way.
+Let's take the long way round.
+Let's say that the object is equal to my class ten, comma, 20.
+And now we have this function.
+Let's go ahead and recreate it.
+So it's undecorated.
+So here's our original my funk function, and now we can decorate it this way.
+Well, what do we have?
+We have object.
+Object is our decorator.
+It is the decorator because it can be called with the function that we want to decorate.
+Okay.
+And now we can run my funk.
+Of course.
+My funk needs a parameter.
+And there we go.
+Decorated function called a ten vs 20.
+Hello world.
+Same as before.
+So this shows you how you can use the fact that Python class instances are actually can be made callable
+by implementing this Dunder call method.
+And so by doing this way you're essentially creating a decorator factory.
+It's almost the same as what we did here, except here we used a bunch of closures here we use the class,
+right?
+The class initializer is what took in those parameters A and B and stored them as class instances.
+As instance variables, I should say.
+And then the Dunder call method is of course able to reference the instance variables and it's able
+to do whatever else it needs to do with the function and basically decorate it.
+So in this way we're able to decorate functions using a class, not just using another function.
+And that's something that you'll see in code often times.
+And so it's important to understand that what's going on is the same as the factory ready method that
+we had over here, except that we're using a class and using the fact that classes or class instances
+can be made callable by implementing this Dunder call method.
+All right.
+So thanks for watching and I'll see you in the next video.

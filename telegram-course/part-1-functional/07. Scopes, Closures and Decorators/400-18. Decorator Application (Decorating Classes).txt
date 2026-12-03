@@ -1,0 +1,765 @@
+Hi.
+In this video, we're going to look at a slightly different take on decorating.
+And particularly we've been looking at decorating functions and we saw how we can create decorative
+functions.
+We even saw how to decorate using classes by using the fact that classes can be callable.
+Here I want to do something slightly different.
+I want to decorate a class as opposed to decorating a function.
+We can do that.
+But before we get to that, I want to talk about something called Monkeypatching.
+Now, Python is a dynamic language, which means that we can actually modify things in objects and classes
+at runtime while our code is executing.
+We can go ahead and modify something that's been previously defined.
+Now we can't do this to objects and classes that are in the built in Python, for example.
+Anything that's written in C, Basically we can't do this too, but anything that's written in Python
+is fair game, including our own classes, but also a lot of the things that are, for example, in
+the standard library, such as, let's say a fraction.
+So I'm going to use that as an example.
+So let's go ahead and say from fractions import fraction.
+And if I can type it and we've seen fractions before, okay, so we've dealt with it before.
+You basically can say F equals fraction, let's say two thirds.
+We can look at F dot denominator, right F dot numerator.
+We have all these properties, all these attributes essentially that are on the fraction class.
+But one thing that it doesn't have, for example, is a speak method, right?
+Which kind of makes sense because well, fractions shouldn't be able to speak, but this is Python,
+so let's go ahead and let's make fractions speak and we can do that very, very simply.
+All we need to do is to take the fraction class and specify dot speak and set it equal to something.
+So now we are actually at runtime when this code is going to run, it's going to create this speak attribute.
+Now the speak attribute could just be, let's say a value.
+So now I could look at my fraction that I just created and I could say speak and I get 100 back.
+Okay, so this is just an attribute, but we can make this more interesting.
+Let's go ahead and redefine speak again, but this time I'm going to make it into a function.
+So a callable now we're going to be creating essentially a and that should be fraction.
+We're going to be creating an instance method.
+So it needs that self parameter.
+Okay.
+And we can also use, let's say, an extra parameter as well.
+So this think of this as us creating an instance method.
+So self is going to be basically receiving the instance that we're working with of the object.
+And then we have this extra parameter message and this is going to return something like Fraction says.
+And then whatever the message was, okay, so we'll format that with message.
+Okay, so now our fraction class has a speak method and so we can use our old friend F here, the lowercase
+f, which is a great name for a variable and we can tell it to speak now and we can say this is a late
+parrot and we'll need the square brackets.
+And as you can see, fractions now have that property.
+I can go ahead and create a new fraction, let's say F two equals fraction, 10/5.
+Okay.
+And I can say F two dot speak and say this is oh, this parrot is no more.
+And we can see that now we have this as well.
+So this is how we can add attributes dynamically at runtime.
+And this is called monkeypatching.
+So if you think about this, we can really use this to essentially modify classes from outside while
+our code is running.
+Now, this is pretty stupid example, but let's say you wanted something maybe a little bit more interesting
+with the fraction class and maybe you want to know if the fraction is an integral number and there is
+no method in the fraction class to do that, but it's something that you use all the time and you could
+certainly write a function outside of the fraction class to do it.
+But if you wanted to, you could also monkeypatch the fraction class and add in that thing as a property.
+So as a sorry, as a method, as an instance method, let's go ahead and monkeypatch it with and is
+integral method.
+So we're going to say fraction dot is integral.
+Now that's going to be a lambda.
+It's going to be a function that takes in the single argument, which is going to be the object that
+we're using.
+And how do we know if a number is integral?
+Well, with fractions, it's very simple.
+We just need to check the.
+Denominator.
+If that's equal to one, we have an integral number.
+Okay.
+We'll never have a denominator of zero because that means that the numerator will be zero.
+The denominator will never be zero.
+We can't have a fraction with zero in the denominator, so we don't need to worry about that case.
+So all we're going to need to do is to return and to check if self dot denominator denominator equals
+one.
+That's all we need to check if a fraction is an integral number.
+So let's go ahead and create two fractions.
+Let's say F one is two thirds.
+So that's obviously not integral.
+And let's say that we have a, I don't know, 64 comma eight.
+Okay, That is an integral number.
+So if we look at F one, that's two thirds F two, that's eight ones, right?
+So it's eight.
+So now we can also just say F one dot is integral and we get false because yeah, that's the case.
+And then is integral and we get true.
+So here you can see we monkeypatch our fraction class with something a little bit more interesting with
+this is integral method.
+Now let's actually monkeypatch this class, but instead of writing this directly this way, let's use
+a function that we can call that will decorate the fraction, that will decorate, that will modify,
+that will monkeypatch the fraction class.
+Okay, So let's go ahead and let's call it decorate and let's say decorate integral.
+Well, let's do decorate speak, write the fraction class right now already has.
+That is integral method.
+Let's put back that silly example that puts speak.
+So we're going to pass in a class to this function and we're going to implement now the speak method
+in that class.
+So how do we go about doing that?
+Well, it's the same as before.
+We just say class dot speak equals lambda self comma message and we'll just return.
+Class says, Now actually let's do this, let's something like that that says one and here we're going
+to format it with self dot dunder class that's going to be the class of self dot dunder name that's
+going to be the name.
+Okay.
+And then we're also going to then put in our message.
+Okay.
+And what we're going to do here, we don't really have to do it.
+I'm going to return the class as well.
+We really don't have to because we've modified this object, right?
+So we've mutated the class object.
+We don't need to return it.
+I just want to return it just so that it starts looking familiar in terms of decorators.
+Because now here's what I can do.
+I can say fraction, oops, fraction equals fraction.
+Okay, well equals sorry, dec speak fraction.
+Now, hopefully this is reminding you of decorators.
+Okay, so there we go.
+Now technically I didn't have to return fraction.
+I can just call dec, speak on fraction.
+I'm mutating the fraction class here.
+I'm just returning it so I can show you this kind of syntax over here.
+Okay, so now what can we do?
+Well, now we can say we've decorated the fraction class essentially.
+Right?
+So we can create a fraction.
+Fraction?
+Two thirds.
+Okay.
+And we can say f one dot speak and we can say, you know, hello, let's just do something simple.
+And so we get fraction says hello.
+Now I could do this with other classes as well.
+If I have my own custom class.
+Let's say I have a class person and I'm not going to have that class do anything.
+Just want to create a class.
+I could decorate it.
+I could say person equals dec speak person.
+Okay.
+And now if I say P equals an instance of person, I can say speak, okay?
+And I can say, you know, this works.
+And I say, I get that person says, this works, right?
+This is why I use that self.
+Dunder class, Dunder name.
+I wanted to get the name of the class of this object.
+So this is kind of the approach we're going to take to decorating classes.
+And this are some pretty useful use cases for doing that.
+As a first example, let's see how we might add some debugging info to our classes, to our objects.
+We want to be able to let's say we're creating objects in our code and for debugging purposes we want
+to be able to write out some debug info about that entire object.
+I'm going to do it here to the standard out, but you could do it to log file, you could write it to
+a database or whatever you want.
+So in this case, let's just do it.
+And keep it pretty simple.
+So from date time, I'm going to import date time and time zone because I want to use UTC times, I
+want to log the time at which we've created the debug information for the object.
+So let's go ahead and see how we might do this.
+So let's go ahead and write a decorator.
+So debug info is going to take a class and it's going to do something to the class.
+It's going to say class dot debug equals and I want to make it some function, right?
+I'm going to create a method essentially on this class that gets passed in.
+So let's say that the function name is called info.
+I need to define that function somewhere.
+I can't use a lambda.
+I want something that's more complicated or more complex than a lambda expression.
+So what I'm going to do here is I'm going to create my info function right in here and it's going to
+take an object.
+Okay, now I'm calling itself, but really I don't have to.
+It's just taking any object.
+So let's call it OBJ.
+And once I've defined the function, I will then assign that function to the debug method.
+Okay.
+So you have to realize that this function is something that's going to have to receive that self, right?
+Because just as we did here when we created our speak, it was a lambda that took self right just as
+we had initially as well.
+Because we need to remember that this is going to be an instance method.
+So the first argument that that method needs to receive or will receive is the instance of the class
+is the object.
+So I called it here.
+OBJ But in reality, if you think about if you were writing this directly in the class, you would have
+info self, right?
+So think about this function here simply as the function I would be writing inside the class if I was
+writing my own class.
+In this case, I'm outside of the class.
+I'm going to add it dynamically.
+So let's go ahead and do that.
+I'm going to create basically a list.
+So I'm going to create a list of results and I'm going to append a few things.
+One is I'm going to append the time at which we are writing this information out.
+So very simple date time.
+Now, the thing is, I want the time zone to be in UTC so I don't have to worry about locales.
+Then let's go ahead and append the memory address.
+So let's say that the ID of this object and we'll just print out the hex.
+So we'll do the hex of the ID of self, right?
+Because this is what the object we're looking at is in the variable self.
+I also want the class that this thing is.
+So let me go ahead and put it here.
+Let's say results dot append and I want the class and we saw how to do that just now.
+How to get the class.
+So we're going to format and we're going to take self done the class Dunder name.
+Okay so that will tell us the class that we're looking at.
+We have the ID and then let's take all the variables, all the attributes, the properties really that
+we have in this object and print the values out.
+Okay, So we're going to do this for key and value in VARs so we can use this function, this built
+in function called vars, which will return all the properties of that object self.
+And we'll look at the items because I want both the key and the value and then we'll just say results
+dot append and we'll put that, we'll stringify that whole thing this way.
+Okay, so we'll get string representations for the keys which are just going to be names.
+They'll be strings already, but then we'll also get string representations of the value, whatever
+that value is, and then we'll return the results.
+Okay.
+So that's what the function is.
+Now, be careful.
+This is not a closure.
+There are no free variables in this.
+Okay.
+So I could have defined this function outside of debug info, but because it's so closely tied to debug
+info, I'm just nesting it inside.
+But you don't have to.
+It can be outside.
+There is no closure going on here so don't get confused with that.
+So we've created this function and now I'm going to go ahead and do that now.
+In fact, writing this outside would be more efficient.
+Okay.
+Think about why every time when this is inside, every time I call debug info, it's going to essentially
+recreate this function and that's needless.
+I don't need it.
+So the only reason I keep it in here is because when.
+I'm working on code like this in Jupyter Notebooks.
+I may be copying and pasting things around and so.
+So that I don't forget to do something.
+I'll put it together.
+Like sometimes I'll do imports there as well.
+Not something I would do in production code, but just here in the Jupyter Notebooks.
+It kind of helps me, but I'll keep it out.
+Okay.
+You don't have to.
+And it's preferable to keep it out because we don't want to recreate that function every time.
+It doesn't need to be recreated.
+Every time you'll notice what's happening here is that I'm not returning the class.
+So let's keep that consistent.
+As if we were writing a decorator, and I'll return the class as well.
+Okay, so now let's go ahead and use that.
+Let's create our own class.
+Let's do a class person.
+And in this case, I actually want to have some properties.
+So let's say name and birth year.
+Okay?
+And I'll do self dot name equals name and self dot birth year equals birth year.
+And then I'll also have a method.
+Let's say say hi and I will just say return.
+Hello there.
+Okay, so something kind of pretty stupid, but here's a very simple person class.
+Now we can decorate it.
+Let's do doing this person equals debug info of person.
+Okay.
+We've saw, we've seen how to do that.
+But.
+Remember, this is a long form of a slightly shortened possibility, which was the decorator syntax.
+So let's go ahead and decorate our class this way.
+So you'll notice I have a decorator syntax here that's short decorator syntax with the add symbol.
+And then I have my own class over here.
+So now my person class has been decorated.
+And in this case, I you know, again, the return class is not technically necessary.
+I'm just doing it so that I could use the long form to show you that it looks similar.
+So let's go ahead and make sure this works.
+Let's go ahead and create a person and let's say the person's name is John and John was born in 1939.
+I'm sure you can find out and figure out which John I'm talking about here.
+Okay.
+So now I can say John, you know, p debug and I get my debug information.
+It's a class person.
+This is the memory address, this is the name and the value of name.
+This is the birth year property and the value of the birth year.
+So now let's go ahead and let's say that I do not have this over here.
+So what I'm going to do is I'm going to go back and I'm going to delete person.
+Okay?
+So I want to make sure all that goes away and I'm going to delete P as well.
+Make sure I don't have any hanging references.
+Well, I'm going to take that out.
+Okay.
+So I've cleaned up and I just want to see if this works, if I don't return the class because remember,
+I'm mutating the class, so I don't technically need to return it.
+Let's see what happens if I try now to the same thing as before.
+So I'm going to say debug info and class person.
+I probably shouldn't have deleted that code.
+Um, let's just do a single property here just to keep it short.
+I'm not going to do a method as well.
+And now let's say I want to create a new person and I get that the Nonetype object is not callable.
+Well, what happens when you use this, right?
+Remember what it means?
+It's doing this.
+It's saying person equals debug info of person.
+What is debug info returning even though I am modifying person directly.
+Right.
+So if I wanted to really in this case because I'm not returning the class, I can also just mutate this
+person class by calling debug info on it.
+But if I want to use the decorator syntax, what it's really doing in long form is this what is debug
+info returning now?
+None.
+So nothing is being returned, right?
+We're not returning explicitly.
+Therefore there's a none returned and so person now the person class is now none.
+All right.
+And so this is why it tells us that the none type is not callable.
+I tried to call my person class, so technically, you don't need to return the class.
+But if you're going to use the short decorator syntax, then you have to do that, right?
+And now that will work.
+And the long form will work too.
+And because I need to pass in the name, let's say.
+John Okay.
+And now we have B debug info and the person object has no attribute debug info.
+Why?
+I thought I ran that.
+Let's do that again.
+And it's got no o because it's not called debug info.
+It's called debug.
+Right.
+Okay.
+Now the thing is that this decorator here will work for other classes too.
+That's one of the key kind of points of decorators that they need to be, you know, general enough
+that they can apply to other classes.
+Yes, I could write a decorator to monkeypatch the fraction class to test if it is integral.
+But this will only work on classes which have, you know, a representation of numbers using a numerator
+and a denominator.
+Because I need to check to see if the denominator is equal to one.
+So monkeypatch using a decorator to monkeypatch the fraction class with an Is integral function doesn't
+make much sense.
+It's not reusable.
+So we wouldn't do it that way.
+We'd do it this way, right?
+If we really wanted to monkeypatch the fractions class, we'd do it that way.
+So in general with decorators, we're looking for something that's going to be reusable.
+So this decorator can be reused with other classes as well.
+Let's go ahead and let me create a new class and I'm going to decorate it using debug info as well.
+And I'm going to create this class and let's call it automobile.
+Automobile.
+And let's say that it's going to have a few properties.
+Let's say we have the make, we have the model, we have the year and we have the top speed.
+Okay, let's say we have these things.
+So we're going to say self dot make equals make self-model equals model self dot year equals year.
+I can type and self dot top speed equals top speed.
+Okay.
+And the other thing too that I want is I want a current speed property.
+So I'm going to do this using a private variable.
+Again, we have no such thing as private variables.
+Refer back to if you don't know about that.
+I do talk about that in the video on classes.
+Right in the beginning when I kind of do a quick refresher.
+So go back and take a look at that if you're unsure.
+So I'm just marking this as a private pseudo private variable.
+And currently the speed is going to be zero.
+So these are my instance properties.
+Now I'm going to go ahead and create a speed property, which is going to be a property that I can set
+and get, and I could certainly do it this way.
+I could just say self dot speed and then let the person change it with self, with object dot speed
+equals something.
+But here what I want to do is I want to make sure that the speed cannot exceed the top speed.
+So I'm going to write this now.
+Therefore using getters and setters.
+So I'm going to use a decorator.
+So you'll notice I'm decorating now a function and the function is really a method.
+It's going to be an instance method.
+So it's going to get the object as its first argument.
+And I'm decorating this using the built in decorator property.
+And again, I mentioned that in that video on classes.
+So what I'm going to do here, I'm just going to return self dot underscore speed.
+So here, let me go back, make sure I'm doing it this way.
+Okay?
+So I'm going to return that and then I'm going to set the setter for the speed
+using another instance method.
+And so what do I want to do here?
+Well, I want to check that the new speed is, you know, is less than the top speed.
+So if I'm trying to go faster than my top speed, I should raise an error.
+So here I'm just going to raise a value error.
+I'm going to say speed cannot exceed top speed.
+Okay?
+Something like that.
+Otherwise I will set the speed.
+I will say self speed equals new speed.
+Okay.
+So that's the only reason I created and I use getters and setters to have a speed property instead of
+just using a bare property like here.
+Okay.
+If you come from a Java world, you'll probably be horrified at how I'm doing this here.
+If you are, go back to my video on classes and take a look at that.
+If you're not already aware of why this is perfectly okay to do in Python, these bare properties over
+here.
+Okay, so I've got my automobile class.
+I can create a new automobile.
+I can say favorite.
+Equals.
+We're going to make an automobile instance.
+And let's say it's a Ford.
+It's a model T, It was built in 1908 and a top speed of 45mph.
+Okay, so now I've got my automobile.
+Right now there's other things I should do to that class and so on.
+I'm not going to get into the string and the representations and all that stuff, but for now, if I
+want to print out the debug info, that's very easy.
+I just say favorite debug because remember I decorated it using my debug info and so there we go.
+I've got my debug information.
+Now you'll notice my private variable shows up right?
+Because that speed is not a property, it's it's these are property getters and setters.
+What's the underlying property.
+It's the underscore speed and we still have it here, so we're still able to debug our class that way.
+So now I can say favorite dot speed equals well, if I try and set it to 100, I'm going to get a value
+error that you know that name top speed is not defined.
+That's a different one.
+Yes, Top speed is not defined because these are instance variables.
+So let's make sure that this is correct.
+New speed.
+Okay.
+So let's try that again.
+And now we should get a value error that the speed cannot exceed the top speed.
+Okay.
+And that's good.
+So let's say we're driving at 40mph.
+We're really pushing it.
+And now I can go again and say favorite dot debug.
+And again I get now my debug information the time you know what the ID was and so on.
+So this can be useful for many other classes than just one.
+Hence why I wrote it as a decorator.
+And obviously, you know in practice you may choose to maybe parameterize it and so that will allow
+you to direct where the output is going to be.
+Does it go to the standard output?
+Is it going to go into a file?
+You know, maybe you're using the logger database, what have you.
+So next, I want to take a look at another use case where decorating classes can be really handy.
+And let's go ahead and we're going to create a point class.
+So a point is really just, you know, a pair of values X and Y, whether you actually use a class to
+define a point that kind of depends on what you're going to do, right?
+You can also use tuples and we'll get to that later in this course where we'll talk about tuples as
+records, as data structures here.
+I'm just going to use a class and let's go ahead.
+And the initializer should take the x and y coordinates of the point.
+So self dot x equals x self dot y equals y.
+Again, I'm just using bare properties here.
+And let's say we want to get the absolute value.
+So while I'm implementing these this Dunder abs special method, which means that I'll be able to call
+the absolute function, the built in absolute function ABS function on a point object.
+So by implementing that, I'm basically providing that functionality.
+And how do we calculate it?
+Well, we're going to use that square root function that we imported and we're going to take self x
+squared plus self dot y squared.
+Okay?
+That's how we're going to find the absolute value of a point.
+Basically, it's going to be the distance from the origin.
+The next thing I want to do is to set up the representation.
+So that's pretty straightforward.
+We're going to say return .01.
+I could also use class name, right?
+The object Self, Dunder class, Dunder name.
+I'm just going to use this instead.
+I'm going to hardcode the class name for expediency.
+Okay, so now we have that we can go ahead and create, let's say, three points.
+So I'm going to unpack a tuple.
+My tuple is going to be created packed basically on this side.
+I'm going to do a point.
+I'm going to do another point that's going to be the same point.
+And then another point that's not the same.
+Okay, So I've got three different points, but I can now of course, call absolute of P one.
+I can actually look at the representation of P one and you'll notice that P one is P two is false and
+then obviously p two is P three is false as well and so is P one.
+P one is not p three.
+However, what about P one equal to P two?
+Right.
+And that's the point I want to make here.
+Well, this point and this point are the same, right?
+But I get false.
+Well, that's because I need to implement the Dunder EQ method.
+Again, this is something I've mentioned in that short video that I had on classes right in the beginning
+when I did a recap.
+So what we need to do, because by default we haven't implemented equality.
+So Python doesn't know how it should handle equality for our class.
+So what does it default to using the memory address?
+It's got a different memory address because we saw P one is not P two, so therefore p one equals equals
+P two by default will be false.
+So we can fix that.
+Okay.
+We can fix that by going in.
+And let me just copy paste and let's go ahead and define the equals method and equals.
+We'll have self and other and all I'm going to do here is basically we say, okay if is instance other
+of point okay so if I have if my other that I'm comparing to is an instance of point, then how do I
+know if they're equal.
+Well, I'm going to return self dot x equals equals other dot x and self dot y equals equals other dot
+y.
+That's how I'm going to consider two points to be equal, if they have the same x and y coordinates.
+Okay, else what am I going to do?
+I'm going to return false.
+Okay.
+I'm going to say, hey, two things.
+You know, a point can't compare equal to anything other than a point or a subclass of the point.
+Okay, so now I have that.
+Let me go ahead and redefine.
+So I'll just copy paste this.
+Let's go ahead and redefine this.
+And now P one is P two.
+You'll notice it's false, but P one equals equals P two is true because they have the same coordinates.
+Okay, so we implemented the equals method.
+Now we want to go ahead and also implement some kind of ordering on the point.
+So let's go ahead because right now if we try this p one is less than P two.
+We get that less than is not supported.
+How do we get that functionality in?
+Well, again, pretty straightforward.
+So let me delete all this stuff and let's go ahead and implement another special method called Light
+and Light Works.
+The very similar in concept.
+We're going to basically provide functionality for the less than operator, which also takes two arguments,
+right?
+It has the object that we're comparing with the other object that we're comparing it to.
+So this will be the left hand side of the less than sign.
+This will be the right hand side of the less than sign.
+So how do we go ahead and do that?
+Well, let's go ahead and implement that.
+We're going to test again if it's an instance.
+Tons of other point.
+We want to make sure that we're only comparing those two things.
+And here, how am I going to order points?
+I'm going to order points based on how far they are from the origin.
+So here I'm just going to return the absolute of self less than the absolute of other.
+And I know that absolute is defined for points.
+Okay?
+And if it's not, then I'm going to return the not implemented value saying, hey, you know, this
+wasn't, you know, we can't compare a point to something else.
+So now we have this point class again, we can redefine those things.
+We still have P one equals P two, right?
+That's true.
+What about P one or P three less than P one.
+That should be true because zero zero is closer to the origin than that.
+And as you can see, that works.
+And in fact, now if we try, let's say p four equals point, let's take something really far from the
+origin and let's make sure that you know, P four less than P one is false.
+Yeah, that's right.
+Now what about the opposite?
+Is P one greater than P four?
+Well, it's P four greater than P one.
+Now, we didn't define greater than.
+Okay.
+But that works.
+Why?
+Well, because when Python looked at this, it tried to see let me see if there's a greater than and
+implemented for this point P four it looked it didn't find a greater than so instead it said well it's
+the same thing as doing P one less than P four.
+So it kind of did a reflection on that inequality and therefore it ran this in order to get this in
+general, you know, that's fine.
+Usually our, you know, we have this kind of reflexivity, I guess, in our comparison operators.
+But if you didn't want that, then you'd have to implement the greater than okay, what about P one
+less than or equal to P four.
+Well okay.
+It's not supported, right.
+We have less than we have an equals that didn't work.
+Python isn't going to magically throw that in for us.
+So instead we're going to have to define, you know, define less than or equal to okay self comma,
+other, and I'll just pass that.
+Then we're going to have to define greater than okay, might as well define that one.
+Okay.
+And then we probably have to define greater than or equal to.
+Okay.
+And we have that one and let's pass that.
+And then we probably also have to define not equals to complete that whole series.
+So we have one, two, three, four, five, six things that we have to implement right beyond just
+those.
+We need four more beyond the first two that we did.
+So I'm going to delete all this because if you think about it, once you have less than, how would
+you find out if something is less than or equal to.
+Well, you check to see is it less than or equal?
+Right.
+How would I find out if it's greater than.
+Well, if it's greater than that means it's not less than or equal to or greater than means.
+It's not less than, but possibly and not equal either.
+So you can always build every one of those using those two over here.
+And you can build it in the same way.
+It's a very consistent way of doing it.
+So what does that mean?
+Well, how about using a decorator to given the fact that we've implemented EQ and LT, it will go ahead
+and create the rest of those things and inject them basically monkeypatch our class with the, you know,
+the full ordering operators, the remaining ordering operators.
+So here we're going to do a very simple assumption, a simplifying assumption.
+We're going to assume that lt has been defined and EQ has been defined.
+Okay.
+But you may want to start with one of the other inequalities and then build the other ones from that
+one.
+You can always do that.
+You can take any one of the less than greater than less than or equal to greater than or equal to one
+of those and build the remaining three out from that.
+So let's go ahead and do that because this means that every time we implement, you know, ordering,
+we can put the full ordering on a class by just decorating it.
+And that's a pretty useful way of using decorators, class decorators.
+So let me show you let me just print this out, put this out, copy, paste that from my notes.
+And that's, of course, in the notebook that you can download in the Jupyter Notebook.
+So you'll see that we can define less than or equal to, you know, if A is less than B or A is equal
+to B, A is greater than B, If we do not have A less than B and A is not equal to B, and then A is
+greater than or equal to B, if A is not less than B, right.
+So this is how we can build the remaining three comparison operators by just using the less than and
+then the equality because this A not equal B just the same thing as not A equals equals B.
+Okay, So let's go ahead and write a decorator that's going to do that.
+So let's call it complete ordering.
+And I'm going to keep this pretty simple.
+There's a lot more kind of code that should go into here for type checking and that kind of stuff.
+I'm going to keep it pretty straightforward.
+I'm not going to do all that.
+So first is I'm going to at least make sure that the equality is in my class.
+So I'm going to test it this way.
+And I also want to make sure that less than is also in my class.
+In other words, I can't complete the ordering if I don't have the equals and the less than.
+So this is why I was saying I'm making the assumption that we have less than.
+And then what do I want to do here?
+Well, I want to monkeypatch these now monkeypatching these these methods is safe to do.
+But.
+But very often you shouldn't be monkeypatching and monkeying around with these dunder these special
+methods because of the way Python calls them.
+Right.
+So in this case, though, it's safe to do, but in general, you want to try and stay away from doing
+things like that.
+And the only reason I'm doing it this way and why I'm saying it's safe to do is because Python itself
+does that.
+And I'll show you where in a little while.
+So let's go ahead and let's create a lambda.
+So again, the lambda, remember, we're just creating these instance methods.
+So first argument is the object that we're using.
+And then the second argument is the other object that we're comparing to, right?
+This is now for the less than or equal to.
+So here we want that self is less than other or self is equal to other.
+Okay?
+And we know we can use less than and equals because we check to make sure we could.
+Okay.
+Now technically in here I should be writing things so that I have, you know, I'm looking at the types
+and if it's not the same type, then I should be, you know, returning that non-implemented value and
+things like that.
+I'm just going to keep it simple here because I'm actually not going to end up using this particular
+decorator.
+But I want to show you how we would go about building it if we were to build it ourselves.
+All right.
+So for greater than well, greater than if it's not less than so, not self less than other.
+Okay.
+And not self equal to other.
+Okay.
+So again, and this is class with a single s, okay.
+We just use the second rule here and then the last one that we need to monkeypatch is the greater than
+or equal to so g and again lambda self comma other.
+And how are we going to do that if it's not a self is less than other.
+Okay.
+And then we're going to return the class.
+Remember, we're returning the.
+Class.
+Even though we're actually modifying, we're mutating the class.
+We don't need to return it.
+We're returning it, though, because we want to use the decorator syntax.
+Okay, so that's it, right?
+So not a good implementation.
+Don't don't think this is good python code.
+There's lots of stuff missing, but it will prove the point of what we want to do.
+Okay.
+So.
+And in the notes I will show you how you could actually improve on this.
+I would actually bust these one of those out as a separate function and then assign it.
+And you can see that in the Jupyter Notebook.
+But I'm not going to spend time on the video to do that.
+So now let's go ahead and let's go back to our point class.
+So I'm going to take this code, copy it, and I'm going to paste it down here.
+And now I'm going to decorate it using complete ordering like so.
+Okay.
+And now I've decorated this point class, so let me go ahead and pick all this stuff up again.
+And we'll add in the fourth point.
+So we'll unpack and we'll pack here.
+Okay.
+So we've got four points and you'll notice now that I have p one is less than or equal to P four that
+exists, right?
+P one or P four greater than or equal to P two.
+That works as well.
+So now we have all our orderings done and you'll notice that we didn't have to create the orderings
+in here.
+What happened is that the complete ordering did it for us.
+Okay.
+We even have p one not or not equal to p two.
+That should be false because p one is equal to p two.
+Okay.
+So you'll notice that basically the decorator allowed us to complete the ordering.
+By only having equals and less than.
+But as I mentioned before, we could maybe start with greater than not less than.
+And then we'd need to complete the ordering.
+Well, that means that this isn't going to work properly.
+So it's actually gets a lot more complicated than that.
+And in fact, because of that, there is actually something available in the standard library that will
+do it for us.
+So let's go ahead and see what that is.
+From funk tools import total ordering.
+So this is the decorator.
+It's in the Func Tools module and it's called Total Ordering.
+So all I need to do is basically do this.
+I'm going to copy paste, but I'm not going to use complete ordering.
+I'm going to use total ordering.
+Okay.
+So I'm going to use the one from the standard library.
+Now what's interesting about the one from the standard library is that as long as you have one of the
+comparisons, you can have less than greater than less than or equal to greater than or equal to.
+It doesn't matter.
+It will fill out the rest.
+So it will figure out which ones are missing and fill out the rest.
+So let's go ahead and test it with just having P one and just having the less than defined.
+And let's go ahead and I'm just going to copy paste this again
+and there we go.
+Okay, so now I've got these points.
+Now I can have p one less than or equal to P two.
+That's true because it is equal to P2P1 less than or equal to P four.
+Let's do P one greater than or equal to p four just to show that the greater than or equal to is there
+as well and so on.
+So the built in the standard library built in total ordering does what I was showing you before when
+we were trying to write it ourselves.
+And it's just a little bit more complicated than what we did.
+And the reason why I didn't spend much time on it is because we've got it already built in.
+I just wanted to show you how you might go about building something like that.
+And just to prove the last point that we can build this using any of the operators, let's go ahead
+and set an implement greater than.
+So here, what are we going to want to change this to greater than?
+Okay, so now we have this implemented.
+And again, I'm going to copy paste these
+and we have greater than defined.
+So P one or P for greater than P one.
+Well, we know that we define that function, but I could say P two less than or equal to P three,
+which would be false as well.
+And you'll notice it was implemented and it was, it did the calculation correctly.
+So that's the total ordering built in decorator while it's built in, it's in the standard library.
+When I say built in, I just mean that it comes with Python when you install it.
+But it's part of the standard library.
+It's not written in C, in fact, it's written in Python, right?
+A lot of the standard library is written in Python.
+And let me actually show you how you might look at that code.
+Okay.
+So here is where I imported functools or total ordering from func Tools.
+Okay.
+And then I just had that class point that we were talking about before I implemented the less than using
+the same idea that we had.
+But what I want to show you here, and I'm running this inside PyCharm, so what I can do in PyCharm,
+I can actually go to total ordering, I can highlight it right click and say go to declaration.
+And it takes me to where this it takes me to the code, the python code where this decorator is implemented.
+And so I can see that it's doing a bunch of stuff, right?
+It's finding the routes, if not routes.
+And you'll notice here it's actually monkeypatching.
+This is where it's Monkeypatching.
+It's using a set attribute.
+We'll get to that later on in this course.
+But essentially it's monkeypatching and here's where the whole implementation is.
+So it starts a little further up.
+There we go.
+Total ordering class decorator.
+So if you want to see how this decorator is actually implemented and the ideas are exactly what we've
+had before.
+Right?
+So it's really very similar to what we've done.
+It's just fleshed out with proper error handling and things like that.
+So you can take always a look at the standard library methods and or the implementations and see how
+they're done.
+You know, same thing.
+For example, here, I just typed this line in.
+I'm not actually using it, but I can go and see how the fraction is implemented because fraction is
+not a built in.
+Fraction is a standard library.
+And here's my class fraction.
+Okay.
+And you can see how the fraction class is implemented in Python.
+So lots of really good code that you can see in all those libraries to see how certain things are actually
+built if you want.
+When it comes to the built ins, you know, like lists and dictionaries, then you're not going to get
+that because they're not written in Python.
+But certainly for the standard library, a lot of the standard library modules are written in Python,
+and it's really great that you can do and check out the code that's in there.
+All right.
+So that's how we can decorate.
+Thanks for watching and I'll see you in a bit.

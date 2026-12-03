@@ -1,0 +1,51 @@
+Hi.
+In this section, we're going to talk about tuples.
+So what are tuples?
+You're probably thinking, Well, you already know what tuples are.
+They just immutable lists?
+They're read-only lists, essentially.
+And that's definitely how many introductions to Python will present tuples as immutable lists.
+Now, there's nothing technically wrong with that.
+A tuple is, after all, a sequence type, just like a list is a sequence type.
+But the tuple is indeed immutable, so it's a read only list, but that's kind of missing half of the
+story with tuples.
+There's a lot more going on with tuples that if we don't kind of understand that, we're going to miss
+out on some really interesting stuff that we can do with them.
+As an analogy, let's think about strings now.
+Strings are also sequence types, just like a tuple, just like a list.
+But if you think of a string, there's something else going on in a string than just, you know, a
+list of values, a list of characters in this case.
+The position of the characters in the string is important.
+For example, if we have the string Python, it's important for the P to come before the Y, to come
+before the T and so on.
+Otherwise the letters are all scrambled up and we end up with the Sunday jumble.
+So the sequence is a sequence of characters, but the order is definitely important and it's important
+that the order not just change right in a list which is mutable.
+You can change the order of the items in the list in a string.
+You cannot.
+And so the first character is always the first character and so on.
+And we need to think of tuples in the same light as well, a tuple we can think of as a data record
+or a data structure where the position of the item in the tuple has meaning.
+In other words, this is the first element of the tuple.
+This is the second element of the tuple that's important and that's not going to change.
+The first element is always going to be the first element because tuples are immutable.
+We can assign a meaning to the position of the value in the tuple, just like we have with a string,
+and that's why we're going to start covering tuples without even considering sequence types.
+We'll dig into sequence types in much more detail.
+But right now we know enough about sequences.
+We know how to iterate them using a for loop.
+We know how to get an element by index and so on.
+That's good enough to deal with tuples as a data structure or as a data record.
+And of course, we'll take a look at a related concept called the named tuple.
+The named tuple is something that not only will allow us to have the position have meaning, but also
+actually give that position a name.
+And so in that respect, it's much closer to what we think of as a data record, like in a database
+or in a class, right?
+If a class represents a data record, we used to having a name associated with a value.
+Well, we don't have that with regular tuples.
+We have the position associated with the value, but we've named tuples in addition, now we can actually
+associate a name with each position.
+All right.
+So let's dig in.
+Thanks for watching.
+And I'll see you in the next video.

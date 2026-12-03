@@ -5,3 +5,6 @@ upload_progress_part*.json
 .DS_Store
 playwright-report/
 test-results/
+
+__pycache__/
+*.pyc

@@ -281,7 +281,7 @@ const server = app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 
   if (!process.env.TG_SESSION) {
-    console.log('No TG_SESSION set yet — run "npm run login" then "npm run sync".');
+    console.log("Serving the bundled course catalog; Telegram sync is disabled.");
     return;
   }
 

@@ -1,0 +1,122 @@
+Hi.
+In this video, just a quick note about the usage of the variable names args and KW args, which are
+traditional when we have a variable number of positional and keyword only arguments respectively.
+So we've seen this before.
+Let's go ahead and create a very simple decorator.
+So our decorator is going to decorate some function F I'm calling it F because I don't know what the
+function is, so I'm not trying to give any particular meaning to F other than indicating it's a function.
+So maybe you're better off writing func let's say, to be even more explicit about what we're expecting
+there.
+Now we have our inner function and remember what our inner function is going to do.
+It's going to do two things here.
+I'm going to do something very simple.
+I'm just going to print out a formatted string that says that we called our func Dunder name.
+Okay, So it will print out to the console that we call that function and then it's going to call the
+function with what whatever the arguments are that that function func expects.
+I don't know what they are, but I'm collecting them in the inner function because that's going to be
+our closure that gets returned.
+So in this case it makes sense to use generic names for the arguments and the KW, the keyword arguments,
+because we don't know what those arguments are going to be.
+We don't know the names of them.
+We don't know the meaning of them.
+We don't even know what the function is.
+So something like this is perfectly fine.
+And of course we then have to pass those along.
+So whenever we pass things along because we don't know what's coming in and we're just passing it to
+something else, then typically we'll use these generic names and the convention that everybody seems
+to use is args and KW args and that's fine.
+Okay.
+And that's fine if I can get my syntax right.
+Um, f string called.
+I don't need that opening brace.
+Okay.
+There we go.
+So now let's go ahead and decorate two functions.
+Let's say say hello and I'm calling my variable my parameter name, and I'm going to return again,
+a formatted string that's going to be hello name.
+Okay, Now you'll notice here I didn't use ARG, right?
+I used name because it makes more sense.
+I'm passing in the name to this function.
+I want somebody to know when they look at this function that, hey, you're going to pass a name to
+it.
+So that's the first one.
+And let's go ahead and create another function that's going to calculate the product of whatever values
+we pass in.
+So again, I'm passing in values.
+I'm going to call my variable number of positional argument values.
+I'm not going to call it star args.
+I could okay, I could say this, but in this case I know the meaning of what those those arguments
+are.
+They're going to be values that we want to find the product of.
+So in order to find the product, I'm going to use reduce.
+So from operator, I'm going to import the multiplication operator from and then from Func Tools, I'm
+going to import reduce.
+We've seen this before, so I'm not going to discuss that.
+So here we're going to return reduce Mo values.
+Okay, that's it.
+It made more sense using the name values than rather star args.
+So now of course I can say hello and I can even pass it as a keyword argument if I want.
+Hello, Polly.
+And here we have the decorator around it called Say Hello.
+And then we get the return value of our function call.
+Similarly, I can call product on one, two, three, four, five.
+For example, we get the decorator ran, and then we get the product result, which is 120.
+Similarly, let's say that we have a class and in that class we want to allow users to specify during
+the initialization stage any extra attributes, custom attributes that they want.
+So I'm going to keep it kind of very simple.
+Let's say we have a person class and let's define the Dunder init method, which is going to take a
+name and an age and then some extra stuff, whatever else the user wants to pass us kind of custom attributes
+for this class and I'm going to store them as attributes on the class, but I'm going to take them in
+through the initializer.
+So I could definitely say kwargs, but I have, you know, I know the meaning of the things being passed
+in the custom attributes.
+I'm going to call them custom at.
+Tributes, might as well call it by the full name.
+Right?
+I know what they are.
+The custom attributes.
+So in here, what am I going to do?
+I'm going to say self dot name equals name, self dot age equals age.
+And then I'm going to loop through my custom attributes and I'm going to get the key name, which is
+in this dictionary, which is going to be the attribute name and the value which is going to become
+the value of the attribute.
+So I'm going to unpack attribute name and attribute value in custom attributes dot items.
+Okay.
+So I'm iterating the custom Attributes dictionary and then what I want to do, I want to set the attribute
+of self.
+I want to set the attribute name and the attribute value.
+All right, that's it.
+So it made more sense calling this custom attributes, then calling it kwong's.
+So now, of course, I can say, for example, parrot equals person.
+The name is Polly the age is 101.
+The status.
+Now these are my custom attributes that I want to add.
+So I want to add an attribute that the status is stiff and whether it booms or not, I'm going to say
+that's false.
+Okay.
+So now I have my parrot, and if I look at the vowels in parrot, you can see that I have my name and
+my age.
+And then the other attributes that I passed in status and booms, right?
+I could say Michael equals person.
+The name is Palin.
+The age is well, I'll give him an age of 42.
+His role is the shopkeeper.
+And he's crooked.
+Yeah, he's crooked.
+True.
+Okay.
+So again, I've passed in these custom attributes, and if I print vows of Michael, then you'll see
+that I have my custom attributes in the class.
+Again, just naming conventions.
+Name your variables.
+Give them meaningful names.
+So kwong's is not meaningful in cases like this, where we're basically only use them as a way to catch
+arguments being passed in, but we have no idea what they are.
+Sure, we can't give those meaningful names other than these other positional arguments and these are
+the keyword arguments that were called when the func was called.
+Apart from that, we don't know anything else.
+But in other cases like here, we know what the meaning is of that particular parameter.
+We know the meaning of this particular parameter here.
+All right.
+Thanks for watching.
+See you in the next video.

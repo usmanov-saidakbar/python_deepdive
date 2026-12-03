@@ -189,7 +189,13 @@
      }
     }
    ],
-   "track": "sql"
+   "track": "sql",
+   "downloads": [
+    {
+     "title": "Original NorthBank task archive",
+     "url": "/interview-assets/telegram/NorthBank_Stage1_Tasks.zip"
+    }
+   ]
   },
   {
    "id": "telegram-sql",

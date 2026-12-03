@@ -1,0 +1,662 @@
+Hi.
+In this video, we're going to take a brief look at classes in Python.
+Now, this is a subject that will come back to in a lot of detail in the object oriented section of
+the course.
+But I just want to show you some basic things about classes in Python.
+You should already know about object oriented programming.
+So a lot of the concepts that I'm going to show here should already be familiar, but I want to make
+sure that you also know how to do it in Python and we'll keep it quite simple.
+So let's say that we want to create a class to do so.
+In Python we use the class keyword, so we're going to define a class using class.
+So let's go ahead and create a rectangle class.
+And now we want our initializer.
+Now the initializer in Python is is called or is implemented using this Dunder init method.
+Now the Dunder init method is actually a method that runs once the object has been created.
+So there's actually two steps when we create an instance of our rectangle class, we first have this
+new step.
+If you come from Java, you know about new.
+So we've got the same thing in Python, but then the initializer is a step after that, after the object's
+been created, then we can go on to the initialization phase.
+So what happens in Python with these instance methods is that the first argument of the method is the
+object itself.
+So our first argument is going to be the object.
+We typically call it self.
+You can call it anything you want, right?
+You can say, you know, new object.
+That was just.
+Created, right?
+You could do something like this.
+So this would be the first argument.
+But it's customary and you should use self because everybody knows what that means.
+So self means the instance that was just created.
+And then in addition to this, in the init method, we're going to require the width and the height.
+And so now we're going to set properties attributes of the class.
+In this case they're going to be value attributes.
+So we call them properties as opposed to methods which are callables essentially.
+So this attribute is going to be called width.
+So we're going to say self dot width.
+So we're going to say this object that was just created that's called self.
+That's what gets passed into this first argument.
+Python does that for us.
+We don't have to worry about doing that.
+So self dot width equals width and self dot height equals height.
+And I know if you come from a Java background you're probably kind of screaming right now saying there's
+no data encapsulation going on and you'll see why it actually doesn't matter in Python.
+So let's go ahead and create this class.
+So now there we go.
+We have our class and we can create an instance of that class, let's say a width of ten, height of
+20.
+And now we can query the width.
+There we go.
+We can set the width.
+Okay.
+And then we can query the width again and we see that we have that.
+So that's great.
+Okay.
+We were able to create a very simple class with two properties, width and height.
+So the next thing we're going to look at is adding attributes that are actually callables or methods.
+So I'm just going to copy paste and let's go ahead and add an area method.
+So area now area is an instance method.
+It's going to need to receive the object that we are working on.
+So again, we just use this self.
+So here, what do we want to do?
+We want to return self dot width times self dot height.
+Okay.
+And let's go ahead and do a perimeter as well, very near self again.
+And then here we're going to return two times self dot width plus self dot height.
+Okay.
+So now we have a class that has two properties width and height and two methods area and perimeter.
+They're basically just functions, but they're special functions because they get called using that
+dot notation.
+So for example, let's say we do this ten comma 20.
+Now we can again call width and height.
+But here I'm going to call area Now area is a callable, so I need to make sure it gets called.
+It doesn't require any arguments other than this object.
+So why am I not putting it in here?
+Well, it's actually over here.
+When I say R1 R1 dot area, what Python does, it calls this method area that's in the rectangle class
+and it takes R1 and passes that as the argument that we've called self here.
+So again, this doesn't have to be called self, it could be called, you know, something.
+So I'm just going to show you this is a terrible idea, but I'll just show you that this will work just
+equally well.
+So let's go ahead and rerun that, redefine our object.
+So now we can call the area and we get indeed ten times 20, which is 200, and we can call R1 dot perimeter
+and we indeed get 60.
+So as you can see, that worked just fine.
+However, let's just go back and let's call this self.
+Okay.
+This is the traditional way of doing it, and that's the way you should do it, too.
+It's And why not?
+Because you have to.
+Python doesn't care.
+It's other readers of your code.
+If they see something else and perimeter here, then self here they may be thinking there's something
+going on that's different because we have other kinds of things that we can do.
+We can have class methods, we can have static methods.
+So if you don't call it self, it's not immediately, you know, visible that this is just an instance
+attribute.
+So be careful with that.
+Just stick to the conventions on that one.
+So now we've seen with various objects in Python that they have string representations, right?
+You can usually print your object out like an integer or a fraction or decimals and so on.
+They have string representations lists as well.
+So what about our class?
+Well, let's go ahead.
+Let's say let me make sure I've rerun all this and let's go ahead and look at string of R one and we
+get this thing over here that says we have a rectangle object in our main.
+This is the module we're in.
+It's the main module at some memory address.
+So this is the memory address of R one.
+In fact we can do hex of ID of R one.
+You'll see that it's the same address 93680 and all that stuff in front.
+Okay.
+So that's obviously not what we want.
+We'd like probably a little bit better representation, like for example, saying, well, it's a rectangle
+with this width and this height, that might be something we want to do.
+So this is done.
+We can just create basically using a method, right?
+So let's go ahead and I'm going to copy this code, paste it over here, and let's add a method, let's
+say def and let's call it to string.
+If you come from the Java world, you know what this is?
+We can call the two string method to get the string representation.
+What do we want to do?
+Well, we're going to return let's say we're going to call this this is a rectangle and we're going
+to say the width equals the width and the height equals icon type.
+Yeah, if I can type equals the height.
+Okay.
+And then we'll format this with self dot width and self dot height.
+Okay.
+So now let's go ahead and create another rectangle.
+Let's say ten, 20.
+Let me ship that over.
+And now I can call string one.
+That still brings that out, right?
+This thing over here.
+Why?
+Because we need to call to.
+String.
+So what we really need to do is to say R1 to string.
+Okay.
+So that kind of.
+That stinks because we can't use this, which is the traditional way of doing it with the built in classes.
+But this is where we can really take advantage of the way Python goes about allowing us to overload
+this thing and to basically define what does STR mean?
+STR by default is just going to look at the class and the memory address of the object.
+So how do we override this essentially and provide our own definition for STR?
+Well, it's very simple.
+We have these special methods that Python has now.
+People call them magic methods, but there's nothing magical about it.
+They're well documented and they're well known.
+Right.
+So they're not magical, they're not hidden or anything like that.
+It's not a black box.
+So the special method name that we have to use here is called Dunder STR.
+So Dunder means double underscore.
+Double underscore.
+Okay, So Dunder str and if we do this now, we can just rerun this code.
+And now you'll notice that when we run str of R one, when we call the str the built in str function
+on our object, which is a custom class, we get that string representation.
+Now, if we just do R1 and this is kind of specific now to Jupyter Notebook and to the Python interpreter,
+if you're running, let's say in a Python console and you just call the object this way or you.
+What happens is that it's still going to return this.
+Now that's not the functionality we get.
+If we have a list, let's say we have a list.
+One, two, three.
+Right.
+We can we can convert a list to a string.
+We get this.
+Right.
+That's the string representation.
+Or we can also just do this.
+We can say L and then we get this representation here.
+You'll notice it's not telling us, Hey, this is a list at some address.
+So what's happening is that it's a different special method that we need to implement and we'll get
+back to this one in a lot of detail as well.
+But for now, it's called wrapper wrapper.
+It's basically representation.
+And the representation typically is if it's possible, a string that shows how you would build the object
+up again.
+Now in some cases there's too many variables.
+You can't do it, but in this case we can.
+So we're going to choose that.
+So how did we actually instantiate this object?
+Well, we called Rectangle and we passed in two parameters.
+We passed in the width and the height.
+So let's go ahead and create that.
+So now I'm going to run it again.
+Now our string representation hasn't changed.
+It still says rectangle with width, ten height is ten.
+But now if I do it this way, you'll notice that I have rectangle 1020 And so what comes out here?
+This string, if I was to execute it, it would actually create a rectangle with width ten and 20.
+So that's what the representation is used for.
+So now how about equality?
+Let's say that we have so we have this rectangle L one and let's say we have R two equals rectangle
+and we'll make it the same.
+So L one and L two are basically the same rectangle, but you'll notice that L one is not R2, right?
+They're different memory addresses, they're different objects, different instances of the class.
+But if we do L one equals L two, we get false.
+Now, we really would expect that as a user of rectangle, if it's got the same width and height, it's
+the same thing, it's the same value, right?
+The object might be different, but it's the same value.
+So how can we do that?
+Well, that's very simple.
+We have, again, a special method in Python, which is the Dunder EQ method that allows us to basically
+specify and define how we can compare our objects to each other.
+So let's go ahead and implement that.
+Again, I'm just going to copy this code, paste it over here, and we're going to basically keep going.
+So we're going to implement this Dunder EQ method.
+Now the Dunder EQ method is an instance method.
+It's going to take self.
+If you look at this line of code R one equals equals L two, then there's actually two objects, right?
+We're comparing two objects.
+So R one is actually going to get passed into the self argument and R2 is going to be the other argument.
+So we're just going to call it other the other object.
+Now I'm going to keep this simple initially, but we will need to add a little bit more to make it more
+complete.
+So for now, what do we want?
+Well, we want to say two rectangles are equal if their width and height are the same.
+So let's go ahead and maybe write it this way is equal.
+Actually, we're just going to return it.
+So we're going to return self dot width equals equals other dot width.
+We want to make sure the width is the same and self dot height equals equals other dot height.
+So we can do it this way.
+If you're used to tuples, you could also actually do it this way.
+You could say self dot width, comma, self dot height.
+This tuple should be equal to the other dot width and other dot height.
+Okay, we could do it this way as well however you want to do it.
+I think this is more this one is probably a little bit more expressive.
+You know, we self.width equals equals other dot width and self dot height equals equals other dot height.
+I tend to prefer this, but up to you.
+So now let's just make sure this works.
+Let's go ahead and create a rectangle of size ten and 20 and let's do another one.
+Okay.
+Now our one is not R2.
+That's still true.
+They are different objects.
+However, R1 is equal to R2 using the equality because in terms of values they are the same.
+Now, there is one problem, though.
+Let's say I say R1 equals equals 100.
+Okay.
+We have this problem here.
+The object has no attribute width.
+Well, yeah, what happened is that this equal method was run and we're trying to get other width and
+other dot height.
+Well, integers don't have those properties, so we need to fix that.
+And let me go again.
+Just copy paste.
+Let's fix this up.
+And what we really want to make sure is that other is an instance of rectangle.
+Now we'll get into that in later sections, but I'm not going to use type.
+Type is too restrictive.
+If I use type, I can find the type of other and it will tell me if it's a rectangle.
+But what it doesn't handle is if I've subclassed rectangle and now I want to use the equal method.
+If I do, if I check the type here to be specifically rectangle, it's not going to work with subclasses.
+So in this case, what I'm going to do is I'm going to say if is instance, so instance will work with
+subclasses and what is that?
+Well, I want to make sure that other is an instance of rectangle.
+Okay.
+That's one way of doing it.
+Or I could use the the class property of self but in this of other.
+But in this case no, sorry of self.
+But in this case I'm just going to hardcode it to rectangle because I'm not really looking for it to
+be anything else.
+And if I subclass it this is still going to be correct because is instance is still going to do that
+correctly.
+So if I have an instance of a rectangle, do this else you have to return the not implemented value.
+Actually, no, we're going to return false.
+Okay.
+We're just going to say that if you're trying to compare a rectangle to something other than a rectangle,
+they can't compare equal, that's always going to be false.
+Okay.
+So we'll go ahead and write it this way.
+So this is now a little cleaner and we can go ahead and create our two rectangles again.
+I'll copy paste that and then R1 equals equals R2.
+That still works.
+And now if we say R1 equals equals 100, we get a false, which is true.
+Right.
+That's that's the correct answer.
+R1 is not equal to 100.
+Now what about methods like comparisons like less than so operators like less than greater than less
+than or equal to.
+Well, we also have special methods we can use to implement those.
+They're methods like Dunder LT for less than Dunder L, for less than or equal than gt for greater than
+dunder n for not equal, and so on.
+And these are all well documented.
+So let's just go ahead and write one.
+So again, I'm going to take this code copy paste and let's implement the less than okay, so let's
+implement less than.
+And again, we have to write the less than operator is a binary operator has two operations, two operands.
+So we need self, which is going to be the left hand operand and then other which is going to be the
+right hand operand.
+So let's go ahead and implement that.
+When is a rectangle smaller than another one?
+We're going to do it based on the area.
+Now again, it's up to you as the writer of the class to define how you want to define ordering in your
+rectangles.
+I'm just choosing to do area.
+So again, though, I'm going to have to check the instance.
+I don't want to try and compare a rectangle to an integer, so I want to make sure that other is an
+instance of rectangle and I'm going to return here.
+That self dot area is less than other dot area.
+Okay.
+That's all I need to do.
+I need to make sure that the area of my self is less than the area of the other.
+Okay.
+Whatever this computes to will tell me if it's less than or not.
+And if it's not?
+Now here we don't return false.
+Right?
+But logically here, what I really want is something else.
+So instead I'm going to return the not implemented value.
+We'll get to this later, but we don't raise an exception.
+We just return.
+Not implemented.
+This is a little different.
+Okay, so now we have that.
+Let me go ahead and copy paste these two, but now I'm going to make 102 hundred.
+So obviously our ones area is less than our two.
+So now I could say R1 is less than R2 and our name instance is not defined.
+What have I done?
+If is instance.
+Sorry.
+Okay.
+If is instance just like I had over here.
+So let's rerun this.
+R1 is less than R2 as you can see now actually returns true.
+So we implemented less than.
+So our two is also a rectangle so we could say R2 less than R1 obviously.
+And that's false.
+What about R2 greater than R1?
+We haven't implemented greater than.
+But if you look at what happens, it returns.
+True.
+And that's because what happens is that with R2, Python called the Dunder get method greater than it
+was an implemented.
+So what it does for us, it basically flips this around and says, okay, well if R2 is not greater
+or greater than R1 is not implemented, how about R1 less than R2?
+And in this case, well, R1, less than R2, that less than is implemented.
+So it worked, but obviously you're not going to get things like R1 less than or equal to R2 that is
+not implemented.
+Okay.
+So it says it's not supported.
+We would have to implement those ourselves.
+Now I want to look at these properties that we had width and height and let's go back to a slightly
+simpler version of the class.
+So we have class rectangle.
+Let's go ahead and put that in.
+I'm just going to take out area and perimeter just to simplify the code a little bit.
+Okay.
+So we have this class and we saw we can basically say rectangle ten, comma 20, right?
+And then we can look at R1 dot width.
+Okay?
+It tells us what the width is.
+We can set the width as well.
+We can say R1 dot width equals let's say -100.
+Okay.
+And now if we look at R1 dot width, well that's -100.
+In fact R1 we can see has a width of -100 and its height is still 20.
+So a few things going on here.
+One is that we're allowing direct access to the width property and the height as well.
+But I'll focus on width.
+Which means that in particular, users can set this to -100.
+And we may want to put logic in here that stops people from setting the width to a negative value.
+It doesn't make sense to have a rectangle with a negative width or height.
+It needs to be positive.
+Even zero doesn't make much sense.
+So the way you do that in languages like Java, for example, and in Python as well, is we implement
+methods to get and set the properties.
+So what do I mean by getter and setter methods?
+Well, let me show you.
+Let's say we write a getter method.
+So basically I'm just going to say get width and here we're just going to return self dot underscore
+width.
+Well, self dot width.
+So the first thing I'm going to do here is make width and height private variables.
+We don't have private variables, true private variables.
+In Python there is no such thing.
+So instead this is a convention.
+If we put an underscore in front of our variable names, in front of our properties, basically we're
+telling and same thing with the methods too, by the way, we're telling other users of our class that,
+Hey, this is a private variable, please don't touch it, don't modify it, don't mess around with
+it.
+But of course, if they want to, they can.
+If something blows up, that's their problem.
+That's their fault.
+But it's still possible to change it.
+Now, it might be in some cases that you have a user of your class that knows exactly what's going on
+and they may be a reason why they want to change that attribute directly here.
+What we want to do is we want to encourage people to not use width and height directly, but instead
+to use the getters and setters.
+So we might do it this way.
+Let's go ahead and write the Getwidth.
+So we start with underscore width, underscore height, and now, okay, well, first of all, with
+the string and I'm not going to put it here, I'm going to put it above, but let's just fix the string
+and all these things first, because you'll notice that they're using self dot width.
+Okay.
+Well, in this case, I'm going to use the internal that's underscore width and height.
+I'm going to do the same thing here.
+All right.
+We have to do that here, and I have to do that here as well.
+Now, I've got to be careful here.
+I mean, I can still do this, so let's go ahead and do that.
+And I'll just I'll come back to this and explain why you've got to be a little careful here.
+But let's first get this going.
+So I've got all this self underscore width and self underscore height.
+So I've fixed up my class.
+Okay.
+I had to make all these changes because I changed what this was.
+Now what I want to do is I want to implement a getter and a setter method.
+So let's say get width self.
+So we'll just return self dot underscore width.
+So basically this get width function does nothing more than just return the width.
+Okay.
+And then we have a set width, self width.
+And here we want to do something a little bit different.
+We want to stop people from putting in negative values.
+And I'm also going to not allow zero values.
+So I only want positive.
+So I'm going to say if width is less than or equal to zero, I'm going to raise a value error.
+I'm going to say width must be positive.
+Okay.
+Otherwise I'm going to say self dot underscore width equals width.
+So basically now I have a method that I have to call to set the width.
+And and I'm going to copy paste those and do the same thing with height.
+Actually, you know what?
+Let me leave out the height just for a minute.
+Okay?
+So let's just work with the width.
+Okay, so now I have this class that has a private pseudo private variables, width and height.
+Pseudo private properties, instance properties, width and height.
+So now I can create my rectangle.
+If I try and read the width, I have an attribute error.
+It has no width.
+Now, this one is going to be a little odd.
+If I run this, you'll notice that no error happens.
+Now, we'll get back to this later in the course.
+But this is called monkey patching.
+Essentially what I've done is I've added a property called width to R1.
+But I've done this at runtime and Python allows us to do that.
+So there's a lot of problems going on here.
+The width, it's still, you know, this width property is -100, but the underscore width is still
+ten, right?
+It was created as ten comma 20.
+In fact, if we print out our one, we have ten comma 20.
+So there's a lot of things going on here in that.
+Now the person said, oh, one dot width and that created a new property.
+We also now are able to say R1 dot get width, and that's the way that people should be accessing the
+width, not the underscore width.
+They should be accessing it using get width and to set the width.
+Now we have to use the set width property and we can say set it to, let's say negative ten.
+Now you'll notice what happens now is that we have a value error.
+The width must be positive.
+That's exactly what we wanted.
+So now we can say set width, let's say to 100.
+And that now worked correctly.
+In fact, we can see the width is 100.
+But you'll notice what happened is that if we had released this class a while back and we had it the
+way we originally had it, then people all over the place were using R1 dot width to read and to to
+set the property.
+You know, maybe we were using our rectangle class all over our code or maybe a co-worker.
+We're working in a team.
+Other people are using it.
+And now I go back and I say, Well, no, no, no, you can't do that anymore.
+You have to use this get and set methods.
+Well, that just broke everybody's code.
+So in Java, we usually don't start with the what we had before with the bare properties.
+Instead, we always write getters and setters from the get go and very often the getters and setters
+are nothing more than something like this.
+We don't even have the rest of that code here.
+We start with that, and what this means is that if we now have to put in logic like this, we go ahead
+and put it into the set width and it hasn't broken anybody's code.
+So that's one of the main reasons why you do this.
+You set up your encapsulation this way so that you can have control over how you get and set the properties.
+I'm not even going to talk about calculated properties for now.
+I'm just talking about actual physical concrete properties.
+So that's the typical way of doing it.
+If you come from a Java background, you don't start with this.
+Okay, So let me show you why in Python it doesn't actually matter.
+So I'm going to keep this, but I'm going to copy paste the code and I'm going to show you the pythonic
+way of doing this.
+So I'm not going to implement these things over here.
+I'm going to go back to the original class that we had.
+Okay, So I'm going to go back to this.
+Going to remove the width, the the underscore.
+Okay.
+I'm going to remove the underscore.
+I'm going to remove the underscore here and here.
+And here.
+And here and here.
+Okay.
+So now I've gone back to my original class so I can say R1 equals rectangle ten comma 20.
+I can read the width, I can set the width, I can set it to a negative value and I can look at R1.
+It tells me, Okay, all right.
+So this is what we had before.
+That's what we released, let's say.
+And now we realize that, well, we really want to stop people from setting the width to -100.
+So what's the solution to that?
+Well, the solution is exactly what I showed you before.
+It's writing a setter and getter.
+But we want to do this without being without breaking our backward compatibility.
+And Python allows us to do that.
+And that's the reason why you don't have to start with getters and setters right away for variables.
+So in Python, unless you know that you have a specific reason to actually implement a specific getter
+or setter that has extra logic, you don't implement them, you just leave the properties bare.
+That way.
+That's perfectly fine.
+First of all, there's no such thing as private variables, So any way people can modify it directly.
+And secondly is don't force people to use a getter and setter unless they have to.
+And really what happens in Python is that they're not even aware that they're going to be using a getter
+and setter.
+If we implement those, it's going to be transparent.
+But Python is going to have to go through and actually run a method instead of being able to access
+width directly.
+So if it doesn't have to do that, it'll be a little more efficient.
+How do we go about doing this?
+Well, we're going to write a function, basically an instance method that is going to return the width
+that's going to be our getter.
+But what we do is we use these decorators and so we use the special syntax, we'll use the Add property
+and we'll get into what decorators are later.
+For now, I'm just going to use it and we're going to call it width.
+So now this is a method called width.
+So here what I'm going to do is I'm going to go back to using the underscore width and I'm going to
+go back to using the underscore height.
+Okay?
+This means that I have to fix things up over here.
+Self dot width, self dot height.
+Well, maybe, maybe not.
+Let's see why not.
+I'm going to leave that code as is for now.
+And let's go ahead and just finish up writing the properties.
+So I'm going to write a getter for width.
+This is what this is going to enable me to do.
+It's saying, okay, this function that comes after here is a property.
+So it's going to be called width and it's just going to return self dot underscore width.
+And then I'm going to do the same thing with height, height, self, I'm going to return self dot underscore
+height.
+Okay.
+And let me go ahead and run that class.
+So now I can go ahead and create this new rectangle and I can read the width.
+You'll notice that worked.
+But what did it run?
+It actually ran this function.
+Let me just show you.
+I'll put a side effect.
+Never a good idea to do that but width.
+Let's call it, let's say getting width.
+Okay.
+And let me run it again and you'll see it's printing out, getting width.
+It went through the width method.
+But you'll notice how I accessed it.
+And there was no call here.
+I didn't say R1 dot width parentheses basically because I used this property here.
+Python now is able to access the width via the getter, and I didn't have to change any code that was
+actually using dot width as the direct access to the property before.
+So I now have a property that goes through a method for the getter without breaking backward compatibility.
+This is why you don't have to do this right off the bat and you shouldn't do that right off the bat.
+You should only do that if you need to.
+In this case, I need to because I want to stop people from setting width and height to a non positive
+value.
+So I've got that for the width, I have that for the height.
+But of course if I try and set the property, that's not going to work because I don't have a setter.
+So now I need to write a setter.
+So let's go ahead and write the setter.
+How do we write a setter?
+Again, we have to use a decorator.
+And so here, the way the decorator works is we have this width property.
+So we start with the width and then we say dot setter and you'll see how all this works when we deal
+with decorators and classes later on in this course.
+So the width setter, the name of the method is actually the same.
+Okay, now don't be confused.
+We do not have overloading in Python.
+Okay?
+You don't have overloaded methods this way.
+Don't think that this is like other object oriented languages where since we have now the width that
+we need to pass in, you can say, well this is a different signature than this one.
+So it's two separate functions.
+It doesn't work that way in Python.
+We don't have that and we'll see that later.
+But the reason why this is okay is because this acts actually modified what this function is.
+So this function and this function are not stepping on each other's toes.
+All right.
+But anyways, this is how we do it.
+And then here we're going to set the width, but we want to put in our clause.
+We want to say if width is less than or equal to zero raise value error width must be positive.
+Okay, else what are we going to do?
+We're going to set our internal width variable to the width that was passed in.
+So this is how we create a width setter and let's do the same thing for the height.
+I'm just going to copy paste that because most of the code is the same except this becomes height.
+We're setting our height setter, height, height, underscore, height, height as well and this should
+be height as well.
+Okay.
+So now we have our getters and setters so we can go ahead and run that.
+And now this will work the same as before for getting the value right.
+So L1 dot width.
+My doing this wrong because heights setter.
+That's.
+That's called height.
+Okay, so I missed that one.
+Let's redo this.
+So now width is ten, right?
+And we can set our width to -100.
+And now it tells us you can't.
+The value must be positive.
+Now, we could do our one dot width equals 100 and that works.
+And in fact, if we look at the value of our one, we have 100 comma 20, which is correct.
+So you can see that we didn't break backward compatibility compatibility, i.e. we didn't break backward
+compatibility by implementing getters and setters.
+That's because we did this using properties.
+So it's okay to leave your properties bare initially until you need to do something, in which case
+go ahead and implement something like this.
+You can do that without breaking backward compatibility.
+So this isn't like Java where you should always implement getters and setters from the get go, not
+in Python.
+I know I'm rehashing this.
+We'll come back to this later, but that's kind of important.
+Okay.
+The next thing though, is that I want to clean up this code over here.
+You'll notice that it's calling self, dot width and self dot height.
+Now there's actually nothing wrong with doing that.
+Why?
+Why does it work?
+Well, self dot width is going to do what it's going to call the width getter and it's going to do what
+it's going to return underscore width.
+So it's perfectly fine leaving that here this way.
+Now, in this case, however, maybe I want to avoid calling the method the getter method, and so I
+might actually do it directly.
+Kind of depends on.
+I choose not to do that initially.
+I prefer getting and setting my data even inside the class, using the getters and the setters.
+This way, if I have any logic in the getter that's being implemented, I'm going to pick up that logic
+for free right over here.
+And that's kind of what I want, right?
+But maybe in some cases you want to speed things up.
+Maybe there's something and you don't want this extra call to a function in order to get the value.
+You just want to hit it directly.
+That's possible, too.
+Okay.
+And we'll talk about those kinds of issues later on.
+Okay.
+The other thing, too, is that I want to show you that I could do this.
+I could say R1 equals rectangle -100 comma 20, and that's perfectly fine.
+It allowed me to now create instantiate a rectangle with a negative width and I don't want that.
+So of course I could go in here and put in a if width is less than or equal to zero or raise value error
+and blah blah blah and so on.
+But instead, what am I going to do?
+I'm going to do this.
+I'm going to actually call the setters and then inside my init method and then the setter is going to
+handle, you know, raising an exception if it needs to.
+So let's go ahead and redo this.
+And now let me go ahead and try and run and instantiate this rectangle and indeed we get width must
+be positive.
+So again, I got that thing for free by using internally the getter and the setters in my class.
+All right.
+So this is kind of the basics of classes in Python.
+I really wanted you to understand about how you create classes, how you define classes, how you initialize
+values inside the class, why it's okay to have better properties in Python classes.
+And if you really need to implement getters and setters, the best way to do it, which is the approach
+I just showed you, and also the special methods that we have that allows us to bring, you know, standard
+style implementation to our own classes, right?
+We saw how we could use the built in string function to actually, you know, customize how we want
+our rectangles string representation to look like that was by using these special Dunder methods.
+All right.
+Thanks for watching and I'll see you in the next video.

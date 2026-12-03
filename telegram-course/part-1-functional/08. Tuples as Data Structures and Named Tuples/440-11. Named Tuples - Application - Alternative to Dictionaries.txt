@@ -1,0 +1,509 @@
+Hi.
+In this video, we're going to look at using named tuples as possible alternatives to dictionaries.
+And let me show you what I mean.
+Let's say that we have a data structure that we want to keep around in our program, and we might write
+it this way.
+We might write it as a dictionary.
+So I'm going to use this way of creating the dictionary.
+It's not the most actually efficient way.
+Using the literal is better, but in this case it's only getting run once, so that's absolutely fine.
+Okay, so here's what I have.
+Basically, I want to carry around the structure where I have keys and I have values associated with
+those keys so that then later at some point I can say data dict, hey, give me back key one, okay?
+And I get my value back and that's all I'm using it for.
+Well in that case we're better off actually using a named tuple, assuming of course that we don't want
+to modify the keys throughout the program.
+Okay.
+The second assumption also that we have to make here is that those key names are valid field names for
+named tuples.
+If they start with an underscore or if they're not a string because, you know, keys for for dictionaries
+can be things other than just strings.
+They can be integers, they can be, you know, other objects, they can even be tuples as long as the
+key is a hashable type.
+And we'll discuss that later in the course.
+But as long as it's hashable, you can use that as a dictionary key here.
+Of course, the caveat is that the key names, those key names have to be strings and they have to be
+valid named tuple fields in order to get an exact match in our named tuple.
+So let's go ahead and do it.
+So from collections import named tuple from collections import named tuple.
+Okay.
+Now we can create the name tuple.
+This way we can say data.
+Let's call it data is a data that's going to be the class name and it's going to have key one, key
+two and key three.
+Okay.
+So we could certainly do it this way, but I don't want to do it this way.
+What I want to do and there's a reason for this we'll get to in later on in the video.
+I don't want to create the keys by just specifying them.
+If I was writing this from scratch in my code.
+Sure, that's exactly how I would do it.
+But in this case, I want to take an existing dictionary and I want to make that particular dictionary
+with the same keys and the same values into a named tuple.
+So that's the goal of this exercise here.
+So I don't want to grab, you know, I don't want to to write the names out of those fields by hand.
+I actually want to grab the keys from the dictionary itself.
+But that's very simple.
+We can just say dot keys.
+So the dot keys method of a dictionary returns an iterable which contains all the keys.
+What order are the keys in?
+Well, that's the thing with Python three six an implementation.
+The way that dictionaries were implemented or implemented in Python three six.
+The key order is precisely the key order in which we actually created the dictionary and which we inserted
+the keys.
+So if we look at keys here,
+we actually get them in that same order.
+Key one.
+Key two.
+Key three.
+Now, what's interesting is that prior to three six, that was not necessarily the case.
+In 3.6, it became an implementation detail.
+And what I mean by that is that the particular way in which dictionaries were implemented in Python
+3.6 meant that we have preservation of the key order.
+However, it was still not guaranteed and in fact in Python three six, it's not guaranteed.
+However, in December last year it came out that the order now, now that this thing works this way,
+the order of dictionary keys will be guaranteed.
+In other words, if I put in keys one after the other, when I read the keys back, they'll come out
+in that particular order.
+If I iterate the dictionary, it will come out in the same order as well.
+So now actually starting in 3.7, it's officially guaranteed and in 3.6 it's an implementation guarantee
+essentially.
+So as long as you're using 3.6 and above, this would work just fine.
+So now we have our data and we can look at the see what I wanted to do here is look at the fields.
+Okay?
+And so we have key one, key, two, key three.
+Now, again, what's interesting because of the preservation now of order, is that if we look at data
+dict dot values, which is now extracting an iterable containing all the values in the dictionary,
+we get them in the same order and that's going to be guaranteed as well.
+So now in order to create an instance of this data named tuple using the values over here and having
+the values correspond to the right key or to the right field name in the name tuple, All we have to
+do is this.
+We just have to say D one equals we're going to create a new instance of the name tuple and we're going
+to take our data dictionary dot values.
+Now we have to be careful.
+Data does not take an iterable.
+It requires arguments.
+So we have to unpack this essentially iterable of values.
+And so we use the star to unpack lists and sequences and basically general iterables and this will make
+them into individual arguments.
+So now we have D one correctly.
+Key one is 100, key two is 200, key three is 300.
+Now, one little side note or one kind of important caveat is that doing it this way works.
+And because of the guarantee of the keys and the values, as long as you're creating your keys this
+way and getting your values this way, that will work.
+It's okay.
+But this is not a very robust mechanism.
+Let me remind you, when we create a named tuple, we can either pass in positional arguments, but
+we can also pass in keyword arguments.
+So we can say key one equals.
+We could say key three equals 30 and key two equals 20.
+So if we do that and we look at D two, then we have ten went into key one, 20 went into key two and
+30 went into key three.
+So when we create a named tuple, this is a much safer way of doing it when we're going to get our values
+from the dictionary.
+Why am I saying that?
+Well, suppose I had created my named tuple for some reason or other, and I'll show you an actual legitimate
+reason in a few minutes.
+But let's say that instead of getting the keys from the dictionary, I got them from somewhere else
+and they're in mixed up order.
+So maybe I've got key three, key two and key one.
+So I just reverse the order here.
+Okay, so now I've got my data, um, named tuple that contains these keys, and now they're in that
+order.
+If I run this piece of code here.
+Okay, if I say, Actually, not this way.
+If I take.
+That's not the code I wanted.
+I want a data dict dot values which we then have to unpack.
+Okay.
+So now if I take my values from the dictionary this way, look what happened.
+I have the wrong values and the wrong keys, okay?
+In the wrong field names.
+That's why I'm saying this is not robust.
+What we want to do instead is achieve something like this over here because that is going to put the
+value into the correct key no matter what.
+And there's a very, very simple way to do it.
+We can say we can look at the data dict itself and now we're going to unpack the dictionary.
+We've seen how to do that before, but we're going to unpack this dictionary.
+So that's going to unpack it as keyword arguments.
+So now if we do this and we look at D two, you can see that 300 went correctly into key three, 202,
+key two and 102 key one.
+So this is a much safer alternative to doing this.
+So now why am I mentioning all this?
+Because if you just have a dictionary in your code and you need to transform it into a named tuple,
+then you just do it right.
+You create your named tuple with your field names, you put in your values, and then you delete this
+code and now you're left with a named tuple.
+Of course, you've got to live with the fact that now you have an immutable data type, other things
+as well that you may think are missing.
+For example, if we have the data dictionary, very often we have code like this where maybe the key
+name is here, key two, let's say.
+And then later on you have data dict key two okay?
+And it's not key to its key name.
+Okay.
+There we go.
+And retrieves correctly the value 200.
+So you might be thinking, well we don't have that in a named tuple.
+If I have a named tuple I can't say key name.
+That doesn't work because key name is not an attribute of that class.
+That's not going to work, but we can still do it.
+We have to use the get attribute method that is built into Python so we can say get attribute from D
+two and get key name, whatever that was.
+Okay.
+So key name was key two and it retrieved 200 from it for us.
+So we got that as well.
+The other thing that you think might be missing is you also have a get method that's available with
+dictionaries.
+So I can say data underscore dict dot get, and then the key name that I want key one, and then I can
+actually specify a default and maybe I'll say none.
+So if you can't find key one return none.
+If you can find it, return it.
+So now if I say key ten, well, I just get none.
+Now the get attribute method, if I do this with that and I say give me key ten.
+Well I get this.
+The fact that my D two does not have this attribute key ten right?
+It doesn't have key one, two and three, but the get attribute also supports a default.
+So if we do that, then it actually doesn't error out.
+It just returns the default.
+None.
+So we're not giving up a lot by changing from a dictionary to a named tuple.
+But we are getting advantages where we don't have to write this anymore, right?
+We don't have to say key one like that.
+We don't have to do that.
+We can just say D to dot key one, much simpler, much more expressive, simpler to read.
+Okay, but why am I mentioning this in the first place?
+And why did I go to the trouble of converting an existing dictionary into a tuple using code instead
+of just writing it out the way I might do it inside a program?
+Well, sometimes we have lists of dictionaries and we want to transform that list of dictionary into
+a list of named tuples.
+So let's see how we might do that.
+And why do we want to do that?
+Well, I've seen cases where code sometimes will query a database and it returns a dictionary, essentially
+a list of dictionaries where a dictionary is each row and the dictionary keys are the column names and
+the dictionary values are the value inside that column for that particular row.
+And then you have multiple of these rows.
+So that list is basically homogeneous, but it contains dictionaries.
+Personally, I prefer at that point having a named tuple.
+I would rather access fields in my list of rows.
+Let's say my data rows is some kind of dictionary and some kind of list.
+So I want to access, let's say the first row, and then I have to put in.
+I want, let's say, the, you know, date imported.
+Maybe there's an import date somewhere in there.
+So I get it this way.
+I would much rather write it like this.
+Plus I also like the fact that I will have the Autocompletion which will help me when I'm in my Python
+editor to figure out which field I'm looking for.
+I don't have to go and remember the field name every time.
+So a lot of it is, you know, when I'm coding, it just makes life easier.
+Also this way I know that my data is immutable, and I also know that tuples are more lightweight than
+dictionaries.
+The other thing too, is it kind of depends how you're going to access the data.
+Sometimes a dictionary is better and sometimes a tuple is better.
+Kind of depends on your use case.
+But in this case, that's what I want to do.
+I want to convert a list of dictionaries to a list of named tuples.
+So let's go ahead and do that and let me copy paste an example.
+So this is the example I copied from my notes and it's in the Jupyter Notebook that's available for
+download.
+So here what I've done is I kind of made these up again.
+I kept it as key one, key two and so on.
+But what I've done, I've made it so that the dictionaries are not the same.
+You'll notice that this first one has key one and key two, and so is the second one.
+But the third one has an extra key three that the first two don't have and the last one only has key.
+Two, it doesn't have key one or key three.
+And I still want to somehow generate this as a list of named tuples.
+Now, I'm not going to hand code the name tuple.
+I need to do this using code.
+I'm running my Python program.
+It needs to be able to take this data list of dictionaries and convert it to a data list of named tuples.
+So the first thing I need to do is basically figure out what are all the possible keys that are in use
+in this data list for all the dictionaries in the data list.
+So let's start with that.
+I'm going to create a set.
+So I'm going to use a set.
+A set is basically a you can think of it as a it's a it's a hash map.
+So it's like a dictionary.
+It's a valueless dictionary.
+It just contains keys.
+What's important about sets?
+One of the things that's important about sets is that you can't have duplicate values.
+So the whenever you add something to a set, if the item is already there, it doesn't add it, it just
+ignores it, Right?
+So we could do something like, I'll show you what I mean.
+We could say keys.
+Add one.
+So now let's look at what keys is.
+Keys is one.
+If I say keys, dot add two, then we have keys, we have one and two.
+But if I say keys dot add one again.
+If I spell it right, add one again.
+You'll notice that my keys is still just one and two.
+So keys.
+A set is very useful to basically keep putting things in that set but without having duplicates.
+So that's exactly what I want to do here.
+I want to use this set and I'm basically going to take all the keys and every single dictionary and
+add them to the set, and the set will take care of handling duplicate values and ignoring duplicate
+adds essentially into the set.
+So let's go ahead and do that.
+We can do this very simply, and I'll start with doing it this way.
+So for D in data list.
+So we're going to iterate through the data list, which is going to give us a dictionary back.
+I'm going to put that in D and then I'm going to look for the all the keys.
+So for key in D dot keys, right?
+Every dictionary has this keys and I'm going to say keys dot add key.
+Okay.
+So to the set which is over here, let me actually put it together with this code because it kind of
+belongs together.
+And then finally, I will just print the set.
+So print keys.
+Okay.
+So let's run that.
+And as you can see, it picks up correctly.
+Key three, key to key one.
+Now, you'll notice what happened here.
+The order of the Keys is not exactly the order in which they were in the dictionaries.
+Okay, so this is why I wanted to show you when we're going to extract values from these dictionaries,
+they're not going to be in the same order as the key that we generated in the set.
+Okay.
+So that's why we have to be careful about that.
+There's actually a better way to generate the keys.
+Let me show you.
+We can use a set comprehension.
+So we're going to create a set and the set is going to be well, we're going to iterate for key in on
+data, for key, for dictionary.
+Let me call it dict underscore in data list.
+Okay.
+And then within that, for every dictionary we're going to say for key in dict underscore dot keys.
+Okay, so this is going to be our loop and what are we going to extract?
+We're going to extract just the key.
+So now if we do this, we have the same thing.
+We have the keys.
+So this is using a comprehension, which is a better way than doing this.
+It's a little cleaner and it's also quite expressive.
+And once you get used to comprehension expressions, you know, nesting more than two, I'm not sure
+that I would actually do that.
+I would probably, you know, go back to maybe a regular loop or figure some other way of doing it.
+Once you start putting in too many nested loops in your comprehensions, it becomes, you know, incomprehensible.
+So it's, you know, it's no longer a comprehension.
+And now we want to create our named tuple, so I'm going to call it struct.
+So that's going to be a named tuple that's going to contain, that's going to be called struct.
+And what is it going to contain?
+It's going to contain the keys.
+Now, I don't like the fact that the keys are ordered this way.
+I would like them to be alphabetically ordered.
+So very simple.
+I'm going to call sorted on my keys.
+So again, if we do that again, there's no guarantee that the keys are going to be in the same order
+as what they're in the dictionary.
+In this case it will be, but it doesn't have to be the case, right?
+It could be that this is key two and this is key one.
+A matter of fact, let's change it.
+Let's say this is key two, which is two and key one which is one.
+Okay.
+Maybe the database came back this way for some reason.
+So again, I'm just pointing out you don't want to unpack the values of the dictionary.
+When we create the named tuples, you want to unpack the dictionary itself so that we get key value
+arguments.
+Okay, so now we have our structure.
+Let's see what we have in it so we can look at the underscore fields and we have key one, key, two,
+key three, and the correct order, you know, alphabetical in this case.
+So now what are we going to do?
+Well, I'm going to want to take each of those dictionaries and make a struct named tuple out of it.
+But look at what's happening here.
+We have three keys.
+This dictionary only has two.
+This one only has one.
+Only this one has all three.
+If we try and create a named tuple and we only pass in two of the values, what's going to happen?
+It's going to complain, right?
+It needs values for all three.
+So what do we have to do?
+Default values.
+And we saw how to do that.
+So let's go ahead and set up the defaults for these fields in the struct.
+And what I want to do here is I want to set up the defaults just to be none.
+So everything's going to have a none default.
+So very easily we can do this.
+We have to basically look at the Dunder new methods, Dunder defaults property and we have to rebind
+it and we're going to rebind it to what?
+Well, we're going to take none.
+Right?
+The tuple none.
+But we're going to extend that tuple a certain number of times.
+How many times?
+Well, the length of struct dot fields however many fields we have in the structure, we're going to
+create a tuple of that length with containing each one containing none.
+So now we have our default.
+If we look at creating, let's say an instance of struct where we just pass in key three equals ten,
+look what we get.
+Key one is none.
+Key two is none and key three is ten.
+All right.
+So, so far, so good.
+We're getting we're almost there now.
+What do we have to do?
+Well, we have to basically iterate through this list and convert each of those dictionaries into a
+named tuple into that struct named tuple.
+Again, I'm going to do it using a regular loop initially.
+So let's go ahead and call it our tuple list.
+Okay.
+And tuple list is going to be a empty list and then we're going to iterate.
+So for dict underscore in data list, right?
+Our data list is this over here, let me copy and paste it.
+So we have it right next to us.
+Okay, so we're going to iterate through the dictionaries in that list.
+And what what are we going to do with that dictionary?
+We're going to unpack it into a structure and then we're going to add that structure to our tuple list.
+Okay?
+And what I mean by structure is that struct tuple.
+So we're going to say tuple underscore list dot append, we're just going to append, we're going to
+append a new instance of our name tuple and we are going to take the dictionary.
+But we have to, of course unpack the dictionary into keyword arguments and that should be it.
+So now we can go ahead and print tuple list and let's see what we get.
+As you can see, we get our first structure with key.
+One is one key, two is two.
+Key three is none.
+Yeah.
+Because.
+Right.
+So one went into one correctly and then three was none.
+That was the default.
+And this one we had one was three, two was four and key three was none.
+The next one key one was five, key two was six, key three was seven.
+And the last one only key two was populated.
+The other ones were none.
+All right.
+So that's great.
+Let's go ahead and change this up.
+And we're also going to write it as a function.
+And it's going to be a very general function because if you think, what are the steps that we did to
+achieve converting this list of dictionaries into a list of named tuples?
+Well, we had to basically take the fields that were well, we had to combine the keys from the dictionary
+and from that generate the fields.
+Okay.
+How did we do that?
+Well, we generated keys this way, and then we went ahead and created the structure using this.
+Now, this works for any list of dictionaries, okay?
+And it's generic enough.
+It's just going to find all the possible keys in all the possible in all the dictionaries and generate
+a set that contains all the possible keys.
+Then it creates this structure and the structure.
+Well, we can just call it struct to be generic.
+Then what do we do?
+We need to set the defaults.
+Okay.
+So now we set the defaults again.
+This is generic.
+It doesn't require knowledge, precise knowledge of what's inside data list.
+This is very generic.
+And then how did we add and how do we convert the individual dictionaries into structures?
+We use this approach here, which again didn't require us to know anything about the particular structure
+of the dictionaries or the particular structure of the named tuple that we created based off of those
+dictionaries.
+So everything was very generic.
+So let's go ahead now and write this as a generic function that can take a list of dictionaries and
+then return a list of named tuples instead.
+So let's go ahead and call it tuple ify.
+I'm sure that's not a word.
+Let's just assume it is.
+Okay.
+And it's going to take a list of dictionaries.
+And in fact, it doesn't have to be a list.
+It can be any sequence or any iterable, really, of dictionaries.
+Not even a sequence.
+What are we going to do?
+Well, the first thing we need to do is create our keys.
+So we saw how to do that.
+We say key for dict underscore in dict this case for keys for keys sorry in dict underscore dot keys.
+Okay.
+So this generates the keys for us.
+The next thing we have to do is to create the named tuple.
+So we're going to call it generically struct equals named tuple struct.
+And what are we going to pass in the keys?
+Okay.
+To to specify the fields for that structure.
+The next thing we have to do we shouldn't forget are the defaults.
+So struct dunder new dunder defaults equals we're going to use none.
+Times the length of the struct.
+Underscore fields.
+Okay.
+So that's that one.
+So far so good.
+And I think the cell somehow changed to a Yeah, there we go to markdown.
+Let me change it back to code so we can actually see the color coding.
+All right, so now we have the defaults.
+What's the next thing we need to do?
+Well, we just need to go ahead and basically create a list.
+I'm going to use a list.
+I'm going to create a list that contains the name tuple equivalents of every item in the dictionary.
+So we did it here.
+This way, when I'm going to do is I'm going to change this and make that into a list comprehension.
+So it's very, very simple.
+We just basically do what we have over here.
+We're going to iterate through what?
+Well, we're going to iterate for D in DICT.
+Okay.
+We're going to take the dictionaries in dict and let me call it dict underscore to keep it consistent
+with what I had over here.
+So what do we want to do for each dict?
+Well, we want to create a structure and we want to unpack the dict.
+Okay, that's our list comprehension.
+That's what we return.
+That will be the list.
+Okay.
+We've done exactly what we did here, but we use comprehension expression instead to do that much more
+expressive.
+Okay, so now we have tuple of dicts which can take any dictionary.
+You'll notice there is nothing in here that required us to know something about the contents of data
+list.
+This dict here can be any arbitrary list of dictionaries as long as what.
+As long as the key names are valid field names for named tuples.
+Now, if it's not the case, what should we do?
+We should say rename equals true.
+Okay.
+If we say rename equals true, at least we won't get an error.
+But maybe that's not what we want.
+Maybe we do want to have an error.
+I don't know for some reason or other.
+Okay.
+But I'll keep the rename equals true.
+Okay.
+So now let's go ahead and let's say let's call it.
+So we called it let's call it tuple list equals tuple, ify dicts, and let's pass it the data list
+and let's see if this works.
+Didn't crash.
+That's a good sign.
+Right?
+And tuple list is exactly what we expect.
+It's a structure.
+We've got the keys.
+Right.
+And now you'll notice one thing here.
+The keys are not in the same order.
+Key three, key one, key two.
+I don't like that.
+I want them to be ordered.
+One thing that I forgot to do here is to say sorted on the keys.
+Okay, so let's sort the keys alphabetically.
+Depending on your use case, you may or may not want to do that.
+That's better.
+I prefer this where I have key.
+One.
+Key two.
+Key three.
+All right.
+So that's how we can essentially use named tuples instead of dictionaries.
+Firstly, when you're using it in your code, if you find yourself doing something like this, okay,
+and all you're doing is just reading those keys again and again and again in your code and you don't
+modify the dictionary and there's nothing else going on username tuple that's going to be more effective.
+And then lastly, to finish off on the name Tuples, if you find yourself writing classes that basically
+only have, you know, an an init and values and that's it, it's a named tuple.
+Okay.
+Unless you need the mutability.
+But if you don't need the mutability and you're writing classes just to basically put together all your
+attributes or all your, your, your properties together, you probably should be using a named tuple
+that's going to be more efficient than your class.
+Plus you get a lot of extra stuff for free, as we saw in the earlier videos.
+All right.
+That's it for Named Tuples.
+Thanks for watching.
+And I'll see you in the next video.

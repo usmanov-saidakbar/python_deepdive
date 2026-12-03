@@ -1,0 +1,208 @@
+So let's talk about some additional resources that I regularly use to learn Python that I've used over
+the years.
+And I really, you know, find them great.
+The first thing is the Python documentation.
+That really should be your top bookmark for Python.
+It certainly is mine.
+You know all the information you could possibly want about Python and the standard library is there.
+Sometimes you can find, you know, maybe clearer explanations somewhere else, but usually that's the
+place to start looking.
+When you're looking at anything that you want to know about Python.
+So that's located at Docs dot Python.org.
+Now don't forget to make sure that you're looking at your version of Python, right?
+If you're running, let's say 3.5.
+Well, first of all, please run 3.6 or above.
+That's really we're almost at 3.7 and 3.6.
+Point four is the current version.
+So that's what you want to be looking at.
+Make sure that you change whenever you link to these pages.
+If you've done, let's say, a Google search, it may actually link you to a version two documentation.
+You want to make sure that you change that to version three and specifically to your version as well
+that you're currently using.
+So make sure that you get that right, otherwise you could run into trouble.
+The library reference is basically where all the standard library stuff is.
+So all these things that we did, for example, in this course so far, like named tuples that's in
+there.
+And then you have the language reference as well.
+So you also have the Peps.
+Now the peps are called are just short for Python enhancement proposals and they're a fantastic resource
+to understand how certain things work in Python and why they were implemented in a certain way.
+These peps don't actually all make it into Python.
+Some are rejected, some are deferred, some are even withdrawn after a while by the original author.
+But reading the peps that have been rejected is actually also really useful because it helps you start
+to think about maybe a certain feature in the language that you were thinking.
+Well, it'd be nice if we had that and there's a pep on it, then you can read it.
+And if it was withdrawn or if it was rejected, you can actually understand why it was rejected.
+A lot of thought goes into these peps.
+A lot of people work on them, a lot of intelligent, highly intelligent people, even the ones that
+are rejected.
+You can gain a lot of information and insights from.
+So I love reading those as well.
+So for example, if you're looking at a pep, let's say Pep 274 for Dictionary Comprehensions, what
+you're going to be interested in is knowing the status.
+You know, final, for example, means, okay, it was accepted, it was finalized, and then the Python
+version is the version in which that Pep was actually implemented.
+If this was, let's say a you know, the type here is the standard stack.
+You have other types as well for like language features like this one, or it could be informational
+only.
+It depends.
+So the index page for that is on Python.org as well under dev slash paps and they have also a meta index
+that groups it by, for example, language features or informational things like that.
+You can also just search on that page for the term that you're interested in.
+Maybe you're searching for dictionaries, so just do a search using your browser to search on that page.
+And sometimes just a simple web search in Google, like Python style guide will take you directly to
+the Pep.
+So you've got different ways of searching for information.
+Some notable ones that I think you should look at is, for example, Pep eight.
+I think that's a really fundamental one.
+It's a style guide and it provides kind of idiomatic python.
+It shows you the kind of the do's and don'ts of certain things.
+It explains why certain styles should be used, you know?
+So it's really good to read.
+Now, obviously, as they themselves say, you don't have to follow this blindly.
+You have to use your judgment as well.
+But in general, you tend to follow this guide.
+It's got some good ideas in there and it'd be silly in many cases not to do so.
+The other one is Pep 20.
+I really like that one.
+That's called the Zen of Python.
+I don't want to get philosophical here, but what you can do as well, just go into your Jupyter notebook
+or go into a Python console, interactive console and just type import this and see what you get.
+You'll get the Zen of Python that will show up.
+The other one that's really interesting right now I think is type hints, Pep 44 and I think there's
+some follow up ones as well that you can search for that talks about type hinting.
+Remember that Python is dynamic.
+We don't have static typing, but type hints kind of gets us out of the way there where we can check
+for type inconsistencies, but it doesn't actually affect the language itself.
+The language still remains dynamically typed, but type hints will show you some of the ideas behind
+type hinting and some of the kind of the discussions about static versus dynamic typing as well.
+So a really interesting read.
+And then you have these release schedules, for example, Pep four, six eight is the 3.6 release schedule.
+Pep 537 is the 3.7 release schedule, which you know is going to come up soon, you know, or whatever
+you're interested, you know, whatever release you're particularly interested in.
+What's nice about that, it kind of tells you also the peps that are relevant to the release and they
+give you the links so you can link out and read about what features are being implemented and so on
+in that particular release.
+And there's many, many more depending on what topic you're interested in.
+There's just hundreds and hundreds of those that you can search through and read up on Wikipedia.
+Don't forget Wikipedia.
+Now, I don't go to Wikipedia for Python stuff specifically, but for general computer science concepts,
+that's where I would go.
+You know, if I want, for example, to look up something about hash tables, then I can go in here
+and find out about more about hash tables or maybe it's binary trees or it's, you know, search algorithms,
+what have you.
+Usually all that information is in there and it's really well written, so worth looking at that.
+Books.
+Books is another one that I use a lot of, and I use printed books.
+I know that most of these books you can get, you know, in e-book format, I tend to prefer the paper
+version.
+I can carry that around with me and just leaf through it, you know, from time to time without necessarily
+looking for something specific in the book.
+And I found that to be a really good way to learn Python as well.
+I'll just take those books and some of them are pretty thick and I'll just randomly open it and start
+reading.
+So these are my favorite specific Python specific go to books.
+I'm not going to list them in any particular order of importance.
+I like all of them.
+So learning Python by Mark Lutz is a really good book.
+It's both an introductory book and an advanced book.
+It's a pretty thick volume of work right there and it takes a while to read it and but it's really good
+because it starts at the beginning.
+So if you're a beginner in Python, you can actually use this book right away and then it just gradually
+transitions you into the more intermediate and then the advanced stuff in Python.
+So that's a really good book.
+The next one that I really like is called Fluent Python.
+It's by Luciano Ramalho.
+Hopefully I'm pronouncing his name correctly, but that's a really, really good python book.
+It's more advanced though, if you're if you don't know anything about Python, this is probably not
+where you want to start.
+You'll want to know more about Python first and then get into this book.
+The next one is called a cookbook.
+It's a Python cookbook by David Beasley and Brian Jones.
+And that's really good for showing you how to solve very specific problems.
+And usually it's quite short on, you know, problems to look at.
+The solution is quite short, but it's really well explained and it covers a lot of different topics.
+And you actually also learn a lot because by solving maybe a particular problem in the cookbook and
+understanding how they've solved that problem, you've now opened up your repertoire of coding to be
+able to solve related problems in a similar way.
+And then I really like this one as well.
+Effect of Python by Brett Slatkin.
+It basically talks about idiomatic Python.
+It talks about how you should write things in Python in order to be pythonic and to write better Python
+code.
+So again, these are fairly short and very specific items, but it's it's really a good read.
+It's not a very thick book.
+You know, you can read through the book very quickly, Of course, to actually understand and implement
+everything will take just practice, you know, and I keep going back to this book again and again and
+again and, you know, and then I see something, it's like, Oh, yeah, that's right.
+This works better.
+I haven't been doing that.
+And then I'll try and, you know, correct my mistake and use these kinds of techniques moving forward.
+So really good book as well.
+And then we have also Python in a nutshell.
+I use that one as a reference book.
+It's it's more than just a reference book.
+It also really explains things very well.
+It was written by Alex Martelli, Anna ravenscroft and Steve Holden, and they're really good authors.
+And the content in this book is condensed, but it's really good as well, and I use that one all the
+time.
+So other online resources are regularly used.
+I do have a lot of online resources.
+I use.
+One of the kind of ones that I look at daily is Raymond Hettinger's Twitter feed, and he's one of the
+core developers on Python.
+He's the one actually who implemented the latest implementation of dictionaries in Python three six,
+and there's some YouTube videos by him where he actually explains that.
+And I will.
+I am planning on developing a video later on in the course that will actually take that content and
+then put it into this course and probably go into a little bit more detail and more explanation on some
+of the stuff.
+But if you look at his Twitter feed at Raymond H.
+That's just awesome stuff.
+I mean, for example, here's one of his more recent tweets, how you can transpose data.
+Essentially you've got a matrix, right?
+You've got a list of tuples and you want to transpose that.
+If you do work with matrices, you often have to transpose.
+And I know that you're thinking, well, numpy, sure, but if you're not using numpy and you don't
+want to use numpy, well, here's how you can transpose your matrix essentially using a single statement
+list zip star.
+M And at this point, actually, if you've done my course so far, you should be able to understand
+what this does and how it works.
+But those are the kind of nuggets that you get out of that feed.
+So really awesome feed.
+I really love it.
+Then you got YouTube.
+Of course, there's lots of great video content on Python, on YouTube in particular.
+The ones that I look out for are like the Python videos.
+These are usually really good.
+Anything by Gvr Van Rossum, Guido van Rossum.
+He's the originator of Python, Raymond Hettinger or Hettinger sorry, who is also one of the core developers
+on Python, as well as Alex Martelli, who's also one of the core developers.
+They really have great videos on YouTube.
+Many of them actually are through Pycon, So go ahead and do a search.
+And of course, there's a ton more, you know, some good, some not so good.
+And, you know, probably on any library you're interested in.
+So if you're interested in Flask, you're going to find some videos on that or, you know, doing,
+you know, rest APIs or using the requests library, you know, the third party libraries, you'll get
+a lot of videos on those things too.
+Then this one I go to occasionally Planet Python blog.
+That's pretty good.
+There's different blog posts on there which are sometimes really, really interesting.
+So I use that one as well.
+And then StackOverflow, of course, you know, this wouldn't be complete without mentioning StackOverflow.
+A lot of questions that are answered there.
+And before you ask a question on StackOverflow search for your question, the odds are, you know,
+probably 90% that what you're asking has already been answered by somebody.
+And if you ask a question that's already been answered, you're going to take some heat for that.
+So first check to make sure it's been answered.
+Um, you know, to make sure it hasn't been answered before you ask a new question.
+So that's located at Stackoverflow.com.
+And of course, Google searches.
+I use that all the time.
+I'll type in a particular topic that I want and I'll see what comes back.
+And usually I'll start focusing on links that come back, linking to the Python documentation, to the
+Peps, to StackOverflow, things like that, or to blogs that I've seen before, and where I know that
+the quality is good.
+So lots of other online resources that you can use and of course you have Udemy for example, that has
+also courses in various on various topics in Python and and general computer science as well as well
+as some other platforms.

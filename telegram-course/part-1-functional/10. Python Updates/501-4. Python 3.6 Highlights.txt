@@ -1,0 +1,130 @@
+Hi.
+I just want to mention a few things about what's new in Python 3.6 and hopefully convince you that if
+you haven't upgraded to 3.6 yet, you probably should.
+And I'll create more videos that will kind of explore these topics here in a little bit more detail.
+So first of all, dictionaries maintain sort order.
+Now, technically, this is not a feature of 3.6.
+It is an implementation detail in the sense that it's only because of the way the implementation was
+done.
+The new implementation for dictionaries in Python and what happens is that they maintain their key order.
+So if you insert keys into a dictionary in a certain order because you're doing it sequentially, then
+when you read back those keys, they will come back in the same order.
+So this was never guaranteed.
+We've always had that.
+Dictionaries do not guarantee that key order and in general they don't.
+But in this particular implementation, they do.
+And in fact, now it seems that in 3.7 this will be guaranteed.
+So that's great.
+And I'll cover in more detail what this means in an upcoming video.
+Then actually unrelated to this, we have that the order of the keyword arguments passed to a function
+is maintained.
+Remember that star star KW args that we looked at?
+Well, when you were iterating through this args parameter inside the function, there was no guarantee
+that it came back in the same order in which it was passed to the function.
+Now there is and that's great.
+Actually, that's quite a big deal because I'll show you how we can now leverage this to relook at the
+code that we had for named tuples that used default values.
+And I'll show you how we can create our own named tuple function that will allow us to specify the field
+names and the default values.
+At the same time, of course, we'll still use the name tuple built in function inside our named tuple
+function, but I'll show you how easy it becomes now that we have this guarantee of order preservation
+in the arguments.
+Another one is the underscores in numeric literals.
+That's actually quite nice.
+You know, for example, you can just write your literals and actually put underscores in them and you
+can see it's just a regular one and it works with integers, with hex numbers, binary numbers, floats,
+all that stuff.
+So that's great.
+Makes code more readable.
+Again, you know, this one is really for readability F strings.
+That's a much simpler string interpolation.
+You know how to use the dot format function already.
+And there's also the old style with the percentage that I don't use, I only use the format.
+But this one now is really handy.
+And what it is, is that you basically just put an f lowercase or uppercase doesn't matter in front
+of your string.
+And now inside those curly braces that we're used to using in the dot with the dot format method, you
+can actually put expressions in here.
+So for example, I've got numerator denominator that are variables in the global scope.
+Then I can reference them directly in here, right?
+And then here I actually have an expression, I have numerator divided by denominator.
+And then of course I also have some formatting as well.
+So now when I run this, you can see it works, you know, quite nicely.
+And it's a lot shorter than writing.
+F And if I'd written it this way, I, you know, this wouldn't work.
+I would have to write it as a single variable and I have to say dot format and then pass in the arguments
+that I'm going to get interpolated into the string.
+So that's really nice.
+Type annotations.
+So basically that allows us to provide type information to function arguments, class variables and
+so on.
+And you can find more information about it in Pep 404 and 526.
+Now, according to them, and it's really worth emphasizing that Python will remain a dynamically typed
+language, this is not static typing.
+This changes nothing.
+These type annotations will not affect how Python runs.
+It won't make it run faster or slower or anything.
+They just think of them like docstrings, right?
+And think so think of them that way.
+And so an external tool is going to have to make use of those.
+So the docstrings kind of get included with the objects and then an external tool can make use of it,
+like for example, the help function, right?
+But also auto documenting documentation.
+Generators can use those as well.
+Well, this is going to be the same thing.
+These these type annotations are included with the object, but Python doesn't actually use it.
+So they are passed and there they kind of integrated now with the metadata of the object.
+But external tools like Mypy Mypy is probably the biggest one.
+That's the one that really started pushing all this.
+And I think that was the catalyst for a lot of the type annotations as well as for the syntax.
+We'll support that.
+PyCharm, the PyCharm editor, does support 404 and 526.
+I'm not sure if it supports them in their entirety yet.
+They might.
+That's something we'll just have to look into.
+But here's an example.
+So let's say I want to create this function.
+Squares and normally squares would just be squares, El colon return that you can add these annotations,
+these hints essentially, and you can say, okay, l should be of type list.
+So I had to import this list from the typing module and it's going to contain integers and it's going
+to return a list containing integers.
+We've seen how to use this syntax before for annotations, but here this is type annotation, not just
+an arbitrary string, and then we return that.
+So now we can call my list.
+But here's we can call squares, but here's my list, which is a variable.
+And again, I can give it an annotation.
+I can say my list is going to be a list containing integers.
+And then here I'm also initializing it at the same time, providing it a value essentially at the same
+time.
+And so when we run all this, let's go ahead and run it.
+You see, it works properly and Python doesn't really care what you're passing into squares.
+It doesn't care that if my list contains integers or not, it's not going to complain.
+This is not static typing.
+I just want to reemphasize that.
+So for example, let's say I do this.
+Let's say I take a dictionary and I purposely made my keys integers because when I iterate a dictionary
+like in this list comprehension here, it's going to iterate the keys.
+So I just wanted to make sure that my keys were going to be integers.
+So now if I call this that works just fine as well.
+Why?
+Well, it's not a list, right?
+A dictionary isn't a list, but Python doesn't care.
+These annotations are not static type checking.
+Now, something like Mypy or PyCharm should pick that up and should give you a warning saying, hey,
+you know, you're passing a dictionary to squares.
+It's actually expecting a list of integers.
+And then there's a few other enhancements as well.
+Actually, there's a lot of other enhancements that I'm not going to cover.
+I just want to mention, though, one about asynchronous.
+There's a lot there's been a lot of enhancements to asynchronous programming in Python three and Python
+three six just keeps building up on that.
+Python three five added quite a bit and then three six.
+So take a look at that if you're interested.
+I will cover that in a later section of the course, probably in part four of the course, because we
+still have to cover iterators and generators and and we have to look at class programming.
+Right.
+And then object oriented programming and then we can look at asynchronous programming as well as probably
+metaprogramming.
+And so there's also a lot more in 3.6.
+Again, just go to this link and if you're interested, see everything that's come out.
+But a whole lot of good stuff came out in 3.6 and hopefully if you're not on 3.6 already, go for it.

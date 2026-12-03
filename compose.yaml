@@ -1,7 +1,7 @@
 name: courses
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:16
     restart: unless-stopped
     environment:
       POSTGRES_USER: courses
@@ -27,7 +27,11 @@ services:
     environment:
       NODE_ENV: production
       PORT: 3000
-      DATABASE_URL: postgresql://courses:${POSTGRES_PASSWORD:-courses_local}@db:5432/courses
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: courses
+      PGPASSWORD: ${POSTGRES_PASSWORD:-courses_local}
+      PGDATABASE: courses
     depends_on:
       db:
         condition: service_healthy

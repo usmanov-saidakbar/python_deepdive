@@ -1,0 +1,596 @@
+Hi.
+In this video, we're going to start looking at an application of decorators.
+So if you think back to some videos back, we were doing some timing functions, we were looking at
+how long functions take to run.
+So we're going to go back to that same example, to a similar example, but we're going to do this now
+using a decorator instead.
+So the first thing we have to do is to create our decorator.
+So let's call the decorator timed.
+It, of course, takes the function that we want to decorate as a parameter and I'm going to need perf
+counter, so I'm going to import it here.
+So from time import perf counter, I'm not importing this at the module level.
+I could, but in this case I want to make sure that if I reuse this decorator somewhere else, the perf
+counter will be available to it.
+So I'm just putting the import right in the function itself.
+And I also want to use that wraps method that we saw earlier.
+So I'm going to import that from Func Tools.
+Okay.
+Then we're going to define our inner function.
+Now inner function is going to be able to run any, any function f n with arbitrary parameters.
+So to make it as generic as possible, we use the star args and star star kw args approach.
+Now I want to decorate this using the wraps decorator.
+Now the wraps decorator actually takes a parameter which is the function that's being decorated and
+we'll get to parameterize decorators in an upcoming video and we'll see exactly how that works.
+Okay, so what do we want to do?
+Well, the inner function is going to want to basically time how long the function f n takes to run.
+So we're going to set up this right here.
+So we're going to call perf counter and we're going to set that to our start time.
+Then we're going to take the result of calling f n with the arguments that were passed in.
+Okay, so now we're building up our closure, right?
+Because f n is actually a parameter, a variable that is local to time.
+So inner is this closure that we're creating?
+Okay, so then we call perf counter again to get the end time.
+Okay.
+And then if you want elapsed equals n minus count.
+Okay, so we have the elapsed time.
+Now what I want to do is I want to print this out.
+I want to print out the elapsed time that it took for the function to run, and then I'll return the
+result.
+Okay, So how am I going to do that?
+Well, I want to print not only the function, but I want to print the arguments as well that we used
+to call the function so that we have a nice print statement that says, you know, f n, whatever f
+n was with whatever parameters arguments were passed in, you know, took X number of seconds to run.
+So I want to basically take args and KW args and create a string out of them that's comma delimited
+and so on.
+So this is really just for display purposes.
+So I'm going to create a variable args underscore to differentiate it from the args.
+That's actually the parameter tuple and, and first thing I want to do is I want to convert this to
+a list of strings because the parameters in args are not necessarily strings, they could be integers,
+floats, whatever.
+So in this case what I want to do is I first want to make everything into a string.
+I want the string representation and then I'm also going to do something similar with args.
+I want a string representation of the keyword arguments, which means I need the name equals and the
+value.
+So I need to pick that up.
+So how am I going to do that again?
+I'm going to use a list comprehension.
+And here it's the first.
+It's going to be a string with the first element of the string is going to be the keyword, right?
+The name of the parameter.
+And then the second one is going to be the value.
+So I'm going to need to format this using, let's say, the key name and the value.
+And this is going to be for key and value in in kwargs dot items.
+So the item's function is going to return basically a an iterable of tuples, of key value tuples,
+where key is going to be the name of the argument.
+V is going to be the value of the argument.
+And so now we're going to have basically a list of strings with K equals V, whatever K and V was.
+Now what I want to do is I want to put all the arguments together.
+So it's going to be args plus args.
+Okay, so now I've got a list that contains my position, arguments and my key value arguments.
+And finally I'm going to make an args string where I'm going to join essentially all the elements of
+the arguments, right?
+So using the join method on the string and using all args.
+So basically this is just going to create a big string that's going to be a comma delimited list of
+all the arguments that were passed in.
+Again, it's just for display purposes.
+You don't have to do that if you don't want to.
+I just chose to do that just to make it look pretty.
+And then finally, we're going to say that the function so the first element of our string here is going
+to be the function.
+We'll put that in the format.
+And it was called on these arguments, right, with these arguments.
+And we'll say talk.
+And here we're going to put in the number of seconds now elapsed is going to be in seconds, but it's
+going to have some decimal points.
+So I want to retain six digits after the decimal point.
+So I'm going to format it this way.
+Seconds to run.
+Okay.
+And then here for the parameters of this, we're going to pass in, Well, zero is the function name.
+So what is the function name?
+It's FN dunder name.
+Then we have the arguments.
+Well, the arguments is this nicely formatted string now, so we'll give it args underscore string.
+And then lastly, the elapsed time which is just elapsed.
+Okay.
+So now that's going to print that out.
+And the last thing we want to do is to return the result.
+Okay?
+Because remember we ran the function f n and we decorate a function.
+Usually we want to return the result of the original function.
+So that's what we're doing here.
+And then finally, we need to return the closure.
+So we return inner.
+So there we go.
+This is now our decorator.
+And there was a lot of extra code simply because I wanted to have this nicely formatted output here.
+So now let's go ahead and write a function that that is going to calculate the Fibonacci numbers.
+So remember what the Fibonacci numbers are.
+You start with one and one.
+So these are the first two Fibonacci numbers.
+And then after that you just sum up the previous two.
+So the next one would be one plus one, which is two.
+The next one would be two plus one, which is three, then three plus two, which is five.
+Then five plus three, which is eight and eight plus five, which is 1321.
+ET cetera.
+So these are the Fibonacci numbers.
+So let's go ahead and let's write a function that calculates the Fibonacci, the nth Fibonacci number.
+And I will assume that the first Fibonacci number is one.
+So I'm not going to use a zero index.
+I'm going to use a one index.
+I'm going to say Fibonacci.
+Number one is one Fibonacci.
+Number two is one, Fibonacci, number three is two, and so on.
+The way you would refer to a sequence of numbers, if you had them written down, you would say, you
+know, number one is one.
+ET cetera.
+Okay.
+But the thing is, we're going to use three different methods to calculate the Fibonacci numbers.
+So one is we're going to use recursion.
+So that's going to be the first, which is pretty straightforward.
+The second one, we're going to use a loop.
+And then the third one just to look at how we might do this.
+We're going to use that reduce function that we've seen in the past.
+So we're going to take a look at these three approaches and then we'll time the three different approaches
+and see which one works best.
+So let's go ahead and let's start using recursion now.
+I'm going to define my recursive function first.
+So here we want to calculate the nth Fibonacci number.
+Well, if N is less than or equal to two, we want to return one, right?
+Because if N is 1 or 2, then the Fibonacci number is one.
+Else if it's greater than two.
+Therefore, what do we return?
+We return calc recursive fib and minus one plus calc recursive fib n minus two.
+Right.
+We're just basically adding the previous two together and that now is our next Fibonacci number.
+So that's it.
+That that is the.
+Of course I've got to spell it right.
+I've got to type correctly recursive.
+So that's the way to implement a recursive method or algorithm for calculating the Fibonacci numbers.
+It's very straightforward.
+What I want to do is I want to time how long it takes.
+Now, the one thing I want to point out is that if I actually decorate calc recursive fib, then what's
+going to happen inside?
+It's going to call calc recursive fib.
+Which one is it going to use?
+Well, it's going to use the decorated function because that label is meaning has changed.
+So every time we do the recursion, it's essentially going to call the closure right?
+That inner over here and therefore it's going to time each interim step in here.
+So let me show you what I mean by that.
+Let's say that I go ahead and decorate this with timed, which is this decorator that we just wrote.
+So if I do that and now if I call Calc recursive fib, let's say three, you can see that it calculated
+two and one and then three, right?
+If we call this with, let's say, six, you'll see that it calculated two and one.
+So it was able to calculate three.
+But look at everything else that happened in order to calculate six, it needed to calculate five and
+it needed to calculate four.
+So to calculate four, it had to calculate two and three and one.
+In order to calculate five, it calculated three, one and two, and then it needed four.
+So again, we have that.
+So you can see that with this recursive function, we have a lot of extra calculations that are taking
+place because you're right to calculate six, we had to calculate five.
+We also had to calculate four and look four got calculated at least twice, right?
+Two was calculated.
+One, two, three, four, five times.
+So there's a lot of extra work happening.
+So it's a very easy algorithm to write, but it's not particularly efficient.
+And moreover, what I wanted to point out is that when I time this, I'm timing right, this calc recursive
+fib.
+And because it's being called recursively, I'm getting the timings for each individual kind of, you
+know, nested call and that's not what I want.
+So what I want is not to have this timed.
+So that's why I defined it this way.
+And here I'm going to calculate, I'm going to create another function called fib recursive that we
+pass in N and what is it going to do?
+It's just going to return calc recursive fib n And this one is going to be the one that I'm going to
+time.
+So basically I'm, I just want to avoid timing the recursive function.
+So I just create an outer function that's not recursive.
+So it only gets called once for any particular number.
+N And then it will use the recursion thereafter.
+So now I can call FIB recursive.
+I can type with let's say six and we get the value of eight.
+And you can see we only had a single print that happened, right?
+That that closure was only called once.
+Okay.
+So we have that and we can call it for different numbers.
+Let's see, FIB, Recurse 20.
+And because it's called recursive.
+Okay.
+So that took 0.002 seconds, so it looks fairly efficient.
+Let's go ahead and try this on a bigger number.
+So recursive.
+Let's do 25.
+That's not bad, 0.02.
+But you can see it's starting to get a little longer now.
+And let me just copy paste this and let's try 30.
+So we went to 20, 25, let's try 30.
+And you can see that already took again ten times longer than the previous one.
+So let's go ahead and try fib recursive.
+Let's say 32.
+And that again is substantially longer if we take 35.
+Well, we're going to be waiting there for a little while.
+And it took 2.92 seconds.
+How about 36?
+What if I try 36?
+There's only one more than 35, right.
+What happens there?
+And we just have to wait.
+All right.
+4.76.
+So you can see that it's getting worse and worse.
+Its runtime is getting worse and worse.
+What we're able to time a recursive approach to calculating the Fibonacci numbers using the decorator
+that we created here, the timed decorator.
+So now let's go ahead and write a different implementation for Fibonacci.
+This time we're going to use a loop.
+So we're going to create this fib loop that's also going to take N and I'm just going to decorate it
+right away as well with our timed decorator.
+And basically the way it works is that we're going to start with the first two Fibonacci numbers as
+known numbers one and one, right?
+Fibonacci one is one, Fibonacci, two is two.
+And then we're going to loop and we're going to calculate the next Fibonacci numbers.
+So the next Fibonacci number is going to be one plus one is going to be two, and then the one just
+before that is one, right?
+It's Fibonacci two.
+So we're going to just keep replacing those.
+So let's go ahead and do this.
+So for I in range now, we've already calculated the first two.
+We need to calculate the nth Fibonacci.
+So we're going to do a range of three to n inclusive of n, so n plus one, right?
+So we want to calculate three, four, five, six.
+And then the last one N will be the Fibonacci number that we're interested in returning from this function.
+And what are we going to do?
+Well, we need to basically set Fibonacci to equal to Fibonacci one plus Fibonacci two, and then when
+we're done, we now need to stick Fibonacci two in Fibonacci.
+This new Fibonacci two is this one and Fibonacci one is the old Fibonacci two.
+So in any other programming language, you'd have to say something like temp equals Fibonacci one,
+right?
+FIB two equals that, and then Fibonacci one equals temp because we want the old Fibonacci to number
+because remember, what are we doing?
+We're calculating one one.
+Then the next step we're calculating two, which is one plus one.
+But the previous Fibonacci is one.
+So we want one two for the next one we want to calculate the next Fibonacci number is three and then
+the previous one is two, right?
+So we need to maintain this pair every time because now we're going to calculate three and five, right?
+And then the next one is going to be that five and three, the eight and so on.
+So that's what we're just doing in this loop.
+But of course this is Python.
+So what we can do, remember from a previous lecture, we can simply do it this way.
+We can say Fibonacci one equals Fibonacci, the old Fibonacci two and the new Fibonacci two equals the
+old Fibonacci, one plus Fibonacci two.
+We can do this all in one step.
+We don't need that temporary variable.
+Okay.
+And then what do we do?
+Well, we return the nth Fibonacci, which is stored in Fibonacci two.
+That's the last calculation that we did.
+And that's it.
+That's how we use a loop to implement the Fibonacci sequence.
+So now we can time this.
+So it's being timed already.
+So we can just say Fibonacci using a loop, do it for let's say six.
+And this is how long it took to run.
+If we do, let's say one that took a while, let's do 36 and you can see it goes really, really fast,
+much faster than the one using recursion.
+And why is the recursive one so slow?
+Well, it goes back to what we saw here.
+We're doing a lot of extra calculations that we don't need.
+So we'll look later in later in this course, actually in a few upcoming videos, how we can fix this
+problem here by using caching.
+And this is a technique called memoization.
+We'll take a look at that in a little bit.
+So now we've done our Fibonacci using recursion and we've done our Fibonacci using a loop.
+But of course you might, when you look at this kind of recursive thing, right, with a loop and so
+on, you're probably thinking like, well, wait a minute, Python has this reduce function, right?
+So the reduce function, we should be able to use this here to calculate the nth Fibonacci number and
+indeed we can.
+So let's go ahead and see how we can do that.
+Now, this is a little bit more complicated and let's just take it a step at a time.
+So let's make a few notes here.
+So first we're going to start with n equals one, okay?
+And I'm going to put in this over here just so that it retains the spacing and everything when we do
+it.
+So let's say we're looking at n equals one.
+Well, what we're going to do is we're going to start off with the tuple one zero.
+And from that we want to calculate the sum, right?
+We want zero plus one is going to be one that should go into the second one.
+So this is the if you think of this, this is the second Fibonacci number and this is the first Fibonacci
+number.
+When we do that and we reduce that by adding them together, then we're going to get one plus zero in
+the first position and one which is the original one in the second in the first position now goes into
+the second position.
+And what's our result going to be?
+Our result is going to be the the element at index zero.
+Okay.
+Now if you want, you could do this with zero one and then have one one and so on.
+You can reverse that.
+But I just want to pick here my final Fibonacci number out of the first element of the tuple.
+Okay, so maybe this is a little confusing.
+Let's do N equals two.
+So N equals two.
+We're going to start with one and zero, right?
+That's our starting kind of tuple.
+Then what do we do?
+Well, we want to add the one and zero together.
+And so that's going to become our first element.
+And then the first element of the previous step becomes the second element in this step.
+Then we do this again because we have we're calculating the second Fibonacci number.
+So now we have a second iteration.
+What are we going to do here?
+The same thing.
+Our first element is going to be the sum of the previous two elements.
+So it's going to be one plus one, which is two.
+And the second element is going to be the original first element.
+So if you think to what we did with the Loop, this is very similar.
+This is no different really.
+And then our result is going to be, you know, at index zero, which is going to give us two, right?
+And this is not very good way of writing this.
+Let's say this is the tuple at zero, which is one, and this is the tuple at zero, which is two.
+Let's let's do at least one more.
+Let's do N equals three.
+So for N equals three, again, we're going to start with one and zero and we're going to sum up that's
+going to become one.
+And then take the first element.
+That's the second element.
+Now we do this again right next iteration.
+Sum up, we get two, and then the first element was one.
+So that becomes the second element and we do it one more time.
+The sum of two and one is three, and the first element was two.
+So now that becomes our second element, right?
+And our result is T zero, which is three.
+Let's do one more.
+Just one more.
+So one and zero.
+We'll go to one and one just as before.
+If I can type, then two and one.
+Right?
+And two plus one is three.
+So we have three and then two.
+And then one more time.
+Three plus two is five and the previous element was three.
+So we put three in here.
+Okay.
+And then our result is the tuples, you know, the element at the zero position of that tuple, which
+is five.
+Okay.
+So there you go.
+This is how we're going to essentially reduce, right?
+If you think of what the reduction is, we start with one comma zero.
+Our reduction is going to have to produce a tuple.
+So we start with a tuple and we're going to reduce it to another tuple where the first element of the
+tuple will be the sum of the elements in the previous tuple.
+And the second element will be the of the new tuple will be the first element of the old tuple.
+Okay.
+And then how many times do we want to do this?
+Well, if we want to calculate N equals four, you saw we did one, two, three, four steps, right?
+For N equals three.
+We did three steps.
+So we're going to need to repeat this N times.
+So how are we going to do this?
+Well, in general, what's happening is we have this we have the previous value would be, let's say
+the tuple, A comma B, and the new value is going to be the tuple.
+A plus B, comma, A, Right.
+This is just rewriting in a more general form what we were doing here.
+Right?
+So this is what we're doing.
+So the new value is going to be that.
+How does the reduce function work?
+Well, it needs a function and the function will be passed two values, the the current value and the
+old value.
+Right?
+That's essentially what's happening.
+But from what?
+From a sequence?
+Well, we don't have a sequence here, so we're going to play a little trick.
+We're going to use a range function that's going to generate a sequence of n integers, and we're not
+actually going to use those integers at all.
+We're only going to use them in the reduce function to make the reduce function work.
+N times right, repeat n times.
+So let's see how we might do something like that.
+So from func tools, import reduce.
+So that's the first thing we need to do.
+We need to grab the reduce function.
+Next we're going to say fib reduce and we're also going to time it.
+So let's decorate it.
+So the fib reduce needs again.
+N and our initial is going to be zero comma one.
+Or one comma zero.
+Okay.
+And then what are we going to do?
+Well, we're going to create this dummy kind of iterable range n and we'll have n elements in it from
+zero to n minus one.
+I don't really care what the actual integers are in this thing.
+I just need a list or an iterable that's going to have n elements because when I run reduce, I'm going
+to run it on that list.
+But remember that reduce.
+So fib n equals reduce.
+Now what does reduce take as parameters?
+Well, it's going to need some function.
+So let's leave that blank just for a second.
+Then it needs to iterate over a iterable.
+So we'll use dummy for the adorable.
+And then what does it need?
+It needs an initial value.
+So I'm going to take initial right.
+That's our initial value here.
+And then what do we want to do now?
+We want to create this reduction function.
+So Lambda, we're going to use a lambda expression and it's going to take in the previous whatever the
+previous thing was and the next element of the of the iterable.
+Now what are we iterating?
+We're iterating, dummy.
+So the next element of the iterable is going to be this N here.
+What's the previous value?
+Well, in this case here, our previous, our first previous value is going to be initial because that's
+what we set to be the initial.
+And what is the initial?
+It is a tuple.
+And what do we want this lambda to return?
+We want it to return a tuple as well.
+And what should it return as a tuple?
+Well, it should return a tuple that's going to contain the previous zero plus previous one.
+Okay.
+So it's going to sum up the previous, first and second elements of the tuple.
+And what does it return here for its second element, the first element of the previous.
+So previous zero.
+Okay.
+And let me put these on different lines.
+Okay.
+So you'll see how the reduce is working.
+Right.
+It's a little odd because we're not actually using this N at all.
+N is what n is coming out of, dummy.
+The first element that gets returned that goes into previous is going to be initial because we say,
+Hey, put that in front of everything else.
+So initial is in front of everything else.
+It's this tuple what comes after that in each iteration, whatever is in this iterable, which is just
+a list of it's not a list, it's an iterable of n integers from zero to n minus one.
+But you'll notice we're not using it at all.
+So this is just a fairly standard trick of being able to use reduce, but without actually caring what
+the trouble is.
+So at the end of the day, what do we get once we have that reduce function completed?
+Well, we have a tuple.
+And what do we want to return?
+Well, we want to return fib n zero.
+We want to return the first element, right?
+It's that first element here.
+That's our result.
+So there we go.
+That's it.
+That's now our Fibonacci sequence, but done using a reduce function.
+And now let's time it, because this was kind of complicated.
+Right?
+But, you know.
+Well, Python has a reduce function.
+It's there.
+It's useful.
+It's kind of cool to use.
+So we probably should use it.
+And, you know, why use a boring old loop, Right.
+Which is easier to understand.
+You know, we know that the loop is faster than recursion.
+So, yes, recursion, you know, is very elegant in terms of an algorithm.
+The loop is just a boring thing.
+It's like, well, it's a loop.
+You know, you really you probably should be using reduce instead, right?
+So let's go ahead and time it.
+Let's go ahead and run this and let's do fib reduce of let's say 35 and it took 0.000013 seconds to
+run.
+So that's quite efficient.
+What about the loop?
+How efficient was that one?
+Well, that seems actually faster.
+So the plain old loop is faster than the reduce.
+I wonder if that works.
+You know, as we start looking at higher numbers, let's do 100.
+Okay.
+That's pretty fast.
+FIB reduce fib loop.
+Right.
+We want to use the loop method and that's still faster.
+All right.
+So.
+Two things here.
+One is you can see how our decorator can be used to time any function that we want.
+It's pretty straight forward.
+In order to do it, we just decorate it with the timed decorator.
+The other thing, too, that I wanted to point out in this example is that just because Python has something
+that's cool or more complicated doesn't mean you should use it right, in this case.
+Yeah.
+I mean, from a timing perspective, that's approximately the same.
+I mean, this one is definitely the loop is definitely faster, right?
+If we take maybe a thousand, um, you know, it's still really fast.
+Either one of those is really fast.
+Um, maybe 10,000.
+Let's.
+I've got.
+Well, I had 1000.
+10,000.
+So let's do 10,000.
+Right again, 0.004 seconds.
+That's really fast.
+And this 10.002, it's still about half the time.
+So you probably don't really care one way or the other here.
+Itrillionuns So fast.
+But if you're repeating this kind of operation thousands and thousands of times in your program, then
+the fact that this runs about 50% faster than the reduce can make can start making a big difference.
+So just because something is available and is cool and is more advanced than boring loops, I've heard
+a lot of people talk about, well, loops are boring.
+We should do this using this fancy, you know, functional approach.
+Yeah, you can, but it's not always the best approach.
+The other thing that I want to point out and let me delete that because those numbers are huge.
+Another thing I want to point out with Timed is that it's really only running these tests one time,
+right?
+And so we if we really want to try and time our function, we probably should do more than just one
+test, right?
+So maybe we do something like for I in range and maybe we run this ten times and then we just call,
+let's say fib loop of let's say 100 and you run it ten times.
+And then you take a look at all these numbers.
+You can see they're not always exactly the same, you know, eight, nine, seven.
+So you want to run it multiple times and average it.
+So of course, we could definitely do this by taking our time decorator and rewriting this so we could
+do this.
+And then instead of taking this result and the single elapsed time, maybe we do something like this
+where we say elapsed total equals zero, elapsed count equals zero.
+And then what we're going to do is going to say, for I in range, let's say ten, right?
+And we're going to do this.
+Okay?
+And here what I'm going to do once I've calculated the elapsed, I'm going to say elapsed total plus
+equals elapsed and then elapsed count plus equals one.
+And then over here, when before I print out the elapsed, I'm going to calculate the elapsed average.
+That's going to be the elapsed total divided by the elapsed count.
+Okay.
+And then I'm going to calculate here and say this is the elapsed average.
+So we could certainly do this.
+And I'm going to just copy paste this one over here.
+Okay, so now we've decorated the function.
+Now we won't see that this actually has run ten times.
+So let's go ahead and say here, print running,
+iteration, um, whatever that number is.
+Okay, So let's, let's do it this way and let's now decorate fib reduce with that and let's call fib
+reduce of 100.
+Okay?
+And you can see it's running all these iterations.
+And then this was actually the average elapsed time, not the actual elapsed time of each one.
+And we still return the result because we're storing the result and at the end of the day, we return
+the result.
+But there's a problem here.
+It's not a problem.
+But.
+My tan is hard coded.
+It's like, well, okay, what if I don't want to have ten?
+Hard coded?
+What could I do?
+And it's like, well, okay, so maybe I pass in the count over here.
+The, the, you know how many times it's supposed to be repeated.
+And then here I can just give it count.
+And so now I have a decorator that has two parameters f n and count.
+Well, the problem is that how do I write timed here?
+It knows that the function is going to be fib reduce.
+How do I tell it that I want to run this?
+Let's say, you know, 15 times that's not going to work.
+Right?
+Because timed is missing one required positional argument count.
+So we'll get to that in upcoming videos.
+And this is what I mean by having parameterized decorators and you see that we've actually used parameterized
+decorators before.
+This one right here, this Add wraps FN so we can't decorate our function this way Now.
+We could do it this way, right?
+We could say fib underscore reduce equals timed fib underscore reduced and let's do that 15 times.
+Okay, so that will work.
+Except fib reduced is not because it's reduce.
+Sorry.
+So this will work.
+Now we can call fib reduce let's say of 100 and it's going to run it 15 times.
+So that's fine.
+But the problem doing it this way is we can no longer use this method over here of decorating our functions.
+So we'll get to that later.
+I just wanted to point that out right away, that if we decorate our functions using this, this will
+work, this approach will work.
+But if we want to use the shorthand notation, that won't work and we'll have to figure out something
+else.
+All right.
+So thanks for watching and I'll see you in the next video.

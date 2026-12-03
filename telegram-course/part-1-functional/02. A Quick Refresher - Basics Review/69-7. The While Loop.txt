@@ -1,0 +1,243 @@
+Hi.
+In this video, we're going to take a look at the while loop.
+Now, the while loop is pretty straightforward.
+It is something that basically repeats a code of block as long as some expression is true.
+And so the way it might work, very simply, we might have I equals zero while I is less than five.
+Maybe we'll print I and of course we need to remember to increment that counter.
+Otherwise we'll have an infinite loop.
+And so when we run that, it just prints out zero, one, two, three, four.
+Now what happens is that it starts off with I equal to zero and then it tests the condition is I less
+than five?
+If yes, if the answer is true, then it will execute this piece of code.
+And then it goes back to the beginning and it tests the condition again.
+And it will keep doing that as long as that condition evaluates to true.
+Once I reaches five, then we come back to here and we test is five less than five.
+And the answer is false.
+And therefore the while loop is now finished, it has exhausted what it needs to do.
+Now in the one thing here though, is that you'll notice that you're not guaranteed that the code inside
+the code block will run at all.
+In fact, if we start with I equal to five, it doesn't run at all.
+Well, sure, because five less than five is false, so it never runs.
+Now, sometimes you do want your code inside the while loop to always run at least once and you'll find
+that you have that possibility in other languages.
+For example, you have something called the do while loop and the do while loop kind of looks like this.
+Now this is in Python, so this won't work, but you might have do and then maybe your code block in
+here and then while, and then your expression that you want to evaluate and test for true comes at
+the end.
+And so what happens is that this code block executes at least once and then the test for the loop is
+done at the end.
+And if it's true, it goes back to the beginning, runs the code block again.
+If it's false, it exits out of the loop.
+Now, we don't have that in Python, but it's very easy to emulate that and we can do something like
+the following.
+So we can say, let's say I equals five and then we can say, while true, So what we do is we're essentially
+creating an infinite loop here, right?
+Because True is always going to evaluate to true.
+So whatever comes inside here is going to run the code block inside here is going to run and it's going
+to run forever because this is always going to be true.
+So that's called an infinite loop.
+Obviously, we don't want that.
+That's kind of bad.
+So what we're going to do instead is we're going to use the break statement and we're going to put our
+termination clause inside the loop and we'll write it this way.
+So while true, so while true, it's always going to be true.
+So it will run.
+And so this will print five.
+Then it's going to test to see if I is greater than or equal to five.
+And if it is, it's going to break out of the loop.
+So break is a statement that terminates that loop immediately.
+It doesn't matter if we put something afterwards here, print, you know something, this print something
+here will never run.
+So let's go ahead and test that out.
+And as you can see, it printed five because, well, it ran the code, unlike this loop here that didn't
+print five because, well, we never reached it.
+Here we reach the print statement.
+Then we did the test, then we did the break.
+And obviously, as you could see, this never ran.
+Now, where else might you use something like this?
+Where is that useful?
+Well, maybe in an example like this, suppose that we want to use the console to let users enter their
+name.
+Right?
+And we just want to make sure that their name is at least two characters long, that it contains only
+printable characters and that it only contains alphabetic letters.
+So we don't want numbers mixed in there and things like that.
+So here's one way that we might want to do it.
+We might do this.
+So Min Len So I'll make that a variable that's going to be the minimum length of the name.
+And then we might do something like this name equals input.
+Please enter your name and then we're going to say while not and then what do we want in the not well,
+we want the length of the name to be greater than or equal to the min length.
+Okay.
+And we want the name to be printable so we can use this method that's in the string class called is
+printable.
+And we want to also make sure that it's alphanumeric.
+So name Dot is Alpha and if that is true, so basically if the length of the name is not.
+Greater than or equal to the min length or the name is not printable or the name is not Alpha.
+Right?
+Because we've got not of this entire thing here.
+If that's the case, then we're going to want to ask the user to re-enter their name.
+So when that happens, we're just going to basically take this code here.
+And repeat it.
+Okay, So we want to repeat that code and then this loop is essentially going to continue until we have
+a valid name.
+But you'll notice that I can't just I have to put this name input outside the loop because, well,
+I need to know what was entered the first time around.
+And then if it was incorrect, I can ask again and then I can go into the loop.
+So now.
+Now we can just say print.
+Hello, name.
+Okay.
+And of course that comes after the loop.
+And so if we run that, we then get asked to enter your name.
+So okay, I'll type a, it's like, nope, that's not valid.
+Okay, fine.
+I'll type a number and something is wrong here.
+String object has no is alpha.
+Yes.
+I have to kind of spell things correctly.
+So let's try again.
+A doesn't work.
+12 doesn't work.
+And if I type my name in, that works fine.
+Hello, Fred.
+So the only thing here you'll notice is that we repeated this code, right?
+I typed the same code in twice.
+It's really never a good idea to type code twice.
+You always want to make sure that you only do once whenever you can.
+And in this case, it's really quite easy to clean up.
+And the way we would do that, I'm just going to take this code here and we'll refactor it.
+So I don't want to ask this at this point, but of course, if I do that, I can't make that test.
+So instead I'm going to do this infinite loop that we talked about and then I'm going to ask for the
+name.
+So I'll put that up here and then I'm going to say, if the length of the name is greater than or equal
+to the min length and the name is printable and the name is Alpha, then we're done.
+Right?
+We're done with that so we can break out of the loop.
+And as you can see and we'll see when we run it.
+But this code and this code does the same thing.
+The only difference is that we didn't have to specify this name equals input twice in our code.
+So let's go ahead and run it and we'll get the same thing.
+So we have a doesn't work, 12 doesn't work and Fred works just fine.
+So that's a standard pattern.
+It's used obviously in other cases than just something like that.
+This is pretty simplistic, but it's a good example.
+Now we also have something called the continue statement.
+So what the break statement does is that it basically breaks out of the loop and it terminates the loop
+immediately.
+The continuous statement is a little bit different.
+Continue means hey, the current iteration that we're in right now, just skip everything that comes
+after this continuous statement and go back to the beginning of the loop, rerun the test and if it's
+true, continue running.
+So it's a little bit different.
+It doesn't terminate the loop.
+It just stops the iteration, The current iteration, it basically bails out of it right away and continues
+the loop.
+So let's look at a simple example.
+So a equals zero and we'll loop until A reaches ten and I'll increment a right away so we don't get
+an infinite loop.
+And then we're going to say if a mod two equals equals zero.
+So if A is divisible by two, continue.
+So basically skip whatever comes afterwards in this loop and all we're going to do afterwards in the
+loop is just print a out.
+So if we do that, you'll notice that we just print everything that's not divisible by 213579.
+So this continue did not allow us to continue on to the print statement, but it still allowed the loop
+to continue.
+That's why it's called continue.
+So there is also something kind of interesting with the while loop is that the while loop can have an
+else clause.
+Now we've seen the else clause with an if if then else.
+Right.
+So if something else if.
+And then we had the else clause.
+But that's actually also available with the while loop.
+And the way it works is that the else clause of a while loop will execute if and only if the while loop
+did not encounter a break statement.
+So in other words, if the loop ran to its termination.
+Normally we say that it ran normally, then it will execute the else statement.
+And that's actually quite useful.
+Let's suppose that we have the following.
+So we have L equals one, two, three and value equals ten.
+And what we want to do and by the way, there's much better ways of doing this.
+I'm just trying to use this example to show you how the else statement works.
+There's better ways of doing this particular example.
+We'll see when we get to lists and generators and so on.
+But for now, here's what we want to do.
+We want to look at that list.
+L And if Val is not in that list, we want to add it to the list.
+So let's suppose that we didn't know about the L statement.
+We don't know what it does.
+Then typically the way that we'd go about it is to keep track of a flag, basically.
+That's, you know, and we'll loop through L and then we'll have this flag.
+And if we find the value, we'll set the flag to true, otherwise it will remain false.
+So we have to start with found equals false.
+So we set the flag.
+I'm going to use an index to iterate through L again, there's much better ways of doing this.
+So as long as the index is less than the length of L, then we're going to say if l, I'd x equals equals
+val, then found equals true.
+Okay.
+Now at this point we don't even need to continue the loop.
+We found the item in the list.
+We can just break right away and otherwise we're just going to increment the index.
+And so at once this code finishes running while this loop, when this loop finishes running, either
+found will be false, which means it has exhausted this loop or we found the value in which case found
+was set to true and we also terminated early out of the loop.
+So now at that point we'd say if not found.
+If not found.
+L dot append Val, and then we'll.
+Print.
+L Just to see what the final result is.
+Now.
+L should be one, two, three with ten appended since it wasn't in there.
+If we run that, fair enough.
+That's what we get.
+Suppose I had put ten in there.
+Well, that works fine as well.
+It didn't add it because of that.
+So that's one way of doing it.
+But it's there's a way to do this a little bit better without having to keep track of that flag, basically.
+And that's by using the else statement.
+So let's rewrite this that way.
+So let's say L equals one, two, three, Val equals ten.
+Now we're not going to use found equals false, but we are going to need the index.
+So we'll set the index equal to zero.
+And then while index is less than length of L.
+We're going to say if l I'd.
+Um, equals equals value.
+So if we found the value, then what are we going to do?
+Well, we're just going to break.
+Okay?
+That's all we're going to do.
+We're not going to do anything else.
+We're just going to break.
+Otherwise we're going to increment our index by one.
+Now, what this means is that we can now write the else clause and the else clause will only run if
+the while loop ran without encountering a break statement.
+In other words, it terminated normally.
+If it terminated normally.
+What does that mean?
+Well, that means we didn't find the value.
+So at this point we can say l dot append Val, and now we can just go ahead and print L again.
+And so when we run that, we see that we get one, two, three.
+Comet ten.
+One, two, three, Comet ten.
+You know, we started with one, two, three, ten wasn't found.
+We added it in there.
+Now suppose that ten was in there.
+Then you'll notice that, well it didn't get added as another element.
+Why?
+Well, it found it.
+So it did a break because it encountered the break.
+This else clause that appends did not add it to the list.
+Okay.
+So that's how the else statement works.
+It's kind of weird.
+You wouldn't expect Python or you wouldn't expect a loop in general to have an else clause, but the
+while loop certainly does and so does the for loop that will look at in the next video.
+But the for loop is a little bit different and we'll get to that.
+All right.
+I think I'll stop there and I'll break this up into two videos in the next video.
+What I want to look at is how these breaks and continues that are used inside loops work when you have
+a try statement inside the loop.
+So we'll do that in the next video.
+So thanks for watching and I'll see you in a bit.
