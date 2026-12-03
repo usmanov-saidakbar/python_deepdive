@@ -1,0 +1,907 @@
+Hi.
+So in this video I want to talk a little bit about the ARG parser that's available in Python.
+Somebody asked me to do a video on that.
+So let me go ahead and show you a few things.
+So first of all, the thing is that when we call a Python program, we can do so from the command line.
+So we would type Python.
+So here I'm in my environment called Deepdive.
+So I have Python configured.
+And I can call a Python module.
+Essentially we saw that in the section on modules and packages, so I can call a module.
+And to do that I'm going to have to write a module first.
+So let's go ahead and write a simple module.
+Let's call this example 1.py And now I can call that example.
+So for now I'm just going to print.
+Hello.
+Okay, so just as a reminder of how this can work.
+So if I call the program, I get my output on my console called Hello because this print is going to
+print out to the console.
+But we can actually pass arguments to our module.
+So we can pass arguments like this maybe ten, 20 and 30.
+Now, if I just run this, I'm not doing anything with those arguments inside the program, so it wouldn't
+do anything.
+But I want to be able to pick up those arguments, and I can do that by using the argv property that
+we have in the module.
+So here all I'm going to do is I'm going to print since sys.argv.
+So that's all I'm doing and I'm now going to call this program passing in those three arguments and
+you can see what argv is.
+It is a list that contains four items.
+It contains the name of the module that I called.
+Okay.
+The script file essentially that I ran.
+And then it contains ten, 20, 30 as strings, you'll notice.
+But as elements of that list and I can put in as many as I want, I can put in, you know, let's say.
+John Oops.
+John Well, if I can type it.
+Cleese, Eric Idle And you'll notice what's happening is that I'm separating those values by spaces,
+and I get that.
+1020, 30 John Cleese, Eric Idle You'll notice that the spacing, essentially that space is what determines
+where these arguments were.
+This string essentially is being split.
+It's the same thing as doing a split on a string where the split is based on a space.
+So that's what Sys.argv does so we can recover command line arguments and use them in our program because
+now we have a handle on them.
+So let's do another example.
+Let's create example two and we'll work our way up slowly.
+And here I want to be able to use those values that are in the argv list.
+So let's write a simple app.
+Let's say import sis and numbers equals sys.argv.
+Now I'm not interested in the first element of the arguments because that's the name of the file.
+So I don't really care about that.
+And I'm going to sum those numbers up.
+We have a sum function, right?
+So those numbers, I'm going to pass it numbers and I'm going to sum them up and let's see what happens
+when I do that.
+So now I'm going to call Python.
+I'm going to do example 2.py.
+I'm going to pass it ten, 20 and 30.
+So what do you think is going to happen at this point?
+Well, let's see.
+We get an error, what does it tell us?
+Unsupported operand types for plus int and string.
+Well yeah, we can't.
+Some numbers.
+What are the numbers?
+Let's print them out.
+Let's print numbers out.
+Okay.
+And let's rerun this and you'll see that the numbers are the strings.
+Ten 2030 So we need to fix that.
+We need to now basically go ahead and change our program.
+So let me make a new file.
+Let's call this example three.
+And.
+Let me remove the second dot over here.
+Okay.
+So we're going to keep doing the same thing.
+We're going to import CIS.
+Then I'm going to say numbers.
+Now I need to convert those numbers.
+So I want to basically put an int, right?
+I want to pass those strings to the int and I'm going to say int A but for what?
+I'm going to use a list comprehension here for a in Sys.argv one onwards.
+So again, now I am however still assuming that we're going to be passing numbers in.
+Yes, there'll be strings, but we'll be able to convert them to ints.
+Okay.
+And now we can say print some numbers.
+Okay, so now let's go ahead and run example three, which now will work properly and indeed we get
+the sum 60.
+Now, very often, though, we need more complicated inputs.
+We want maybe repeated values, maybe we want different inputs and different types and optional inputs
+and so on.
+So we could certainly try and use this, you know, this approach here of using the sys.argv ourselves
+and try and somehow pass the data out of this list that's coming back from Sys.argv.
+Let's let's try that.
+Let's actually try that using an example.
+So let's call this example four and I'm going to import this module and now I'm going to assume that
+maybe we're going to call our application example four.
+We're going to call it maybe using parameters like last name.
+So we'll be able to specify the parameter name and then followed by the value.
+So and then first name followed by the value.
+So this is kind of the pattern that I want to use to pass parameters to my application.
+I'm going to name the parameter that I want followed by the value that I want for that parameter.
+And now I'm going to have to deal with that in code because remember that my parameters are going to
+be in Sys.argv
+from one onwards.
+Let's go ahead and print that out.
+Let's do that first.
+So let's go ahead and call example four.
+And I'm going to follow kind of what I did over here.
+I'm going to say last name, John Cleese, sorry, and first name John.
+Okay.
+So now when I do that, here's the list that I have.
+I have the parameter name, the value, the parameter name, the value.
+So I need to look at these values, these these parameter name and values as pairs, essentially.
+So how could I do that?
+Well, let's go ahead and do this for I in range and we're going to go from one up to RS dot the length
+of RS of argv.
+But we're going to go in steps of two.
+Why?
+One, Because I'm not interested in the first element of Sys.argv and I want to go up to, but not including
+the last element of Sys.argv in steps of two.
+So this will allow me to grab things pair wise.
+Let me show you.
+We can do sis dot argv i sis dot argv i plus one.
+Okay, so let's see what we get when we now run the same thing.
+Right?
+We get last name please.
+First name John.
+All right, so we're getting there, but we still need to be able to somehow grab those values and put
+them into variables.
+And maybe we want to do something like this.
+So let me start a new example.
+Let's call it example five.
+And you can download all those files.
+They'll be in the git repository as well as zipped up with this lecture.
+So let's go ahead and import sis.
+And basically I want to create a dictionary that's going to have these as the keys and these as the
+values.
+Then it'll be easy for me to look up a parameter value by name.
+I'll just be able to pass the key in.
+I'll have those double dashes.
+I could write code to take that out, but I'm not going to do that.
+I'm going to keep it relatively simple.
+So let's go ahead and assume that we have Sys.argv right?
+So we're going to have sis.org v those are going to be the keys.
+What are going to be the keys?
+Well, we start at remember, if I print out, let me go ahead and print out the entire array of sys.argv.
+So let's just rerun this program.
+Remember that again, the first element is the script name, the file name.
+I'm not interested in that.
+So my keys are where they start at one and they always go in steps of two because I'm using this convention
+of passing the parameter name followed by the value.
+So we can do it this way.
+We can start at one, we'll end at the end and we'll go in steps of two.
+Now, what about the values?
+Well, the values are we're going to kind of get them the same way.
+But where are the values?
+Well, the values start here, right at index zero one, two.
+And again, they'll go in steps of two.
+So we'll go from starting at two all the way to the end in steps of two.
+This will give me the keys and the values.
+Let's check that.
+So now I want to run example number five with the same parameters as before, and you'll see that we've
+printed the keys out.
+Last name, first name and the values keys.
+And John, so far, so good.
+Now, what I want to do, though, is I want to create a dictionary.
+Well, I have the keys in this list and the values in this list.
+So I'm going to use a dictionary comprehension as well as the zip function.
+Think back to the zip function.
+What happens if we print?
+Let's say we'll zip up keys and values.
+What do we get when we do this?
+Well, let's see.
+Well.
+I have to get it as a list because it's actually just an iterable and you'll see that we now have tuples
+where the first element of the tuple is the key.
+The second element is the value.
+Right.
+That's what happens when you zip up to Iterables.
+You get an iterable where the tuples contain the corresponding elements from each iterable.
+So now that should be fairly simple to go ahead and create a dictionary that contains the keys and the
+values.
+So let's go ahead and do that.
+Let's call it args equals k v.
+So I'm doing a dictionary comprehension for k comma v in zip keys, comma values.
+So basically I'm iterating through this, zipped up keys and values, extracting K and V, So I'm unpacking
+the tuple that comes back for in each loop on the zip, unpacking it into K and V.
+This will be the first element of the tuple.
+The second element of the tuple and then making a dictionary out of it.
+So let's go ahead and print args now and let's see what we have when we do that.
+Now we have indeed our dictionary.
+Okay, now I want to get those values into variables in my program so I can use them as straight variables
+instead of having to pick them out of the dictionary all the time.
+Well, that's really straightforward.
+I can just do an args dot get
+and if you want to be safe, you could do something like this.
+And then last.
+But they are in there.
+I know they're in there.
+So I could just use regular square brackets as well to get it.
+Um.
+Last name and it's see I know first name not first underscore names in there so I'm glad I put that
+get with none that would that will not crash and then we can print first name.
+Last name.
+Okay.
+So there we go.
+We printed John Cleese.
+We basically recovered Cleese and John Wright.
+We didn't specify the name, the first name first.
+We put the last name first.
+It will work equally well if we do this.
+If we say first name is John, followed by last name is Cleese, You'll notice that the order in which
+we specify those parameters doesn't matter.
+We still end up with John Cleese correctly.
+Now, of course, it gets more complicated because what happens if we want to say maybe the birth year?
+Right.
+So maybe the year of birth is 2000.
+Okay.
+What's going to happen when we do that?
+Well, nothing much, right?
+We're going to end up with this minus y ob, Right.
+I use the single dash there and the value of 2000 as a string.
+Now it's in my dictionary, but I don't have it in a variable.
+I'd have to put it into a variable.
+So let me go ahead and do that.
+I will say year of birth equals args dot get and I'll fix it to a double dash y OB.
+Okay.
+And there we go.
+We have that.
+The problem is that this OB is going to be a string.
+So now I need to cast it to a string.
+I need to coerce it into a string, into an int.
+Sorry to go from the string.
+So if I run this again and I will print y ob as well while I'm there.
+Okay.
+And let's run this and we get John Cleese 2000.
+Well, he wasn't born in 2000, but.
+But you'll notice that I had to do the cast myself.
+I have to try and pass this thing out from the array, get the names.
+And that's not a very clean name here.
+There's a lot of work involved in basically extracting information from this string.
+Essentially that's being passed right into my module when I call it.
+So instead of trying to do this ourselves, we can use Python's Built In.
+Well, it's in the standard library.
+It's got a module called Argparse.
+So let's go ahead and start using that.
+And that's going to make life a lot simpler.
+So let's call this example number six, and we're going to import the Argparse module.
+And the Argparse module gives us a object, a class that we can use, and it's a parser.
+So we're going to create that parser by calling argument parser and argument parser will take.
+One of the things that it takes is something called a description, which is basically describing this
+is kind of think of this as help for the user.
+When they call our application, they will be able to request help to see what other parameters and
+what does this thing do.
+So here I'm going to say this calculates.
+The div A.
+Div B and mod a mod B of two integers.
+Okay, so that's.
+That's what this does.
+That's what this program does, not the parser.
+The parser is just going to help us retrieve information from the command line.
+How do we tell the parser what to expect in this command line, in these command line arguments?
+Well, we have to basically tell it that we have arguments that we're expecting and we do this by now
+adding arguments to the parser object that we just created.
+So first step, create the parser.
+Second step, add arguments.
+So let's go ahead and create an argument.
+We'll give that name a we'll give it a name.
+A But you'll see that this is actually a positional argument.
+So let's go ahead and call this first integer and then we can also specify the type.
+So add argument, we're specifying a name, but this is the name that we're going to see this argument
+as it is not a name that's going to be passed on the command line.
+We're not there yet.
+We're just going to pass values.
+So in other words, we're going to call this program by saying Python example 6.py, maybe ten and three.
+So there'll be two values, ten and three that are going to be retrieved.
+And the first one is going to be this positional argument here.
+Now we need to add another one.
+So let's go ahead and add the second one because we need two arguments for this program and we'll call
+this B, And let me change those quotes to single quotes.
+Okay.
+And then we'll say help equals for second integer.
+And the type is also going to be an int.
+So this is what we expect to be provided on the command line when we call the application.
+Once we're done with that, we now have to pass those values.
+Now where are those values sitting?
+Well, they're sitting insists that argv starting at position number one right at the the second element
+basically of argv onwards.
+So we need to tell the parser to pass those arguments and we can do it this way.
+We're going to say args so pass args will return an object.
+And we have to tell it which arguments.
+Well, if we don't specify any parameters here, all it's going to do, it's going to look at sys.argv
+and get those values there.
+I don't have to do it this way.
+And you, for example, you may want to say, and of course, this is going to look very, very silly.
+I'm going to do 103 hundred, as, let's say, even strings in here so I can tell it to pass this list,
+right?
+So the parser really has nothing to do with the arguments that are being passed on the command line.
+You can use the parser independently right here.
+I'm not relying on the arguments of pass to come back so and or to to be passed from the command line.
+So let me go ahead now and access those variables.
+How am I going to access those variables that have been passed, those values that have been passed
+by using the names A and B, So now I can say print dot A and print args B,
+So let's go ahead and run this.
+And you'll notice that it printed 103 hundred, not the ten and the three that I passed in on the command
+line.
+How do I tell it what I want?
+That I.
+That I want the arguments to come from the command line?
+Well, I can do it one of two ways.
+I can import sis and I can pass it.
+Right.
+Sis dot argv.
+But of course, starting at the index number one.
+And if we do this and now run this example, you'll notice that we get ten and three.
+It grabbed ten and three because that was in the sis argv.
+That's what it passed.
+And by default, if you don't specify it, it does exactly the same thing.
+So really, you know, when you're grabbing parameters from the command line, you don't need to pass
+it to args.
+But I wanted to show you that you can use this argument parser for your own list of stuff that you want
+to pass.
+It doesn't have to be from command line, so let's go ahead and run this again.
+Okay.
+And you can see we get the same thing ten and three.
+So now let's do something.
+We did promise that we would calculate div and mod, so let's go ahead and do that.
+So we have, let's say a equals args A and B equals args dot B, and then we're going to print, I'm
+going to use an F string for that.
+We're using Python 3.6.
+So I've got F strings, which means I can interpolate values.
+So we'll say a div b is equal to a div b.
+Okay.
+And then a mod b equals a mod b.
+Okay.
+So now let's try running this.
+So ten three and as you can see, we get ten Div three is three and ten, Mod three is one, that's
+the remainder after we've done our integer division.
+Let's go ahead and try and call this thing with no arguments.
+Let's see what happens.
+It tells us there was an error.
+The following arguments are required A and B, so you can see that the parser provides extra information,
+extra functionality to us.
+For example, we could also say python example six dot p py dash h or minus h and here we'll get a helpful
+help message at first tells us what this does.
+So it gives us the usage.
+It tells us this is how you should call this.
+You can call example six with optionally dash h, which is what we just did to get help.
+And then we need we have two required positional parameters A and B, this is what this script is going
+to do.
+It's going to calculate the div in the mod and it tells us what the positional arguments are.
+A is the first integer, B is the second integer.
+We can also call it instead of dash H, we can use dash dash.
+So usually when we have multiple letters for a parameter name, we use a double dash.
+If it's a single letter, we use a single dash.
+So this will work the same way and give us the same result.
+So again, we got a lot of extra functionality for free.
+Essentially from ARG parser.
+It was able to display these help messages, this description, these helps, right?
+And it was able to tell that it needed two integers.
+What happens if we don't pass an integer?
+Let's say we pass in ten and 20.5.
+Again, you can see the extra functionality we get from the parser.
+It tells us that none of B is an invalid.
+It has to be an integer value.
+This is not an integer value.
+20.5 is not okay.
+And if we forget to pass the second parameter, we'll get the same thing.
+The following arguments are required.
+It knows all that.
+So there's a lot of really good stuff that you get for free, essentially out of argument parser.
+If we were to write this ourselves the way we were doing up till now, in the first five examples,
+it would be a lot of work.
+So now the next example I want to show you is how do we use named arguments, not just positional arguments
+the way we have here?
+So let's call this example seven.
+And close that.
+Let's go ahead and write this.
+So let's import argparse.
+And I'm also going to import date time.
+I'm going to work with dates a little bit.
+So I'm going to do something where I'm going to pass in the person's name, their first name and last
+name as two separate arguments and their birth year as an integer.
+And then I'm going to calculate how old they are based on the value that was passed in for the year
+of birth.
+So let's go ahead and create our parser.
+So the first thing we have to do is create the parser.
+So argparse argument parser, let's give it a description, get in the habit of providing descriptions
+and this returns a string containing the name and age of the person.
+Okay, something like that.
+So kind of silly example, but this is really just to show you how this works.
+I'm sure you can come up with your own real life examples of where you want to use this kind of functionality.
+So now we have to create our arguments and we want to make the name well, it's very easy.
+Use a name that contains either a dash or a double dash.
+In general, we always provide both, but you don't have to.
+And so I'm going to provide both.
+So I'll be able to specify the name of this parameter on the command line using either dash f or dash
+dash.
+First, I want to specify a help as well.
+So specify first name.
+The type is going to be a string.
+Okay.
+And I'm not going to make this required.
+So here's another property that we have another argument, sorry that we have on Add argument which
+is required and we can make that true or false.
+I'm going to make this argument not required and I'm going to add another argument, and this one will
+do.
+Dash L and Dash dash.
+Last help will be the last name.
+Well, let's just call it last name, not specify.
+Last name.
+It's just the last name.
+The type is going to be string.
+And this one, however, I am going to require, I want to have at least the last name.
+Then I want to add another argument.
+So add argument.
+And this one, I'm not going to provide a single letter name for that parameter.
+I'm just going to say you have to use dash dash OB for year of birth.
+Help is going to be year of birth.
+And the type for this one?
+Well, I want it to be an integer.
+I am not going to make it required.
+And we could leave it at that.
+Okay, so now we would have our three arguments.
+But one thing that I want to do is I want to specify by default, by the way, I'll be able to.
+Well, actually, let's let's just do this.
+Let's go ahead and print.
+Well, we first have to recover the arguments, right?
+So we have to pass our sys.argv So we have to say args, let's say equals parser dot pass args, and
+then let's go ahead and print this namespace out.
+We're going to print basically this dictionary that contains our passed data.
+So let's go ahead and call this.
+So this is going to be example 7.py.
+I'm going to say dash f equals Polly Dash L is going to be parrot and dash dash Yob is going to be 1969.
+Okay.
+So you'll notice the way that it actually named the arguments.
+It was first, last and Yob it basically used the long name that we had.
+Let's say we didn't have a long name.
+If if I only had the short name dash y.
+Okay, let's see what happens now when I call this.
+Um.
+Yeah, I obviously.
+Right.
+I can't use y ob that's no longer used, so I have to use y.
+You'll notice that I just have the Y over here.
+So if you specify both, however, it will use the long name.
+You may not want that name in the parser to be the name that's provided on the command line and you
+can change that if you want.
+All you need to do is specify this destination argument.
+So here, for example, I might want to say my destination is going to be first underscore name.
+Okay.
+So here, basically I'm remapping what the value is going to be of this variable in that namespace.
+So instead of being first, which is what it would be right now, it's going to be first underscore
+name.
+So I'm going to do the same thing over here.
+Destination equals last underscore name, and here I'm going to say destination equals birth year because
+I want something that's a little bit more helpful for me in my code, but I don't want to make these
+long names for the users.
+Right?
+That's why we have short even, you know, short single characters.
+And then, you know, the long ones should still be short.
+You don't want to make your users have to type a lot of characters just to pass in a few parameters.
+Okay?
+So now that we have that, we can still pass it just as before.
+Nothing's changed and we can print the arguments out.
+So let's go ahead and run this.
+So we'll go back to the dash dash job and you'll notice now that our passed arguments we have both underscore
+here, first underscore name, last underscore name.
+So let's do a little bit of work with that.
+Just to make it more interesting, let's go ahead and concatenate the first and last name to get the
+full name.
+Now, the problem is, however, that first name is not required.
+So if I print, let me show you what happens when I print the args out and I don't pass the first name
+in because it's not a required argument.
+Okay, then you'll notice that first name is none and we'll get to default values in a bit.
+So I have to be careful.
+I can't just concatenate first name and last name because I'd be concatenating none with last name,
+right?
+And then I want a space in between and so on.
+So how am I going to do that?
+Well, I'm going to create this.
+Array, basically.
+And now what do we want to do?
+Well, we want to generate the full name.
+So to generate a full name, we're just going to join basically the names together with a space.
+So if there's only one name, it's not going to join anything.
+It will just return one name.
+If both names are present, it will join them with a space in between.
+So that's exactly what I want there.
+So this avoids me having to put all kinds of logic in terms of if the first name exists, then put it
+into a string, then put a space.
+But if the first name doesn't exist and so on.
+So I'm avoiding some of that logic.
+It's a little cleaner doing it this way, and that's because I'm using the join.
+So current year equals date time dot date time dot UTC.
+Now.
+Years and now we have to get the age.
+So the age is going to be the current year minus args dot birth.
+Oops.
+Yea, that's what we called it.
+And I don't want to deal with the logic of having to figure out if the year was not passed.
+So I'm going to make required true in this case.
+Okay.
+So basically when you call this program, you can specify the first name optionally, but then you have
+to specify the last name and the year of birth.
+And once that's done, I'm just going to print out an F string.
+We're going to print out the full name and we'll say full name is age years old.
+Okay, something like that.
+So now let's go ahead and run this and I will now put in the last name.
+We have the last name.
+I'm going to put in the first name.
+Okay.
+So again, the order in which I specify the parameters doesn't matter.
+So here I'm specifying last name first, then the year of birth, then the first name, which will be
+poly.
+So if we run this, we have an error.
+It's telling us I don't know what first name is.
+Yeah, because we didn't call it first name, we just called it first.
+So let's go ahead and fix that.
+Okay.
+Remember that this first name is the destination.
+That is what our internal values name is going to be, what that symbol is going to be.
+So let's run this and it tells us Polly Parrot is 49 years old.
+Now, you can try calling it with different parameters.
+You might even call it with a dash dash, help.
+Okay.
+And you will get the help for this.
+It's going to use the description returns a string containing the name and age of the person.
+It's going to tell us what the parameters are right and what they are.
+First name, last name, year of birth.
+That's the help message.
+So let's move on to the next example.
+And in this example, let's call it example eight.
+I want to show you that we can specify multiple values for a single argument, and there's different
+ways of doing that.
+I'm going to show you one way.
+There are other things that you can do and that gets pretty fancy with the Argparse.
+So let's go ahead and create our parser, our instance of a parser.
+So argument passes and we're going to say description equals prints, the squares of a list of numbers
+and the cubes of another list of numbers.
+Okay, so.
+I'm kind of running over the.
+My 80 character limit, but that's okay.
+You get the idea.
+So let me just make that a little wider.
+And what do I want?
+Well, here what I want is I want to add two arguments.
+I want to add, let's say an argument called SRC, and that's going to capture a list of integers that
+I want to square.
+And and maybe not even integers, maybe floats.
+Let's do floats.
+And then I'm going to want to pass another list, maybe called Q for cubes, another list of numbers.
+So I want to pass two lists of numbers.
+So let's go ahead and do this.
+So we're going to add argument and we're going to call this SRC.
+So I'm not going to give a short name for this, just the long one.
+The help will just be list of numbers to square.
+And now I'm going to use this announce argument to the Add argument.
+This basically is saying I have a variable number of values that I'm going to take in, but you can
+actually specify a value.
+Well, not only can you, you have to.
+And the value of an ox can be either a star or a plus.
+What happens when it's a star?
+It means take in zero or more.
+In other words, we're allowing an empty argument here.
+Not optional.
+It's still mandatory.
+I haven't made it optional.
+So I have to specify it when I call the Python app.
+But it's saying I want to take a variable number of arguments, possibly none.
+Okay.
+Possibly no arguments.
+And then we'll specify the type as float.
+Then let me do another one.
+Let me add another argument.
+This one will call queue for cubes for help.
+We'll say list of numbers to cube.
+Again, we're going to use an ox to specify this is a variable number of values that we're going to
+pass in, but now I'm going to put in a plus.
+And the plus basically is saying I need at least one value in here and the type is going to be float
+and required is going to be true by default when required is not specified.
+It's false.
+So here I'm saying that sq.
+Is not required.
+And even if you pass it in, you don't have to pass any numbers to it.
+Q is required and you have to pass at least one value.
+So now let's go ahead and pass what we'll get back when we call this module.
+This script, essentially.
+Okay.
+Um.
+Pass args.
+Okay.
+Now square is optional.
+So we're going to say if ask.
+So here, notice that I'm not saying if ask is not none, I'm using the truthiness of ask.
+When is a list?
+Because this will be a list because we use an args.
+When is a list truthy when it's not None.
+First of all.
+So if it was passed in ask will exist.
+It won't be none.
+But if we don't specify any values it will be an empty list which will be falsy.
+So in other words, here I'm doing two things here and when one shot, I'm basically saying if args
+is not none, okay?
+And Len of ask is greater than zero.
+Okay.
+This is the way that you would probably write it in other languages.
+Or if you come from other language backgrounds, you may be writing something like this.
+Don't you Don't have to at all.
+You can use the truthiness.
+If you forgot about that, go back to the section in the videos on boolean values.
+But anyway, so here, if we're now inside this if statement, it means that SRC exists.
+It's a list and it's not empty.
+Okay.
+So now we can say squares.
+I'm just going to square every element and I'm going to use a list comprehension for N in ask and then
+we're going to print the squares.
+Now for the cubes.
+I know that they exist because it was required and we said you have to pass in at least one value.
+So here for cubes I can use again a list comprehension.
+Okay.
+And I didn't use a destination name, so it's just going to be Q If I wanted to, I could say destination
+equals cubes.
+Okay.
+In which case here I would have to use cubes.
+Okay.
+And then we'll print cubes out.
+So let's go ahead and run this.
+Let's see what happens.
+So we're going to call example 8.py and SRC is not required, so I'm not going to pass it in to start
+off with.
+I'll pass in the cubes and I won't pass any values in.
+So I'm going to say okay, cubes is required.
+So let me do that.
+And as you can see, it tells me no, no.
+Q expects at least one argument.
+And if you look at the usage example, it tells us that the square brackets here indicate something
+that's optional.
+So SRC is itself optional and it optionally has one or more values.
+Cubes is not optional.
+You'll notice that the dash dash Q is not surrounded by square brackets the way this one is.
+So this is indicating that cubes is a non optional parameter.
+It's a required named parameter.
+And this cubes value here is not in square brackets either.
+So it is mandatory.
+It's saying you need at least one and then as many more as you want.
+So if we call it this way, one, two, three, four, then we'll get our cubes.
+One eight 2764 Now why did we get floats back?
+We passed in integers.
+Well, to us we think of them as integers.
+But what did we tell the parser that we were expecting here?
+Floats.
+So that's why it actually converted them to floats.
+If we had said int, then we would get integers one eight 2764 However, if we now try and say 4.5,
+it's going to tell us, no, no you can't.
+The value is not an integer.
+On the other hand, if this was a float, then this would work just fine.
+Now, of course, we can also pass in squares now for squares, right?
+We don't have to pass a value for the squares.
+So this is legal.
+And you'll notice it doesn't print the squares out.
+But if I pass some values for square one, two, three, four, then you'll notice that I have the squares
+one, four, nine, 16, and then also the cubes.
+So this is how you can specify arguments that take multiple values.
+This is one way of doing it.
+So let's look at the next example.
+And in this one, I want to talk about default values and flags.
+So let's call this example number nine and we're going to import argparse.
+And as usual, we're going to create our parser for an instance of our passage and description.
+We'll make it something like testing defaults and flags.
+All right.
+So now the first thing I want to do is show you this thing called action when we add an argument.
+So we have a argument to add argument.
+And let's start with, let's say, Monty, that's going to be the name of the field and the action is
+going to be store.
+Okay.
+And I'm going to leave it at that.
+And then we're going to say args equals parser dot parse args, and then we'll print the arguments out.
+Let's see what happens when we now call python.
+Example 9.py dash dash monty.
+And let's say it's John.
+You'll notice that we get the same behavior as we've seen so far and that's because the default value
+for action is store.
+That's why we don't specify it.
+But it exists.
+And there are other things that we can put in here.
+So let's go ahead and use instead of store, we're going to say store constant and we have to then tell
+it what the constant should be.
+What this means is that we now have a command line argument that is going to be named but will not take
+a value.
+This kind of thing store constant means.
+I expect that I'm going to call my script this way and I'll specify Dash, Dash Monte.
+But no name.
+If I specify a name, you'll notice what happens is I get an error.
+It tells me, Nope, that's unrecognized.
+I don't know what this is because it's not expecting a value for this.
+So this is an unknown argument name Instead, I have to call it this way.
+And when I do that, you'll notice that I have Python inside of here.
+Now, this isn't quite the same as a default.
+Let me show you a default.
+Let's say that I'm going to say minus N and dash dash name and the action is going to be store, which
+is the default.
+So I don't need to specify it and I'm going to say default equals let's say.
+John Okay, So now I have this thing over here.
+This argument.
+Now, if I don't specify the argument, so I'm only going to call this with Dash Dash Monte.
+What happens is that Monte still gets Python just as before, and the name defaulted to John.
+Now, I can, however, specify the name.
+I can say the name is Eric, in which case my name will be Eric.
+So that's the default.
+That's not the same thing as a constant with a store.
+Constant store constant means we're not taking a value and whatever it is we're going to put into here.
+Okay.
+But I cannot say minus N and not pass a parameter in.
+Okay.
+That's going to tell me.
+No, no.
+It expects at least one argument, right?
+I have a default when the argument is not specified at all.
+Not when I don't specify a value.
+Different scenarios.
+Different use cases.
+Okay, so let's see how we might use that with a flag.
+Very often you'll if you've used Unix or Mac, you'll know that you can specify arguments to certain
+commands in Bash like a verbose or a quiet.
+And it basically changes how much output you get on the console.
+So let's see how we might implement something like this here.
+We might implement such an argument.
+So let's go ahead and say minus V verbose, okay?
+And the action is going to be store constant and the constant is going to be true.
+So if we specify Dash V, we're going to set a constant to true.
+And if we don't specify it, I may want to say, Oh, well, in that case I want the default to be false.
+So let's see what happens now and let me get rid of these two.
+I'll just comment these two out just to keep it simple.
+So let's see what happens when we call that and we're going to pass the flag dash V.
+And you can see that the boss came back as true because we passed it.
+And so it took true and put it inside the boss.
+Let's say that we don't pass in the dash V, what happens?
+It uses the default, which is false.
+So this is one way that you can implement flags and then change the value that's that's been passed,
+whether the flag was specified or not.
+Now, there's actually a simpler way of creating these flags.
+So, again, we're going to add an argument.
+And here I'm going to say, well, before I do that, let me show you a variant on this verbose.
+So I'm just I'm not going to put a long name and the action is going to be store constant.
+And I'm going to specify that the constant is true, but I'm not going to specify a default value.
+So now if I try and call this with minus V, you'll notice that V two is none.
+Okay.
+It didn't have a default.
+It's still not required, but it has no default value, so its value is none.
+So now let's see what happens.
+So well.
+We saw what happens when I don't pass in V two and if I pass in v two then that will be set to true.
+So you could use a flag that's either set to the constant or none if you don't specify it.
+Or you could have a flag that's set to the constant or set to the default if it's not passed in.
+It's up to you how you want to do it.
+And then we also have another action that is very often used for arguments for flags.
+So add argument.
+Let's do this one called quiet.
+And here the action is going to be.
+Store.
+False.
+So we're not storing a constant we're just saying store false and we don't specify the constant false.
+So again, let me just comment these ones out just to keep things a little quieter on the command line.
+If I don't specify it, I get quiet equals.
+True.
+So you'll notice what what's happening here is that we've got this flag right.
+This would be the same thing as doing constant is false and default is true.
+So what I've achieved there was the same thing as doing add argument.
+Let's call it minus Q2.
+And let's say that the action was store constant.
+Let's say that the constant is false and the default is true.
+Okay.
+This is kind of doing the same thing because what happens if I don't pass anything in?
+You'll see that Q2 is true.
+If I pass in Q2 and I pass in Q2, you'll notice that Q2 is false and quiet is false.
+Okay.
+So this store false is basically a shorthand for doing this.
+On the other hand, we can also say store true.
+Now, what happens if I don't specify?
+Q I get that my quiet is false.
+If I specify Q my quiet is true.
+In other words, it's the same thing as saying the constant is true, but the default is false.
+Okay.
+This is again, just a shorthand way of doing this thing over here.
+So if I call it without, you'll notice that both Q2 and quiet are false.
+If I call them both, you'll notice that both of them are true, right?
+They're set to the constant.
+So for flags, very often we use store true and store false if you're using true and false, but sometimes
+you may have constants that you don't want to be booleans, you want it to be something else, in which
+case you can use store constant specify with the constant is and then specify if you want to what the
+default should be if it's not specified.
+Okay.
+Otherwise, you'll get none for that.
+Okay.
+This video is getting pretty long, so I'm going to wrap up.
+But let me show you one last example.
+And this is where we have mutually exclusive arguments.
+So, for example, this verbose and this quiet, I want to be able to specify that the user should specify
+verbose or quiet, but not both.
+They can't be you can't have both verbose and quiet output.
+You can have neither verbose nor quiet.
+That's okay, but you can't have both verbose and quiet.
+So let's go ahead and do this and let's create our parser.
+Are.
+Argh!
+Pass dot argument parser.
+I'm not even going to give a description this time.
+Now I'm going to create a group and this comes from the parser.
+So the instance of the parser has this thing called add a mutually exclusive group.
+So that's all I'm doing.
+I'm basically creating a group from the parser instance.
+So now I've got this group which is associated with the passage, and to that group I can add arguments
+and those arguments are going to be mutually exclusive.
+In other words, every argument that I add to the group, I will be able to specify one and only one
+of them on the command line.
+Otherwise the parser will spit out an error.
+So might do this verbose and then the action is going to be store true.
+Right?
+So I'm just using this as a plain flag.
+Now you don't have to use flags here.
+I just am choosing to use flags.
+So minus Q and minus quiet.
+And the action here is going to be still true as well.
+Okay.
+So I'm just using the same thing.
+And now I'm going to say parser dot add argument.
+So now I'm going to add an argument to the parser, not to the not to the mutually exclusive group,
+but to the parser directly.
+I'm going to say add in, let's say something called N and the type is going to be and I'm going to
+use a complex number just to show you that we can have other types as well, even things like complex
+number, and then we'd have help on this, which I'm going to leave out.
+I'm not going to specify the help and I am, however, going to make it required and I'm not going to
+set a default because I'm making this required anyways.
+So now I can say args equals parser dot parse args
+and we can go ahead and print the args out.
+Okay, so let's go ahead now and call example ten
+and I'm going to call it with well I need to pass in the number, so it needs to be a complex number.
+Well I can pass in ten.
+Ten is a complex number.
+Real numbers are complex numbers, integers are real.
+So integers are complex numbers as well.
+So that should be just fine.
+And then I have to pass minus V or minus Q and I don't have to pass them in.
+I can just call it this way, in which case quiet is false, verbose is false.
+And you'll notice that my number n is ten plus zero J.
+So the parser did the work correctly of casting this to a complex number ten But of course I can call
+this, let's say ten plus three J.
+I can type it this way and then I can pass in minus Q And if I do this well, the N got picked up correctly
+and the quiet is true.
+Verbose is false as expected.
+But if I try and pass in both quiet and verbose, you'll notice that it tells me, no, you can't.
+You have to either specify V or Q and you'll notice here in the usage help we have the square brackets,
+which means that what's inside here is optional.
+So I don't have to specify anything inside here.
+And this pipe character here means one or the other.
+So I have to specify minus V or minus Q, but not both.
+And of course it could be minus, minus, minus, verbose or minus, minus, quiet, whichever one,
+but not both.
+So that's what the add mutually exclusive group would be.
+And so how might I use something like this?
+Well, I'm going to import the Cmath library.
+I'm just going to do something just to complete the example.
+I'm going to do something kind of silly.
+I'm going to say if args dot quiet.
+So if I've been told, be quiet.
+I'm going to say here, quiet mode and print.
+Nothing to see here, move along now.
+Okay.
+Else if the args dot verbose was specified then I'm going to say print verbose mode.
+This is probably not the best way of structuring it, but that will be good enough.
+And this lecture is getting way too long, so I'm going to be verbose.
+I'm going to specify a lot of extra information, so we'll go ahead and print out args dot n, so we'll
+print out the number that was passed in and then we'll print out maybe the real part equals we'll have
+to say args dot n dot real, so real number.
+And then the imaginary part is args dot n dot imaginary.
+And then finally we'll print F
+dot n, and then we'll convert that to polar coordinates.
+That's why I imported the Cmath library.
+Okay, so we'll convert that to polar coordinates.
+And otherwise, I'll say that print normal mode.
+And.
+And this is why I have to.
+I have to repeat this piece of code twice.
+That's why I'm saying I didn't structure it properly, but that's fine.
+Okay.
+So now that I have this this code over here and this is really there's nothing to do with the arguments
+here, We've already seen how to pass the arguments with mutually exclusive.
+I'm just showing you where you might use some mutually exclusive thing using verbose and quiet, but
+not both.
+So we'll go ahead and do that.
+So we can't do both.
+So we can do neither, which is fine.
+So we get normal mode and we get our number and the conversion to polar coordinates.
+We could say this is in quiet mode and in which case we get quiet mode.
+Nothing to see here.
+Or we could say this is in verbose mode and you can see we get the verbose mode output instead.
+All right.
+So this is kind of an introduction and it covers most, I would say, you know, the majority of what
+you're probably going to need when passing arguments from the command line.
+If you do want more information on that, there is help in the online documentation for Python.
+There's actually two places you can look.
+One is the actually the docs for the Argparse module.
+And if you look, there's also a tutorial.
+So just do a search for Python tutorial Argparse that's in the standard Python websites documentation.
+All right, thanks for watching and I'll see you in the next video.

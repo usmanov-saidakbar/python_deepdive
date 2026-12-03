@@ -3,6 +3,7 @@ External problems are linked, not scraped; manual ratings work for every provide
 """
 import json
 from pathlib import Path
+from course_skill_map import EXTRA_SKILLS, enrich
 ROOT = Path(__file__).resolve().parents[1]
 S = []
 def skill(id, title, area, level, requires, work, interview, exercise, url, local=None):
@@ -109,6 +110,12 @@ skill('shell-git', 'Shell pipelines, Git and reproducible environments', 'Operat
       'Inspect files, review changes and run the same environment on another machine.', 'How do exit codes, pipes and environment variables affect a failed batch job?',
       'Create a shell check that validates a CSV header and fails on a missing input. Document a clean Compose startup and a database backup restore.', 'https://www.gnu.org/software/bash/manual/bash.html', '/')
 
+for id,title,area,level,requires,work,interview,exercise,doc in EXTRA_SKILLS:
+    skill(id,title,area,level,requires,work,interview,exercise,py+doc)
+lessons_path=ROOT/'data/course-lessons.json'
+lessons=json.loads(lessons_path.read_text())['lessons'] if lessons_path.exists() else []
+enrich(S,lessons)
+
 P = []
 def problem(id, title, platform, track, difficulty, skills, url, minutes=20, body=''):
     P.append(dict(id=id, title=title, platform=platform, track=track, topic=skills.split()[0], difficulty=difficulty, skills=skills.split(), url=url, minutes=minutes, body=body))
@@ -133,5 +140,5 @@ M = {k: ['sql-basics'] for k in ['sql-select','sql-joins','sql-self-joins','sql-
 M.update({k:['sql-windows'] for k in ['sql-rank','sql-first-last','sql-running','sql-islands','sql-recursive','sql-multistep']})
 M['sql-recursive'] = ['sql-recursion']
 M.update({'pd-pandas':['python-core','sql-basics'],'sh-shell':['shell-git'],'py-hash':['alg-hash'],'py-topk':['alg-hash'],'py-strings':['python-core'],'py-arrays':['alg-window'],'py-windows':['alg-window'],'py-intervals':['alg-window'],'py-stacks':['python-iterators'],'py-heaps':['alg-heaps'],'py-design':['alg-hash','python-resources'],'py-graphs':['alg-graphs'],'py-classics':['python-core']})
-(ROOT/'data/preparation-catalog.json').write_text(json.dumps({'version':1,'skills':S,'problems':P,'topicSkills':M,'levels':{'1':'Junior foundations','2':'Middle: independent delivery','3':'Senior: design and ownership'}},ensure_ascii=False,indent=2)+'\n')
+(ROOT/'data/preparation-catalog.json').write_text(json.dumps({'version':2,'lessons':lessons,'skills':S,'problems':P,'topicSkills':M,'levels':{'1':'Junior foundations','2':'Middle: independent delivery','3':'Senior: design and ownership'}},ensure_ascii=False,indent=2)+'\n')
 print(f'{len(S)} skills, {len(P)} external problems / work labs')

@@ -1,0 +1,216 @@
+Hi.
+In this video, we're going to look at docstrings and default values for named tuples.
+Now, when we create a named tuple, basically using the name tuple function, some doc strings are
+actually created for us automatically.
+So let's take a look.
+Let's say that we have our old friend here.
+Point to D, right?
+It has.
+This is the name of the class that's going to get created point to D and these are the two fields that
+we're going to have in this class, the two properties, X and Y.
+So point to D has a Dunder Doc attribute which contains this string over here.
+Point to D x comma y.
+So that's the doc string that was created for us automatically.
+We also have the attributes X and Y, and they also have their own docstrings.
+And so we have this by default as the docstring for that property x alias for field number zero and
+for Y, its alias for field number one because X is being mapped to zero and Y is being mapped to one
+in terms of indices inside the underlying tuple.
+So if we call help on Point D, then we'll get this.
+Now, there's actually a lot more included in here.
+I've just trimmed out and only left in the pieces that actually apply with regards to the dunder.
+So you can see this point, 2d x comma Y that came from the underdark of point 2D.
+And then these two strings over here describing X and Y came from the underdark of x and Y respectively.
+The Underdark is a writeable attribute, so we can actually modify it.
+We can write to it essentially.
+And of course this isn't unique to name tuples.
+This will work for functions, classes and what have you.
+So we just have to say this 0.2 D dot dunder doc equals and then whatever we want is the doc string
+in this case represents a two dimensional Cartesian coordinate.
+We can do the same thing with the attributes X and Y.
+So here I changed it to x coordinate and y.
+I've changed it to y coordinate.
+You can make it whatever you want.
+And now when we call help, this is what we get.
+We get the doc string here represents a 2D Cartesian coordinate, and then we get the doc strings for
+X and Y, respectively.
+So very, very straightforward.
+The next thing we should look at are default values.
+When we when we call the named tuple function, there is no way to actually specify default values for
+the fields that we're creating, right?
+We pass the fields either as a string that's separated by with character, with field names, separated
+by whitespace, or it could be an iterable that contains strings for each of the field names, but there's
+no way to actually provide a default value.
+So there's two approaches to actually setting default values.
+The first one is actually documented in the Python docs online, and they use this prototype approach.
+Let me explain how that works.
+The first thing is, after we've created our named tuple, let's say 0.2 D, we then create an instance
+of that named tuple with values, right?
+We have to create an instance, we have to pass IT values.
+We use our default values in there and we're going to call this the prototype.
+So we're going to create a new instance of 0.2 D and pass in zero zero, for example, for the default
+values that now becomes our prototype instance of the named tuple.
+Then any additional instances that we want to create, we're going to create not by calling 0.2 D,
+but by calling the underscore replace method of the prototype instance that we just created.
+And then we only have to replace what we, you know, the fields where we don't want to use the default,
+essentially.
+Of course, that means that when you create your prototype, you have to supply a value or a default
+for every field.
+Now, of course, you can always make those defaults.
+None.
+Those values.
+None.
+That's perfectly fine.
+So we'll take a look at how to do that in a second.
+But let's cover now the second approach, which uses the default property, which is a standard property
+that's available in Python on methods, for example, on functions.
+And this allows us to specify the defaults for a particular function.
+So we are going to directly set the default of the named tuple constructor because when we create an
+instance of a named tuple.
+We are actually calling the new method.
+We saw that in a prior video.
+So what we're going to do is basically inject the optional the we're going to inject the default values
+into the dungeon.
+New method.
+And so we won't need to specify a default for every field.
+Before we go on and actually look at that, let me just remind you of the fact that you cannot have
+non defaulted parameters after the first defaulted parameter when you're creating a function.
+What I mean by this is that this function here has a with no default value and then B and C both have
+default values.
+That's okay, right?
+We've seen that before.
+This one, however, is not okay.
+A doesn't have a default.
+That's okay.
+B has a default.
+That's okay too.
+But C doesn't have a default.
+And that's a problem because C must have a default since B has a default.
+All right.
+So just keep that in mind and you'll see why in a second.
+So let's see an example of where we would use this prototype approach.
+Let's do a vector 2D.
+Let's create a vector 2D named tuple.
+So that's the name of the class and it's going to have x one, y, 1X2, y two.
+So the start and end of the vector essentially in Cartesian coordinates.
+But I also want to provide the origin of this coordinate system because I may have points where I want
+to say, Well, I've got a vector, but the origin in this system is something other than maybe zero
+comma zero, but I would like zero zero to be the default for Origin X and Origin Y, but I want to
+be able to change it as well.
+So here's how we would do it with the prototype.
+We first create this instance of vector 2D and let's call it vector underscore zero, and we provide
+values for every single field in there.
+We have to, because when we create an instance of vector 2D, we have to provide it all the values
+for all the fields.
+So here I chose to put zero everywhere.
+We could have put none for x one, y, one x, two, y two, and then kept zero and zero for origin
+X and origin y.
+I just chose to use zero for everything.
+We could also have done it this way, of course, without using the keyword approach.
+So now we have this vector zero instance that is just this 2D vector with all these values.
+So now to construct new instances of vector 2D, we're going to use vector zero.
+We are not going to use vector 2D anymore.
+We kind of put that aside.
+We don't touch that again.
+Instead, we're going to use this vector zero as our prototype and we're going to use the underscore
+replace method.
+Remember what the underscore replace method does.
+It takes keyword arguments that specifies the values that you want to modify in vector zero.
+So here what we're going to do is we're going to say, Well, I want to specify values for x one, y,
+1X2, y two, but I'm not going to specify values for Origin X and Origin Y.
+So this will be carried over from vector zero when it creates the new vector v one because remember
+that underscore replace creates a new tuple.
+So this is how we can achieve essentially having default values here.
+You notice I didn't have to specify Origin X and Origin Y, but V1 has values of zero for both of those
+because it basically did not override zero and zero in this call here.
+But if I wanted to, I could have specified origin underscore x equals minus one.
+Origin underscore y equals minus one.
+And then I would have had minus one and minus one in here.
+So now let's look at the second approach, the the Dunder defaults.
+Before we get on to how to use that with the name tuple, let me just show you how it works with just
+a plain function.
+So let's say we have this function here which has three parameters.
+The last two have defaults.
+If we look at this Dunder defaults property of func it will return a tuple containing the defaults just
+listed out ten comma 20.
+And we need to think about how this ten and 20 aligns with the parameters A, B and C.
+So let's write them out on two separate lines and we're going to right align them, not left, align
+them, we're going to right, align them.
+And the way it works is that anything that's kind of blank here means there's no default.
+And then everything after that means that's the default.
+And you'll notice that's why we can't have a blank, right?
+We cannot specify a default for B without specifying a default for C as well, because that position
+of the default values determines which parameter it's actually mapping the default to.
+So what's interesting is that the under defaults property is actually writable.
+So we can create a function and specify the defaults this way.
+Or we could also just specify the function without defaults and then set the Dunder defaults property
+to ten comma 20.
+It would essentially end up doing the same thing.
+The only caveat is that it needs to be a tuple.
+We can't give it a list or anything else.
+It has to be a tuple.
+But it's our choice.
+We can give it what values we want.
+Don't provide more defaults than there are parameters.
+It's okay to do that.
+The extras are just ignored.
+So let's say you had set the defaults here for this function to be zero comma, one, comma, ten,
+comma 20.
+Well, if you think about right aligning those two, you'd have zero kind of sitting out on its own
+out here, one under the A and then ten and 20 under B and C, So A would have a default of one, B
+of ten, C of 20.
+And that extra zero just gets ignored essentially, but probably bad practice to specify more defaults
+than you have parameters in your function that could cause problems elsewhere.
+So now how do we use the underscore the Dunder defaults?
+Well, remember, where are we going to set these default values?
+We're setting these default values in the class constructor, right?
+We have, let's say this vector 2D.
+And when we call vector 2D with values, we have to pass in those six values.
+What does it do?
+It calls the Dunder new method in the Vector 2D class.
+And so what we want to do is we want to set default values for the Dunder new method.
+So that's very simple.
+All we do after we've created our vector 2D.
+So we created as usual, Nothing's changed here.
+The only thing is that the next step is we specify a tuple for the dungeon.
+You done the default, so vector 2d done the new dot done the default equals and then whatever we want
+as our default values.
+Now remember again, we're going to right align these defaults with the parameter names.
+So in other words, we get this kind of alignment.
+So Origin X will now have a default of zero origin, Y will have a default of zero, and then these
+don't have a default.
+So now how do we create a vector 2D?
+Well, we can do it this way.
+We can say ten comma, ten comma, 20, comma 20.
+We only passed for positional arguments.
+We could also make them keyword arguments.
+That'd be fine as well.
+And it's going to go into x one, y, 1X2, Y two respectively.
+And then these two are just going to take on their default value.
+And so this is what we get, right?
+We get that X one was ten, y, one was ten, x two was 20, y, two was 20.
+And then the origin stayed zero.
+So the same as what we had before.
+But you'll notice this is a lot cleaner.
+Right before the approach we had to do, first of all, we obfuscated the fact that vector zero is a
+vector 2D.
+Okay, maybe I could have chosen a better variable name here.
+I should have made it maybe vector 2d, underscore zero or something like that, but it's still being
+obfuscated.
+And then the other thing too is that we have to now call this underscore replace.
+It's, you know, it's just kind of weird.
+We're not creating a new instance.
+We are because underscore replace creates a new instance, but it doesn't look like we're creating a
+new instance.
+We we have to know that, you know, we're creating a new instance of a class.
+This is not how we usually create instances of a class.
+We do it this way.
+That's a more traditional approach that people will understand.
+It's more readable.
+And then secondly, we have to specify now all these values using keyword arguments.
+We have to use keyword arguments.
+We cannot use this approach here of using just positionals because the underscore replace requires keyword
+arguments.
+So we lose that flexibility as well.
+So for those reasons, I prefer the Dunder defaults approach rather than this prototypical approach.
+So let's switch to some code and let's see all this in action.
+Thanks for watching and I'll see you in a bit.

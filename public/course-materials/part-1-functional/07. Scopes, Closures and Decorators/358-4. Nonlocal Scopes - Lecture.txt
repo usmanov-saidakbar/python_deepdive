@@ -1,0 +1,366 @@
+Hi.
+In this video, we're going to look at something called a non-local scope.
+Now, we've already seen local scopes and global scopes as well as the built in scope.
+But a local scope and a non-local scope are related, but they're a little bit different.
+And this is when we start defining functions within another function, and we can certainly do that.
+Let's take a look at an example.
+We may define an outer function in our module that has some code, and then at some point it defines
+another function.
+You can definitely do that.
+You can define a function inside another function, and then maybe you execute that function within
+the outer function.
+So this is an example of a nested function or an inner function.
+So when we call out a funk, what happens?
+Let's take a look at the scopes and the namespaces that we have.
+Well, obviously we're sitting in the module, so we have a global scope.
+Then we have the outer funk.
+Well, outer funk has its scope, right?
+It has a local scope.
+We've seen that before.
+However, we now are defining inner funk as well from inside outer funk.
+So now there is another scope that's nested inside the local scope of outer funk.
+They both local Scopes two functions out of funk and inner funk respectively, but their local scopes
+nested within each other, nested within the global scope.
+And so Python will start looking for variable names from the, you know, from wherever you are and
+moving its way outwards.
+But there's a difference between local scopes and the global scope.
+This kind of a boundary between them where and we'll see some examples of that.
+But if you have a variable defined in here that doesn't exist in here, Python will look in the outer
+scope for it, right?
+And in some cases it will continue over to the global scope.
+In other cases that we'll see later, it doesn't it will stop at that boundary and we'll come back to
+that.
+So both the functions have access to the global and the built in scope, right?
+So in a func has access to the global scope and the built in scope and it also has access to its local
+scope out of func same thing.
+It can access its local scope, the global scope and the built in scope just as before.
+But the inner function now also has access to the enclosing scope, which is the scope in this case
+of auto func.
+So that scope is neither local, right?
+It's not local to inner funk.
+It's not global either.
+It is called a non-local scope, and these non-local scopes are nested within each other.
+So let's see how things work with non-local nested scopes.
+So let's take a look at this example that we've seen before, just to remind you.
+Let's say we have a module, we have a global variable, a equals ten, and we have this outer function
+that just prints a out and we call the outer function.
+Well, when we call out of funk, Python sees the reference to a A doesn't exist in the local scope,
+so it looks upwards.
+And in this case, we're sitting inside the global scope.
+So it's going to find the global variable A the module variable A and so that's the one it's going to
+use.
+Now consider this example where we have this outer function that defines a variable, a equals ten.
+Now that's variable is going to be local to outer func.
+Then we define inner funk inside and we say, print A, then we're going to call inner funk, and then
+we're going to call out of funk.
+But what happens when we call outer funk?
+Well, in a funk is created and then called.
+What is this a come from?
+Well, A is not in the local scope of inner funk because it was referenced but not assigned a value.
+So it is not local to inner funk.
+So Python says, okay, I've got to go look for it and it's going to start looking in the enclosing
+scopes.
+In this case, it's first going to look at outer funk's scope.
+Right.
+So it looks for it in there and finds it.
+So it's going to use that one.
+It's going to say, okay, I got it.
+If it didn't find it there, it would go and look in the global scope.
+So let's take a look at another example.
+Let's say that we have a equals ten, which is global, right?
+And then we have the same thing as before, except now our A was in is at the global level and we haven't
+actually assigned it a value in out of funk.
+So a by the time we reached inner funk is not local to inner funk.
+It's not local to outer funk either.
+Right?
+And so it has to go look for it in the enclosing scope, which in this case is going to be the global
+space, right?
+So this here references the global variable before we stopped at the outer funk because Python reached
+it first.
+So it's whichever one it reaches first.
+Now let's see how we can modify global variables.
+Well, we've seen that before.
+We use the global keyword, right?
+So again, this is an example we've seen before.
+We have Ace ten global variable.
+And inside out of funk we say A is global.
+And then when we modify A, we're actually going to modify the global variable.
+A So after we called out of Funk one, when we print A well, it's now a thousand.
+The global variable A has been changed to 1000.
+We've seen that before.
+But we can do the same thing from within a nested function as well.
+It doesn't matter where you are in the code.
+So let's say we have Out of Funk two now and it defines a function within it called inner funk.
+And inner funk defines A to be global and then modifies a and then out of funk two then after it's defined
+in a funk calls it, which means that this piece of code A equals hello is going to get executed.
+So when we call out of Funk two, what happens?
+Well, it's going to go ahead and call in.
+A funk.
+In a funk is going to define a to be hello but the global A right.
+So it's going to point the global variable A to this new object called hello.
+So after out of funk has finished running, when we print a out, it will print.
+Hello.
+It's modified the global variable so it's okay to use a global keyword in inner functions as well.
+Python is going to go straight to the global namespace and point our variable to that one.
+Okay, so what about modifying non-local variables?
+So in other words, variables that are not global but that are not local either, like we saw with those
+nested functions?
+So let's say we do the following code first.
+So we have our auto function and x is equal to Hello?
+What does that mean?
+Well, that means that x is a local variable to out of funk.
+Okay.
+And then in a funk.
+Well, in a funk X equals python.
+Well, Python sees this and says it's an assignment, it's a local variable.
+So X is now local to inner funk.
+This x here masks the x in outer funk.
+And then we call inner funk, and then we're going to print X.
+So now when we call Outer Funk, it's going to print.
+Hello?
+Why?
+Well, remember when we call Outer Funk, X is set to be Hello.
+We define inner funk and call it it sets X to Python, but that has nothing to do with the X and outer
+funk.
+So when inner funk has finished, running, X is still the same one as before, and hence we get Hello.
+Okay, so this just explains what I just said.
+And so we say that this x here masks the x and it's enclosing scope.
+Now we can, however, modify non-local variables and we just have to explicitly tell Python about it,
+just like we did with the global keyword.
+There is a keyword we can use to tell Python, Hey, this variable here is a non-local variable and
+it will look in the non-local nested scopes.
+It will not, however, look in the global scope, right?
+So we do that using the non-local keyword.
+Let's see an example.
+Let's do def out of func again.
+X equals hello.
+Now we define this inner function and we declare X to be non-local and then we assign it a value.
+Well this x here is now the x and outer func because we said it's non-local and this is the first one
+that it finds moving upwards in the chain.
+So when we call inner func it actually modifies the value of x to python in outer func right in that
+scope.
+So when we print it we're going to get Python right?
+So let's take a look at this.
+So whenever Python is told that a variable is non-local and this is really critical, it will look for
+it in the enclosing local scope chain until it first encounters the specified variable name.
+But it will only look in the local scopes if you have a variable that is only in the global scope and
+then you somewhere in a function say non-local, that variable name, you will get an error because
+Python will say, Hey, I couldn't find that name in a non-local scope.
+Yeah, it existed in the global.
+But if that's the one you meant, use the global keyword.
+Otherwise it will restrict itself to just using nested local scopes.
+So let's look at an example of how this works.
+So again, we just have the same thing as before.
+Def outer x equals hello def inner.
+Now we have another nested function def inner to right, which is defined inside of inner one.
+So now we have three levels of nesting and here we declare x to be non-local and then we set x equal
+to python.
+So what, what x does this refer to?
+This non-local x.
+Well it's going to refer to the one in outer inner doesn't have a local X, so it says, well it's not
+in there.
+Let's look one level up and it finds it in outer.
+So when we eventually print X from outer, it has been modified by the call to inner two, which was
+itself called by the call to inner one.
+So let's look at this with a picture instead.
+So we have our global scope and inside our global scope, we have this scope for the outer function,
+right?
+That's a local scope.
+And then we have a scope for inner one because inner one was defined.
+So it has a scope and it's going to be inside the outer, it's going to be nested inside the outer scope.
+And then within that we have inner to inner two was defined inside inner one.
+So we've got a local scope for inner two that's nested within inner one.
+When we run out, we have x equal to hello.
+So now we have this this local variable x that has a value of hello.
+That's in the local scope of outer.
+Then we call in another one.
+Well, what happens when we call in a one?
+Oh, and by the way, in one is also a label that exists in the scope of order.
+Right?
+Because this function in zero one is just a name that points to a function object.
+So that name is in that scope, and I'm not going to keep repeating that.
+I'm just going to focus on the X variable.
+So when we look at in zero one, there's only one thing in the scope of in oh one, really, it's the
+inner to function label, right?
+That's in there.
+And then when we have inner to what do we have.
+Well we have X right, we have X equal to Python, we're setting X equal to Python.
+However we said that x is non-local, so that x is really pointing to the x, the first x that it finds
+in the nested local scopes, which happens to be the one in outer.
+So when we set X equal to Python, what are we doing?
+We're changing the x in the outer scope.
+And so when we print x here in our outer function, right, we're printing X, which happens to be the
+x in the outer scope.
+Then it's going to print out Python because we modified it from within inner to.
+But consider this example.
+Now let's look at this one where we have def outer equals is defined as follows.
+So x equals hello local, right?
+X is local to outer.
+Then within outer we have inner one x equals python.
+That's an assignment.
+It is local to inner one x here masks the x from the outer scope.
+Then we have def inner two with non-local x and we change x to monty.
+What does this x refer to?
+This non-local x Well, to the first enclosing scope x label that we find, which happens to be the
+one in inner one, right?
+So now when we set X equal to Monty, we're actually changing the X from inner one, not the x from
+outer.
+Right, because x here is local to inner one and we'll see a diagram of that.
+So let's see what it looks like.
+So we have our global scope, we have our local scope for the outer function, and there's an X in it,
+right?
+There's also inner one.
+I'm not going to keep repeating that, but X is the one we're interested in.
+So X is there, it has a value of hello.
+Then we have a scope for inner one and in a one has its own X because we have this assignment.
+So X exists here as well on its own and it's Python.
+Then we have inner to inner two is defined nested within inner one, so its scope is going to be nested
+within the scope of inner one.
+And now however we have an x, but we said it was non-local, so that X points to the very first label
+that it finds in the enclosing scopes.
+In this case, it finds it in the scope of inner one, So the X in inner two points to the x in inner
+one.
+But you'll notice that the x in inner one doesn't point to the x in outer, that different variables,
+they're in different scopes.
+So at the end of the day when we are going to print, well, we're going to call outer, what is it
+going to do?
+Well, it's going to call inner one when it calls in a one, it's going to set X to Python.
+It's going to define this function.
+Then it's going to print X before calling inner two.
+Well before calling inner two X is equal to Python.
+So it's going to print Python out at this point.
+Then we call inner two.
+Now inner two changes the value of x to monty.
+But which x is it?
+It's the one in inner one.
+So now after inner two is finished running, when we print the value of x, it's been modified.
+It's now equal to Monty.
+So we print Monty out.
+Now no one has finished running and we print X from the outer function, right?
+And now we're in this X over here that's in the outer local scope that was never modified.
+So it printed.
+Hello.
+All right.
+Let's take a look now at this example.
+So we have again, this function, outer and x equals hello, local variable to outer.
+Now we have an inner function with an outer and we declare X to be non-local.
+So let's see what's happening.
+So we have our global namespace, our global scope.
+Then we have the scope for outer and outer has this variable called x that's currently set to.
+Hello.
+Next, when we're going to call inner one, we're going to have a scope for inner one.
+What's going to be in that scope?
+Well, there's an X in there, but X was declared non-local.
+So yes, there's an X here, but it's actually pointing to the one in the outer function because we
+said it was non-local.
+Now we also define inner two.
+Now inner two also has a non-local x, so the scope for inner two exists and it has an x in it, but
+that x says, are you going to look for the first enclosing one?
+And so it's going to look and find this x and inner one, which is itself actually the x in outer right.
+So you can think of it as a chain or you can think of it that it goes directly there, that X doesn't
+exist in that scope because technically it doesn't, right?
+So really the one that is going to find is the one up here.
+But it may be easier for you to think of it as a chain, right?
+Even though it technically isn't a chain.
+So now when we call order, what happens?
+Well, the first thing when we call order is that it sets X to equal to hello defines in a one and it
+calls in a one.
+Okay.
+So let's call in a one.
+So when we call in a one we set x equal to python.
+But which x is it?
+It's the one in outer.
+So technically this x over here is just changed its value.
+Right to Python.
+Then we define this inner to function which has a non-local x and x sets x equal to monty, but we haven't
+called it yet.
+So first we print the value of x before we've called inner to right.
+And what are we going to get when we do that?
+Well, it's going to be equal to Python, right?
+That's just what we set it to.
+Now we call inner to.
+So at that point we modify the value of x, which x.
+Well, this x that's in inner one, but it's non-local, so it's technically the x in outer, right?
+So it's going to modify this x over here, which is modifying this x over there.
+So we've changed it to Monty.
+So now the value of x is indeed Monty after we've finished running inner to.
+Then we're done with running in oh one.
+We move on to the next line of code print.
+So now we have print out a comma x Well, which x is printing?
+It's printing the X of the outer scope.
+Right?
+We're in the scope of outer.
+And what's the value of X at that point?
+Well, it's Monty because we just changed it from within inner one, from within, inner to right.
+So it was nested two levels deep.
+But remember, all these variables are pointing back to the outer scope X, So we are also going to
+get Monty when we print X out at that level.
+So hopefully you're starting to get a feel for how these things chain together.
+So let's look at another example that now involves both non-local and global variables.
+And let's see how the things kind of mix with each other.
+So let's say we have a variable X at 100, which is a global variable.
+In other words, here's our global namespace and we have a variable called X in it.
+Then we have this outer function.
+Now the outer function therefore is going to have its scope and we have this x equals python in there.
+What does that mean?
+That means it's a local variable.
+It's not the global variable.
+We have an assignment.
+We didn't say global X, so X is local to the outer function.
+Now we have this defined inner function in a one and in a one therefore is going to have its scope.
+But it has this non-local x, so it has this variable x that's actually pointing to the outer function
+because that's the first one that it finds in the enclosing local scopes.
+But inside of inner one, we define another function called inner two.
+So again, we have this nested situation where inner two's local namespace and scope is inside the scope
+of inner one.
+And it has an X as well.
+But you'll notice that I have the keyword here global so it has an x, but that x means the global x.
+So that x is actually pointing to the one in the global namespace.
+So when we modify x over here, set it equal to Hello, we're actually modifying the x in the global
+namespace.
+When we modify the x and inner one, we're actually modifying the x in outer right?
+So you got to kind of keep your arrows straight, right?
+Even though they're curved.
+All right.
+And then we call inner one, and then we print the value out.
+So let's see what happens when we call outer.
+So now let's execute all that stuff.
+Well, the first thing it's going to do, it's going to set X equal to Python, and then it's going
+to define this function.
+And now it calls the function inner one.
+Well, the function inner one changes the value of X in order to Monte because it's non-local, and
+then it defines this function but doesn't call it yet.
+And now we print X.
+Well, what is X right now?
+Well, we just set it to Monte, right?
+So that's what it is.
+Then we call inner two and we have this global X and we change x equal to hello, but we change the
+x to hello.
+That's in the global namespace.
+So now when we print x after inner two is finished running, we're still left with Monte.
+That hasn't changed.
+Now inner one finishes running.
+And what happens when we print the x in the outer namespace?
+Well, remember the x in the outer namespace is this one here.
+Right?
+And we modified it to Monte in a one.
+And so we also see Monte coming back out of the print statement.
+Finally outer finishes running and now we print x.
+Which x are we printing now?
+We're outside.
+We're finished running outer.
+We're no longer inside.
+So which X does this mean?
+Well, that means the one in the module, the one in the global namespace and its value was changed
+by inner to two.
+Hello.
+So when we print that out, we get Hello.
+Okay.
+So easiest thing is just to think of the kind of chains that you have and what's referencing what.
+The other thing that sometimes we may want to do is not use the same variable names.
+That's one way of avoiding some of these problems.
+But sometimes you actually do want to have a function, refer to the non-local scopes of variables,
+and we'll see the reasons for doing that.
+So now let's switch to some code and let's see how all this works in action.
+Thanks for watching.
+I'll see you in a bit.

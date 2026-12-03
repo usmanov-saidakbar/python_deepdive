@@ -1,0 +1,50 @@
+Hi.
+In this video, I've got a little fun challenge for you.
+You remember in the last video we looked at salted and how we can use salted to sort a list or sort
+any iterable.
+Well, what I'd like you to try and do is to randomize a list or any iterable for that matter, also
+using the sorted function.
+But instead of actually sorting the thing, I would like it to be randomized.
+So I'll give you a hint.
+You're going to have to import the random library, so we'll import random.
+And then in the random there is another function called random.
+So we can do help on random, random.
+And basically it's going to return a random number between 0 and 1, not including one.
+So if we call random dot random a few times we'll get different values.
+I'll just re-execute that re-execute.
+As you can see, we're getting different values.
+So now using what we learned in the previous section and using this, write a piece of code that will
+randomize or if you want to think of shuffling, right, that will shuffle a list.
+Let's say the list is one, two, three, four, five, six, seven, eight, nine.
+And that's good enough, maybe ten.
+Okay, whatever.
+It doesn't matter.
+It can be any list.
+So you should be able to produce that using a single line of code.
+So why don't you pause the video and try it out for yourself first?
+All right.
+Hopefully you managed to do it.
+It's pretty straightforward, right?
+Because remember how the sorted function works.
+It's going to sort whatever iterable is that you want and you can specify the key.
+Now what can we make the key in this case?
+Well, we can make the key a random number.
+And if we make the key a random number.
+Right, that means that we're going to essentially order that list randomly.
+So what are we going to do?
+Well, we're going to specify a lambda, and the lambda is going to take the element in the list, but
+we're not going to worry about what the element is itself.
+Now, we still have to provide that as a parameter because we still have to take that in, right?
+This key is going to apply the function and pass it the element.
+But instead of using the element itself, we're just going to call random dot random.
+And so that will then get evaluated every time this function is applied and we're going to end up with
+a randomized list.
+So there you go.
+Right.
+As you can see, that's the thing we have here.
+We can run it again.
+Different, right?
+Different sort.
+So that's kind of fun.
+And on using the sorted method to actually create something that's randomized.
+Anyway, thanks for watching and I'll see you in the next video.

@@ -1,0 +1,170 @@
+Hi and welcome back.
+So here we're just going to continue our discussion on the while loop and in particular, we're going
+to look at what happens with break and continue when we are inside a try statement, inside a loop.
+And so the question is, what happens now?
+If you remember with the try we have try, then we have an accept clause that will run when there's
+an exception and we can trap specific exceptions.
+But there's also this finally clause that exists in the try.
+And this finally clause always runs even when there's an exception.
+So whether there is an exception or not, finally always runs.
+So let's just check that out very quickly, just as a refresher.
+Let's say we take A equals ten, B equals one and we're going to try just dividing A by B, so we're
+going to say try A by B and then we're going to catch a zero division error.
+So we'll trap that error and we'll just print division by zero.
+And we're also going to put in a finally and finally, I'm just going to say print this always executes.
+Okay?
+So when we run this code, well, there was no exception because B was equal to one, but we still ran
+the this always executes.
+So we see that output right here.
+Now, if we change B to zero, then we get the division by zero trap that occurred here, right?
+So we caught that error and we printed out division by zero.
+And then the finally also ran as well.
+So as you can see, finally always runs.
+But now we might get into the following situation.
+And let's do a little example.
+So let's start again with a equal to zero and let's do another variable, be equal to.
+And what I'm going to do is I'm going to increment and decrement B at the same time and do an A divided
+by B, So if I do this correctly, at some point I'm going to hit the division by zero.
+When A reaches to B is going to reach zero and we're going to get a division by zero error.
+So I'm going to do that inside a while loop so we'll won't run the while loop for too much, just enough
+to get to the error and one more.
+So let's do a less than three.
+In fact, I'll do a less than four just to be sure.
+And then we'll print.
+First thing I'm going to do is just print some dashes out just to indicate the beginning of the loop
+so we can keep things kind of neatly separated as we're printing and we'll set a equal to plus a plus
+one, right?
+So we're incrementing a by one and we're going to decrement a, B by one as well.
+So basically, at some point, B is going to become zero and then we're going to do our try.
+So let's go ahead and do a try and we're going to say result equals.
+Actually, we don't even a result.
+We just try A divided by B, I'm not going to store that anywhere and we'll do except our zero division
+error.
+And when we have a division error, we're going to print out the two numbers that are causing the problem.
+And we'll say that this is indeed division by zero and then we'll just format A comma B, so we'll see
+what's causing the problem there.
+And what we're going to do now is we're going to say continue.
+So if we get a division, if we run the exception, let's do a continue.
+Let's just go ahead and do that and let's see what happens.
+So in this case, I'm putting the final the continue inside the accept clause, but you could put it
+inside the try as well.
+It doesn't matter.
+The finally will still run.
+And let's go ahead and print the finally.
+So we'll do print um, let's print the values out again.
+And let's just say this always executes.
+So this is in there and we need to format it with A and B, Okay.
+And then I'm going to put something in the main loop I'm going to put in and I'm just going to do the
+same thing.
+Basically, I'm going to print out a comma B.
+Um, and we'll say that this is in the main loop.
+So now we should be able to identify every print statement where it's coming from and see what's going
+on as this thing runs.
+Okay.
+And that's it.
+So basically we've got this while loop, we're incrementing a decrementing B, we try dividing A by
+B If we have a zero division error, we trap it, we print out this thing and then we do continue,
+which will basically go back.
+Remember now to the beginning of the loop and re-execute the test.
+But it will not reach this point when we have continue.
+It will not reach this point.
+If we don't have an exception, then it won't continue and we will reach this point here.
+So let's go ahead and see what happens when we run this.
+And of course, that's not what I expected.
+I've got an unexpected that.
+Okay.
+So I typed in something incorrectly.
+I knew I was going to get an exception, but I wasn't trapping that one.
+So let's try it again.
+Okay.
+What am I doing wrong?
+Oh, I really can't type, can I?
+All right, let's make sure everything else looks fine.
+Okay, now we've got it.
+All right, so let's see what happened.
+And.
+All right.
+I still can't type.
+I'm going to leave this in in the video so you can see kind of the errors and, you know, maybe how
+to start debugging and understanding sometimes some of the stuff that comes back.
+So here's the error.
+I have my try, my accept zero division error and it tells me that I errored out on this line of code
+with a zero division error.
+Well, that's what I'm trying to trap.
+Why didn't it trap it?
+Well, the only reason would be if I'm not trapping the correct error and let's see what I'm trying
+to trap.
+I'm trying to trap zero division error, but I misspelled error.
+It's two hours there and only one out there, so I wasn't trapping the python zero division error.
+That's why I actually got a zero division error in here.
+Okay.
+All right.
+So let's try this again.
+Much better.
+It was supposed to execute without actually creating an exception at runtime, so we'll see.
+One comma, one.
+So it executed one comma one it always executes.
+That was the finally.
+Okay.
+And then it printed that from the main loop.
+Then we started the next loop.
+We have two comma zero.
+Look what happened.
+We printed out division by zero right here.
+So we reached that line of code.
+That line here reached or was reached by this was generated by this line of code.
+At this point, we did a continue.
+But look at what happens.
+The two comma zero still gets printed with the always executes.
+So the finally code block actually executed even though we have the continue here and that will always
+happen.
+So if you're inside a try statement and you have a continue and if you have a finally the finally will
+execute.
+So that's great.
+That means that if you need to make sure that you close a file or close a database connection for some
+reason, you know, maybe rollback a transaction or do something when the you know, after you're done
+trying to deal with whatever it is in that particular loop iteration, then you're assured that the
+finally will run whether you had an exception or not.
+We know that.
+But even if you have a continue in there, let's say in your exception trap, it will still run the
+finally, it's not going to bail out of the loop until it's executed the finally and then it will bail
+out.
+So that's really good to know.
+Now this works with break as well, not just continue.
+So if we take this and now I know at least it executes correctly and all I need to do.
+Let's see if I can spell this break.
+Okay.
+Then of course, what's going to happen is that we're not going to get these iterations because we're
+going to break as soon as we hit the first error.
+So if we execute this, as you can see, we are again the finally executes, right?
+Because this division by zero error occurred.
+We still executed the finally and then we did the break on the statement.
+Now, of course, you can also combine this with the else clause if you want.
+Right?
+So now we could say else and of course, when will the else execute if the break was never encountered?
+Which means what?
+We never had a division error or zero division error.
+So we can just say here print code executed without a zero division error.
+All right.
+So we know that that's the case if we reach the else clause.
+So when we do that, we don't get this print statement.
+We don't get the string printed out.
+Why?
+Well, we had a division by zero error.
+So let's tweak this so that we don't get division by zero error.
+All I need to do if A is going to run up to four, I'm going to make B, let's say equal to ten.
+So as B gets Decremented, I know that, you know, ten minus four isn't going to become zero.
+So if we run that, then you'll notice we get all these loops and then we get code executed without
+a zero division error.
+So it did in fact execute that else statement.
+All right.
+I think that kind of sums it up for the refresher on the while loop.
+So remember the while loop you start and you always evaluate the conditional expression first, which
+doesn't guarantee that your loop will run at least once.
+If you need to do that, you can use the while true kind of approach.
+The the while loop also has an else clause that can be attached to it which executes if and only if
+the while loop terminated normally i.e. without a break statement, and then the continue and break
+statements can be used inside a try statement inside a loop, and the finally will always still execute
+before either breaking or continuing from that point forward.
+All right.
+So thanks for watching and I'll see you in the next video.

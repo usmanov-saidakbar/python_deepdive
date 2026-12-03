@@ -1,0 +1,285 @@
+Hi.
+In this video I want to take a look at the timing module that we can use for timing code.
+We saw how to time code earlier in the course.
+We looked at decorators and we looked at a timing decorator and that works pretty good because now we
+can just decorate a function and now we're automatically timing every time that function is called.
+Sometimes, though, we just want to time a specific chunk of code, not necessarily even a function.
+And so the timing module does essentially the same thing and it has some advantages.
+First of all, it's going to be platform specific, so it's going to find which platform you're on,
+Windows or Linux, for example, and find the best way of timing.
+It's going to find, you know, the approach that has the best way of the best resolution in the timer,
+the best precision.
+It's also going to turn off, for example, garbage collection to make sure that that is not a factor
+that's coming into and possibly affecting the scores in the timings.
+So it's got a few things like that.
+The other thing too is that it can be called from the command line.
+I'm not going to show you how to do that.
+If you're interested in that, just go check the online docs.
+And it's basically very similar to what we're doing here, except you're going to be invoking it from
+the command line.
+So let's take a look at how we use it.
+And here I'm going to import time it and I'm not going to import the whole time at module.
+I'm going to say from time it import the time at function, which is a helper function that basically
+wraps most of the functionality of the time at module.
+So that's all I'm going to focus on.
+And let's take a look at what the function requires to be called.
+So the documentation is a little terse, but let's go through this.
+So time it is a function that needs a statement.
+The statement is the code that's going to get timed, that's going to get executed and timed.
+And we pass it as a string and it's basically just a python string.
+It has to be a valid Python statement.
+The next thing that we have before look at these is this number.
+This number indicates how many times it is going to repeat this test.
+So it's very much like our time decorator where we had the number of times we wanted to repeat the call
+to the function.
+This is the same deal, the return value from time, it will be the total time taken.
+It's not going to be the average per loop.
+It's just the total time taken.
+If you want to find the average divide by that number.
+And then we have two other things that are important.
+I'm going to skip the timer.
+That really doesn't matter much.
+So.
+The setup is a piece of code.
+Again, it's going to have to be a valid Python statement that gets executed once before this statement
+is executed.
+You know, X number of times and globals is a way for us to provide a different namespace to time it.
+When time it runs, it creates its own namespace.
+And so if we have variables or functions or even imports in our global module right in here, because
+I'm in the Jupyter Notebook, I'm at the global level when I call time it, it has no knowledge of what's
+going on inside this notebook.
+It is basically completely local to itself.
+And so we can specify a global set of data basically to the time it function by passing it something.
+And we have our own globals that we could use, right?
+This is our global namespace.
+We also have our local namespace, which right here looks the same because well, global and local is
+going to be the same in this context because I'm in the module right now.
+So locals is technically kind of the same as globals.
+If I'm inside a function, however, locals is going to be local to the function and globals will be
+the global at the module level.
+And we've talked about scope before, so that's all that is.
+So let's go ahead and do the following.
+I want to test two different ways of doing imports, and let me show you what I mean.
+Let's say we have import math and I can say now math dot square root of two.
+That's one way of doing it.
+Or I could say from math import square root and then I can just call square root of two without using
+the prefix, right, the module prefix.
+So there's two ways of really doing the same thing.
+Which is better?
+Well, it kind of depends.
+Personally, I prefer this method here because it is explicit.
+If I have math.sqrt, you know, in some large code file and my import is all the way at the top, I
+don't have to scroll back to the top to see where the square root function came from.
+I know it came from the math module.
+Assuming, of course, that you didn't import some other module and alias that as math, but that's
+something that you would check once I guess this way here is implicit.
+It's calling the function, but which one?
+Well, now I have to scroll back up to the top of the file where your inputs should be located, and
+I'll see that.
+Okay.
+Square root came from math.
+So now I know where it came from and I can resume reading the code.
+So I prefer explicit to implicit, but sometimes if you've got long, you know, namespaces, if you
+just don't want to type as much, maybe you want to do something like this.
+Of course, if you're trying to do this and you're importing, you know, 15 functions from there or
+15 elements from the module, I don't think you should be doing that.
+You should be resorting to something like this.
+But now the question that I really want to answer is, is one faster than the other?
+So let's go ahead and use time it to test this out.
+So for time it remember, we need a statement.
+So I'm going to use keyword arguments.
+So for the statement, I'm going to say math dot square root of two.
+Now, the problem is remember what I said time.
+It has its own scope.
+So if I run this, it's going to complain and we get this exception that math is not defined.
+Well, sure, it doesn't know what math is.
+Remember, it's running inside its own namespace.
+Math is not inside time.
+It's namespace by default.
+We had to import it in our global namespace here.
+So how are we going to tell time it to also import it?
+Well, there's three ways of actually doing this and I'm going to show you the bad way.
+First, not so much to show you how not to do it, but really to show you that we can have multiple
+lines of code.
+In this statement here.
+We could say import math, new line math, dot square root of two.
+That's two lines, right?
+We could even potentially use a multi line string that would work as well.
+Right?
+So I'm going to keep it this way.
+So now let's run this and remember, it's going to run this a million times.
+Okay.
+So it ran and it took 0.31 seconds to run this 1 million times.
+But there's something bad about this beyond the readability factor.
+There's also something else.
+Remember, this statement is being run a million times, which means the import is also being run a
+million times.
+Sure, it only really imports the math module the first time it encounters it, but then everything
+thereafter.
+It's trying to re import it so that's not efficient.
+And now we're wasting time trying to test just this piece of code.
+So what you really want to do in the statement is isolate exactly what you want to test.
+Import is not what we want to test.
+So we're going to take it out of here and instead we're going to use this setup statement.
+And the setup is going to have import math that will only get run once.
+And then this statement is going to get run number of times.
+So now let's go ahead and do that.
+And remember, the timing here is 0.31.
+And when we run it now we get 0.14.
+So half the time.
+Okay.
+So that was a pretty big save.
+And now we're really just looking at the cost, the timing of running this piece of code.
+Now let's go ahead and do it the other way.
+So here I don't want the math and I'm going to say from math, import square root.
+Okay, we're going to run it this way.
+And there we go.
+It ran.
+Now you can see it ran marginally faster, but it's really 0.04 seconds, over 10 million or over sorry,
+1 million iterations.
+Not a big deal.
+And, you know, depending on the style of code that you write and whether you want to be explicit or
+implicit, you may prefer writing your code in one way versus the other.
+Don't let this timing difference change your mind about how you should write your inputs.
+Do it the way that you feel most comfortable with and that you feel is most expressive.
+At this point, if you're running code, you know, square roots hundreds of millions of times, then
+sure, then maybe you need to start worrying about this.
+But again, don't start optimizing code until you've identified that it's a bottleneck.
+In this case, even if I run a million times in my code throughout the life of my program, it doesn't
+make any difference.
+You know, a 4/10 of a second isn't going to make a difference.
+Not going to break the bank.
+So in this case, I'm going to keep using import math and math dot square root of two because that's
+more explicit.
+I prefer that sometimes when I'm lazy, I might do something like this.
+But in production code usually I'll write it this way.
+So now let me show you the third way in which we can pass this import.
+The global namespace that we have already contains it.
+We've imported math inside our current global namespace.
+This Jupyter Notebook.
+There is another parameter to time it.
+So let me go ahead and say this math dot square root of two.
+And now what I'm going to do is I'm going to give time it the global namespace.
+It's global namespace.
+I'm going to provide it basically a starting point for its global namespace and I'm going to pass it.
+What?
+I'm going to pass it, my globals.
+So I'm going to take my globals.
+And if we look, by the way, at my globals, we'll see that the math module in globals is true because
+I imported it.
+It's in there.
+So now I can go ahead and pass globals to time it.
+And it's therefore going to find math inside.
+It's going to find that import inside globals now.
+So I don't need to use the setup.
+And there we go.
+But you can see it was pretty slow.
+It's slow for it to go every time and look inside globals for something.
+So instead, if we set it up this way, that's going to be far more efficient.
+But I wanted to show you what happens now.
+Globals isnt only used for, let's say, avoiding using the setup with imports.
+Let's say that we define a variable inside this module here, inside the Jupyter Notebook.
+So in our in our global namespace and I want to reference that variable inside the time it statement
+that we want to run.
+For example, let's try the following.
+First, I'm going to import random, so I'm just going to use some random stuff and I'm going to say
+L equals random dot choices.
+I'm going to make a list out of the characters in the String Python and I'm going to choose to make
+them 500.
+So I'm going to pick 500 random characters out of the list.
+Python Okay, so that's my list.
+I'm not going to print it out.
+It's got a lot of stuff.
+But now I want to point out that In Globals is true, right?
+If I pick something else is in Globals, I didn't define a variable.
+It's not in there.
+Right.
+So L is in globals.
+So now I want to time it.
+I want to time how long it takes to pick a single random element from that list.
+So statement equals random dot choice and I'm going to use L.
+Now, of course it doesn't know what random is, so I'm going to use that in my setup.
+I'm going to say import random.
+And now it doesn't know what L is, right?
+So if I run it this way, you'll see that we get this exception.
+That name L is not defined.
+Well, yeah.
+It doesn't know what l is.
+Remember, it's running this inside its own namespace.
+So here, what I'm going to do now is I'm going to provide it.
+My globals.
+It's two.
+It's globals.
+Okay.
+Now, if we run this, we'll see that it ran just fine.
+So it found L inside our globals and ran it.
+Now, of course, it's not always global that we pass through here.
+Let's say that we're running inside a function.
+Let's say I have this like pick random and pick random is going to be nothing more than doing what I'm
+doing here.
+So I'm going to create this list, okay?
+And I'm going to call it something else.
+I'm going to call it randoms.
+And then here I'm going to take the same time at statement.
+And instead of L, of course I'm going to give it randoms.
+Now, let me put this over multiple lines so we can see what's going on.
+What I'm going to do here I'm going to print is randoms in locals.
+I want to know is it in my locals of my pick random.
+So my pick random has a local namespace, has a local scope.
+That's the namespace.
+You'll notice that Randoms is not in globals.
+Because it was defined inside this method here.
+So now let's go ahead and run, pick random and let's see what happens.
+Well, first of all, we get true.
+So random is in locals.
+But then you'll notice that the time it itself raised an exception, it says, well, random is not
+defined.
+Well, sure we told it.
+It's global.
+Should be our globals.
+What's our globals?
+It's this one right here.
+Random is not in globals.
+So instead of passing in globals, what we really have to pass it here is locals.
+Okay, so now if we do this and we run it, it runs just fine.
+Now we don't have an output because technically we do need to return it if we want to see what the timing
+was.
+So let's go ahead, rerun this and I'll take that out.
+We don't need this anymore, so let's go ahead and run that.
+And there we go.
+It ran it and it ran it just fine.
+Okay.
+Well, that's about it for the time.
+It I do want to point out one other thing as well, and that's what the statement.
+What can it reference?
+Well, if we pass it globals, it can reference anything inside our global namespace.
+If we pass it locals, it can reference anything inside this local namespace.
+So let me do this.
+Let me say pick random and here pick random is going to be slightly different.
+It's going to take a list and it's just going to return random dot choice of the list.
+So it's nothing more than a wrapper around the choice.
+It's a stupid example, but I just want to show you that I can actually reference pick random inside
+my time at statement so I can say time it pick statement I can type equals pick random.
+L Okay.
+And now in my setup I'm going to say import.
+Well, actually I'm not even going to do that.
+Instead, what I'm going to do, I'm going to set the globals equal to the globals.
+So my current globals.
+So what is this going to afford me?
+Well, pick random is in my globals dictionary, right?
+If I look at pick random, is that in the globals?
+Sure it is.
+So pick random is in the globals.
+And by the same token, by the way, L is also in globals.
+Okay, so now this pick random function is going to work correctly because it's going to find it in
+globals, it's going to find L in globals as well.
+And of course it needs the random library.
+It's going to find random in the globals as well.
+So it's all going to work.
+Let's try it.
+And there you go.
+It worked as well.
+All right.
+That's it for the time function.
+Thanks for watching.
+And I'll see you in the next video.

@@ -1,0 +1,170 @@
+Hi and welcome to this continuation on the constructors in the contexts for decimals.
+So first thing is I do my usual imports, so we'll execute that.
+Now let's take a look at the constructor.
+Now if you want, you can also obviously get the help on the console and you can see that it tells us
+that construct has a new decimal new decimal object.
+The value can be an integer, a string, a tuple or another decimal object.
+If no value is given, it returns a zero.
+So if you just do a decimal with nothing in it, it will just be zero.
+So let's go ahead and try integers so we can just look at decimal ten and we just get back a decimal
+ten.
+Right?
+So that's pretty straightforward.
+When it comes to using integers, you can just pass in an integer and you get exactly what you would
+expect.
+Now we can also use strings to do the constructor.
+So for the string, maybe, you know, we do something like this 10.1 and that will give us and construct
+a decimal object with a value of 10.1 and it will be precisely 10.1.
+Unlike the floats, which are a little bit off.
+And you can do, you know, negative numbers as well.
+So negative three, well, -3.1415, we just get that decimal object that gets created.
+So that's a pretty standard way of doing it using strings.
+Now, you can also use tuples, as we saw in the lecture.
+And so let's take a look at how this would work with a tuple.
+Well, it's basically you have to pass a single parameter, right?
+So the parameter that you need to pass in is a single value.
+So you have to be careful.
+The tuple has to be a tuple, right?
+So you can't pass in this.
+If you were building the tuple right, t would be this.
+Let's say we want a positive number, so zero for positive, then the digits.
+Let's do 31415.
+And let's say that we want 3.1415.
+So we have to put an exponent of negative four.
+So this would be the tuple that we would use to create the decimal.
+And as you see when we do that, the decimal is 3.1415.
+Now, I want to point out that if you're going to use this directly in the decimal constructor, you're
+going to have this kind of double opening brace and double closing parentheses.
+Right.
+You need to keep that.
+You cannot pass it this way because that would not be a tuple.
+That would be three parameters.
+And so if you do that, you're told that that's not going to work, right?
+So we have to pass it in this way, right?
+And there we go.
+And this works as well.
+So I just want to point that out.
+Sometimes it's a mistake that's easy to make now.
+And of course, the tuple, you can do any number you want with it.
+If you wanted a negative value for that, right, you would just basically put in a negative one and.
+Sorry.
+You put it on one, not a negative one.
+You put in a one to indicate that it's a negative value.
+Right.
+So one for -0 for positive.
+Right.
+And then this.
+If you wanted 31.415, you would say negative three for there for the exponent and we'd get -31.415.
+So that's how we can use the constructor of the tuple variant of the constructor to construct decimals.
+Now stay away from floats, because the problem with floats is that if we format 0.1 to, let's say,
+25, then you'll notice that we don't exactly have 0.1.
+It's approximate.
+So even though we can do this right, we can do that.
+But what are we actually passing into the decimal constructor?
+We're passing this number in.
+We're not passing 0.1 precisely.
+So if we do that decimal is going to do its job and actually go ahead and construct this, which is
+behind the scenes what this number is.
+And that's probably not what we wanted, right?
+The whole idea was to get an exact.
+So in that case, you really have to use either the tuple or what would be simpler in this case is just
+to use the string, right, to get decimal zero one.
+And you can see that decimal 0.1 is not the same as decimal 0.1 created.
+This way we get a false right now with integers it doesn't matter right?
+If we do decimal ten, will that be equal to decimal ten?
+Sure.
+Right.
+Because those the integer is an exact representation.
+So we're fine there, but not with floats.
+So stay away from floats when you're trying to construct decimals, that's probably not what you're
+trying to do.
+Okay, so now let's talk about the constructor in context of contexts, Right?
+And so again, let's look at what our current default context is, which is our global context in this
+case, because we're at the module level.
+So we have a precision of 28 and a rounding of half even.
+So, I'm going to change this global context and I'm going to set the precision equal to six.
+Okay?
+So that means that we now have six digits for the precision.
+But this doesn't affect the constructor.
+So let's go ahead and try this.
+Let's say if I say a equals decimal 0.123, four, five, six, seven, eight nine.
+Okay, which is definitely more than six.
+Then if we look at what a is, we've retained all the digits that we specified even though our precision
+was six.
+Right.
+So be careful with that.
+Just because you have a precision of six, it doesn't affect the numbers that you're storing.
+It will affect the arithmetic operations.
+So let's look at something.
+Let's change the precision to two.
+So I'll make it more extreme so it's easier to see what's going on.
+And I'll simplify this a little bit and we'll do another one.
+Oops, another one as well.
+We'll make B equal to that.
+All right.
+So now we have these two variables A and B, and if we print A and B out, you'll see that they both
+zero 0.12, three, four, five, even though our precision was set to two.
+Okay.
+Now let's go ahead and add those two numbers.
+Now, if we were using, um, just regular arithmetic on paper, right?
+If we added this together, what would we get?
+Well, we'd get 0.1, two, three, four, five plus 0.1, two, three, four, five.
+I'm going to do it using floats, right?
+And I'm going to count on the display to just fix that up.
+For me, it's 0.2469, right?
+00.24690 if we were to add this on paper.
+So that's the value that we're expecting.
+But now let's do A plus B, let's see what we get.
+Well, we get 0.25.
+And now you can see that the precision that we set here, too, did affect the result, right?
+Because we had an arithmetic operation and it did the rounding.
+So 0.2469 was rounded to the closest, which would be 0.25.
+Okay.
+Now let's use the local context and show that the local context and the global context are independent
+of each other.
+Right.
+So again, we'll just start with these two numbers.
+I'll repeat it here.
+I don't have to, but we'll print A plus B out.
+Then we're going to define a local context.
+So decimal local context as where you have to use the context manager.
+And what I'm going to do first, I'm going to reset the global context to six.
+Okay, so that's six.
+And we'll see what happens when we print A plus B out.
+Remember, our summation should be 0.2469.
+We'll see what happens.
+Now, for the local context, I'm going to change the precision to two and I'm going to make C equal
+to A plus B, okay.
+And I'm going to print and I'll say C within the local context is we'll just pass.
+CN.
+Right.
+So.
+Will print see within our local context and remember see was calculated within the local context and
+let's go ahead and print C out.
+But once we've exited the local context, now we're back to our global context and we want to see if
+that makes a difference to see.
+So let's go ahead and run all that.
+And as you can see, when we print A plus B out in our global context, our default context here had
+a precision of six.
+And here we go, 0.24690.
+So we had that precision.
+Now, when we printed C within the local context, we only got 0.25.
+Well, that's because our precision was two.
+Now when we exited the local context and now we're back within the global context, the value for C
+is still 0.25.
+And of course that has to be because C is 0.25.
+There's nothing that's kind of magical about this, where it actually stores extra digits for C, No,
+C was exactly 0.25.
+So it doesn't matter what context you're in, it's still going to be 0.25.
+You're not going to magically get, you know, 0.24690 once you exit the local context because you created
+C within that local context.
+So just be careful with that.
+Don't, don't, don't think that this is just a display mechanism.
+It's not.
+It's actually a calculation mechanism that affects your arithmetic operations.
+But the precision does not affect the precision of the constructor, right?
+So I may have a precision of two, but I can store digits with a lot more precision.
+That's fine.
+But if I do calculations with them, that's when the precision is affected.
+All right.
+Thanks for watching and I'll see you in the next video.

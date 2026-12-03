@@ -1,0 +1,429 @@
+Hi.
+In this video I want to talk about how we can pick random elements from a sequence like a list or a
+tuple.
+So how would we go about doing that?
+What if you come from other programming languages, like, for example, Java?
+Your approach might be the following and let's just try it out.
+I'll show you.
+So let's import the random library.
+We'll need that.
+And then what we're going to do is create a simple list, let's say ten, 20, 30, 40, 50.
+And now we want to pick a random element from that list.
+Well, we know that the indices are numbers from zero up to, but not including length of L.
+What we can do because we know that there's a random ENT or a random range function in the random module
+is we can essentially generate a random index and then we retrieve the element of the list by index.
+So let's see how we would do that.
+Let's do it in two steps.
+So we'll do random index equals random dot rand range.
+And so my lower bound is zero.
+I'm not going to specify it and my upper bound is going to be the length of L.
+Now rand range, unlike Rand, INT does not include the upper limit.
+Right?
+So this will never actually return a integer equal to length of L, which is good because we don't,
+right?
+We want the integer to be random between zero the first position and the length of l minus one, which
+is the last index.
+Okay.
+So now we have this random index and now we can retrieve the random value from the list.
+We can just say L and then square brackets, random index.
+And so we get that.
+And if we run this multiple times, we get different values coming back.
+Okay?
+So that's certainly one way of doing it.
+But you'll notice that if we write this together, let's say I want to create a list of five random
+elements from L, and let me switch now my list to something a little bit bigger.
+So I'm going to make a list out of a range.
+So I'll take a range with 1000 elements in it.
+And if we print L, it has 1000 elements right from 0 to 9 99999 is the last one.
+Okay, let's get rid of that.
+So now let's go ahead and pick and create a list that has five elements in that five random elements
+from that list.
+So the way we would do it is maybe something like this randoms equals empty list.
+And then for that in range five.
+So we're not interested in the index as we're iterating through range.
+And what do we want to do?
+Well, we want to retrieve something in the list.
+What's something?
+Well, that random index, so random dot rand, range length of L And what are we going to do?
+We're going to append that to our randoms.
+Okay.
+And then finally, we're going to print randoms.
+So there we go.
+And if we execute this multiple times, we get different random choices.
+So that's fine.
+That certainly works.
+But this is not pythonic.
+There's a better way to do this.
+There's a more idiomatic way to do this.
+And that's if we know that the random module has a choice method.
+The choice method is very simple.
+You do random dot choice and you pass it a sequence and it will return a random element from that sequence.
+It's doing a random choice.
+So now let's rewrite this, using that, and let's see what it looks like.
+We don't have to do all this gobbledygook here.
+We can just say random dot choice L and we get the same thing.
+We run this multiple times.
+As you can see, we get a different choices every time.
+So this is a more pythonic way of doing it.
+It's very clear here what's going on.
+We're just choosing an arbitrary element, a random element out of L here we're doing the same thing,
+but you can see the code is more complex.
+It's not as expressive.
+But there's still one thing going on here is that I have to do this loop and this append to randoms
+and so on.
+That's kind of a pain.
+I don't like that.
+So there's another way we could do this.
+And let me show you.
+We could use a list comprehension instead.
+We could say randoms equals and here we'll just say random dot choice of L for that in range, let's
+say five.
+Okay, because we want five.
+So again, I'm not interested in that.
+So I'm basically just rewriting this here, using a comprehension that's already one step better, that's
+more pythonic and we can print the randoms.
+Actually, I'll print it on the same block of code so we can run it multiple times.
+And as you can see, we get the same result.
+So this already is better, right?
+We've replaced these three lines of code right here with just this single line over here.
+Now, this isn't about writing more concise code and and you know, shorter code and so on, because
+you can fall into that trap where you start writing code and you try and make it as compact as possible
+and you're just muddling things up because it now becomes difficult to read and difficult to understand.
+This is more expressive.
+It's shorter, yes, but it's also more expressive.
+You can it's very easy to tell very quickly what's going on here.
+I'm creating a list.
+Each element of the list is a random choice of L, and I'm repeating this five times.
+Okay, much more expressive.
+But there's a better way to do this.
+And we have to use the choices function in the random module.
+So choices works very simply.
+It basically allows you to do multiple choices from your list, from your sequence.
+It has some other functionality as well that we'll get into in a second.
+So here, in order to do the same thing, I would write it this way.
+I would say randoms equals random dot choices.
+L And one of the arguments that we can pass to choices is the number of choices we want to make, and
+it's a keyword only parameter.
+In this case, I want to make it the same.
+I want five, right?
+And we'll print randoms out as well.
+And there we go.
+We have the same results.
+We're getting five random choices out of our list.
+L So this is again far more concise, far more readable.
+So we went from this approach.
+Well, actually, we went from this approach over here down to this.
+Right.
+And let me let me copy and paste them and put them together so you can see the difference.
+Okay, So here's one way of doing it, and here's another way of doing the same thing.
+Formal pythonic a lot easier to understand what's going on.
+Now, the thing that's interesting about choices, because if you think about how we did it here or
+even here, we could have elements repeated.
+In other words, it's called a replacement.
+It's a selection with replacement.
+In other words, if we pick, let's say, you know, ten out of this range, we may pick it again.
+Let me show you an example of what I mean by that.
+Let's take a smaller list.
+Let's say L equals one, two, three, four.
+Okay.
+And now let's go ahead and create our randoms using I'm not going to use that big horrible loop.
+I'm going to pick it using this.
+Right.
+Which was the same thing.
+So we're going to do that.
+And what's happening here is that I can every time I'm making a new random choice out of the list.
+So if I do this, let's say ten times and then we're going to print randoms out, okay, As you can
+see, we have elements that are repeated.
+Two got picked more than once.
+One got picked more than once.
+And so on.
+The same thing with choices.
+Even though it seems like this is a single command, it is doing it with replacement.
+So if I run this code now on that, you'll see that I'm also getting and let's make it ten just so we
+have a few more to work with.
+But you can see that again, I'm getting repeated choices.
+So this is called a selection with replacement.
+In other words, every time it picks a new element, when it's building this list of ten random elements,
+it can reuse any existing one.
+It's not like it removes it from the batch and says, Well, I've picked it once, I can't use it anymore.
+So what's obviously you saw what happens is that we can actually make our random selection larger than
+the actual initial population that we're working with, right?
+We picked ten random choices out of four elements.
+Same thing here.
+We picked ten random choices out of four elements.
+So let me show you something.
+Let's start with another list.
+Let's say L equals a B and see if I can type.
+Okay, So we have this list and let's go ahead and generate ten random choices of length five.
+So I'm going to use a loop for that in range ten So we're going to repeat this ten times and we're going
+to print random dot choices list and then we'll make our K equal to five.
+Okay, So here's what we get.
+As you can see, we basically have these lists of five elements, and we just repeated that ten times.
+And as you can see, they repeat.
+Right.
+See a repeated twice in here, see repeated twice in here and so on.
+So one of the things that's interesting with the choices is that we can actually give a weight to how
+often we want things to come up in the, you know, in the selection over here.
+And that's why I'm doing it ten times.
+So we can kind of see a pattern emerging.
+And we do that by specifying the weights.
+So here, let me go ahead and call it weights.
+And let's say that I want the first element to be picked more often than the other ones.
+By default, it's basically doing weights of one, one and one.
+So it's going to try and evenly spread out and we'll do a frequency analysis on that in a second.
+But basically it gives even weights to all the elements in the list.
+But let's say that I don't want that.
+Let's say that I want to generate random selections where A is going to come up more frequently.
+How much more frequently?
+Well, relatively speaking, ten compared to one and compared to one out of 12.
+Right.
+So ten out of 12.
+One out of 12.
+One out of 12 times.
+I expect a to show up.
+That's what I want to do.
+So I set my weights and now I'm going to take the same piece of code right here.
+But now I'm going to specify that the weights is going to be weights.
+Okay?
+And if we do this, you'll notice now there's kind of a difference in the pattern.
+It's kind of easy to see just by eyeballing it, but you can see a shows up a lot more frequently now.
+Okay, you can see it.
+So I really skewed it quite a bit.
+So let's go ahead and count the frequency of those things.
+So what I'm going to do is do the following.
+I could use the calendars.
+Remember I showed you that in the last video?
+I could use the calendars object, but I'm not going to do that.
+I'm just going to write it myself because I also want to bring back the relative frequency as well as
+a percentage.
+I don't want just the count because then I have to kind of, you know, eyeball it and so on.
+So I'm going to create a named tuple for a frequency count type of record, which is going to have count
+and frequency.
+And then I'm going to define this frequency counts and I'm going to pass it a list, let's call it LST.
+And the first thing I need to do is find the length of that list.
+So I need to know how many elements are in that list and then what am I going to do?
+I'm going to return.
+The frequency of the elements in this list.
+So but I want that as a dictionary where I'm going to have the key is going to be the element of the
+list.
+And then next, I'm going to want to have the total count and then the frequency as a relative percentage.
+So I'm going to iterate K in and remember, we already saw that in the set, so I'm going to convert
+LST to a set just so that I get all the unique elements that are in that list.
+And then that's going to be my key.
+And then what do I do for every key?
+I'm going to create a dictionary where the key is going to be that key, and then I need to do what
+I need to find the list dot lst, sorry, dot count.
+I want to know how many times did K occur in that list, but I'm going to create this as a named tuple,
+so I'm going to call this freq and I just notice my typo over here.
+That's not me.
+That's not Fred's freak.
+So I've got frequency.
+That's going to be the first item.
+It's going to be the count.
+And then I want the actual frequency itself, which is going to be 100 times, and it's going to be
+lst dot count K divided by total.
+Right.
+And put it over two lines so we can see what's going on for K in that set.
+And what did I do wrong here?
+I need to close off my named tuple.
+Okay, so now this will return basically a, you know, a nice list dictionary, I should say, of the
+frequency of each element in that in a particular list that's passed to it.
+So let's try it out.
+Let's say frequency counts, random dot choices.
+We'll take it from our list.
+L And let's say we do this a thousand times, okay, so we're going to pick a thousand random elements
+from this list.
+L Which remember is just the three characters A, B and C, So we're going to pick a thousand elements.
+So there's going to be replacement, obviously.
+And then I want to know how, you know, what's the distribution.
+And here I would expect a pretty even distribution.
+And as you can see, it's pretty even 32, 36, 31.
+Again, the sample size is pretty small.
+We can make it a lot bigger, let's say 100,000 and we get now a much, much more even uniform kind
+of distribution.
+But now let's go ahead and use those weights.
+And this is really why I wanted to bring it out this way.
+And so we can see those frequencies.
+We're going to use these weights over here.
+Ten one one.
+So we've waited eight, ten times more than the others, right?
+Let's go ahead and set the weights a little differently.
+Let's set it to 811 because then we kind of know what the relative frequencies should be.
+We expect that A should occur eight out of ten times because we have eight and one and one.
+So eight, nine, ten, eight out of ten times B should be one out of ten times C should be one out
+of ten times.
+So if we use this, we can just take this same code again.
+And now we have to, in addition, specify the weights.
+We can do that.
+And as you can see, here's what we expected.
+A came up about 80% of the time.
+B came out 10% of the time.
+C came out 10% of the time.
+If we change the weights to something else, let's say we change it to seven one and two, right?
+Then what can we expect?
+Well, we can expect that A is going to have a frequency of 70%.
+C will have a frequency of 20% and one and B will have a frequency of 10%.
+And indeed, that's what we get, 7010 and 20.
+There's another way that you can specify the weights and what you do is you set up cumulative weights.
+So instead of doing 811, you'd say eight, nine, ten, right?
+Or instead of saying 712, you would say seven, eight, ten.
+It's the kind of the same thing.
+You just have cumulative weights.
+And then here, in order to do this, you would not specify weights.
+You would say cumulative weights equals cumulative weights.
+And you get approximately you get the same thing, 7010 and 20.
+So what I want to show you next is kind of a practical example of where we might use something like
+random choices with these weights.
+I'm sure you have other use cases that you'll come up with, but for now, here's one that I thought
+would be pretty good.
+Let's say that we want to time the difference in our code between doing A and if we're going to do a
+division and we want to guard against dividing by zero.
+Well, there's two ways about it.
+We can either do an if statement to check if the denominator is zero before we attempt doing the division.
+That's the look before you leap kind of approach to exception handling.
+And the other one is the one that's easier to ask forgiveness than permission, which is just do the
+division and then catch it.
+If you want to do something with that, just catch, catch the error, do a try.
+Except essentially and some people, you know, there's always debates about, well, this is faster
+and this is more readable in general in Python, we prefer the, you know, ask the easier to ask forgiveness
+than for permission.
+We don't do this.
+Look before you leap and I'll get into that discussion in a lot more detail when we look at exception
+handling.
+But for now, let's just take a quick look at the performance and let's see if there's a real difference
+in the performance.
+And of course, the difference in performance will really only be if you're doing some kind of loop,
+you know, hundreds of millions of times, then those very small differences will start to add up.
+And if you find that that's a bottleneck in your application, then you're going to want to do some
+optimization.
+But don't start optimizing until you actually need to optimize.
+Don't optimize ahead of time because you don't know where your bottlenecks, where your performance
+bottlenecks are going to be.
+So let's do this very simply.
+And actually, before we do that, I'm going to just do this very rough.
+So from time I'm going to import perf counter, we're going to need the performance counter from the
+time module next, I want to create and I'm going to do my random dot seed zero.
+I just want to make sure that I don't have variability there and I'm going to call this denominators
+D denominators.
+Okay, I'm going to call this something else.
+I'm going to call this D nums because I just can't type this random dot choices and what are we going
+to do?
+Well, I want to have a random selection of zero and non zero denominators, so I'm going to pick from
+just zero and one and I'm going to pick it a million times.
+Actually 10 million times.
+Okay.
+So this is going to generate a list of random zeros and ones.
+Okay.
+Next, what I want to do is I want to basically time division and I'm going to test using an if statement
+to make sure the denominator is not zero.
+So let's go ahead and let's start and let's read our performance counter.
+Then I'm going to say for D in D NOM's, now I'm going to count using an if statement.
+If D is equal to zero, then I'm just going to continue.
+I'm not going to do the rest of this loop else.
+I'm going to just calculate the value.
+Okay?
+So I'm not going to store it into a variable.
+I don't need to time that and then I'm going to look at my performance counter again, see what it is
+that's my end time.
+And then I'm going to print.
+I'm going to use an F string and we're going to say average elapsed time.
+Well, what's the average elapsed time?
+It's end minus start.
+Okay, But the end minus stealth.
+I'm going to divide by the number of loops that I had to get an average by loop by iteration, I should
+say.
+So I'm going to divide that by the length of the denominators.
+Okay.
+And maybe I'll print this out to 0.15 right after the decimal point.
+So there we go.
+This is how long it took to run.
+About that much.
+Now let's go ahead and do the same piece of code.
+So I'm going to copy paste.
+But here I'm not going to do an if statement.
+I'm going to do a try.
+So I'm going to say try and what do I want to try?
+So now I'm just going to do it.
+So I'm not asking for permission, right?
+This is what this look before you leap is.
+I'm asking for permission saying, May I divide by D and this should be D, by the way, not denominator.
+So let's rerun that.
+And here I'm going to do it right away.
+I'm just going to do it, but I'm going to catch it.
+So I'm going to catch the zero division error.
+And if that's the case, then I'm just going to continue, right?
+I don't need to do anything.
+In fact, I'm suppressing the error here.
+Not a bad not a not a good idea.
+Um, you know, don't suppress errors.
+You know, this way unless there's a good reason you don't want to just make things silent.
+In this case, I do, because I just want to time.
+The difference.
+And then this is still the same thing.
+Okay.
+So let's go ahead and run that.
+And it seems to be taking substantially longer.
+And if we look at the numbers here, basically it looked like it ran about three times slower.
+So at this point, you might be saying, well, I'm never going to use try, except I'm never going
+to use that approach.
+But you have to remember that your exceptions are not things that happen necessarily all the time.
+Exceptions are that right?
+Normally, I mean, if you expect that denominator is always going to be zero, well, you're not going
+to try and divide by that.
+But if you expect that your denominator is going to be non-zero most of the time, then what happens?
+Right.
+That's going to change the calculus maybe.
+And so what I want to do now is I want to rerun all this code, but I want to change this.
+And instead of having an evenly split sample where I've got an equal number approximately of zeros and
+ones, I want to skew it.
+I want to say no, no, the zeros, you know, the zero denominator is only going to happen, let's
+say 10% of the time.
+So I would say weights equals nine comma one, sorry, one comma nine, because I want my ones to appear
+about 90% of the time and this only 10% of the time.
+So now I've got a different and again, let me go ahead and say random dot seed.
+It doesn't actually matter in this case.
+Now I've got a different distribution of zeros and ones.
+My ones are going to be distributed.
+Much more are going to be distributed, are going to be present far more often than the zeros.
+And so now let's go ahead and run this same piece of code again and let's see what we get.
+Okay.
+So again, we get that and we need now to run this one for comparison purposes.
+And you know what I'm going to do?
+I'm going to take out this formatting here.
+It's actually harder to read with that.
+So let me go ahead and do this.
+Okay.
+So let's run this again.
+And let's run this one again.
+Now, as you can see, the timing is much closer now.
+1.311.35, it's negligible.
+So whereas here we might have thought and here let me again, let's rerun this and I'm going to rerun
+this without the formatting.
+So let's run this.
+Let's run this.
+All right.
+So here it looked like this was three times slower.
+It's like, whoa, you know, big deal here.
+It's about the same.
+So the look before you leap is not something that you should necessarily do because you're concerned
+about performance.
+It becomes a performance issue if the exception happens far more often than the than was real.
+So be careful with that.
+And if you want to see what it looks like when you've really skewed towards it happens most of the time.
+The exception happens most of the time.
+Let's let's reverse this.
+Let's do it this way.
+And now let's run again.
+So now my zeros are happening a lot more often.
+So if we run this, how long does it take that much?
+And if we run this one, how long does it take?
+It takes that.
+Takes this amount here.
+So as you can see, this is now almost a factor of ten, an order of ten.
+Slower.
+But again, if you're writing code and this happens to be, you know, the most common thing where it
+mostly is going to create an exception, maybe you need to relook at your code and relook at how you're
+handling things.
+Maybe that's not the best approach in the first place.
+All right.
+Thanks for watching.

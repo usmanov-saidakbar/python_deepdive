@@ -1,0 +1,67 @@
+Hi.
+In this video I want to talk about zipped packages.
+I mentioned that a little while back in some of the videos.
+And so I want to come back to it and just show you how that works.
+So here I've just taken the same project that we had when we were looking at how to structure packages
+and then how to import them.
+So remember, we had that big common package with everything in it with the validators and the models
+and so on.
+So I'm going to just take that very same project and all I did is I took that folder common and I zipped
+it up and I called it Common dot zip.
+I don't even have to call it common.
+I don't even have to call it dot zip, but I do have to just zip that up.
+So I left the extension to show that it's an archive.
+So now we want to import from Common.
+But common of course is in zip, so this isn't going to work.
+Let's try it and it's not going to find it.
+It's going to say Nope, there's no module named Common.
+Well, what about common dot zip?
+Maybe this would work.
+Let's try that.
+Will that work?
+And it says no.
+It still can't find common right?
+It still can't find it.
+So this is not the solution.
+Let's go ahead and bring up a python console.
+And here basically, I would be trying to do this.
+I would say import common.
+And that's not going to work because there is no module named Common.
+So let's import the module and you remember the path.
+This tells Python where to look for packages.
+Well, the thing is it doesn't know that it should look for packages and files inside common dot zip.
+So we just need to tell it.
+Hey, you need to look in this zip archive as well.
+So let's go ahead and do it.
+So we're just going to say sys.path dot append.
+And since the zip archive is actually in my zip packages project, it doesn't have to be, but since
+it is, I can use a relative path.
+So I'm going to say using the current directory.
+Go and look at common dot zip.
+Okay.
+So now if I do this, can I import common?
+And the answer is yes I can.
+Common has been loaded up.
+There we go.
+Can I import something inside that's nested inside like common dot validators?
+And the answer again is yes, I can.
+Right.
+So this is kind of pretty magical.
+I think it's really cool, but you can essentially zip up your packages and then pull them out of that
+whenever you want.
+So let's see how we would fix Now our main program to do that, we just have to basically do this.
+That's all we have to do at the beginning of our program before we try and do those imports.
+So we're going to say import sis and then sis dot path dot append.
+And we'll use a relative file path and we'll import comment.
+We'll not import.
+We'll add the comment zip to the path.
+And now we should be able to run our program just as before.
+As you can see, we got the exit code of zero.
+It did all these imports, it called validators.
+It was able to find posts and posts and users.
+Okay.
+We printed out the namespaces and so on.
+And all this from files that were zipped up archived in a zip archive.
+That's it.
+That's as simple as it gets.
+So thanks for watching and I'll see you in the next video.

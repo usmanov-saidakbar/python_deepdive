@@ -9,6 +9,8 @@ COPY server.js sync.js ./
 COPY lib ./lib
 COPY data ./data
 COPY public ./public
+COPY docker/restore-course-assets.sh /usr/local/bin/restore-course-assets
+RUN sh /usr/local/bin/restore-course-assets /app/public/course-materials
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

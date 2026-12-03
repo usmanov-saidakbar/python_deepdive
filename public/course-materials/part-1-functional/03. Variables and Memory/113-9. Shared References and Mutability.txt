@@ -1,0 +1,137 @@
+Hi and welcome to this video on shared references and mutability.
+Now, this is something we've actually already seen before, but I just want to formalize the definition
+and just re-emphasize a few points about this.
+So the term shared reference is the concept of two variables referencing the same object in memory,
+in other words, pointing to the same object, having the same memory address.
+So, for example, if we write a equals ten, then we can create a shared reference to this object in
+memory.
+So we have this object in memory at some memory address and a points to it.
+We can create another variable that points to the same memory address simply by writing B equals A.
+Just keep in mind Python variables are memory references.
+So when we say B equals A, what we're actually saying is set the memory reference of B equal to the
+memory reference of A, That's what that assignment is doing.
+It's not copying values, it's copying memory address, references.
+So B points to the same object in memory.
+Now, the same thing really happens when we define, let's say this code here.
+Let's say we've got a function myfunc, which takes a parameter V.
+Now, in our main code, suppose we write T equals 20, then T is a pointer to some object in memory.
+When we call myfunc t, we're passing the reference of T into this function.
+And so in its scope it's going to have a variable V that will point to the same reference.
+We saw that in the last video, but that is another way of creating shared references.
+So shared references exist all the time in our code we usually have functions and we pass arguments
+into them, so we end up with shared references.
+Now, the following may surprise you.
+And again, we've seen that before.
+And we'll come back and take a look at exactly what's happening.
+But if we write a equals ten and another line of code B equals ten, we might expect B to point to a
+different object in memory.
+It should be a different object.
+But in fact, what ends up happening is that B references the same object in memory.
+Python did that automatically for us.
+And the same thing if we look at a string s one equals hello s two equals hello.
+Well we end up with both s one and s two pointing to the same string again.
+Python's memory manager decides to automatically reuse these memory references.
+Well, we'll take a look at that very soon to see why that's happening.
+But the question here I want to answer is, is it even safe and well?
+The answer is yes, because these objects are immutable.
+So even though A and B and S one and S two are both shared references, if we modify S two or we modify
+B, the only way to modify the value that those variables are pointing to is by changing their memory
+address reference.
+And so by doing so, we would leave A and s one alone.
+So yes, it's actually quite safe to do that.
+And Python actually uses that in order to do a few optimizations that we'll talk about when we get to
+Python optimizations.
+Now, when working with mutable objects, you have to be a little more careful.
+Right.
+So let's say we create a shared reference.
+So A is a pointer to this object in memory.
+One, two, three.
+The list at some memory address, and we set B equal to a Again, remember this creates a shared reference.
+So b points to the same object as a.
+Now we have to be careful because if we modify B, let's say we append 100 to B, well, we're going
+to append 100 to this object here that happens to be the same one that A is pointing to.
+So once we've modified the state of that object, well then A has essentially as a value as a developer,
+we think of A as just a list, right?
+Then its value has changed as well.
+Why?
+Because it's pointing to the same object in memory.
+So with mutable objects, the Python memory manager will never create shared references because that
+would not be safe to do.
+So if we write this a equals one, two, three and B equals one, two, three, then we are going to
+end up with two different objects in memory.
+So we'll have this list at some memory address and b will point to a different list with a different
+memory address.
+The lists are equal.
+They both one, two, three.
+But they're not the same objects.
+Okay, so let's look at some code and let's just see in practice how this works.
+So let's start with setting up our own shared reference.
+So let's say we have a equals and we'll use a string, let's say hello and then we'll set B equal to
+A So now we can look at the ID of A and maybe I'll use the hex version, a hex of ID of a So this memory
+address.
+And if we look at the memory address of B, we'll find that we're actually pointing to the same memory
+address, right?
+So we stood up a shared reference by setting B equal to A Now we know that Python does that automatically
+for us.
+If we say A equals hello and B equals hello, then we can look at the memory address of A and we can
+look at the memory address of B and again we see that they are the same now.
+We didn't set up the shared reference.
+The Python memory manager did that.
+We'll revisit this in a few videos to see why it's doing that and when does it actually do this?
+It doesn't do that all the time, but the question that we asked was, is this safe to do?
+And yes, of course, because if we want to change B and let's say make B equal to Hello world, right,
+then if we look at the ID of B now, it has changed, right?
+It used to be this memory address right here and now it is this memory address.
+It has changed, but the memory address of a well, we didn't touch that.
+Right.
+That stayed the original memory address.
+Okay.
+So A is still hello and B now is Hello world.
+And that's because a string is immutable.
+So the only way to change the value of B right, the perceived value of B is by pointing B to a different
+string object.
+Okay.
+Now, it's not quite the same when you're dealing with a mutable object.
+So let's use a list which is a mutable object, and let's set a shared reference by setting B equal
+to A Now again, the memory address of A and the memory address of B are the same, right?
+As you can see, they both the same memory address, which means again, we have a shared reference.
+So if we say B, append
+100, then we're going to append 100 to that list.
+But it's a shared it's a it's a list that's shared between the variables A and B, both A and B are
+pointing to the same list.
+So the memory addresses of A and B are still the same as before and still equal to each other.
+Okay.
+And if we look at the contents of B, it's one, two, three, 100 and A is going to be the same.
+So by modifying B, we modified A and that, of course, also happens when you pass a list into a function,
+right?
+The function creates a shared reference to that list and can possibly modify your list outside, right.
+That you define outside of the function, but you pass into it.
+So you have to be careful when you're dealing with mutable objects because everything in Python is passed
+by reference.
+And so you can get unintended side effects.
+You can also get intended side effects is that if that's what your function wants to do, if you want
+to do an in-place sort, maybe of the list, then this is great, right?
+Because you can do an in-place sort.
+You don't have to return it and reassign it, but you can also have unintended consequences.
+Okay.
+So lastly, one thing I want to look at very quickly is just this concept of this shared reference that
+Python does for us automatically, right?
+We looked at hex of ID, of a hex of ID of B had the same reference.
+But I just want to show you that if we do that with an integer, A equals ten, B equals ten, then
+we can look at the memory address of A and we can look at the memory address of B, okay, You can see
+that they're the same.
+So Python did this automatic shared reference for us.
+We'll revisit this.
+But one thing I want to point out here is that don't count on it.
+It doesn't always happen.
+Let's say we say a equals 500 and B equals 500.
+Then we can look at the memory address of A again, which is that and the memory address of B, which
+is a different memory address.
+Okay.
+89108890.
+So it doesn't always do it right.
+Sometimes it does, sometimes it doesn't.
+We'll find out very soon when it does and why it does so.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

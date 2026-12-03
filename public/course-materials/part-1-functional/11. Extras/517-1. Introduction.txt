@@ -1,0 +1,55 @@
+Hi and welcome to the extras section.
+I wasn't sure what to call it, so finally I just ended up calling it extras.
+It's kind of generic and bland.
+So what's in this section?
+Well, it's really a mixed bag of a lot of different things.
+It's going to be things like tips and tricks, you know, as I find something that I think would be
+important to highlight, I'll throw it into here, it's going to be things about pythonic code, in
+other words, idiomatic coding in Python.
+Well, you know, would you rather code something this way or do it some other way and maybe there's
+a more idiomatic way of doing it that's more pythonic.
+So I'll point those out as necessary.
+We've already done some of those in the course already.
+It's going to be opinionated.
+I'm going to give you my opinions, and my opinions are my opinions and you're free to form your own
+opinions, but I am going to be opinionated in here, so I will have some very strong opinions about
+certain coding styles.
+And because that's what I follow and you know, you can obviously make up your own.
+It's going to be also things that I find interesting.
+Very often I run across something on the Web or on Twitter, you know, regarding Python that I think,
+hey, that's kind of cool.
+That's interesting.
+I'll throw those in here as well and I will try and stay within the confines of what this particular
+part of the course covers.
+So I'll try and stick to, you know, functions and closures and things like that.
+I'm not going to get into things like metaprogramming and so on.
+Those are for the subsequent sections of the course.
+So I'll stick to things that you should know by the time you finish doing this course and it will grow
+over time as I keep finding things, I'm just going to keep adding, you know, these kind of video
+shorts to the to this section.
+Now, this is not going to be a discussion on third party libraries.
+You know, it's not going to be, hey, you know, let's take a look at Library X, Y, Z.
+It might if it's a library that's really used a lot and that's simple enough to cover in a short video.
+But I am not going to do a discussion, for example, on pandas or on numpy or on, you know.
+Well, Pi has a total right now as of today.
+I looked it up this morning, 128, 129,000 packages.
+So that's a lot to cover, which means that everybody is going to be using slightly different packages.
+So I don't want to make this a discussion on package X, Y, Z.
+I really want to focus like this whole course has on actual the Python language and the Python standard
+library, because that's really where we need to start, right?
+We need to understand how to use Python and the standard library.
+And then of course, when we don't have something in our disposal in the standard library or in Python
+built ins, then we start looking at third party libraries and then there's always a host of possible,
+you know, libraries to do the same thing.
+And then also your suggestions.
+Send me your suggestions and I will make short videos if it's if I can, first of all.
+And secondly, if it's if I feel that it's applicable to more than just yourself or a few people.
+So if it's something that's general enough, then I will do it.
+And obviously, you know, I'm not going to start doing extra videos here on async programming that
+comes later on in the course.
+And so we'll do it there.
+So, you know, but short questions, short topics, please send me those suggestions and I'll be more
+than happy to make a video out of it.
+All right.
+So thanks for watching and I hope you enjoy the mixed bag in this section.
+See you in a bit.

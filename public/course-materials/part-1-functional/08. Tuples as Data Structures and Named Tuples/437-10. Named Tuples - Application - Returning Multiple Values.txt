@@ -1,0 +1,108 @@
+Hi.
+In this video, we're going to take a look at a very simple application, but very useful one for named
+tuples.
+And this is when we return, Multiple values from a function.
+As you know, we can do that by just returning a plain tuple.
+So let's go ahead and do that.
+So let's go ahead and I'm going to want to import from random.
+I want to import randint.
+I want to generate basically a random color which is going to have red, green, blue and alpha components
+to them.
+So from random I'm going to import randint so I can generate a random integer between two bounds and
+I'm also going to import random that I'm going to use to generate a random float between 0 and 1.
+That's going to be for the Alpha channel.
+And then also I'm going to right away because we will use it import named tuple.
+So first let's go ahead and define this function.
+So let's call it random color.
+And it's pretty simple.
+Red is going to be a random integer between 0 and 255 and then green and blue.
+I'm just going to copy the page and paste the code blue
+green.
+And then we also want the alpha, which is going to be round between zero and one sorry round.
+It's going to be random, which is going to give us a number between 0 and 1.
+And then I'm going to round that off just to two digits.
+And then finally I'm going to return the tuple.
+So I'm going to pack red, green, blue and alpha and return that.
+And now, of course, we can say color equals random color.
+Okay, We can see what color is.
+It's that tuple and we can say red, green, blue, alpha, we can unpack it this way equals color.
+And now we have that red is 239, alpha is 0.5 and so on.
+So now I want to show you this code in PyCharm, which is my Python editor, and I want to show you
+how this is dealt with inside PyCharm.
+So let me create a new file.
+Let's call it colors.py.
+And here I'm going to import well from random, I'm going to import rand int and random.
+Okay.
+And I might as well import.
+Well I don't need it now so I won't.
+I'll import named tuple just now.
+Okay.
+And I've got my random color.
+Now I'm going to create another file.
+And let's say this is my color user.
+Okay, so now I've got color user.
+And what I'm going to do, I'm going to say from colors, import random color.
+Okay, so there's my random color that I've imported, and now I can say color equals random color.
+Okay.
+And of course I can unpack it.
+And if I look at color and look at the dots, well, it doesn't tell me much other other than it has
+an index, a count, things like that.
+Well, yeah, because color is a tuple, so it has those things over here.
+So I don't get much help basically from the autocompletion in this editor because I have a bare tuple
+being returned.
+It doesn't know anything other than the fact that it's a tuple.
+So now let's switch back to the Jupyter Notebook and let's implement something now using a named tuple
+instead of a bare tuple.
+Okay, so we're back in here.
+And what we need to do here first is we need to create a named tuple.
+So let's go ahead and create one.
+I'm going to call it color.
+So that's going to be a named tuple.
+I'm going to at least assign it to the label color, but the name of the class is going to be color
+and it's going to have red, green, blue and alpha as the fields.
+Now, in order to use that named tuple, all I have to do is just modify slightly my code over here
+and say I'm returning a color named tuple.
+Okay, so now I can say or color equals random.
+I can type color.
+Okay.
+And of course, color is a named tuple.
+And you can see we have red, green, blue and alpha properties.
+In fact, we can say color dot red.
+Okay.
+Or color dot alpha.
+All right, So we have all that.
+So that's great.
+That really helps clarify things a little bit.
+But where it really helps is in an editor like PyCharm and many other Python editors will do the same
+thing because PyCharm is able to basically inspect this object and it will be able to tell me what are
+the fields available on that object.
+I don't have to go look it up somewhere or refer back to the documentation or call help on color or
+call color dot fields, you know, to see, okay, what are the fields?
+Because I don't remember what they were called.
+Okay.
+PyCharm does that.
+It's able to basically figure that out.
+So let me show you.
+Okay.
+So we here we are back in PyCharm.
+I'm going to go back to my colors.
+And now I'm going to say from collections import named tuple.
+And now I'm going to create my name tuple.
+So here's my name, tuple classes, color and the fields are red, green, blue and alpha.
+Okay?
+And then here all I have to do is create a named tuple out of this.
+Okay.
+Now let me go to color user.
+And I've just called the same thing.
+I've imported random color, so that's all I imported.
+I did not import the name tuple itself.
+I just imported the random color function.
+But now look at my autocompletion When I press the dot, here's what happens.
+I get my red, my alpha, my blue, my green, all my fields are there.
+So it makes life a lot easier because I don't have to think and remember.
+What are the field names in this particular name?
+Tuple.
+So very, very handy to do.
+All right, that's it.
+That's a very simple example, but a very powerful example of using name tuples in Python.
+Thanks for watching and I'll see you in the next video.

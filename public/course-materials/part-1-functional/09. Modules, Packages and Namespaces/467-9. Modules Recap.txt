@@ -1,0 +1,188 @@
+Hi.
+In this video I'd like to do a quick recap of modules and what we've seen so far.
+So modules can be imported and they can be imported using one of two ways.
+The most common way is just to use the import statement.
+But we can also use the import module function that's in the import lib module.
+Now, when a module is imported, a certain number of things happen.
+First, the system cache is checked.
+That's the sys.modules.
+And if the object if the module that we're looking for is in the cache, then that reference is returned
+immediately and no further processing needs to happen.
+Otherwise, if it's not in the system modules, then of course the module has to be located, it has
+to be found somewhere.
+And that's the role of the finders in Python.
+And you can see some of the finders in meta path.
+Once the module has been located, it has to be retrieved, it has to be loaded.
+The code essentially has to be loaded up for that module.
+And that's the role of the loaders and the loaders.
+Which loader to be used is actually returned by the finder.
+So the finder returns an object module spec that basically tells Python, here's where you know, here's
+the loader that you need to use to load up the module, the code for the module.
+Next step is that an empty module type is created and then the reference to the module is added to the
+system cache.
+So it's important to understand that the module that's created is added to the cache right away before
+the code is actually compiled and executed.
+And that's because of circular references, because you could have, for example, module one loads,
+module two inside, let's say maybe it's first statement is import module two and maybe the first statement
+inside module two is import module one.
+So you have this kind of circular reference and by putting the empty module in the cache right away
+before you actually run any code, it means that the next time the import is hit, if module one hasn't
+finished loading but somebody, something else references it, it's going to grab it out of cache Now.
+Sure it will grab an empty object currently, but it's still going to grab the correct module.
+So that's just to avoid basically having an infinite kind of loop.
+So the reference is added to the system cache.
+That's this module.
+And then the module is compiled optionally and then the module is executed.
+And this sets up the module's namespace.
+When we execute the module, the module's namespace is set up with whatever is in the dictionary of
+the module.
+That's the namespace and it's the same thing as just calling module dot globals.
+So that function just returns the dictionary.
+The reason why I say the module is compiled optionally is that some modules are already compiled when
+they get loaded up so they don't need to be recompiled.
+That phase of the load doesn't have to be done.
+So for module finders, you'll find module finders inside the Susmita path.
+For example, we'll see the built in importer.
+Now, remember what we had said before.
+An importer is basically an object that can both be a finder and a loader.
+So it does both.
+But in terms of the meta path, it's the finders.
+So the importer is also a finder and therefore that's why it's in the meta path.
+And this one is done for built ins.
+For example, when we import math, which is a built in, it actually gets found by the built in importer.
+We also have the frozen importer which finds frozen modules.
+I'm not going to cover frozen modules in this course, but basically you can think of a frozen module
+as a self-contained application Python application that contains everything it needs to run, including
+the Python runtime and the environment and the standard library and all that stuff and your own modules.
+And it basically becomes this frozen module.
+And so it's not really files, which means that it's a different kind of finder and importer that needs
+to be able to get things out of the frozen application.
+And then the next one is called Path Finder, and that's by far probably the most common one after built
+in importer because that's what we use to import our own modules, for example, as well as any modules
+in the standard library that are not built ins.
+And so these are file based modules.
+So for Path Finder.
+The question is when you're dealing with a file based module of where to find the modules, where to
+look for the modules, it's not going to start, you know, looking at the root of all your drives and
+search there, it's going to be limited and its search paths.
+And so the search paths are basically defined inside Sys.path.
+So it will start searching for modules in Sys.path.
+But if you're importing a module from a package and we'll get to packages later, then a package also
+has this done the Path property which basically sets up the root of that package?
+Where is that package located?
+It will also search inside that directory there.
+So Sys.path, for example, I wrote a small application on my system and it was located here in my home,
+FNB, my app.
+And then you can see that there are other paths that get added there as well.
+And depending on what libraries you install and what modules and packages you've created, you may have
+some extra stuff in here, but you'll always have your root directory of your actual program.
+And then we see like for example, this one usr lib Python 3.6.
+That's kind of an important one.
+That's where the standard library stuff lives.
+So remember those two because we'll see them again.
+Home fnb my app and usr lib python 3.6.
+So that's for example one set of paths where the import the file based import the pathfinder will look
+if you're for example, importing a module from collections.
+The collections is a module is a package I should say.
+And if you let's say write from collections import named tuple, it's going to find name tuple in the
+path of this collections package because collections is a package.
+So this is the Dunder Path property of Collections.
+It's inside 3.6, but it's a directory inside 3.6 called Collections.
+So when we do an import of named tuple from collections, it's going to look inside this directory and
+we'll get to packages in a little while.
+So let's take a look at some of the properties of modules and we'll start by importing a built in module.
+So let's look at built ins first and let's just import math.
+So the type of math, well, it's a module.
+So math done.
+Spec returns the module spec so it tells us the name of the module which loader should be used to load
+up the module and the origin.
+Where did it come from?
+In this case it's a built in.
+So it says Built in the name of the module is math the package.
+I'm showing you this because it will become important when we look at packages, but that's an empty
+string.
+And a module is not a package unless it has this Dunder package with some value in it.
+And the other thing too, that's different about the built ins and this is something that's for all
+the built ins and it is reserved basically for the built ins is this Dunder file property, which tells
+us where the thing came from, where the module came from.
+Now, Dunder File doesn't actually have to be a disk based file.
+It could be something else.
+We saw when we wrote some modules ourselves and we were building the module by actually generating code
+in a string.
+We saw that we set our file to a string just we said str or string, you know, with some angle brackets.
+But if it comes from disk, usually you'll find then the location that origin inside the file built
+ins, however don't have that and that's reserved for their use.
+We should always specify a Dunder file if we write our own loaders.
+Next, let's look at the standard library.
+If we import, let's say fractions, which is a module from the standard library, well, the type of
+fractions is a module.
+The module spec is again the loader here is source file loader.
+The origin now has a specific location.
+You'll notice that this US lib python 3.6.
+Remember what I said?
+Remember the paths from the source says paths that path USL lib python three six was in there and so
+it found fractions dot pi in there.
+It found this standard library implementation and it it will use the source file loader to load it.
+The name is fractions.
+The package again is empty because fractions is not a package, it's a module.
+And the file in this case is populated because this is coming from a file and it's telling us where
+the code for that module is actually located on file.
+And note that the file was actually found by Pathfinder.
+So Pathfinder is the finder that that finally found fractions.
+Okay.
+In one of the paths listed in Sys.path.
+So it looks through those paths until it finds what it's looking for or it returns a module not found
+exception.
+So that path here was in Sys.path.
+Now, what about a custom module?
+I wrote a module module one, and we import that, for example.
+Well, the type of that is also a module.
+No, no change there.
+No difference.
+Module spec.
+You'll see.
+It's also the source file loader.
+So the path finder found that module.
+Where did it find it?
+Here in this location.
+Here.
+Home fab my app module 1.py.
+The name is module one.
+The package again is empty.
+It was a regular module, not a package.
+The file property is the location.
+So that that origin that we have over here.
+That's the file.
+This is where the code is located.
+So again, the file was actually found by Pathfinder in one of the paths listed in Sys.path.
+Remember that home fab?
+My app was in Sys.path and so it found module one in that path.
+So a few notes.
+Python modules may reside in the built ins, for example, they may be files on disk.
+They can even be pre-compiled like PC files that can be frozen.
+They can even be inside zip archives.
+We'll take a look at that later.
+And really there can be anywhere else that can be accessed by a finder and a loader.
+The only thing is that the finder has to be able to find the module and the loader has to be able to
+load the module.
+So technically you can write custom finders and loaders and so you could find and load code from a database
+over Http and whatever else you want to write.
+So for file based modules, which is the very kind of the most common one that we're going to use when
+we're writing modules in Python, we just store them as files on the disk.
+So Pathfinder is the one that's actually going to be used.
+So the path must exist, right?
+The module must, must exist in a path that is specified in one of two locations, either in Sys.path
+or if we're importing a module from inside a package, then the packages path will also be searched
+and we'll see packages in an upcoming video.
+So if you want more information, you can look at the Python docs.
+There's two references here.
+There are other ones out there as well.
+And also look at Pep 302, Pep 302 kind of goes through a lot of what I've talked about in more detail
+and even talks about the finders and the loaders and the interfaces that have to be implemented and
+so on.
+It's not something you're going to use very often.
+I mean, do you really want to be loading your code from a database?
+Probably not.
+You're going to be writing your code on file and distributing it this way.
+All right.
+So thanks for watching and I'll see you in the next video.

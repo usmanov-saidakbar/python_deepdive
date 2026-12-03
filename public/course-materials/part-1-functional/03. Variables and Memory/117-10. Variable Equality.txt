@@ -1,0 +1,242 @@
+Hi and welcome to this video on variable equality.
+So variable equality, we can think of how to compare two variables in two very fundamentally different
+ways.
+The first one is by comparing the memory address.
+Right?
+As we know, variables are simply pointers to objects in memory.
+And so we may want to find out are these two variables pointing to the same object that's comparing
+the memory address?
+We may also want to just compare the internal state of the objects, the data, for example, the contents
+of two lists that may not reside at the same memory address, but they may have the same content and
+the same thing with strings and number, values and all all the different objects and data types that
+we can have in Python.
+So to compare memory addresses, we use a special operator called Is, which is called the Identity
+operator.
+So to compare two variables, you might say Val, one is Val, two that will return a boolean true or
+false, telling you whether they have the same memory address or not.
+So remember how we were checking before the memory address, right?
+By doing ID of A and id of B and comparing the two and seeing if they were equal.
+Well, you can do the same thing in code using the Is operator, the identity operator, which compares
+memory addresses.
+On the other hand, if we want to compare the internal states of the objects we use the equality operator,
+which is this double equal sign.
+Now be careful.
+It is not a single equal sign.
+A single equal sign is an assignment operator.
+The double equal sign is the equality operator, which will compare the internal state, the data of
+the two variables.
+So you would say Val one equals equals val two.
+That will tell you whether the contents of Val one and Val two are equal.
+Now, if you want to test the opposite, if you want to test that, the memory address of one variable
+isn't the same as the memory address of the other variable, then you can use the special operator is
+not and that will you know, you can use it this way.
+Var one is not var two and it will tell you that it will again return a boolean.
+True or false?
+That will tell you whether those two things are equal or not.
+Now you don't have to use is not if you want, you can just say not var one is var two.
+That's one alternative way of checking.
+But preferably use is not.
+For the object state.
+We also have the negation of the equality operator, which is the exclamation point equals so not equals.
+Remember that this exclamation point in a lot of different languages also means a boolean not.
+Well, here we have not equals written this way.
+Even though in Python the not operator is actually spelled out not like we have here.
+And so you would say var one not equals val two.
+Now again, there's different ways that you can write this.
+You could say not Val, one equals equals Val two.
+Okay, so let's look at some examples.
+So let's say we have A equals ten and B equals A, So we've created a shared reference here.
+So let's look at how each of these will evaluate A is B, well, that's going to return true.
+It's a shared reference.
+It's got the same memory address.
+But A equals equals B will also return.
+True, because, well, both A and B are integers that contain the value ten So in terms of values,
+they're equal.
+Let's say we look at two strings.
+Now, this is kind of a special case.
+We look at A is B, if you remember the previous video we mentioned that the Python memory manager is
+actually going to create a shared reference with the string.
+So A is B is actually going to return true in this case.
+But as we'll see later, do not count on it.
+So this is why I'm saying in general, when you want to compare the the values of two variables, you're
+generally going to always be using equals equals.
+It is rare that you're going to use is because is is comparing memory addresses.
+So A equals B will return.
+True.
+And in this case, in this case, only A is B will also return True.
+But if this was a different string, A is B might not return True.
+So don't count on it.
+Now, let's take a look at two mutable objects.
+We know that these will definitely be different memory addresses.
+These are mutable objects.
+So even though we've created them with the same values, Python isn't going to use a shared reference
+here.
+And so as B will return false.
+However, the two lists are actually equal in terms of values, and so that will return.
+True.
+And we'll look at equality of lists later because it can actually nest deeper.
+You can have lists within lists or dictionaries within lists, within dictionaries, and the equals
+equals will actually dig down into all those nested data types.
+So now let's look at this last one, which is a little bit different because A equals ten and B equals
+10.0.
+So this first one A is an integer, but B is a float.
+So in this case, Python is not going to create a shared reference like we would have if A equals ten
+and B equals ten.
+So A is B is going to be definitely false and A equals equals B, even though it's not the same data
+type.
+Right?
+A is of type integer and B is of type float.
+The two values are still actually equal.
+Python figures that out.
+It's a number, right?
+And numbers contain integers and floats and decimals, booleans and complex numbers and so on.
+And so we'll get the same value.
+So in terms of value, they're the same, right?
+Ten and 10.0 are actually the same.
+We'll revisit floats later because we've got to be a little careful with floats.
+We don't have exact representations of floats in memory.
+So in this case we did.
+And therefore the two values were the same.
+Lastly, I want to talk very quickly about the None object.
+Now, the none object can be assigned to variables to indicate that they are not set right in the way
+that we would expect them to be.
+So, for example, let's say that we have a variable that's supposed to be a string, but we don't have
+a value for it yet, so we may set it equal to none, right?
+In other languages like C, you may think of that as a null pointer, right?
+You can think of it as an empty value, but nonetheless, this none object is a real object that is
+managed by the Python memory manager.
+So the memory manager will always create a shared reference to none.
+So whenever you assign a variable to none, you know, if you have any number of variables assigned
+to none, they will all have the same memory address again.
+That's just the Python manager doing that for us, right?
+It's not creating a new instance of none every time.
+It's just pointing to the same one all the time.
+So this means that if we set let's say, A, B and C to none, right?
+Then A, B and C are all pointing to the same object in memory and throughout the lifetime of your application,
+it will always point to the same object, to the same memory address.
+Now, from, you know, as you run your program from one time to another, that memory address may change.
+But throughout the lifetime of your application, it will be the same.
+So we can test if a variable is not set or empty by comparing its memory address to the memory address
+of none.
+Using the Is operator so we can test a is none.
+Right?
+And so this is just something I wanted to point out.
+Now, since we talked about the identity operator is.
+So that will evaluate to true.
+Now just keep in mind, none is not nothing.
+It's not you know, it's not nothing.
+It is an actual object, but it is quite useful in terms of being able to set variables to none to indicate,
+hey, they don't have a value.
+Right.
+They do.
+They have value.
+Just happens to be none.
+But that's quite useful.
+And we'll see that throughout this course where we can use that to good effect.
+So if we have, let's say X equals ten.
+If we say X is none, well, that's going to return false, right?
+Because X is not none.
+X is an actual value, an actual object.
+Ten And if we test X is not none, that will, however, return.
+True.
+Right?
+That's the negation of the identity operator.
+Let's start by looking at two variables that are going to have a shared reference so we can say A equals
+ten and B equals ten.
+Now we know that the Python memory manager is creating a shared reference automatically for us.
+We can check that by looking at ID of A and the ID of B, which happens to have the same ID, So it's
+a shared reference, same memory address and therefore same internal content, same value.
+So we can print, let's say A is B and we'll print out the result of A is B?
+Well, in this case it's true because they're pointing to the same memory address.
+And of course, in terms of a value, if we look at A equals B, we'll print out the result of A equals
+B, well, we get true as well, which makes sense.
+They're both ten.
+Okay, now let's do something that's not a shared reference.
+We've seen that in the past as well.
+We can create two variables let's say A and B, both 500.
+Now the ID of A is that and the ID of B is something else, right?
+So now if we want to print and I'm just going to.
+Copy paste.
+So we'll print A is B and we get false because, well, they're not the same memory address.
+However, the values are still the same.
+Right.
+So A equals B will be true.
+Okay.
+Now, same thing.
+If we have a list, let's say a equals one, two, three, and B equals one, two, three.
+Well, we know that the ID of A and the ID of B are going to be different.
+Right?
+As you can see, 168416.
+We've got different memory addresses here.
+And so the same is going to happen where A is B is going to be false, but A equals equals B is going
+to be true.
+Right?
+Because the contents of the two lists are the same.
+They're equal.
+Okay.
+So the same thing also happens when you're looking at numbers.
+You can say, let's say A equals ten and B equals 10.0.
+Right.
+So again, let's print out this.
+Then we'll find that as B is false.
+Yes, absolutely.
+Because we know that this is an integer.
+This is a float can't be the same object.
+So they have to have a different memory address.
+But in terms of values, well, they are equal.
+Ten and 10.0 are the same number when we think of it logically, right?
+We can also look at let's say we have a equals ten, B equals ten.
+We can even make a equal to ten plus zero J.
+Now that's a complex number.
+If we look at the type of A that is a complex number, right?
+And the type of B is a float.
+So again, here's the results of using memory address comparison.
+The equality operator and the identity operator right is and equals equals.
+Well, we can see that in terms of identity A is not B, which is true, right?
+Because A is complex, B is A float.
+But in terms of value ten and the complex number ten plus zero J or zero I if you use the I notation
+for complex numbers are obviously the same value.
+All right.
+So next, let's look at the Non-object.
+I just want to talk about that.
+So let's first of all look at the Non-object, right?
+It has a memory address.
+Right?
+Here's the ID of none.
+It has a type, right?
+It is an object that has the type.
+None type.
+Okay.
+So it's a real object in memory.
+The only thing is that if we have a equals, none B equals none.
+C equals none.
+Then the ID of A and instead of me printing out the ID and checking if it's equal to the ID of B, how
+about I just do A is B, right?
+That's what we use to check memory addresses.
+So a is b is true and A is C?
+Well, that's true as well.
+And in fact, A is none is also true and B is none.
+And C is none.
+Okay, all these are true.
+So it is helpful to use the none operator to just be able to create a variable but not assign a value
+to it yet.
+Or maybe at some point in time to remove the value that a variable has and say that, hey, it doesn't
+have anything in it right now.
+I still want to keep the variable name around for some reason.
+I'm going to put something in it later, but for now I'm going to point it to this none object and then
+we can test in our code to see if a variable is set to none.
+And then we can maybe have an if statement that says, okay, if it's none, do this, otherwise do
+that.
+Right?
+So it might be something like trying to read a file, you know, if the file contents exist, if the
+file exists and the contents are there, set a equal to the contents of the file.
+If the file doesn't exist, set a equal to none.
+Right.
+And then later on you can check to say, well, if A is none, which means, hey, the file wasn't there,
+do something.
+Otherwise do something else.
+So none is used for scenarios like that, but none is an object.
+But it just happens to be really useful because Python's memory manager will create shared references
+to that none object.
+All right.
+Thanks for watching and I'll see you in the next video.

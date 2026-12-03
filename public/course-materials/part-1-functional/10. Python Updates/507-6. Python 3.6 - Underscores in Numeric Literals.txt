@@ -1,0 +1,66 @@
+Hi.
+So just a really quick short video about underscores in numeric literals, which is again, 3.6 forward.
+So make sure you're running that.
+And all it is, is that you can now separate digits in any numerical literal using underscores.
+So for example, if you write 10 million, you would write it as ten and then three zeros and three
+more zeros.
+Okay, that's 10 million.
+Not easy to read, right?
+You'd have to start counting the zeros Instead.
+We can just do this much nicer.
+It's still 10 million, but now we've separated the thousands, and so it's much quicker to read the
+number.
+And of course, this works for the other numeric types as well.
+Let's say that you have a hex number.
+Okay, so we start hex numbers with zero x and then you can separate them maybe so.
+Okay.
+And you still get the same hex number at as okay success.
+It's still the same thing.
+And of course it doesn't really matter where you separate things.
+If you want to do this one, two, three, four, five, six, you're free to do so.
+I wouldn't do that.
+Okay.
+Or
+1000.
+let's say five, four, three, two, one.
+Right.
+If you want to do that, you're perfectly free to do that as well.
+Wouldn't make much sense, but you can.
+So the point is you can just put in your underscores wherever you want.
+Now you can't prefix them.
+You can't say, you know, 10,000, for example, okay, that's not going to work and you can't also
+use it in postfix.
+Okay, So you can't do that either.
+You also can't use double underscores.
+That's not going to work either.
+So there's some rules with this.
+The other thing too that's interesting is that the string formatting actually supports the underscore
+as well.
+And what it will do is that for things like integers, it will use every thousand.
+And if it's things like, for example, hexadecimal, it's going to separate it into words.
+So into basically four at a time.
+So let's see what I mean by this.
+Let's go ahead and do some string formatting.
+So I'm going to just say call it this way format and let's say 10,000.
+Now, I don't have to specify the underscore here and as you can see it formatted it.
+If I add a few more zeros, I don't know how many I have, but you can see that was 100 million.
+So it just formats it by, you know, in thousands.
+If on the other hand, let me copy paste.
+We use, let's say a number, let's say that we want to format in hexadecimal.
+So I do the underscore and the X to indicate that I want underscores.
+And then in Hex, then I can take this number over here.
+Okay, let's just go ahead and copy that in here.
+And we see that we get that back.
+So if I had a longer number, you know, you'd see that it's broken out into words essentially.
+And also it works in string conversions.
+If I, let's say, want to convert
+this number, which is base 16 to an integer, you'll see that I get that number back.
+So it also supports the underscores in the string literals that we can pass to the INT function.
+And it works with binary as well.
+So if you want to do this, you can say, let's say we've got a binary number one, one, two, three,
+four, one, two, three, four.
+This is now base two.
+We see we get 256.
+All right.
+So pretty cool.
+Thanks for watching.

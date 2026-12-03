@@ -1,0 +1,295 @@
+Hi.
+In this video, we're going to continue our look at Python optimizations and in particular, we're going
+to look at peephole optimizations, which is just another variety of optimizations that happens.
+Now, these happen at compile time and of course your Python code gets compiled before it can run.
+It doesn't get pre compiled the way a typical C language, for example, might get compiled into an
+executable once it gets linked.
+This occurs as it's running, but it does compile your code and it doesn't have to recompile the same
+bit of code every time that your that code runs within the scope, within the context of running your
+application.
+Every time you restart your application, it may recompile, but as long as your application is running,
+what's once it's compiled a piece of code, it's going to keep using that compiled version of the code
+so certain things get optimized, for example, constant expressions.
+And what I mean by that is let's say you have a piece of code that assigns this value to a variable
+A equals 24 times 60.
+Now, if that line of code gets executed many, many times during the lifetime of your program, well,
+it's going to have to calculate 24 times 60 again and again and again.
+So you might think as a developer, well, heck, you know, if it's going to do that, I'm just going
+to put the value 1440 in there.
+But let's say that your line of code was minutes equals 24 times 60.
+Well, now, if you read that from a readability standpoint, it's easy to understand that.
+Okay, well, this means the number of minutes in a day, right?
+24 hours times 60 minutes.
+But if you were to store, you know, if you were to say minutes equals 1440, it might not be immediately
+evident that this is the number of minutes in a day.
+So it would be better if you could just leave 24 times 60.
+But for optimization reasons, if this line of code is going to run thousands of times, then you may
+say, Well, I'm going to store 1440, I'm going to write 1440 in there.
+But in fact, you don't have to do that.
+Python will actually do that for us.
+So we can leave our code as 24 times 60.
+But when Python compiles this line of code, it's actually going to replace it with 1440.
+It's going to calculate it.
+Why?
+Well, this is a constant expression.
+So it's safe to do that.
+You know, as your program is running this line of code, 24 times 60 isn't going to change.
+It's essentially a constant.
+And so constant expressions or expressions that evaluate to a constant get pre-calculated and stored.
+Also short sequences, short sequences, length, less than 20.
+So sequence types, things like lists, tuples and strings will also get pre-calculated.
+So for example, this tuple one comma, two times five, which evaluates to this long tuple here, well
+that's less than 20 in length.
+And so that is also going to get pre-calculated and stored.
+Same thing with a, B, C times three that evaluates to.
+ABC.
+Again, these are all constants and it's going to get pre calculated and stoned.
+Same thing with this one.
+Hello Plus world that is also a constant.
+It's a constant string.
+It's also less than 20 characters and that will also get pre-calculated and stored.
+So every time those lines run, it will use the pre-calculated values.
+It will not rerun or reevaluate the expressions.
+On the other hand, you know, the quick Brown Fox Times ten well, that is more than 20 characters,
+so that will not get stoned, right?
+There's a trade off between, you know, storage and computation.
+So how much overhead do you want to have by storing pre-calculated expressions versus the speed?
+And so Python decides to do the trade off at 20 characters.
+Okay.
+The next type of peephole optimization we'll look at is membership tests.
+And what I mean by membership tests is something like this.
+If E in this list one, two, three.
+Now this list is actually a constant.
+Yes.
+Lists are mutable, but in this case, this is your code.
+This is the string in your code.
+Well, that is not going to change as your program is running.
+You don't change your actual python code as the code is running.
+So this is actually a constant expression.
+Now, if you had like variable names in here instead, that would no longer apply because the variable's
+values could change.
+And therefore, you know, this list, expressions, evaluation could change.
+So that doesn't apply.
+But here, this is just a constant.
+So, you know, when that is encountered, then Python is going to replace the constant mute able expression
+by its immutable counterpart.
+So, for example, it will transform essentially the list one, two, three into the tuple, one, two,
+three, which is a little more efficient for membership testing than lists.
+So lists will get converted to tuples and sets will get converted to frozen sets, which are the immutable
+counterpart of sets.
+And we'll look at sets and frozen sets and lists and tuples and a lot more detail later on in this course.
+And we're also going to look at this replacement in code just now, just a little later in this video.
+And that might make a little more sense as to what's happening.
+But before we do that, I want to talk about set membership.
+Set membership is much faster than list or tuple membership because sets are basically dictionaries,
+right?
+It may not look like it, but sets are basically implemented just like dictionaries are implemented
+in Python.
+So it is much faster to do a lookup of a dictionary.
+Right.
+If I want to see is if e in the set.
+One, two, three.
+I want to see if something is in the set.
+It's a dictionary lookup but when it's in a list or a tuple, you essentially have to sequentially move
+through until you find what you're looking for or you don't find it.
+Okay.
+So much easier using kind of hash maps than using lists for membership testing.
+So if you are ever in a situation in your code where you're writing something like if E in this constant
+list or this constant tuple, then you should really think hard and probably write it this way.
+If e in the set one, two, three.
+Now if it's a line of code that's going to get executed once and the list is short, it doesn't really
+matter.
+But you know, if this is code that's going to get executed again and again and again and again, really
+start thinking about maybe using sets for membership, especially with constant expressions instead
+of lists or tuples.
+So it is more efficient and we'll look at that in code and we'll do that right now.
+So let's start by looking at some of the peephole optimizations with constant expressions.
+So we'll create a function, let's call it myfunc.
+And first thing we'll set a equal to, let's say 24 times 60.
+Then we'll do B, we'll make that a tuple that's repeated so times five, right?
+That's a bit of tuple.
+One comma, two comma, one comma, two, comma, one, comma, two, five times.
+So that will be ten elements.
+Then we'll say C is equal to some string, let's say A, B, C times three.
+Then we'll do another string.
+We'll do a, B times 11.
+So this is now going to be a string that will be 22 characters long.
+So that should not get pre-calculated and stored because that is more than 20 characters.
+And we can look also at another string if you want the quick brown fox and we'll do that times five,
+let's say.
+And lastly, we'll look at, let's say a list containing, you know, maybe A and B two strings and
+we'll multiply that by three.
+So this will be a list with six elements in that list.
+However, a list is mutable.
+It's not a constant technically.
+So that list is not constant.
+So that also is not going to get calculated.
+Okay.
+So we executed that block of code, which means that Python went through and actually compiled it.
+So now we can look at what are the constants that are associated with that function.
+So to do that, we can look at this kind of arcane piece of code and we'll get back into these kinds
+of expressions.
+When we look at object oriented programming with the double underscores.
+And we'll see a lot more functions that have double underscores as well as properties and so on.
+So in this case, we're looking at this property that contains all the constants that are associated
+with that function now that it's been compiled.
+So when we do that, you'll notice that we have, you know, 24, 61, two, all these are numbers,
+right?
+In that code.
+They're all present.
+That string A, B, C is here.
+The string A, B is here.
+But take a look at one, two times five.
+It's actually this right here.
+So that was pre calculated, right?
+The 24 times 60, which is 1440 is right here.
+So that was pre calculated as well.
+You'll find a B and you'll find 11, but you're not going to find a B 11 times because that's too long.
+So it did not get pre calculated.
+Same thing with E you'll find the quick brown fox is present but not the quick brown fox five times
+and then the same thing with the list it also.
+So is not pre-calculated as a comma.
+B comma.
+A comma, B, comma, a comma B because that is not a constant expression, right?
+A list is a mutable object and therefore it's not constant.
+So Python isn't going to pre-calculate it.
+Okay.
+So the next thing we're going to look at is the membership tests.
+Okay.
+So what I mean by the membership tests, remember was using the in operator so we can go ahead and we
+can look at Myfunc and we'll pass in, let's say E, which is going to be the element we want to search
+for.
+And if E in and we'll use the list one, two, three, and then we'll pass.
+We're not going to actually going to do anything with it and we'll run that piece of code.
+So that function now has been compiled and we can go ahead and pull up the constants that are associated
+with that function.
+And you'll notice that with this membership testing, the list one, two, three became the tuple.
+One, two, three.
+So remember, when we do list and sequence memberships, basically then the People Optimizer is going
+to transform any kind of mutable element into an immutable version of that element when it can.
+So in particular lists become tuples.
+And if we were to do the same thing again, but this time we'll use a set.
+So we'll use the set one, two, three.
+Then when we look at the associated constants, you'll see that the set one, two, three has become
+the frozen set.
+One, two, three.
+Again, we'll look at sets and frozen sets in a lot of detail in a later section.
+Okay, so the last thing that I want to do is kind of a quick and dirty benchmark, if we can call it
+that.
+When benchmarks are more complicated, you have to take averages run multiple times and so on.
+We're just going to do some basic timings basically on set membership versus let's say, list membership
+or tuple membership.
+And remember what I said in the slides a little earlier, but set membership is very much more efficient
+than searching inside a list or a tuple or a string for that matter.
+Okay.
+So let's take a look at how we're going to do that.
+Well, we're going to import the string library.
+We're going to get something out of the string library.
+I'll show you in a second.
+We're going to import the time library.
+We need to do timings.
+Okay.
+So let's import those two libraries then.
+I want to show you that the string library has some constants that are pre-created for us, like Ascii
+letters.
+So if we look at that, it's basically a string which remember is a sequence type that contains all
+the Ascii characters, lowercase and uppercase in that order, right?
+So what we're going to do here is we're going to create a few variables.
+We're going to create one which is going to be a list, and that list is going to contain the Ascii
+letters.
+Then we're going to create a tuple in the same way.
+We're going to create a tuple and we're going to create it using the Ascii letters.
+Now you'll notice that this is a I'm using the constructor for the list.
+The list has multiple constructors, one of which it can handle basically strings.
+And a string is just a sequence type.
+But what it does when you pass it inside the constructor, it takes every character in the string and
+makes it an element of the list.
+And then same thing with tuple, which is just the immutable version of a list.
+Now we can also do that with a set so we can call the constructor for the set passing in also this string.
+Now we'll look at sets in a lot more detail later, but for now, basically set is the set constructor
+is going to do the same thing.
+It's going to take this sequence of characters and it's going to create a set out of those characters.
+If there were repeating characters, it would ignore them because sets do not contain repeating characters.
+Okay, so we've now got each one of those.
+Let's take a look at what they look like.
+So the list is basically just the list, right?
+Let me use the print statement so that will be a little more concise.
+Okay, So we have the list, then we have the tuple.
+Okay.
+So the tuple, it's basically exactly the same.
+And you'll notice that the order of the elements in the list and in the tuple are basically the same
+as the order that we had in that string right here.
+Right?
+It maintains the order.
+And that's because lists and tuples are ordered sequences.
+On the other hand, set is not an ordered sequence.
+So if we look at set, you'll notice that, yes, we have a set, but there's no guarantee on the ordering
+of the elements inside that set.
+All the elements are they're not repeated, which they weren't anyway in this case, but they're not
+repeated, but they're in no particular order, just like a dictionary.
+Okay.
+So the next thing we want to do is we want to basically run a test and we want to time that test where
+we're going to look for a character inside the list, in the tuple in the set.
+And we want to see how long it takes to do that.
+So we're going to write this method, let's call it membership test, and we're going to pass in N,
+which is going to be the number of times we want to test for membership, because obviously it goes
+so fast that if we were just to try and time a single membership test, we wouldn't be able to tell
+the difference.
+Right?
+So we're going to just repeat that test many times.
+And then we're also going to pass in the container, which is going to be what do we want to search?
+Well, what object do we want to search?
+And we'll hard code the object that we're searching for, the string that we're searching for.
+So for I in range N right, we're going to repeat this test n times and we're going to say if and let's
+pick some letter in here, maybe we'll pick P All right, so let's look for P actually, maybe let's
+pick something more in the middle.
+Let's go with lowercase Z.
+Okay, So if Z is in the container, okay, so we're going to look at whatever that container is.
+And the container could be a string.
+It could be a list, it could be a tuple, it could be a set, it could be a frozen set.
+This operator will figure out how to find something in that particular container.
+And that's one thing you'll notice with Python.
+And we'll discuss that in more detail in the object oriented section.
+But Python is highly polymorphic, so and that's in general how you use Python.
+You don't try and constrain a variable to a specific type.
+What you're really interested in is a type that's going to have certain properties.
+And in this case, I don't care what you pass in as that second container, this function doesn't care
+as long as it supports the in operator.
+That's the only thing it needs to support.
+Okay.
+But again, we'll get to that in later sections.
+So if Z is in the container, we're just going to pass.
+We're not actually going to do anything with that.
+Okay.
+All right.
+So let's go ahead and run some tests.
+So time perf counter, that's going to be our start time.
+Then we're going to run membership test and we'll do that 10 million times as well.
+And the first one we're going to look at is the car list.
+Then we'll do end equals time dot perf counter, and then we will print and we'll say that this was
+for the list.
+Okay?
+And the timing was therefore end minus start.
+That will give us the number of seconds that elapsed.
+So let's go ahead and run that and we'll take a little while to run.
+Well, if I.
+Membership or membership test helps if I spell correctly.
+Okay, so let's let that run.
+Okay.
+So finished running took 5.3 seconds.
+So I'm going to copy this entire list, this entire chunk of code.
+And now instead of doing the membership test in the list, we're going to do it in the tuple.
+So this will be the timing for tuple and let's run that.
+And 5.31.
+So, I mean, again, this isn't a benchmark, but it's about the same, maybe a little faster, but
+it could be a little slower in some cases, too.
+It's about the same.
+Okay.
+And let's go ahead and run it once more.
+But this time we're going to look at the set and this will be our set.
+Let's run that.
+And as you can see, it takes half a second.
+So really, as you can see, a lot, lot faster doing set membership than doing tuple or list membership.
+So whenever you can prefer using set membership.
+All right.
+Thanks for watching and I'll see you in the next video.

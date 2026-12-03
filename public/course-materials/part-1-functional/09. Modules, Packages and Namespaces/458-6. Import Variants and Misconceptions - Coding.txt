@@ -1,0 +1,410 @@
+Hi and welcome back.
+So let's just jump right into the code.
+We saw the different variants that we can have for imports and we talked about the misconception that
+if you import just a single symbol or a couple of symbols from a module, you're actually making things
+more efficient because you're not loading the entire module.
+Well, for simple modules, that's not the case.
+And let's go ahead and just try it out.
+And we're going to import something from a module and see what happens.
+So I'm going to want to look at import CIS because the problem with the Jupyter Notebook is that it
+tends to import a lot of stuff.
+So let's just see what's in there and I'll sort the keys in the CIS modules just to see what it what
+we have in alphabetical order.
+And you'll notice there's a bunch of stuff, right?
+You've got all these IPython things, okay, we're not going to use those.
+But then you'll notice that we also have down here a lot of the standard libraries already loaded,
+like for example, collections has already been loaded, math has been loaded.
+See, math has not been loaded.
+Right.
+We don't have cmath anywhere.
+Okay?
+We have cmd and then calendar.
+So no cmath anywhere.
+But math, for example, also gets loaded.
+Right?
+The import lib gets loaded, the CIS gets loaded.
+I mean all that stuff is already pre loaded for us, so we can't use any of those to test this out.
+So we'll use the cmath and let's just make sure that Cmath is not in the Sys.modules Let's just check
+it this way and it's not.
+Let's also make sure that Cmath is not in globals, right?
+Our global namespace and it's not.
+So we're fine.
+It hasn't been loaded at all and we don't have any reference to it or to some cmath symbol, at least
+in our globals.
+So now let's go ahead and say from Cmath import exp.
+So we're just going to import the exponential function from Cmath.
+So now we can check, we can say is cmath in globals and the answer is false.
+It is not in globals because we know from the lecture that when we do this from cmath import exp, the
+only thing that gets added to our namespace is exp, not cmath.
+In fact, let's double check that and as you can see, exp is in our globals.
+And what is it?
+It's a function that happens to point to this memory address so we can look at the id of exp.
+Okay.
+And it's this over here.
+But let's look at the modules.
+Let's now see if Cmath is in SSIs modules.
+And the answer is it is.
+It's been loaded in the SSIs modules.
+It loaded the entire Cmath module, or at least everything that was being exported from Cmath.
+Everything is in there now.
+I don't have a reference to Cmath in my globals so I can't say cmath dot exp.
+I have to call just exp so I can say exp of two plus two j for example.
+And I get that response but I can say cmath dot exp or maybe cmath dot sign because that we don't have
+cmath as a symbol in our global namespace, but we can add it.
+We can just say cmath equals six dot modules and we know that Cmath is in six modules.
+So now we have cmath.
+In Globals.
+Okay, that's true.
+So now we can call math dot exp.
+Right.
+So we can call C math exp on two plus two, for example.
+And that works just fine.
+And now to show you that the entire C math module was actually loaded, let's call a different function.
+We didn't import that one right.
+We didn't say from C math import exp comma sign.
+We didn't do that.
+Right.
+We just imported exp.
+So let's take a look at this one.
+That works, too.
+How about c math.pi?
+That works as well, right?
+C math dot cosine.
+That's in there as well.
+Et-cetera.
+So as you can see, when even though we said from c math import exp, it did not do a partial import
+of c math, python has no way of knowing for this module c math which functions are you or am i supposed
+to import exp?
+Okay.
+But maybe it depends on some other stuff in the module.
+How is it supposed to know what pieces, what chunks of that code it has to import?
+It doesn't.
+It just imports the entire module.
+Now a little different with packages, but we'll come back to that.
+Now, what about the import stage?
+Let's go ahead and take a look at that and see why that's a problem, let's say, or why it can cause
+problems.
+Let's say I say from Cmath import star.
+So now I've got every single symbol that was exported from C math in my global namespace.
+You can take a look at our globals and you'll see that we have Let's get to the end.
+We've got all these things.
+Tile ten H ten cis square root sign H sign, Polar pi phase.
+All these came from the C math library log, ten log and so on.
+You'll notice we've got square root and we have sign.
+Okay.
+And which ones are they pointing to?
+See math, dot sign, see math, dot square root, and so on.
+So now I could say, you know, sign of two plus two J, That works just fine.
+But now let me do this.
+Let me say from math import star.
+And now let's look at our globals again.
+And again, let's just scroll all the way down and let's take a look.
+Here's our square root symbol.
+But you can see now it's using the math square.
+Root symbol sign is now using the math sign symbol.
+That's because math and math had the same symbol name.
+So when we imported math, it changed our our global reference, our namespace, our module's namespace
+signed symbol to now to be math dot sign.
+So now if I try and say sign of two plus two J, that's going to fail because the real math library
+can't handle complex numbers, it can only handle reals.
+So that's the problem with doing the import star.
+It's very easy to step over a previous impulse toes, especially if you don't know exactly everything
+that's in the module.
+And for some of these modules, there's a lot of symbols being exported.
+And so you run the risk of stepping over your own toes.
+Now if I have something like from time import perf counter and I import math and, and some other things,
+well they don't have a perf counter in them.
+I kind of know that.
+So I'm fairly safe doing that.
+And I'll do this if I'm lazy.
+I don't want to have to type time perf counter every time.
+But really in this case there's very little risk associated with it.
+So there's nothing wrong with saying from time import a specific item, but you can run the same into
+the same problem as we did with the import star.
+That problem still exists.
+It's not the, you know, the star that causes the problem.
+It's the fact that you're importing symbols directly into your namespace.
+And those symbols may have different things.
+For example, if I say from Cmath import sign, okay, now I can look at sign that's in the math.
+And if I say later on from math import sign.
+And now I look at sign, you can see that it's changed to the math sign function.
+So again, I've stepped over my own my own toes this way.
+So of course, what you can do is you can use an alias.
+You might say this is from Cmath import C underscore sign sorry, import sign as C underscore sign.
+So we're aliasing it and then this one will import as our sign.
+Okay, so now we have a C sign function that points to cmath.
+And here we have an r sign function that points to the regular real math.
+All right.
+So that's the variance that we have for import.
+And as you can see, every time it imports the entire module so you don't have any efficiency by only
+importing specific symbols out of the module.
+And let's take a look now at efficiency Since we started talking about that.
+Let's go ahead and see things about efficiency.
+Now, one of the things that's often mentioned is that you should never do something like this.
+Let's say I have my funk and I'm going to import math inside my function, and then I'm going to return
+math dot square root of a okay, whatever was passed in.
+So basically I'm just wrapping the square root function in my own function.
+And that's frowned upon.
+And there's actually good reasons for frowning upon that.
+One is that it's now difficult to know what's being imported and where functions are coming from because.
+You don't have a single location to look at all the dependencies of the module.
+This module right now, let's say I've done import collections in here, so it's not easy for me to
+know if I'm looking at the module as a whole, what are the dependencies?
+And this module now has a dependency on collections because I'm importing it and maybe I'm using it
+down here somewhere.
+Maybe I'm, you know, I'm saying from collections
+import named tuple and then here and maybe I'll create a new named tuple and I'll put that in the response
+back.
+Because very often remember we want to return multiple values from a function using a named tuple.
+Here, it doesn't make sense.
+I'm just returning one value.
+But you could have something like this.
+And if you do now, you have a dependency on that collections module.
+But it's not easy to see If I'm just scanning the code very quickly, I would have to actually spot
+this inside one of the functions.
+So that's one of the main reasons why it's frowned upon.
+It's really just readability, right?
+The Python compiler doesn't care.
+It sees the reference here.
+It says, okay, fine, I'm going to add named tuple to the namespace of my func.
+It's not going to go into the global namespace, but it's still going to go ahead and load the module
+if it wasn't loaded already and then it's going to add named tuple to the local namespace of my func.
+It's going to be in this locals namespace.
+So again, just readability can be an issue here.
+But there's also an efficiency thing.
+You know, are we're importing the math module every time.
+If we do this right, import math are we're importing the math module every time.
+Well, no, we're not, because the first time it encounters math, it will load it and put it in that
+Sis modules.
+But that object now exists.
+So the second time, let's say we call this function a second time around, it does the import math
+again.
+So the overhead there is to go and see in Sis modules if the math module exists already.
+If it doesn't, then yes, it will go load it.
+But the second time around the math module has been loaded and it's not going to go and reload the math
+module.
+All it's going to do, it's going to get the reference to the math module from Sis modules and add it
+to my local scope of my function.
+That's the overhead, not importing the module, just adding the reference to the namespace.
+And there is some overhead associated with that, but it's really not as large as you might think.
+So let's go ahead and actually time some stuff.
+So here what I want to do is I'm going to say from time import perf counter and yes, I'm using a from
+because I know that I'm not going to run into any kind of collisions.
+And then I also want from collections import named tuple.
+I'm going to want to use that if I can type it.
+So from collections import named tuple.
+And I'm going to write a small utility function that will use to compare two timings to each other.
+So I'm going to create a named tuple called timings, and it's going to have these fields timing one,
+timing two, the absolute difference between the two timings and the relative difference as a percentage
+between the two timings.
+Okay, so I've got that.
+And now I'm going to write, you know, compare timings function where I'll give it two timings, timing
+one and timing two.
+And I'm going to want to find the relative difference between them as a percentage.
+So I'm going to take timing two minus timing one.
+So we'll divide that by timing one and timing one and multiply that by 100 just to see the relative
+difference as a percentage of timing two versus timing one.
+And then we're going to return our name tuple instance and we're going to round timing 1 to 1 decimal
+point.
+Then we'll round timing 2 to 1 decimal point, then we'll round timing two minus timing 1 to 1 decimal
+point.
+Round sorry that to one decimal point and then we'll round the relative difference to two.
+Okay, so that's our.
+Named Topo, and then we'll just return timings.
+Okay, So if I compare, let's say timings, let's say my first time timing that I did took one second.
+The other one took two seconds.
+Then I'll get back.
+The absolute difference was one second and the relative difference was 100%.
+This was 100% increase to go from 1 to 2.
+But I also want the absolute difference because, you know, just as we saw with decimals and when we
+were looking at comparing things to each other with floats as well.
+Absolute and relative is important because a relative difference of 100%, when my absolute difference
+is, you know, a microsecond doesn't affect my timing much for my program.
+If my program takes ten minutes to run, saving a microsecond isn't going to have much effect.
+So hence why I want both the absolute and the relative.
+All right.
+So now what I want to do is I'm going to do some tests and I'm going to set up a variable.
+So global variable of 10 million.
+So we're going to run these tests 10 million times and calculate the timings to run 10 million iterations
+of the same thing.
+So let's do the first one.
+So the first one I'm going to basically here, let me just type it out.
+I guess we're going to do timing using the fully qualified module dot symbol.
+Okay.
+So let's go ahead and import math.
+I know it's already imported, but just to be consistent and self-contained here, we'll import math.
+Remember, that doesn't really incur much of a performance hit since the math module is already loaded,
+it's not going to reload it.
+Let's start our performance counter and let's repeat this.
+So this loop for underscore So I don't really care about the loop variable here.
+We're going to repeat this 10 million times, right?
+Test repeats is set to 10 million.
+And what are we going to do?
+We're just going to calculate math square root of two.
+I'm not going to store it in a variable.
+I'm not interested in timing that I just want to know how long does it take to call that square root
+function using the fully qualified module dot symbol?
+So here the end is perf counter again, and then I'll make a variable out of this elapsed fully qualified
+equals end minus start.
+Okay.
+And then let's go ahead and print and I'll use the F string that's in 3.6, which means I don't have
+to use the dot format.
+I do have a video about that later in the extra section that talks about F strings.
+Basically instead of saying elapsed zero dot format and then pass that in the format, I can actually
+interpolate it right here.
+So this elapsed fully qualified because it's in these braces over here is going to refer to this variable
+over here.
+So let's go ahead and run that.
+And it took two seconds to run.
+Okay.
+So now the next one that I want to do is timing using a directly imported symbol name.
+In other words, I'm going to say from math import sqrt.
+So that's what I'm going to do.
+So now sqrt is in my global namespace and we're going to do the same thing as here.
+So I'm going to copy paste that.
+But now I don't have to say math dot square root of two, I can just call it directly and.
+This one is going to be elapsed direct symbol.
+I just want to keep those timings around because I'm going to want to then compare them and then we'll
+print that out.
+Okay, so let's run that.
+And it took 1.6, six seconds, so a little faster.
+But let's take a look at the compare timings.
+So the first timing is elapsed, fully qualified and the second timing is the elapsed direct symbol.
+So comparing the timings, we can see that it was 0.4 seconds faster and 1,819% faster.
+But this is over 10 million iterations.
+I had to call 10 million times the square root functions in order to get a 0.4, less than a half of
+a second difference.
+So this is why, you know, if your code is going to run the square root function, you know, a few
+thousand times, don't worry about this.
+Right.
+This has absolutely no impact on it at all.
+Right.
+If we change this, let's say, to 10,000 and rerun all this, you'll see that the absolute difference
+is zero.
+I mean, it's not even, you know, measured in tens of seconds.
+Relatively speaking, it's still about 20%.
+But the absolute difference is what matters when we're running the code.
+So let me go back to 10 million and let's rerun that so we get the timings.
+Okay, So the next thing I want to do and I need to baseline this because I want to put an import inside
+a function, but of course, if I call square root using a function, now I've got the overhead of calling
+the function.
+So I want to basically, you know, do a baseline by timing
+using a function kind of wrapper.
+Okay.
+And this will be around the fully qualified symbol.
+So what are we going to do?
+I'm going to import math again.
+I know I've imported it.
+I just want to be self consistent, self-contained here and here.
+That's all the function is going to do.
+It's going to call square root of two.
+Okay, So all I'm doing is I'm just putting a function wrapper around it and then I'm going to start
+my performance counter.
+I'm going to take exactly what I had over here.
+I'm going to copy paste that.
+But now instead of calling math dot square root of two, I'm just going to call func instead.
+Okay.
+And this is going to be the elapsed func fully qualified.
+Just to indicate that this is via the function.
+So let's go ahead and call that.
+And you can see there was definitely some overhead because 3.3 seconds versus 2.06, again over 10 million
+iterations.
+This was one second slower over 10 million iterations.
+Next, let's do the same thing.
+But here what we're going to do is we're going to say from math, import square root.
+So again, I know we already have the square root in there.
+I just want to reemphasize that we've imported square root directly into our global namespace.
+And then this is here we're going to change the name to direct symbol.
+Okay?
+And then we'll print out direct symbol.
+So I'm doing the same thing that we did in the previous two tests, except I've wrapped them around
+functions.
+Okay.
+So if we execute that, we get 2.8 seconds.
+Now again, we can compare timings.
+So timings between this one over here.
+And this one over here, which should be faster.
+Okay.
+So again, our absolute difference, 0.4 seconds.
+So yeah, the total elapsed time took longer, but the absolute difference was still about the same
+zero half less than half a second between using square root versus using math dot square root.
+Okay.
+But now we have a baseline for doing either of those inside wrapped inside a function.
+And again you know, percentage difference relative 12 we've been hovering between 12 and 20.
+So as you can see, again for 10 million iterations, I want to keep repeating, this is for 10 million
+iterations.
+It's, you know, it's not a big deal.
+Now let's go ahead and now do the nested imports.
+So what I'm going to do is I'm going to take this exact same code, but I'm not going to put the import
+math here.
+I'm going to put the import math inside the function.
+Right.
+And then this function is going to get called 10 million times.
+So it's going to run this import math 10 million times.
+So I'm going to call this elapsed nested, fully qualified.
+And so we have to change that to nested as well.
+And let's go ahead and run this.
+Okay.
+So that took now five seconds to run.
+So let's take a look and let's compare our timings between the this one and this one.
+So I'm going to compare the timings between the elapsed funk fully qualified and the one that's also
+function based but uses the nested import.
+What's the comparison?
+Well, it was 54% slower, so it was definitely slower.
+But in terms of absolute differences, it took two seconds more to run.
+Less than two seconds.
+Again, over 10 million iterations.
+If your code is running 5 or 6 times and you got zero difference.
+So again, you know, from a timing perspective, it really depends on how often you're calling that
+function in general for functions that don't get called very often during the lifetime of your application,
+the performance impact is negligible, but again, it's based on your circumstances.
+However, this is still a bad idea from a readability standpoint.
+You'd rather not do that, but if you do it and maybe there's a reason why you want to do it, maybe
+you're trying to avoid a circular reference, you know that can happen, then it's okay to do it.
+There's nothing wrong with doing that.
+It's just that it's a little slower, not much.
+It's a little slower, you know, over billions of of repetitions.
+Sure, it's going to be massively slower.
+It's going to be, you know, 50 to 60% slower.
+Now let's look at the other one, where instead of doing import math, we're going to say import math
+dot square root, and then we'll call square root directly.
+So we're going to say from math import square root, and then we can just use the square root function
+directly.
+So now what is going to do?
+It's going to put square root into the local namespace of Func.
+And then when we call square root, it's going to use square root from the local namespace of Func.
+And so here this will be the direct.
+What did I call it?
+Just I remain consistent direct symbol.
+Okay.
+And we'll just have to replace that and let's see how long that takes to run.
+It's going to take a little while longer.
+This one is actually quite a bit slower.
+Which is surprising because we would have expected this to be faster than this one over here, because
+this one has to go look up math in the local namespace and then it has to look up sqrt from math namespace.
+Here we would have thought that well, it's getting square root directly from the math.
+Why is it so much slower?
+And you can see let's go ahead and compare the timings between the two.
+That is quite a bit slower than even the nested fully qualified.
+So let's do nested fully qualified here versus the nested direct symbol and we can see it's 200% slower.
+Okay.
+So now we're getting into the territory of things are really slowing down.
+Even with 10 million iterations.
+I had a ten second difference.
+That's that's starting to hurt.
+Why is it much slower?
+Well, you need to think about what this is doing versus what this was doing here.
+Every time we call the function, it has to go and look in Sys.modules to see if math is there.
+Every time we run this function, it does the same thing.
+So that's still equal.
+Then this one here is going to go and put in the math directly in our local namespace.
+This one is going to have to go look up what square root is first and put that into our local namespace.
+This one didn't have to do that extra step.
+It had to look it up, sure.
+But it didn't have to replace essentially the value in our dictionary that is our local namespace here.
+It has to replace sqrt in our dictionary every time the function runs, because every time the function
+runs we have a new local namespace and it has to go and get the math module, get the square root function
+and put the square root function into the namespace here.
+It just has to get the math and put that into the namespace.
+All right.
+Thanks for watching and I'll see you in the next video.

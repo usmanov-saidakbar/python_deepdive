@@ -1,0 +1,583 @@
+Hi and welcome back to part two of our single dispatch Generic Functions.
+So in the last video, we ended with this function here HTML that takes in an argument.
+And then based on the type of the argument, it looks up in this hardcoded registry dictionary, which
+function it should actually apply to that argument that got passed in.
+There was a couple of errors in there.
+I had HTML int for float and decimal.
+Should have been really HTML real, but it doesn't really matter because we're going to get rid of all
+this.
+The problem is that of course we have this hardcoded registry and we don't want to hard code it.
+We want to write this in a way that's more general so that we can apply the same principle to any kind
+of dispatcher that we want, a single argument dispatcher which is what this HTML function does right
+now.
+So let's go ahead and kind of take this idea and let me copy paste it.
+Actually, let's just delete this and this.
+And let's just write below.
+So the way I want to do this is going to look a little silly at first.
+I'm going to create a decorator that does something a little odd, but bear with me and I'll explain
+why.
+After we've done the code, I'll explain what it actually does.
+And that will be the starting point for our dispatcher.
+So let's go ahead and write it.
+Now I'm writing a decorator, so it's not HTML eyes.
+This is now a more general kind of decorator.
+So I'm going to call it single dispatch.
+That's what it is.
+We're trying to create a single dispatch function essentially, and we're going to use that using a
+decorator.
+So it's a decorator.
+The argument the first argument is the the first and only argument is the function.
+So this is not a parameterized decorator.
+It's just a regular decorator.
+And we're going to create a registry dictionary inside the single dispatch function.
+And now this is kind of the weird part.
+What am I going to do when I read What is the inner function that closure, right, that we have when
+we write decorators, what is that going to do?
+Well, it's going to take in an argument.
+Remember, we're writing a single dispatch, so single argument.
+So I'm assuming here that whatever function we're decorating, whatever this function is here, only
+requires one argument, right?
+We could write it.
+So it can take multiple arguments, but we would only do the dispatch on the first argument anyway.
+So to keep it simple, I'm going to make the assumption that we're only using single argument functions.
+So let's go ahead and write that inner function.
+And of course it's a closure.
+So it's a decorator.
+So we're going to return inner after we're done with it and inner normally.
+What does it do?
+It does some work and then it executes the function and applies it to the argument and then returns
+the value, right?
+So then we can call this inner function as if we had called the decorated function.
+So we're going to do something very similar here, except that I'm not going to call FN directly.
+Okay, This is what we would normally do in a decorator.
+This wouldn't be there.
+We'd have something in here like, you know, the print something out or, you know, do something or
+other and then evaluate the function with the argument, this function with this argument or arguments,
+if we have more than one and then return that value here, I'm not going to use FN directly.
+And this is kind of the silly thing I'm going to add to the registry under the object key because this
+is now my generic thing.
+So if I pass in an object for this function, it's going to take it and it's going to assign it to,
+it's going to assign FN the function to the object key in the registry dictionary.
+So you can think of this as that default function We were writing like HTML escape, for example.
+Okay, so now I have that and what do I want to do?
+Well, I want to look up the function in the registry.
+So basically I'm going to say return registry object, right?
+So I'm going to look up the the function by using the object key in the registry and then I'm going
+to apply it to the argument.
+Okay, So this is my decorator, which is kind of weird, right?
+Because all I'm doing is just running FN on the argument.
+So if I go ahead and say single dispatch.
+And I do def Liz I'm going to call it Liz takes an argument.
+Single argument.
+A and what is it going to do?
+It's going to return escape of we're going to stringify a and then escape it.
+Okay.
+So Liz is now this inner function, so I can call it, I can say HTML is let's say one is less than
+100.
+And of course we get the escaped version of that string.
+Why?
+Well, when we called HTML, Liz, we actually called inner.
+It basically said, hey, go look up whatever the function is that's in the registry with a key of object.
+Look that up.
+Well, that was the HTML is our original HTML Liz function, right?
+That got passed to FN.
+So it looks up that function and applies it to the argument and then returns the value, which is exactly
+what it did there.
+So it's kind of weird.
+Why am I doing that?
+Well, because now what I want to do is something a little bit different.
+Let's expand on this a little bit.
+Let's go ahead.
+I'll copy paste it.
+And I'm going to add let's say another entry here.
+I'm going to say registry int is equal to and here I'm going to use a lambda.
+Okay.
+So my I'm going to define the function right in here and I'm going to say Lambda and what do I want?
+I'm going to go back to what we had for the INT, right?
+This is how we were decorating it, decorating, this is how we were handling integers.
+So let me go ahead here and just paste this right in here.
+So Lambda A Right.
+It's going to take some parameter.
+A And it's going to do this to basically do the string representation in HTML of our integer.
+And I could maybe even say registry, maybe we'll do a string.
+What do we want to do with a string?
+Well, we just want to escape the string.
+But then we had some other stuff too, so let's go back and see what else we had for the string we wanted
+to replace.
+Remember, the carriage returns with tags, so let's go ahead and put that in as well.
+So again, I'm just going to use a lambda here, lambda S and it uses s, it's HTML, escapes it and
+then replaces it.
+Okay.
+So we have that.
+I'm not even going to use HTML escape.
+I'm going to use escape directly.
+We already have a string.
+Okay.
+And what I'm going to do now.
+So I've got multiple objects in my registry.
+I've got multiple, I should say, entries in my registry dictionary here.
+I'm always taking object.
+Instead of doing this, I'm now going to look at the type of the argument and go find it in the registry.
+So just like we had before, right?
+So instead, so the function that we want to execute, if I was to write it like this would be registry
+dot get now I'm going to use get and I'm going to look for the type of ARG in the registry.
+So if I pass in, let's say an integer when I call this HTML is right, If I pass an integer, it's
+going to get type of the integer is int and it's going to find int and it's going to use this lambda
+expression over here.
+So now let me go ahead and do that.
+But if I don't find it, what do I want to do?
+Well, I want to look up the object, right?
+That's my default.
+Now of course, what do I get out of the registry?
+I get the value associated with this key, so I don't want to return the key.
+If I can't find the key, I want to return the function associated with the key, which I know exists.
+So I can go and pull it out this way.
+And now that I have the function, I can apply it to the argument.
+I can do this.
+Okay, so let's go ahead.
+And now, really, I don't even need this.
+I can just return it directly.
+Okay.
+So let's go ahead and see now what happens so I can go ahead and say single dispatch.
+Now, I still need to write this decorator, because the one thing that this doesn't have right now
+well, first of all, we need to run the decorator in order to create the registry.
+But we also need that default function that's associated with the object.
+So HTML is a and our default will just be return escape string A, Okay, So we have that.
+So now we can say HTML is of a string.
+One is less than 100 just as before.
+Okay.
+Except what's happening here is that I didn't call it on ARG, so apologize.
+Let me fix that up.
+Okay.
+I didn't call, remember?
+I didn't make the function call.
+I just got the function from the dictionary.
+But I never actually called it, which is what we typically expect our decorators to do.
+So I just fixed that up.
+Now, the thing though, if I can call it with an integer, then it should look up the integer in the
+registry and indeed it does it formats it using this integer.
+So we're getting closer to what we want.
+The only problem though, is that we're still having this problem where we have to hardcode these extra
+things in the registry.
+We need to be able to get to a point where we're injecting those functions from outside, right?
+We don't want this to be in our single dispatch function, which is supposed to be a generic kind of
+decorator.
+This is not generic, right?
+This is not generic at all.
+What's not generic?
+Well, the keys are not generic, right?
+INT and string have been hardcoded inside here and the functions are absolutely not generic.
+They are specific to the problem we're working on right now, which is this html's function.
+So we can't take that approach.
+We're going to have to do something else.
+So let's copy paste and let's fix this up.
+First thing is I'm going to remove this whole registry thing.
+We don't want that in there.
+The next thing that we need to do is we're going to keep this as is.
+This is fine.
+And we're going to return it.
+I'm going to change the name of inner to say, okay, this is the decorator, okay?
+This is our decorated function, if you want to call it that.
+You can also call it decorated.
+Okay.
+If you want.
+I just want to do that because we're now going to introduce another function in this single dispatch
+function.
+What we want is a function that allows us to add objects, add entries into the registry dictionary.
+We need to be able to add a key and a function to the dictionary.
+So let's say that we were writing that as a function inside single dispatch and I'm going to call this
+function register and the register function is going to take a type and it would normally also take
+a function, right?
+So we could write something like this register type function, and we just say registry type underscore
+equals function.
+Okay, this is how we would add it.
+But of course we can't do it this way because, well, we have no way of getting in there.
+This function exists inside single dispatch and we still can't access it because we only have the decorated
+function.
+So we're going to do something else that's a little kind of odd as well.
+But we're going to write a decorator inside our single dispatch.
+So our single dispatch is a decorator that will return the decorated function, but we're also creating
+another function in there that is itself a decorator, and it's going to be a parameterized decorator.
+So we're going to do this.
+We're going to say register type underscore.
+So when we call this decorator, this is going to be a parameterized decorator.
+So this register function is in fact a decorator factory, just like we've seen with decorator functions.
+And what are we going to do with that?
+Well, here we're going to need an inner function.
+And the inner function, remember, is the one now that takes the function that's going to be decorated.
+This is a parameterized decorator.
+And what is it going to do?
+It's going to assign it's going to basically assign this function to the type in the registry because
+we are inside single dispatch.
+This registry is a non-local variable.
+This is all a closure register is a closure in is a closure.
+We have access to registry.
+Now registry is a free variable in that closure.
+And so we're going to assign it to the type.
+And I'm using the underscore because type is a keyword in Python and we're going to assign it this.
+Okay.
+So this is kind of what we're doing so far.
+Now, the one difference normally then is that you would have another function in there, right?
+Another inner function that would then evaluate the function with an argument and then return the result
+here.
+I'm going to stop at that point with this inner this one is going to return the function.
+So that's all the inner function does here in this kind of decorator pattern.
+So this is going to be a decorator with a parameter.
+It is going to return a function called inner.
+And that function is actually going to take, therefore, as a parameter, the function being decorated.
+Right.
+But all it's going to do, it's going to use the fact that it has access to registry, to assign the
+function to the type in the registry dictionary.
+So let's go ahead and execute this.
+And now let's see what we have.
+And the problem.
+So let's see what we have.
+Let's just say single dispatch and we're going to do again, HTML is a and we're going to return escape
+of string of a okay.
+So now we have our HTML decorator.
+What is our HTML?
+HTML is function.
+What is our HTML function?
+It's this decorated function here.
+Okay.
+So we can call it let's say with a string one is less than 100.
+Well, it's going to default to using the object, right?
+So that's why we get the encoding because that's what our default is that remember this function HTML
+is, is assigned to object.
+But if we call it, let's say with just the number 100, well, we just get 100 back.
+It didn't do any kind of formatting because yeah, it's not 100 is not in the registry.
+So now all we need to do is just call this register decorator somehow.
+Oh, we don't have a handle to it, right?
+We still don't know how to get to this register function.
+So how are we going to do that?
+Well, it's actually really, really simple.
+We're going to add the register function, this decorator factory, essentially as an attribute of the
+decorated function that we're returning.
+So we're going to say decorated dot register.
+Let's call the attribute register.
+We could call it whatever we want, but let's call it register and that is the register function.
+So let's go ahead and see.
+Now I can still run this.
+Let me change it to a string just to show you with some HTML escaping.
+So there we go.
+That works fine.
+But now the thing is HTML is, is what?
+It's this function decorated.
+It has this register attribute.
+Let's check.
+And indeed it has the register attribute.
+So now we have a handle to that register function which we can call.
+Right.
+What is the register function?
+It is a decorator, so it is a decorator.
+So we can say HTML is dot register.
+Now of course it's a decorator that's parameterized.
+It needs a type.
+So I'm going to say, okay, here's the type int and here's the function.
+I'm decorating the function that's going to get passed in here, right?
+So what function am I decorating?
+Let's say I'm going to call it HTML int That takes a and it's going to do the usual thing with the integer.
+So let me go and grab this.
+Oops.
+Come on.
+There we go.
+And paste that right over here.
+And that's what we're going to return.
+And of course, it's a decorator, so we use the decorator syntax.
+So this register function is a decorator.
+Decorator factory, to be precise, because it gets called with this parameter.
+When it gets called with a parameter, it returns that inner function, which is the decorator.
+The decorator takes the function, but it doesn't do anything other than just return the function back.
+So it's not actually modifying the function, which sometimes remember, we do, we're kind of modifying
+the behavior and then we end up calling the thing.
+Here we're just returning int itself.
+Okay, so let's go ahead and do that.
+So now we don't know what's inside the registry, right?
+We don't have access to that because it is a variable inside that single dispatch, inside this html's
+closure.
+Essentially, it's bound to the closure of HTML eyes.
+And it's also part of this closure here.
+Okay.
+That gets created when we call that.
+So HTML int is still HTML int because that's what we're returning.
+Okay.
+So we can look at HTML int that's just HTML int it's not the inner function, okay.
+Because we just returned FN, we didn't return another inner function in there.
+Remember when we have a parameterized decorator, we have two levels of nested closures here.
+We only have one.
+But we do have however, we do know that that function has been added as the value corresponding to
+the key int in the registry dictionary.
+So now if we call.
+Sorry if we call Htmls of 100, we indeed see that it ran the correct function.
+It ran this INT function.
+And of course what's really interesting now with this pattern is that we're not inside, you know,
+we're not modifying things inside here.
+This is a very general pattern and I can register things with the HTML.
+Iser Right.
+At any point in my code, I could even be in a different module and doing that.
+So if I want, I can go ahead and register.
+Let's say something for a list, okay?
+And let's go ahead and grab the things for the list.
+Actually, I'm just going to grab.
+Oops.
+I'm going to grab.
+List and paste that right here.
+So now we've just registered a list.
+Now, what does this decorator return?
+Remember the long form syntax is.
+This is the function being decorated.
+So HTML list equals HTML eyes dot register list.
+So this is the decorator factory being called and then we apply it to HTML list.
+We pass it the function that we actually want to decorate.
+Okay.
+That's what we did here.
+This was the this is the long form of decoration.
+What is being returned when we call the decorator that was generated by the register factory.
+Well, inner.
+But what is inner actually returned when we call inner right register returns inner.
+But then we called inner with HTML list.
+What did it return?
+It returned HTML list because it just returns the function itself.
+That's why we're not modifying HTML list.
+It's there and it's it's it's not being modified, but it is being injected into the dictionary so we
+can do that.
+This is the long form.
+Now the advantage of returning the function that we have over here because technically we don't even
+have to return the function.
+Right.
+We could leave that blank.
+But the only problem is if you do that, then what is HTML list going to be?
+It's going to be none because this function here, when it's called, returns, nothing.
+It's going to return none.
+And so h HTML list will become none here because we're returning f n it is actually just returning the
+original function.
+A nice side effect of this, if we can call it a side effect, is that we can stack the decorators.
+We can also say, Hey, you know what?
+You can also handle HTML list dot register a tuple.
+In the same way we don't have to have a separate function for list and tuple, so maybe here I wouldn't
+call it HTML list, I'd call it HTML sequence because these are both sequence types and later on we'll
+see how we might be able to use something else like abstract base types or base classes to have something
+a little bit more generic.
+But the way we've written our decorator, it wouldn't actually work, and I'll show you that in a few
+minutes.
+But if we do it this way, remember what's going to happen first.
+It's this is a function that's being called essentially with the argument, right, of the HTML sequence.
+It returns HTML sequence.
+And now this one takes over and it gets called with an argument of HTML sequence.
+So what happens is that our dictionary, our registry dictionary has both of these keys with the same
+function, but it has both of these keys.
+So we can do that.
+And now we can say HTML is, let's say a list one, two, three, and it gets HTML list.
+We can also HTML is a tuple and that works too.
+Okay.
+So now let's add a few things in here, because this is kind of opaque right now.
+I would like to be able to get an idea of what the registry looks like.
+So all I'm going to do here, it's very, very simple.
+I'm going to add another attribute called registry to the decorated function.
+So I'm going to run through all this again.
+So now I've created my HTML, either by using the single dispatch decorator and you'll notice that works
+right now.
+You'll notice that here what I'm going to do is I'm going to just print out the registry.
+I have access to that dictionary and fair enough.
+I have one item in the dictionary, a key of object, and the function is the HTML function.
+This one over here.
+Okay.
+Now I can go ahead and register an integer.
+And again, this works quite well.
+Okay.
+But I can look at HTML dot registry again and you'll notice that we have now a second item.
+Right?
+So calling this register id, basically this HTML int function when we stack them.
+Let's go ahead and run that and let's see now what the registry looks like.
+So HTML dot registry and you can see that we have list which is using sequence and tuple, which is
+also using sequence.
+So this is working quite well.
+Now a few things.
+I would not give access to users directly to the registry dictionary.
+Who knows what they might do.
+And we're better off not doing that.
+Okay.
+We're better off keeping it opaque.
+So I would not put that in.
+I just put that in when I want to debug something and I want to be able to peek into that dictionary,
+but that's typically not what you want to do.
+However, one thing that might be useful for people is to allow them to extract the function that's
+associated with a key in the dictionary.
+So here what I might want to do is to actually write another function here.
+Let's call it def, let's call it dispatch, because I want to know what's the dispatch function if
+I give you this argument.
+So what's the dispatch function going to take?
+It's going to take a type as an argument.
+What should it return?
+It should return the function in the registry associated with that type.
+So let's go ahead and do that.
+Let's go ahead and and I'm going to take basically what I have over here.
+Okay.
+Almost what I have over here.
+I don't want to execute the function, so I'm not going to do that.
+I don't have to get the type of arg.
+There is no arg.
+I'm given the type.
+This is the type.
+And then if I don't find it, go ahead and find the function that's associated with the default.
+Okay.
+And then I just have to return that.
+So here we have this dispatch.
+And of course, the only way I can get access to it externally is to add it as an attribute to the decorated
+closure.
+So it's called dispatch, and we're going to return dispatch.
+Okay.
+So now I've got this.
+Let me recreate now my decorated HTML function, and you'll notice now that, okay, this still works.
+We still.
+Sorry, we don't have the registry anymore.
+We took that out.
+But here was what?
+Here is what we do have.
+We can call dispatch on, let's say int and we can say, Hey, what are you going to use If I send you
+an int and it says, Well, I'm going to use HTML, which is what the default because nothing is registered
+for int.
+So now let me go ahead and register the INT.
+And here instead of calling registry, let me call dispatch for INT and it tells us, yeah, I'm going
+to use HTML int.
+Okay.
+So that's the dispatch function.
+So that's, that's single dispatch.
+But of course there's still some issues with this implementation of ours.
+So let's take a look at what some of those issues are.
+And I mean, it works.
+It would work just fine.
+Know I have to register tuple and list.
+I have integer.
+Now of course, if I say you know, I can I can run all these things.
+Yeah, there's no registry.
+But now, for example, I could say HTML is 100, we get that.
+But if I say HTML is of true, I just get true back.
+But true is also a number, right?
+It's it's.
+So how do we want to handle that?
+And we may have other kind of integral numbers.
+So the problem is that we're using this idea of looking up the type by saying type, okay, Whereas
+our single dispatch over here, right, we get the type of the argument and we look up, then the registry,
+we register based on the type.
+But sometimes you want to have things a little bit more generic or more general.
+For example, lists and tuples are sequence types.
+An integer and a boolean are integral number types.
+So what do I mean by that?
+Well, from numbers we can import, I'm going to start with a very simple example.
+We can import integral and we'll discuss abstract base classes and those kinds of things later on when
+we get to the object oriented section.
+But I just want to give you a flavor of why what we have so far isn't really satisfactory.
+It does explain how to go about doing single dispatch, but there's actually a little bit more work
+that needs to happen because of what I'm going to show you now.
+So I have a number so I can say is instance, right?
+We have this other method called is instance.
+This other function called is instance.
+The difference between is instance is that is instance recognizes subclasses as well.
+So so for example, let me show you a very quick example.
+Let's say that I have a class person, okay?
+And I'm just going to pass on this one and then I'm going to create a class, let's say, student that
+inherits from person.
+And again, I'm just going to pass.
+So now let's say I create a student.
+Okay?
+So I've just created a new student object and I can look at the type of P and it tells me it's a student.
+Now, I can ask, I can ask, I can say, you know, if type well, type of P is student.
+So obviously I can't say, you know that the type of student of P is a person.
+It's not the type is student.
+However, a student is also a person through inheritance and type doesn't capture that type is only
+going to tell me P is a student.
+So if I try and let's say register this student, type in my single dispatcher and I pass it, a person,
+then it's not going to or sorry if I register person, okay, in my single dispatcher and I pass it
+a argument that is of type student, it is not going to recognize that the person actually allows it
+to handle students in the dispatcher.
+Right.
+Because type is going to give me the specific type.
+But we have another function called is instance.
+Now is instance works differently.
+We use it this way.
+We can say is p an instance of student and the answer is yes it is.
+What about is instance P person?
+And the answer is yes as well because a student is also a person through inheritance.
+So that's what I mean by the difference between using type and is instance.
+So now the problem becomes this one.
+Let's try again.
+Let's go ahead and start again with our single dispatch and I'll keep the same example with HTML eyes.
+Okay, so we have that and now I may want to HTML eyes register.
+So now I want to register a function, but I want to register it for integral types.
+Okay.
+I'm going to say, hey, you know, for integral types, I want you to go ahead and run this function.
+So def HTML integral number, okay?
+And it's going to take a parameter A and what is it going to do?
+Well, it's going to do what it would we would have for ints.
+So we'll do this.
+Okay, so that's registered.
+And if we look let's say at ten, we can say is instance ten comma integral.
+If I type it correctly.
+And the answer is true, ten is an integral number.
+In fact, so is my type.
+So is true.
+So, okay, so this means that I've registered an integral and you know, ten is an integral number.
+True is an integral number.
+So if I call html's of let's say ten, then I should get that and I don't.
+We get ten, we get ten back.
+It used the default.
+You can see it converted to a string and then did the escape.
+So what happens here is that it's because we're looking at type, right?
+We're using type of the argument.
+So it's going to get more complicated to fix this up.
+Let me show you another example of also where this fails.
+If we want to try and be a little bit more generic, because we could certainly go about fixing this
+problem as we saw before, we could just say HTML is dot register int, then we could stack this with
+Html's dot register bool and maybe any other integral number types that we have, you know, maybe ones
+that we've created ourselves, you know, and then we'd say def HTML integral number eight.
+Well actually I'm just going to take this and paste that right in.
+Okay, so we could do that.
+So now that's fixed the problem because now we can HTML is an integer and we can HTML is the boolean.
+Okay.
+This way.
+So it gives us the name as well as the string representation as well as the hexadecimal of the numeric
+value.
+So we could do it this way, but it's kind of, you know, a pity that we can't just use Integral in
+there.
+And the same thing happens with, let's say, tuples and lists.
+We would have to register a tuple and a list.
+So we'd have to do essentially what we did over here.
+But there is something else in Python, these abstract base classes.
+So, for example, let's go ahead and from this collections dot ABC for abstract base classes and we'll
+cover those in detail later.
+I just want to show you the same problem here.
+We have a sequence abstract base class.
+So for example, we can try is instance of some list one, two, three comma sequence and the answer
+is true.
+Same thing if we use is instance of a tuple.
+One, two, three.
+Let's say the answer is true as well.
+So ideally what we would want to do here is to register.
+So the sequence abstract base type and then go ahead and just do whatever we did when we were registering
+our list and our tuple, right?
+We do this one and we register sequence so we can do that.
+Okay.
+But the problem now is that our registry contains something with a sequence and the type.
+Okay.
+Of, let's say a list.
+One, two, three.
+Is that a sequence?
+The answer is false.
+It's not right.
+It's not a sequence.
+The the type one, two, three is not a sequence.
+It is.
+However, if you think of it in terms of abstract base classes or in terms if you want to think of it
+in terms of interfaces, the list one, two, three is an instance of a sequence, but the type is not
+sequence.
+The same difference that I showed you just now with person and student.
+So, you know, that's the problem that our decorator has.
+It doesn't handle that well.
+There are other issues as well that can happen, but we'd need to fix that.
+And that's not necessarily straightforward.
+That can be quite a bit of complicated code in there.
+And I'll show you why it gets more complicated in the next video, because this is a good stopping point.
+This is a pretty long video already.
+And so we'll finish up our single dispatch generic function in the next video.
+So thank you for watching and I'll see you in a bit.

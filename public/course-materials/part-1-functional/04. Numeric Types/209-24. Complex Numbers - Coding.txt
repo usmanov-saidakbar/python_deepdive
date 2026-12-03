@@ -1,0 +1,222 @@
+Hi and welcome to this video where we're going to continue our look at complex numbers so the complex
+numbers are defined in Python using the complex glass.
+So that's the data type.
+And you can always look at help on the complex glass that's built in.
+We don't have to import anything in this case, unlike the decimals, for example.
+And so we have the constructor.
+So the constructor just takes the real and imaginary part.
+So in other words, complex numbers by default use rectangular coordinates so we can say maybe one or
+two.
+And then we can also use a literal way of creating complex numbers, which is one, the real part plus
+two.
+And then we use the letter J for the imaginary part, and they can be either lowercase or uppercase.
+It doesn't matter.
+I'll just use lowercase here.
+And of course we can compare those two numbers.
+They should be the same and we get true.
+Now we'll come back to the equals equals because it's true in this case, but it's not always true in
+general.
+And we'll see why when we look at how to retrieve the real and imaginary parts of a complex number.
+So let's look at A or B and let's see how we would return the real path of A would just say a dot real.
+So it's an instance property at the same time.
+Let's take a look at what the type is of a dot real.
+And as you can see, we get one point O back and it's a float.
+Now, we did define one as an integer, but complex numbers have the real and imaginary parts stored
+as float.
+So we're going to have the same approximation problems that we saw with floats, with complex numbers,
+except now we'll have it in both the real and imaginary parts.
+So we'll circle back to that.
+Let's first look at how we would get the imaginary part of a number of a complex number.
+And we can look at the type as well just to make sure.
+But as you can see, we get to point out and there's also a float.
+So we're going to have to be careful there.
+We also have the instance property called conjugate, which gives us the complex conjugate of the number
+so we can look at a dot conjugate.
+It's a method, not a property.
+And it returns one minus two G, which is the complex conjugate of one plus two.
+Now, we also have the standard arithmetic operators that we can use, so plus minus division and so
+on works as one would expect with complex numbers.
+So let's say we have a equals one plus two.
+And let's say we say B equals I'll make a different ten plus let's say eight J.
+OK, and now we can print A plus B, 11 plus 10 J.
+We can do A times, B, etc. A divided by B and so on.
+So we have all these possibilities, the standard arithmetic operators.
+We could also have powers so we can say a squared for example, which will give us minus three plus
+fauji and so on.
+So the standard arithmetic operators work just as expected.
+Now the ones that don't work are the Dervin mod operators.
+They are not defined for complex numbers.
+So if I try and say a div two, we get this error here, it can take the floor of a complex number.
+What does that have to do with the do?
+Well, remember when we looked at how the div operator was defined for float's?
+It was a flawed division and essentially that's what's happened here.
+So that doesn't work.
+And of course, neither will model.
+That doesn't work either.
+So we can't model complex numbers.
+And of course, the model function is going to work either since, well, we can't have devilment,
+they're not implemented and neither will the demand function as well.
+OK, so let's take a look back very quickly now at the equals equals, which is supported as well as
+the not equal.
+So that's supported for complex numbers.
+But we have the same caveats that we have with float's.
+So as an example, let's say A is equal to zero point one, Jane.
+OK, so let's define that.
+I'm not going to define a real pathway.
+So the real path will be zero.
+Let's just focus on zero point one.
+It's still a complex number.
+And let's take a look at a well, let's go ahead and format a dot readopt imaginary in this case.
+OK, and let's go out to twenty five digits after the decimal point.
+And as you can see, we do not have exactly zero point one.
+It's this binary representation issue that we've discussed before.
+So we can do the same thing here.
+We can look at a plus a plus eight.
+Now that should be equal to zero point three.
+So we might want to test and say, is that equal to zero point three?
+And the response to that would be false.
+Right.
+And that's because if we were to format let's format each one of those.
+So let's say a plus A plus A now I'm going to take the imaginary part of that and then we're going to
+look at so that that's the value and then we're going to format and we're going to take zero point three
+G dot imaginary also at twenty five digits after the decimal point.
+And as you can see, they're not exactly equal to each other.
+We have this finite binary approximation, so that's why the equals equals doesn't work.
+So we'll circle back to that and see how to fix it.
+But essentially it's going to be the same way that we fixed it and float's the same approach that we
+took and float using a measure of how close two numbers are to each other to define whether we consider
+them equal or not.
+So we'll come back to that.
+So the next thing that I want to look at is the C math library.
+Now, the when you're dealing with float's, you have the math library, right?
+So we can import math.
+Right.
+That's our standard math library.
+We can say math, the square root of two that gives us that we have math dot pi.
+Right.
+Which returns pi up to a certain number of of course, finite representation of pi.
+Now, the CMF library is very similar, except it's defined for complex numbers, so C math has most
+of the functions that you find in the math library, like square root and exponents and signs, all
+the trig functions, the hyperbolic functions, all those are in there as well as the ARC functions.
+So let's take a look at some of those.
+Let's start with PI.
+Pi is also built in to the C math library and it gives us that.
+And let's look at the type is that may be a complex number.
+Does the PI that comes from the complex module give us a complex number?
+And the answer is no.
+Essentially the PI that we have in the C math module and the PI that we have in the math module, all
+the same thing.
+It's there as a convenience so that if you're working with complex numbers, you don't have to import
+the math library, the math module just to get PI.
+Right, because the functions that you have in the math module will not work on complex numbers.
+So if we have, let's say, a equals one plus two J.
+Right.
+If we try and do math, the square root of eight, well, that doesn't work, right.
+It can't convert a complex to a float complex has these two parts.
+Right.
+It's more like a vector if you're talking about rectangular coordinates than a single number.
+So you can't do that.
+You have to use the C math square root, which will then give you the complex square root and same thing
+with the other functions that are available in the C math library.
+They're specifically made for complex numbers.
+So you can't use the math library in general for that.
+OK, so in the math library, some other functions that might be of interest is how to convert from
+rectangular to polar coordinates.
+So by default, complex numbers are stored as rectangular coordinates, using floats for the real imaginary
+part.
+But very often we want to work with polar coordinates, with complex numbers so we can take a complex
+number and rectangular and get the angle, the face or the the argument of the complex number using
+the CMF dubbed phase method.
+So let's take one where we might actually know the phase.
+Let's say we take a complex number equal to one plus one J.
+Right.
+So we know that this is a complex number, which is at a 45 degree angle to the real axis.
+And it should have a length in our value of square root of two is just the Euclidean distance.
+So if we say C math dubbed phase of A, it gives us this value here.
+And in fact, if we say C math dot pi divided by four, we'll see that that's approximately the same
+thing.
+So that's how we get the angle when we go from rectangular to poller.
+How do we get the Euclidean distance?
+Well, it's just the absolute method and it's the absolute function.
+It's not in the math of the C math library.
+We're not using the C math float.
+Absolutely F abs.
+It's just the plain absolute method which is just built into Python and it will work with complex numbers.
+It's polymorphic and it will handle complex numbers correctly.
+You just pass that in and you'll essentially get the Euclidean gnome, you'll get the that our value,
+which is one point for one four, which is what we expected, the square root of two.
+So that's how you can go from rectangular to poller.
+Now, how do we go from polar to rectangular?
+Well, we have that in the math module.
+There is a function called Recht and that takes two parameters.
+It takes the hour and the thought, the five.
+So it takes the other value.
+Let's say we're going to take one.
+Well, I'm going to do this.
+I'm going to say take math, the square root of two.
+I'm going to try and get as close as I can.
+OK, and then for the angle, I want a PI over four.
+So we're going to say math dot pi divided by four and let's see what we get.
+Well we get one plus one G not not exactly one plus one G again.
+I mean first of all square root of two is not going to have a finite representation, not even in decimal.
+And same thing with Pi.
+Pi doesn't have a finite representation and therefore neither does pi over four.
+But we're close enough.
+We can see we're very close to one plus one G.
+So that's how you can convert from poller to rectangular coordinates using the correct function in the
+C math module.
+All right, lastly, I want to talk about Euler's identity, and we again discussed that in the slides.
+So let's go ahead and just write up what it is.
+So this is what it is.
+E to the IP is kind of more standard notation and complex numbers and math.
+But in Python, they use J.
+So this would be e pi g e to the pidgey plus one equals zero.
+So let's go ahead and test this equation out.
+So the right hand side, it's equal to well, we have to use the exponent.
+So the exponential function is is done using the exp function in the C math module.
+So what do we want to take the exponent of the exponential log while we want I pi so we want c math
+or math.
+Pi doesn't matter times one J right.
+We want to make it into a pure imaginary, pure imaginary number.
+That's one way of doing it.
+Alternatively, if you want you could just say complex zero comma math, the PI.
+That would also work the same way where we have zero plus pi.
+Right.
+Essentially so we can do it that way as well.
+And then plus one.
+And let's see what we get.
+So let's go ahead and print right hand side, and as you can see, we don't exactly have zero, so it
+kind of spoils the necessity of this equation, but it's very close to zero.
+It's not exactly zero.
+But as you can see, ten to the negative 16 over here.
+Right.
+Now, we can therefore try and see, well, is it close enough to zero just the same way we did with
+Float's and we're going to use the is closed function now.
+We can't use the is closed function.
+That's in the math module.
+But there is one available, fortunately for us in the C math module, so we can go ahead and say C
+math that is close and we can take right hand side, which we just calculated, and zero.
+And if we do that, we're going to get false.
+Why?
+Why are we getting false?
+It's really close, right?
+This number here is really close to zero.
+Well, if you remember our discussion on float's, that's precisely the problem, right?
+This is using a default relative and absolute tolerance.
+Right.
+If we look at help on C math that is close, you'll see that it has this relative and absolute tolerance
+concept as well.
+And by default, the absolute tolerance is zero and the relative tolerance is ten to the negative nine.
+And remember that we had discussed that before, but if you are comparing numbers that are very close
+to zero, then the relative tolerance really doesn't work anymore.
+And you have to then fall back to an absolute tolerance.
+So the moral of the story is the same as with float's.
+We have to make sure that we specify absolute tolerances as well.
+So let's go ahead and do that and we'll leave the relative tolerance as is, but will override and provide
+a specific value for the absolute tolerance that will not be zero and let's say zero point zero zero
+zero one, for example.
+And now when we do that, we get finally that, yes, the right hand side is close enough according
+to this tolerance to zero.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

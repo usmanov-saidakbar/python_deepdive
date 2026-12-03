@@ -68,28 +68,60 @@
     return result;
   }
   const competency = (progress, id) => clamp(Number(progress.skills?.[id]?.level) || 0, 0, 3);
-  function skillNeeds(skills, progress, problems, today, target = 2) {
-    const weaknesses = new Map();
-    for (const p of problems) {
-      const st = state(progress.log?.[p.id], p.difficulty, today);
-      if (st.last?.[1] === 'help') {
-        const age = dayNumber(today) - dayNumber(st.last[0]);
-        for (const id of p.skills || []) weaknesses.set(id, (weaknesses.get(id) || 0) + Math.max(0.2, 1 - age / 30));
+  function lessonStatus(progress, lesson) {
+    if (!lesson) return 'not_watched';
+    return progress.courseProgress?.[lesson.videoId] || progress.lessons?.[lesson.id]?.status || 'not_watched';
+  }
+  function knowledge(skills, problems, progress, today) {
+    const result = new Map();
+    for (const skill of skills) {
+      const ids = skill.lessonIds || [];
+      const watched = ids.filter(id => progress.lessons?.[id]?.status === 'done' || progress.courseProgress?.[skill.lessonVideos?.[id]] === 'done');
+      const resume = ids.find(id => progress.lessons?.[id]?.status === 'in_progress' || progress.courseProgress?.[skill.lessonVideos?.[id]] === 'in_progress');
+      let help = 0, clean = 0;
+      const cleanDays = new Set();
+      for (const problem of problems.filter(p => p.skills?.includes(skill.id))) {
+        for (const [date, rating] of cleanLog(progress.log?.[problem.id], today)) {
+          const age = dayNumber(today) - dayNumber(date);
+          if (age > 60) continue;
+          if (rating === 'help') help += Math.max(0, 1 - age / 60);
+          else { clean++; cleanDays.add(date); }
+        }
       }
+      const explicit = progress.skills?.[skill.id];
+      const inferred = ids.length && watched.length === ids.length || clean >= 2 && cleanDays.size >= 2 ? 1 : 0;
+      const level = explicit ? competency(progress, skill.id) : inferred;
+      result.set(skill.id, { level, watched, resume, help, clean, nextId: resume || ids.find(id => !watched.includes(id)), total:ids.length });
     }
+    return result;
+  }
+  function skillNeeds(skills, progress, problems, today, target = 2) {
+    const evidence = knowledge(skills, problems, progress, today);
     return skills.filter(s => s.level <= target).map(skill => {
-      const level = competency(progress, skill.id);
-      const missing = (skill.requires || []).filter(id => competency(progress, id) < 1);
-      const weak = weaknesses.get(skill.id) || 0;
+      const e = evidence.get(skill.id);
+      const missing = (skill.requires || []).filter(id => (evidence.get(id)?.level || 0) < 1);
       const stale = progress.skills?.[skill.id]?.date && dayNumber(today) - dayNumber(progress.skills[skill.id].date) > 30;
-      return { skill, level, missing, score: (3 - level) * 8 + weak * 18 + (stale ? 6 : 0) - skill.level * 2,
-        reason: weak ? 'Recent attempts needed help in this area.' : stale ? 'You last assessed this skill over a month ago; check it again.' : level === 0 ? 'Build this prerequisite before related questions.' : level < 2 ? 'Move from understanding to an independent working example.' : 'Practise explaining tradeoffs and reviewing another approach.' };
-    }).filter(x => x.missing.length === 0 && (x.level < 3 || x.score > 6)).sort((a, b) => b.score - a.score || skills.indexOf(a.skill) - skills.indexOf(b.skill));
+      const partial = e.watched.length > 0 && e.watched.length < e.total;
+      let reason = e.help > 0 ? `Recent attempts needed help in ${skill.title.toLowerCase()}; revisit the underlying concept.`
+        : e.resume ? 'Continue the lesson you already started in your Python course.'
+        : partial ? `${e.watched.length} of ${e.total} relevant course lessons completed. Continue with the next unfinished lesson.`
+        : e.total && e.watched.length === e.total ? `You completed all ${e.total} mapped course lessons. Apply this knowledge in a working example.`
+        : e.clean >= 2 ? `${e.clean} independent solves recorded. Build on that progress with the next step.`
+        : stale ? 'It has been over a month since your last skill assessment. Check your understanding.'
+        : e.level === 0 ? 'Build this prerequisite before related questions.'
+        : e.level < 2 ? 'Move from understanding to an independent working example.' : 'Practise explaining the tradeoffs in your implementation.';
+      return { skill, ...e, missing, reason, score:(3-e.level)*8 + e.help*18 + (e.resume?20:partial?10:0) + (stale?6:0) - Math.min(10,e.clean*2) - skill.level*2 };
+    }).filter(x => !x.missing.length && (x.level < 3 || x.help > 0 || x.score > 6))
+      .sort((a,b) => b.score-a.score || skills.indexOf(a.skill)-skills.indexOf(b.skill));
   }
   function dailyPlan(catalog, problems, progress, today) {
     const budget = clamp(Number(progress.profile?.minutes) || 60, 15, 180);
     const target = clamp(Number(progress.profile?.target) || 2, 1, 3);
     const focus = progress.profile?.focus || 'all';
+    const evidence = knowledge(catalog.skills, problems, progress, today);
+    const allowedSkills = new Set(catalog.skills.filter(s => (focus === 'all' || s.area === focus) && s.level <= target).map(s => s.id));
+    function includePrerequisites(id) { for(const dep of catalog.skills.find(s=>s.id===id)?.requires || []) if(!allowedSkills.has(dep)){allowedSkills.add(dep);includePrerequisites(dep);} }
+    for(const id of [...allowedSkills]) includePrerequisites(id);
     const applicable = p => focus === 'all' || (p.skills || []).some(id => catalog.skills.find(s => s.id === id)?.area === focus);
     let remaining = budget;
     const tasks = [];
@@ -101,12 +133,12 @@
       tasks.push({ type: 'review', problem: item.p, minutes, reason: `${Math.round(item.st.recall * 100)}% estimated recall; ${item.st.lapses} attempt(s) needed help.` });
       remaining -= minutes;
     }
-    const needs = skillNeeds(catalog.skills, progress, problems, today, target).filter(x => focus === 'all' || x.skill.area === focus);
+    const needs = skillNeeds(catalog.skills, progress, problems, today, target).filter(x => allowedSkills.has(x.skill.id));
     const learn = needs[0];
     const usedPlatforms = new Map();
     for (const p of problems) if ((progress.log?.[p.id] || []).length) usedPlatforms.set(p.platform, (usedPlatforms.get(p.platform) || 0) + 1);
     const fresh = problems.filter(p => !state(progress.log?.[p.id], p.difficulty, today).started && applicable(p)
-      && (p.skills || []).every(id => competency(progress, id) >= 1)
+      && (p.skills || []).every(id => (evidence.get(id)?.level || 0) >= 1)
       && (p.skills || []).every(id => (catalog.skills.find(s => s.id === id)?.level || 1) <= target)
       && (!p.careerStage || p.careerStage <= target));
     // Rotate platforms as attempts accumulate; prioritise the skill being learned.
@@ -118,7 +150,9 @@
       const nextPractice = fresh.find(p => (p.minutes || 20) <= remaining - 10);
       const reserve = nextPractice ? nextPractice.minutes || 20 : 0;
       const minutes = Math.min(learn.skill.minutes || 25, remaining - reserve, 30);
-      tasks.push({ type: 'learn', skill: learn.skill, minutes, reason: learn.reason }); remaining -= minutes;
+      const lessonId = learn.nextId || (learn.help > 0 ? learn.skill.lessonIds?.[0] : null);
+      const lesson = (catalog.lessons || []).find(l => l.id === lessonId);
+      tasks.push({ type: 'learn', skill: learn.skill, lesson, revisit:!!lesson && !learn.nextId, minutes, reason: learn.reason }); remaining -= minutes;
     }
     for (const p of fresh) {
       const minutes = p.minutes || 20;
@@ -129,11 +163,12 @@
       const second = needs.find(x => x !== learn && x.skill.area !== learn?.skill.area);
       if (second) {
         const minutes = Math.min(second.skill.minutes || 25, remaining, 30);
-        tasks.push({ type: 'learn', skill: second.skill, minutes, reason: second.reason });
+        const lesson = (catalog.lessons || []).find(l => l.id === second.nextId);
+        tasks.push({ type: 'learn', skill: second.skill, lesson, minutes, reason: second.reason });
         remaining -= minutes;
       }
     }
     return { tasks, budget, used: budget - remaining, dueCount: due.length, needs };
   }
-  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, skillNeeds, dailyPlan };
+  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, dailyPlan };
 });

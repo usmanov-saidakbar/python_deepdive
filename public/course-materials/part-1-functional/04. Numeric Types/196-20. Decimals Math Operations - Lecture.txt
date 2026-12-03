@@ -1,0 +1,146 @@
+Hi.
+In this video, we're going to look at mathematical operations on decimals.
+Now, some arithmetic operators don't work the same with decimals as they do with floats and integers.
+In particular, I want to point out that the div and mod operators behave differently and of course
+the div mod function will as well since it just returns a tuple consisting of the div and mod results.
+So the div and mod operators still satisfy the usual equation, which I'm sure you never thought you'd
+see again, but here it is nonetheless.
+So this equation that relates the div and mod operators still holds with decimals.
+That hasn't changed.
+That's still there.
+But for integers the div operator performs floor division.
+In other words, a div B is the floor of A divided by B for decimals.
+However, it performs truncated division, which means that a div B is the truncation of a divided by
+B.
+Now for positive matters, for positive numbers, that doesn't matter, but for negative numbers it
+does.
+So again, those pesky negative numbers are creating problems.
+So let's take a look.
+If we just do with regular integers, ten div three, we get three.
+And if we do decimal div decimal three, we get decimal three.
+So that still works the same way.
+You'll notice by the way, that we don't have to change the operator.
+The div operator is basically polymorphic.
+It's like many things in Python.
+It figures out that, hey, I'm working with decimal numbers.
+It's going to go and look for an implementation of this div method in the decimal class and use that
+if it finds it.
+Now if we look at negative ten Div three, when we're working with integers, we get negative four,
+which is the flawed division of negative ten divided by three.
+But for decimals the result is negative three because it's the truncated division.
+So just something to keep in mind.
+It doesn't work the same way.
+Now, why doesn't it work the same way?
+What was the reason behind this?
+Well, it really boils down to how this integer division was defined in the decimal class.
+So let's take a look at how it's actually done.
+And we have a divided by B, let's say, and the top row is called the dividend.
+The bottom is called the divisor.
+So the algorithm works this way.
+It first figures out the sign of the result.
+Right?
+Is it going to be a positive result or a negative result?
+Then it uses the absolute values for both the divisor and the dividend.
+So basically it strips out any negative signs.
+Then it keeps subtracting B from A as long as A is greater than or equal to B.
+Once it's not.
+It then looks at the number of times the subtraction was performed and it returns that with the sign
+that was calculated initially.
+So let's take a look at an example.
+It's actually really quite simple and very elegant in how it actually performs integer division.
+So if we have ten divided by three, well, the result is going to be positive.
+So we kind of put that aside and then we strip away any negative signs.
+There aren't any, but we would in any case.
+And now we start doing this subtraction.
+So ten minus three is seven.
+Seven is still greater than or equal to three.
+So we do this again, seven minus three is now four.
+Four is greater than or equal to three.
+Now we do it again.
+Four minus three is one, now one is less than three.
+So now we stop.
+So we did this operation three times and the sign was positive.
+So we return three.
+Now if we have negative ten over three, well, the first thing we do is we look at the result.
+The result is negative.
+Now we go ahead and we strip out any negative signs.
+So now we're left with ten over three.
+So basically it's the same calculation we did before we do ten minus three is seven.
+Seven minus three is four, right?
+Four minus three is one.
+We stop.
+Now we've done this calculation three times and the result is supposed to be negative.
+So we return negative three.
+So that's that's how it's done.
+And basically it's the same as truncating the real division.
+Right.
+The truncation of ten divided by three is three, and the truncation of negative ten divided by three
+is also negative three.
+But this equation here once more is still satisfied.
+I just want to point that out.
+That's very important.
+The relationship between the div and mod operators has not changed.
+But of course, since the way that the div is performed for decimals, that means that the mod is going
+to be different depending on whether N and D are integers or N and D are decimals.
+So let's take a look at an example of that.
+And again, this really matters when we have a negative number.
+So let's say that N equals -135 and D is for right for the numerator and the denominator.
+So -135 div four.
+Using integers is -34, but using decimals it's -33.
+Now if we calculate the Mod -135, mod four is one, but when we use decimals, it's negative three,
+so very different results.
+But this result here is still satisfied if we calculate it for the integer four times -34 plus one,
+that gives us -135, which is our original numerator.
+And if we do it for decimals, well, we have four times -33 plus negative three, which is still -135.
+Now, what about other mathematical operations?
+Well, the decimal class actually defines a bunch of various mathematical operations like square root,
+different logs, base, ten base E or arbitrary bases and so on.
+But if you look at the functions that are defined in the math module, you won't find all of them in
+the decimal class.
+Some of them are not there.
+For example, the trigonometric functions aren't defined in the decimal class, Usually for finance
+and banking, it probably doesn't matter that much.
+Now we can use the math module.
+Right.
+So you can still apply functions from the math module to decimals.
+But keep in mind that what will happen is that it's first going to take the decimal, cast it as a float
+and then perform the operation.
+So if you were to use the square root function, then if you were to use the square root function in
+the math module, it's really going to take the square root of the floating representation of that decimal
+number as opposed to taking the square root that's defined in the decimal class, which will then use
+decimal numbers to perform that operation.
+Now, so you can use the math module, but you kind of lose the whole precision mechanism that was the
+reason for using decimals in the first place.
+So typically, if you're going to do math operations on decimal numbers, you're going to avoid the
+math module unless you really have to because you don't have a decimal equivalent.
+So let's take a look at an example of why it matters.
+So let's say that we set our precision contact precision to 28, and let's take a look at X equal to
+0.01.
+So this X is a float.
+And then we look at the equivalent decimal as decimal 0.01.
+And I'm missing a closing quote there.
+So let's take the route using the math module.
+So math dot square root of x, and then we'll look at a mixed version where we take the square root
+from the math module, but we apply it to the decimal version of X.
+And then finally we'll take a look at the square root using the decimal classes, square root function.
+And we call it this way.
+We have the number, the object, and then we call the square root method.
+So now if we print the route, which is the float version, we get this value here.
+As expected, it's not exact.
+If we use the mixed method, if we look at what happens with the mixed method, well, we get the same
+result because what happened basically is that it converted the decimal 0.01 to its float equivalent,
+which is an approximation, and then took the square root.
+On the other hand, with the root decimal which was using the decimal implementation of the square root,
+we get exactly 0.1.
+And of course, if we now take the numbers and multiply them with each other, we should get back our
+original number.
+Well, with the floats we don't, right?
+We get something that's close to it, but not exactly the same because, well, we were off already,
+just on the square root itself.
+And the same thing here with the mixed method, because things did get converted to floats.
+So we have the same result.
+However, look at the decimal version.
+We get exactly 0.01 back.
+So it's a more precise calculation and a more precise representation.
+So next, we'll look at the code and we'll do that in the next video.
+Thanks for watching and I'll see you in a bit.

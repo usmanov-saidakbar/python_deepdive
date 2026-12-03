@@ -1,0 +1,96 @@
+Hi.
+So in this video, we're going to continue our discussion on positional and keyword arguments and we'll
+just jump straight into the code.
+So let's look at a regular function the way that we've been used to defining them so far.
+So we'll take Myfunc with three parameters A, B and C, and so we define them this way and we'll just
+do a function that prints out whatever gets passed in.
+So a equals we'll print the first value, B equals, we'll print the second value and we'll print the
+third value and we'll format that by passing in A, B and C, Okay, so this function takes three parameters
+A, B and C, That's the local names in this context, and we can call it by just calling myfunc passing
+in three different values.
+These are the arguments of the function.
+So when we do that, as we can see, A was one, B was two and C was three, and that was determined
+by the position of the arguments.
+This was the first position.
+So it went into a this was the second went into B and so on.
+So the one thing is you cannot just call Myfunc with less than three arguments.
+If you try and call Myfunc with two arguments, you'll get a runtime error.
+So Myfunc is missing one required positional argument.
+See, it even tells you which one.
+Right.
+Fair enough.
+So to avoid that, we can go ahead and create default values.
+So if we don't pass in something, let's say we set a default for B, we'll set the default for B equal
+to two.
+Now, this, as we saw in the lecture, will not work, right?
+If we try and do that, I'll just take that.
+If we try and run this, then Python complains and says, Nope, you can't do that.
+You have a non default argument that follows a default argument.
+Remember what we said once you specify a default argument, right?
+A default parameter.
+Every parameter after that has to have a default value.
+So we can fix that by saying that the default for C will be three.
+So that works.
+Now we can call myfunc.
+Now we can certainly pass it just as before.
+Let's say three different values and I'll make it ten, 20, 30 so we can differentiate the 20 and the
+30 from the default values, two and three.
+And when we do that, we see that it actually got the values ten, 20 and 30.
+As expected, we passed in three arguments.
+It got mapped to the three parameters.
+But now because of the default values we can call Myfunc without passing everything in, we can just
+pass ten and 20 and we won't specify the third argument, which is the C parameter.
+And so when you do that, you can see that A is ten, B is 20.
+That's what we specified in the arguments here.
+But C defaulted to its value of three, which was defined right there.
+Of course, we can go one step further and just pass in ten.
+And as you can see, B is two and C is three.
+It took the default values.
+Now, of course, you can always, if you want, make everything have a default, in which case all
+the parameters are now optional, all the arguments are now optional.
+So if we say Myfunc, well then you can see A was one, B was two and C was three.
+So that's how the defaults work.
+The next thing we want to look at are keyword arguments or named arguments.
+Now that doesn't have anything to do with the function, so I'm just still going to redefine my func
+and let me just copy paste.
+We'll keep it very similar except I won't let a have a default.
+So in this case we always have to specify at least one argument when we call Myfunc and it will do the
+same thing as before.
+Just print out the values for A, B and C.
+So with named arguments, we can do something like this.
+We can say C equals 20, B equals ten.
+Well, actually, let's make it so it's in increasing order.
+So C is 30, B is 20 and A is ten.
+And when we call that, you can see that A has a value of ten, B has a value of 20 and C has a value
+of 30.
+The names that we use in these keyword arguments when we call the function must match the parameter
+names that were used when we defined the function.
+That's the only thing.
+But the order is now irrelevant.
+It is not positional.
+It is based on the name that we give to the argument.
+Now you can mix that.
+We could say my funk ten and then C equals 30 and B equals 20.
+That's perfectly fine to do.
+What will happen here is that this is going to be the first argument is going to be positional.
+So it's going to go into a these are keyword arguments and therefore it will use the name that we have.
+So even though it's in the second position, it will assign 30 to C, which is the third parameter and
+20 will be B.
+So if we call that we have as expected A is 2010, B is 20 and C is 30.
+Now, of course, B and C have default values, so we don't have to specify everything.
+So we could say ten for the first argument, which will be a positional argument.
+Therefore it's going to go straight into a and we could say C is equal to 30 and we omit B equal to
+20.
+So now we have A is ten, B is the default that we have here and C is 30 because we specified that.
+So if you have default values and you're using keywords, you don't have to specify all the values.
+They're optional.
+And unlike the case, when you have optional values or optional arguments by having default parameter
+values where you do have to specify them in the same order when you call, right?
+So in a case like this, ten, 20, 30, 20 went into B, 30, went into C, we could not have written
+1020 and expect 20 here to go into C, it has to go into B.
+With the keywords.
+We don't have that problem.
+So that's how we can get around it is by using keyword arguments or named arguments.
+All right.
+That's it.
+Thanks for watching and I'll see you in the next video.

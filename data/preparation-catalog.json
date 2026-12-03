@@ -1,5 +1,2661 @@
 {
-  "version": 1,
+  "version": 2,
+  "lessons": [
+    {
+      "id": "p1-42",
+      "course": "Python Deep Dive · Part 1",
+      "section": 1,
+      "sectionTitle": "Introduction",
+      "number": 1,
+      "title": "Course Overview",
+      "videoId": "41",
+      "videoUrl": "https://t.me/sm1523/41",
+      "transcript": "/course-materials/part-1-functional/01.%20Introduction/42-1.%20Course%20Overview.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/01.%20Introduction/43-1.%20Section%201%20-%20Intro.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-50",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "49",
+      "videoUrl": "https://t.me/sm1523/49",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/50-1.%20Introduction.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/51-1.%20Quick%20Refresher%20Introduction.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-53",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 2,
+      "title": "The Python Type Hierarchy",
+      "videoId": "52",
+      "videoUrl": "https://t.me/sm1523/52",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/53-2.%20The%20Python%20Type%20Hierarchy.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/54-2.%20Python%20Type%20Hierarchy.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-56",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 3,
+      "title": "Multi-Line Statements and Strings",
+      "videoId": "55",
+      "videoUrl": "https://t.me/sm1523/55",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/56-3.%20Multi-Line%20Statements%20and%20Strings.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/57-3.%20Multi-Line%20Statements%20and%20Strings.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-60",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 4,
+      "title": "Variable Names",
+      "videoId": "59",
+      "videoUrl": "https://t.me/sm1523/59",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/60-4.%20Variable%20Names.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/61-4.%20Variable%20Names.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-63",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 5,
+      "title": "Conditionals",
+      "videoId": "62",
+      "videoUrl": "https://t.me/sm1523/62",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/63-5.%20Conditionals.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-core"
+      ]
+    },
+    {
+      "id": "p1-66",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 6,
+      "title": "Functions",
+      "videoId": "65",
+      "videoUrl": "https://t.me/sm1523/65",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/66-6.%20Functions.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-core"
+      ]
+    },
+    {
+      "id": "p1-69",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 7,
+      "title": "The While Loop",
+      "videoId": "68",
+      "videoUrl": "https://t.me/sm1523/68",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/69-7.%20The%20While%20Loop.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-72",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 8,
+      "title": "Break, Continue and the Try Statement",
+      "videoId": "71",
+      "videoUrl": "https://t.me/sm1523/71",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/72-8.%20Break%2C%20Continue%20and%20the%20Try%20Statement.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-75",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 9,
+      "title": "The For Loop",
+      "videoId": "74",
+      "videoUrl": "https://t.me/sm1523/74",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/75-9.%20The%20For%20Loop.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-core"
+      ]
+    },
+    {
+      "id": "p1-78",
+      "course": "Python Deep Dive · Part 1",
+      "section": 2,
+      "sectionTitle": "A Quick Refresher - Basics Review",
+      "number": 10,
+      "title": "Classes",
+      "videoId": "77",
+      "videoUrl": "https://t.me/sm1523/77",
+      "transcript": "/course-materials/part-1-functional/02.%20A%20Quick%20Refresher%20-%20Basics%20Review/78-10.%20Classes.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-82",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "81",
+      "videoUrl": "https://t.me/sm1523/81",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/82-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-84",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 2,
+      "title": "Variables are Memory References",
+      "videoId": "83",
+      "videoUrl": "https://t.me/sm1523/83",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/84-2.%20Variables%20are%20Memory%20References.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/85-2.%2002%20-%20Variables%20are%20Memory%20References.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-memory"
+      ]
+    },
+    {
+      "id": "p1-88",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 3,
+      "title": "Reference Counting",
+      "videoId": "87",
+      "videoUrl": "https://t.me/sm1523/87",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/88-3.%20Reference%20Counting.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/89-3.%2003%20-%20Reference%20Counting.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-93",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 4,
+      "title": "Garbage Collection",
+      "videoId": "92",
+      "videoUrl": "https://t.me/sm1523/92",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/93-4.%20Garbage%20Collection.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/94-4.%2004%20-%20Garbage%20Collection.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-97",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 5,
+      "title": "Dynamic vs Static Typing",
+      "videoId": "96",
+      "videoUrl": "https://t.me/sm1523/96",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/97-5.%20Dynamic%20vs%20Static%20Typing.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/98-5.%2005%20-%20Dynamic%20vs%20Static%20Typing.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-101",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 6,
+      "title": "Variable Re-Assignment",
+      "videoId": "100",
+      "videoUrl": "https://t.me/sm1523/100",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/101-6.%20Variable%20Re-Assignment.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/102-6.%2006%20-%20Variable%20Re-Assignment.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-105",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 7,
+      "title": "Object Mutability",
+      "videoId": "104",
+      "videoUrl": "https://t.me/sm1523/104",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/105-7.%20Object%20Mutability.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/106-7.%2007%20-%20Object%20Mutability.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-core",
+        "python-memory"
+      ]
+    },
+    {
+      "id": "p1-109",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 8,
+      "title": "Function Arguments and Mutability",
+      "videoId": "108",
+      "videoUrl": "https://t.me/sm1523/108",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/109-8.%20Function%20Arguments%20and%20Mutability.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/110-8.%2008%20-%20Function%20Arguments%20and%20Mutability.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-memory"
+      ]
+    },
+    {
+      "id": "p1-113",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 9,
+      "title": "Shared References and Mutability",
+      "videoId": "112",
+      "videoUrl": "https://t.me/sm1523/112",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/113-9.%20Shared%20References%20and%20Mutability.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/114-9.%2009%20-%20Shared%20References%20and%20Mutability.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-memory"
+      ]
+    },
+    {
+      "id": "p1-117",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 10,
+      "title": "Variable Equality",
+      "videoId": "116",
+      "videoUrl": "https://t.me/sm1523/116",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/117-10.%20Variable%20Equality.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/118-10.%2010%20-%20Variable%20Equality.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-memory"
+      ]
+    },
+    {
+      "id": "p1-121",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 11,
+      "title": "Everything is an Object",
+      "videoId": "120",
+      "videoUrl": "https://t.me/sm1523/120",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/121-11.%20Everything%20is%20an%20Object.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/122-11.%2011%20-%20Everything%20is%20an%20Object.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-125",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 12,
+      "title": "Python Optimizations Interning",
+      "videoId": "124",
+      "videoUrl": "https://t.me/sm1523/124",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/125-12.%20Python%20Optimizations%20Interning.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/126-12.%2012%20-%20Python%20Optimizations%20-%20Interning.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-129",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 13,
+      "title": "Python Optimizations String Interning",
+      "videoId": "128",
+      "videoUrl": "https://t.me/sm1523/128",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/129-13.%20Python%20Optimizations%20String%20Interning.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/130-13.%2013%20-%20Python%20Optimizations%20String%20Interning.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-133",
+      "course": "Python Deep Dive · Part 1",
+      "section": 3,
+      "sectionTitle": "Variables and Memory",
+      "number": 14,
+      "title": "Python Optimizations Peephole",
+      "videoId": "132",
+      "videoUrl": "https://t.me/sm1523/132",
+      "transcript": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/133-14.%20Python%20Optimizations%20Peephole.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/03.%20Variables%20and%20Memory/134-14.%2014%20-%20Python%20Optimizations%20-%20Peephole.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-138",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "137",
+      "videoUrl": "https://t.me/sm1523/137",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/138-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-140",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 2,
+      "title": "Integers Data Types",
+      "videoId": "139",
+      "videoUrl": "https://t.me/sm1523/139",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/140-2.%20Integers%20Data%20Types.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/141-2.%2002%20-%20Integers%20Data%20Type.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-144",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 3,
+      "title": "Integers Operations",
+      "videoId": "143",
+      "videoUrl": "https://t.me/sm1523/143",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/144-3.%20Integers%20Operations.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/145-3.%2003%20-%20Integers%20-%20Operations.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-148",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 4,
+      "title": "Integers Constructors and Bases - Lecture",
+      "videoId": "147",
+      "videoUrl": "https://t.me/sm1523/147",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/148-4.%20Integers%20Constructors%20and%20Bases%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/149-4.%2004%20-%20Integers%20-%20Constructors%20and%20Bases.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-151",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 5,
+      "title": "Integers Constructors and Bases - Coding",
+      "videoId": "150",
+      "videoUrl": "https://t.me/sm1523/150",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/151-5.%20Integers%20Constructors%20and%20Bases%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-154",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 6,
+      "title": "Rational Numbers - Lecture",
+      "videoId": "153",
+      "videoUrl": "https://t.me/sm1523/153",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/154-6.%20Rational%20Numbers%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/155-6.%2006%20-%20Rational%20Numbers.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-157",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 7,
+      "title": "Rational Numbers - Coding",
+      "videoId": "156",
+      "videoUrl": "https://t.me/sm1523/156",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/157-7.%20Rational%20Numbers%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-160",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 8,
+      "title": "Floats Internal Representations - Lecture",
+      "videoId": "159",
+      "videoUrl": "https://t.me/sm1523/159",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/160-8.%20Floats%20Internal%20Representations%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/161-8.%2008%20-%20Floats%20-%20Internal%20Representation.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-163",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 9,
+      "title": "Floats Internal Representations - Coding",
+      "videoId": "162",
+      "videoUrl": "https://t.me/sm1523/162",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/163-9.%20Floats%20Internal%20Representations%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-166",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 10,
+      "title": "Floats Equality Testing - Lecture",
+      "videoId": "165",
+      "videoUrl": "https://t.me/sm1523/165",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/166-10.%20Floats%20Equality%20Testing%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/167-10.%2010%20-%20Floats%20-%20Equality%20Testing.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-169",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 11,
+      "title": "Floats Equality Testing - Coding",
+      "videoId": "168",
+      "videoUrl": "https://t.me/sm1523/168",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/169-11.%20Floats%20Equality%20Testing%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-172",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 12,
+      "title": "Floats Coercing to Integers - Lecture",
+      "videoId": "171",
+      "videoUrl": "https://t.me/sm1523/171",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/172-12.%20Floats%20Coercing%20to%20Integers%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/173-12.%2012%20-%20Floats%20to%20Integers.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-175",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 13,
+      "title": "Floats Coercing to Integers - Coding",
+      "videoId": "174",
+      "videoUrl": "https://t.me/sm1523/174",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/175-13.%20Floats%20Coercing%20to%20Integers%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-178",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 14,
+      "title": "Floats Rounding - Lecture",
+      "videoId": "177",
+      "videoUrl": "https://t.me/sm1523/177",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/178-14.%20Floats%20Rounding%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/179-14.%2014%20-%20Floats%20-%20Rounding.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-181",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 15,
+      "title": "Floats Rounding - Coding",
+      "videoId": "180",
+      "videoUrl": "https://t.me/sm1523/180",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/181-15.%20Floats%20Rounding%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-184",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 16,
+      "title": "Decimals - Lecture",
+      "videoId": "183",
+      "videoUrl": "https://t.me/sm1523/183",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/184-16.%20Decimals%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/185-16.%2016%20-%20Decimals.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-187",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 17,
+      "title": "Decimals - Coding",
+      "videoId": "186",
+      "videoUrl": "https://t.me/sm1523/186",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/187-17.%20Decimals%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-190",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 18,
+      "title": "Decimals Constructors and Contexts - Lecture",
+      "videoId": "189",
+      "videoUrl": "https://t.me/sm1523/189",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/190-18.%20Decimals%20Constructors%20and%20Contexts%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/191-18.%2018%20-%20Decimals%20-%20Constructors%20and%20Contexts.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-193",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 19,
+      "title": "Decimals Constructors and Contexts - Coding",
+      "videoId": "192",
+      "videoUrl": "https://t.me/sm1523/192",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/193-19.%20Decimals%20Constructors%20and%20Contexts%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-196",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 20,
+      "title": "Decimals Math Operations - Lecture",
+      "videoId": "195",
+      "videoUrl": "https://t.me/sm1523/195",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/196-20.%20Decimals%20Math%20Operations%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/197-20.%2020%20-%20Decimals%20-%20Math%20Operations.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-numeric"
+      ]
+    },
+    {
+      "id": "p1-199",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 21,
+      "title": "Decimals Math Operations - Coding",
+      "videoId": "198",
+      "videoUrl": "https://t.me/sm1523/198",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/199-21.%20Decimals%20Math%20Operations%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-202",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 22,
+      "title": "Decimals Performance Considerations",
+      "videoId": "201",
+      "videoUrl": "https://t.me/sm1523/201",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/202-22.%20Decimals%20Performance%20Considerations.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/203-22.%2022%20-%20Decimals%20-%20Performance%20Considerations.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-206",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 23,
+      "title": "Complex Numbers - Lecture",
+      "videoId": "205",
+      "videoUrl": "https://t.me/sm1523/205",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/206-23.%20Complex%20Numbers%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/207-23.%2023%20-%20Complex%20Numbers.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-209",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 24,
+      "title": "Complex Numbers - Coding",
+      "videoId": "208",
+      "videoUrl": "https://t.me/sm1523/208",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/209-24.%20Complex%20Numbers%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-212",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 25,
+      "title": "Booleans",
+      "videoId": "211",
+      "videoUrl": "https://t.me/sm1523/211",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/212-25.%20Booleans.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/213-25.%2025%20-%20Booleans.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-216",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 26,
+      "title": "Booleans Truth Values - Lecture",
+      "videoId": "215",
+      "videoUrl": "https://t.me/sm1523/215",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/216-26.%20Booleans%20Truth%20Values%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/217-26.%2026%20-%20Booleans%20-%20Truth%20Values%20-%20Lecture.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-219",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 27,
+      "title": "Booleans Truth Values - Coding",
+      "videoId": "218",
+      "videoUrl": "https://t.me/sm1523/218",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/219-27.%20Booleans%20Truth%20Values%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-222",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 28,
+      "title": "Booleans Precedence and Short-Circuiting - Lecture",
+      "videoId": "221",
+      "videoUrl": "https://t.me/sm1523/221",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/222-28.%20Booleans%20Precedence%20and%20Short-Circuiting%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/223-28.%2028%20-%20Boolean%20-%20Precedence%20and%20Short-Circuiting.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-225",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 29,
+      "title": "Booleans Precedence and Short-Circuiting - Coding",
+      "videoId": "224",
+      "videoUrl": "https://t.me/sm1523/224",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/225-29.%20Booleans%20Precedence%20and%20Short-Circuiting%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-228",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 30,
+      "title": "Booleans Boolean Operators - Lecture",
+      "videoId": "227",
+      "videoUrl": "https://t.me/sm1523/227",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/228-30.%20Booleans%20Boolean%20Operators%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/229-30.%2030%20-%20Boolean%20-%20Boolean%20Operators.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-231",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 31,
+      "title": "Booleans Boolean Operators - Coding",
+      "videoId": "230",
+      "videoUrl": "https://t.me/sm1523/230",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/231-31.%20Booleans%20Boolean%20Operators%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-234",
+      "course": "Python Deep Dive · Part 1",
+      "section": 4,
+      "sectionTitle": "Numeric Types",
+      "number": 32,
+      "title": "Comparison Operators",
+      "videoId": "233",
+      "videoUrl": "https://t.me/sm1523/233",
+      "transcript": "/course-materials/part-1-functional/04.%20Numeric%20Types/234-32.%20Comparison%20Operators.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/04.%20Numeric%20Types/235-32.%2032%20-%20Comparison%20Operators.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-239",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "238",
+      "videoUrl": "https://t.me/sm1523/238",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/239-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-241",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 2,
+      "title": "Argument vs Parameter",
+      "videoId": "240",
+      "videoUrl": "https://t.me/sm1523/240",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/241-2.%20Argument%20vs%20Parameter.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/242-2.%2002%20-%20Argument%20vs%20Parameter.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-244",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 3,
+      "title": "Positional and Keyword Arguments - Lecture",
+      "videoId": "243",
+      "videoUrl": "https://t.me/sm1523/243",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/244-3.%20Positional%20and%20Keyword%20Arguments%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/245-3.%2003%20-%20Positional%20Arguments.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-247",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 4,
+      "title": "Positional and Keyword Arguments - Coding",
+      "videoId": "246",
+      "videoUrl": "https://t.me/sm1523/246",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/247-4.%20Positional%20and%20Keyword%20Arguments%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-250",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 5,
+      "title": "Unpacking Iterables - Lecture",
+      "videoId": "249",
+      "videoUrl": "https://t.me/sm1523/249",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/250-5.%20Unpacking%20Iterables%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/251-5.%2005%20-%20Unpacking%20Iterables.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-253",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 6,
+      "title": "Unpacking Iterables - Coding",
+      "videoId": "252",
+      "videoUrl": "https://t.me/sm1523/252",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/253-6.%20Unpacking%20Iterables%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-256",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 7,
+      "title": "Extended Unpacking - Lecture",
+      "videoId": "255",
+      "videoUrl": "https://t.me/sm1523/255",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/256-7.%20Extended%20Unpacking%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/257-7.%2007%20-%20Extended%20Unpacking.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-259",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 8,
+      "title": "Extended Unpacking - Coding",
+      "videoId": "258",
+      "videoUrl": "https://t.me/sm1523/258",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/259-8.%20Extended%20Unpacking%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-262",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 9,
+      "title": "args - Lecture",
+      "videoId": "261",
+      "videoUrl": "https://t.me/sm1523/261",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/262-9.%20args%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/263-9.%2009%20-%20star-args.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-265",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 10,
+      "title": "args - Coding",
+      "videoId": "264",
+      "videoUrl": "https://t.me/sm1523/264",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/265-10.%20args%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-268",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 11,
+      "title": "Keyword Arguments - Lecture",
+      "videoId": "267",
+      "videoUrl": "https://t.me/sm1523/267",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/268-11.%20Keyword%20Arguments%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/269-11.%2011%20-%20Keyword%20Arguments.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-271",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 12,
+      "title": "Keyword Arguments - Coding",
+      "videoId": "270",
+      "videoUrl": "https://t.me/sm1523/270",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/271-12.%20Keyword%20Arguments%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-274",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 13,
+      "title": "kwargs",
+      "videoId": "273",
+      "videoUrl": "https://t.me/sm1523/273",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/274-13.%20kwargs.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/275-13.%2013%20-%20kwargs.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-278",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 14,
+      "title": "Putting it all Together - Lecture",
+      "videoId": "277",
+      "videoUrl": "https://t.me/sm1523/277",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/278-14.%20Putting%20it%20all%20Together%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/279-14.%2014%20-%20Putting%20it%20all%20together.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-281",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 15,
+      "title": "Putting it all Together - Coding",
+      "videoId": "280",
+      "videoUrl": "https://t.me/sm1523/280",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/281-15.%20Putting%20it%20all%20Together%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-284",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 16,
+      "title": "Application A Simple Function Timer",
+      "videoId": "283",
+      "videoUrl": "https://t.me/sm1523/283",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/284-16.%20Application%20A%20Simple%20Function%20Timer.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-287",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 17,
+      "title": "Parameter Defaults - Beware!!",
+      "videoId": "286",
+      "videoUrl": "https://t.me/sm1523/286",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/287-17.%20Parameter%20Defaults%20-%20Beware%21%21.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/05.%20Function%20Parameters/288-17.%2017%20-%20Default%20Values.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-291",
+      "course": "Python Deep Dive · Part 1",
+      "section": 5,
+      "sectionTitle": "Function Parameters",
+      "number": 18,
+      "title": "Parameter Defaults - Beware Again!!",
+      "videoId": "290",
+      "videoUrl": "https://t.me/sm1523/290",
+      "transcript": "/course-materials/part-1-functional/05.%20Function%20Parameters/291-18.%20Parameter%20Defaults%20-%20Beware%20Again%21%21.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    },
+    {
+      "id": "p1-295",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "294",
+      "videoUrl": "https://t.me/sm1523/294",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/295-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-297",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 2,
+      "title": "Docstrings and Annotations - Lecture",
+      "videoId": "296",
+      "videoUrl": "https://t.me/sm1523/296",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/297-2.%20Docstrings%20and%20Annotations%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/298-2.%2002%20-%20Docstrings%20and%20Annotations.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-300",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 3,
+      "title": "Docstrings and Annotations - Coding",
+      "videoId": "299",
+      "videoUrl": "https://t.me/sm1523/299",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/300-3.%20Docstrings%20and%20Annotations%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-303",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 4,
+      "title": "Lambda Expressions - Lecture",
+      "videoId": "302",
+      "videoUrl": "https://t.me/sm1523/302",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/303-4.%20Lambda%20Expressions%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/304-4.%2004%20-%20Lambda%20Expressions.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-functional"
+      ]
+    },
+    {
+      "id": "p1-306",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 5,
+      "title": "Lambda Expressions - Coding",
+      "videoId": "305",
+      "videoUrl": "https://t.me/sm1523/305",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/306-5.%20Lambda%20Expressions%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-309",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 6,
+      "title": "Lambdas and Sorting",
+      "videoId": "308",
+      "videoUrl": "https://t.me/sm1523/308",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/309-6.%20Lambdas%20and%20Sorting.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-functional",
+        "alg-window"
+      ]
+    },
+    {
+      "id": "p1-312",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 7,
+      "title": "Challenge - Randomize an Iterable using Sorted!!",
+      "videoId": "311",
+      "videoUrl": "https://t.me/sm1523/311",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/312-7.%20Challenge%20-%20Randomize%20an%20Iterable%20using%20Sorted%21%21.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-315",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 8,
+      "title": "Function Introspection - Lecture",
+      "videoId": "314",
+      "videoUrl": "https://t.me/sm1523/314",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/315-8.%20Function%20Introspection%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/316-8.%2008%20-%20Function%20Introspection.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-318",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 9,
+      "title": "Function Introspection - Coding",
+      "videoId": "317",
+      "videoUrl": "https://t.me/sm1523/317",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/318-9.%20Function%20Introspection%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-321",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 10,
+      "title": "Callables",
+      "videoId": "320",
+      "videoUrl": "https://t.me/sm1523/320",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/321-10.%20Callables.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/322-10.%2010%20-%20Callables.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-325",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 11,
+      "title": "Map, Filter, Zip and List Comprehensions - Lecture",
+      "videoId": "324",
+      "videoUrl": "https://t.me/sm1523/324",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/325-11.%20Map%2C%20Filter%2C%20Zip%20and%20List%20Comprehensions%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/326-11.%2011%20-%20Map%2C%20Filter%2C%20Zip.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-functional"
+      ]
+    },
+    {
+      "id": "p1-328",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 12,
+      "title": "Map, Filter, Zip and List Comprehensions - Coding",
+      "videoId": "327",
+      "videoUrl": "https://t.me/sm1523/327",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/328-12.%20Map%2C%20Filter%2C%20Zip%20and%20List%20Comprehensions%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-331",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 13,
+      "title": "Reducing Functions - Lecture",
+      "videoId": "330",
+      "videoUrl": "https://t.me/sm1523/330",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/331-13.%20Reducing%20Functions%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/332-13.%2013%20-%20Reducing%20Functions.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-334",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 14,
+      "title": "Reducing Functions - Coding",
+      "videoId": "333",
+      "videoUrl": "https://t.me/sm1523/333",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/334-14.%20Reducing%20Functions%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-337",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 15,
+      "title": "Partial Functions - Lecture",
+      "videoId": "336",
+      "videoUrl": "https://t.me/sm1523/336",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/337-15.%20Partial%20Functions%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/338-15.%2015%20-%20Partial%20Functions.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-functional"
+      ]
+    },
+    {
+      "id": "p1-340",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 16,
+      "title": "Partial Functions - Coding",
+      "videoId": "339",
+      "videoUrl": "https://t.me/sm1523/339",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/340-16.%20Partial%20Functions%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-343",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 17,
+      "title": "The operator Module - Lecture",
+      "videoId": "342",
+      "videoUrl": "https://t.me/sm1523/342",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/343-17.%20The%20operator%20Module%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/06.%20First-Class%20Functions/344-17.%2017%20-%20The%20operator%20Module.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-346",
+      "course": "Python Deep Dive · Part 1",
+      "section": 6,
+      "sectionTitle": "First-Class Functions",
+      "number": 18,
+      "title": "The operator Module - Coding",
+      "videoId": "345",
+      "videoUrl": "https://t.me/sm1523/345",
+      "transcript": "/course-materials/part-1-functional/06.%20First-Class%20Functions/346-18.%20The%20operator%20Module%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-350",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "349",
+      "videoUrl": "https://t.me/sm1523/349",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/350-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-352",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 2,
+      "title": "Global and Local Scopes - Lecture",
+      "videoId": "351",
+      "videoUrl": "https://t.me/sm1523/351",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/352-2.%20Global%20and%20Local%20Scopes%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/353-2.%2002%20-%20Global%20and%20Local%20Scopes.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-closures"
+      ]
+    },
+    {
+      "id": "p1-355",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 3,
+      "title": "Global and Local Scopes - Coding",
+      "videoId": "354",
+      "videoUrl": "https://t.me/sm1523/354",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/355-3.%20Global%20and%20Local%20Scopes%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-358",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 4,
+      "title": "Nonlocal Scopes - Lecture",
+      "videoId": "357",
+      "videoUrl": "https://t.me/sm1523/357",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/358-4.%20Nonlocal%20Scopes%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/359-4.%2004%20-%20NonLocal%20Sopes.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-closures"
+      ]
+    },
+    {
+      "id": "p1-361",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 5,
+      "title": "Nonlocal Scopes - Coding",
+      "videoId": "360",
+      "videoUrl": "https://t.me/sm1523/360",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/361-5.%20Nonlocal%20Scopes%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-364",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 6,
+      "title": "Closures - Lecture",
+      "videoId": "363",
+      "videoUrl": "https://t.me/sm1523/363",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/364-6.%20Closures%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/365-6.%2006%20-%20Closures.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-closures"
+      ]
+    },
+    {
+      "id": "p1-367",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 7,
+      "title": "Closures - Coding",
+      "videoId": "366",
+      "videoUrl": "https://t.me/sm1523/366",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/367-7.%20Closures%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-closures"
+      ]
+    },
+    {
+      "id": "p1-370",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 8,
+      "title": "Closure Applications - Part 1",
+      "videoId": "369",
+      "videoUrl": "https://t.me/sm1523/369",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/370-8.%20Closure%20Applications%20-%20Part%201.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-closures"
+      ]
+    },
+    {
+      "id": "p1-373",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 9,
+      "title": "Closure Applications - Part 2",
+      "videoId": "372",
+      "videoUrl": "https://t.me/sm1523/372",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/373-9.%20Closure%20Applications%20-%20Part%202.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-376",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 10,
+      "title": "Decorators (Part 1) - Lecture",
+      "videoId": "375",
+      "videoUrl": "https://t.me/sm1523/375",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/376-10.%20Decorators%20%28Part%201%29%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/377-10.%2010%20-%20Decorators%201.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-379",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 11,
+      "title": "Decorators (Part 1) - Coding",
+      "videoId": "378",
+      "videoUrl": "https://t.me/sm1523/378",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/379-11.%20Decorators%20%28Part%201%29%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-382",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 12,
+      "title": "Decorator Application (Timer)",
+      "videoId": "381",
+      "videoUrl": "https://t.me/sm1523/381",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/382-12.%20Decorator%20Application%20%28Timer%29.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-385",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 13,
+      "title": "Decorator Application (Logger, Stacked Decorators)",
+      "videoId": "384",
+      "videoUrl": "https://t.me/sm1523/384",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/385-13.%20Decorator%20Application%20%28Logger%2C%20Stacked%20Decorators%29.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-388",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 14,
+      "title": "Decorator Application (Memoization)",
+      "videoId": "387",
+      "videoUrl": "https://t.me/sm1523/387",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/388-14.%20Decorator%20Application%20%28Memoization%29.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-391",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 15,
+      "title": "Decorator Factories - Lecture",
+      "videoId": "390",
+      "videoUrl": "https://t.me/sm1523/390",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/391-15.%20Decorator%20Factories%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/392-15.%2015%20-%20Decorators%202.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-394",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 16,
+      "title": "Decorator Factories - Coding",
+      "videoId": "393",
+      "videoUrl": "https://t.me/sm1523/393",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/394-16.%20Decorator%20Factories%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-decorators"
+      ]
+    },
+    {
+      "id": "p1-397",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 17,
+      "title": "Decorator Application (Decorator Class)",
+      "videoId": "396",
+      "videoUrl": "https://t.me/sm1523/396",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/397-17.%20Decorator%20Application%20%28Decorator%20Class%29.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-400",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 18,
+      "title": "Decorator Application (Decorating Classes)",
+      "videoId": "399",
+      "videoUrl": "https://t.me/sm1523/399",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/400-18.%20Decorator%20Application%20%28Decorating%20Classes%29.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-403",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 19,
+      "title": "Decorator Application (Dispatching) - Part 1",
+      "videoId": "402",
+      "videoUrl": "https://t.me/sm1523/402",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/403-19.%20Decorator%20Application%20%28Dispatching%29%20-%20Part%201.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-406",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 20,
+      "title": "Decorator Application (Dispatching) - Part 2",
+      "videoId": "405",
+      "videoUrl": "https://t.me/sm1523/405",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/406-20.%20Decorator%20Application%20%28Dispatching%29%20-%20Part%202.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-408",
+      "course": "Python Deep Dive · Part 1",
+      "section": 7,
+      "sectionTitle": "Scopes, Closures and Decorators",
+      "number": 21,
+      "title": "Decorator Application (Dispatching) - Part 3",
+      "videoId": "407",
+      "videoUrl": "https://t.me/sm1523/407",
+      "transcript": "/course-materials/part-1-functional/07.%20Scopes%2C%20Closures%20and%20Decorators/408-21.%20Decorator%20Application%20%28Dispatching%29%20-%20Part%203.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-411",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "410",
+      "videoUrl": "https://t.me/sm1523/410",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/411-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-413",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 2,
+      "title": "Tuples as Data Structures - Lecture",
+      "videoId": "412",
+      "videoUrl": "https://t.me/sm1523/412",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/413-2.%20Tuples%20as%20Data%20Structures%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/414-2.%2002%20-%20Tuples.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-records"
+      ]
+    },
+    {
+      "id": "p1-416",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 3,
+      "title": "Tuples as Data Structures - Coding",
+      "videoId": "415",
+      "videoUrl": "https://t.me/sm1523/415",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/416-3.%20Tuples%20as%20Data%20Structures%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-419",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 4,
+      "title": "Named Tuples - Lecture",
+      "videoId": "418",
+      "videoUrl": "https://t.me/sm1523/418",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/419-4.%20Named%20Tuples%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/420-4.%2004%20-%20Named%20Tuples.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-records"
+      ]
+    },
+    {
+      "id": "p1-422",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 5,
+      "title": "Named Tuples - Coding",
+      "videoId": "421",
+      "videoUrl": "https://t.me/sm1523/421",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/422-5.%20Named%20Tuples%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-425",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 6,
+      "title": "Named Tuples - Modifying and Extending - Lecture",
+      "videoId": "424",
+      "videoUrl": "https://t.me/sm1523/424",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/425-6.%20Named%20Tuples%20-%20Modifying%20and%20Extending%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/426-6.%2006%20-%20Named%20Tuples%20-%20Modifying%20and%20Extending.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-records"
+      ]
+    },
+    {
+      "id": "p1-428",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 7,
+      "title": "Named Tuples - Modifying and Extending - Coding",
+      "videoId": "427",
+      "videoUrl": "https://t.me/sm1523/427",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/428-7.%20Named%20Tuples%20-%20Modifying%20and%20Extending%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-431",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 8,
+      "title": "Named Tuples - DocStrings and Default Values - Lecture",
+      "videoId": "430",
+      "videoUrl": "https://t.me/sm1523/430",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/431-8.%20Named%20Tuples%20-%20DocStrings%20and%20Default%20Values%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/432-8.%2008%20-%20Named%20Tuples%20-%20DocStrings%20and%20Default%20Values.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-434",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 9,
+      "title": "Named Tuples - DocStrings and Default Values - Coding",
+      "videoId": "433",
+      "videoUrl": "https://t.me/sm1523/433",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/434-9.%20Named%20Tuples%20-%20DocStrings%20and%20Default%20Values%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-437",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 10,
+      "title": "Named Tuples - Application - Returning Multiple Values",
+      "videoId": "436",
+      "videoUrl": "https://t.me/sm1523/436",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/437-10.%20Named%20Tuples%20-%20Application%20-%20Returning%20Multiple%20Values.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-records"
+      ]
+    },
+    {
+      "id": "p1-440",
+      "course": "Python Deep Dive · Part 1",
+      "section": 8,
+      "sectionTitle": "Tuples as Data Structures and Named Tuples",
+      "number": 11,
+      "title": "Named Tuples - Application - Alternative to Dictionaries",
+      "videoId": "439",
+      "videoUrl": "https://t.me/sm1523/439",
+      "transcript": "/course-materials/part-1-functional/08.%20Tuples%20as%20Data%20Structures%20and%20Named%20Tuples/440-11.%20Named%20Tuples%20-%20Application%20-%20Alternative%20to%20Dictionaries.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-records"
+      ]
+    },
+    {
+      "id": "p1-444",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "443",
+      "videoUrl": "https://t.me/sm1523/443",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/444-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-446",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 2,
+      "title": "What is a Module",
+      "videoId": "445",
+      "videoUrl": "https://t.me/sm1523/445",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/446-2.%20What%20is%20a%20Module.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-449",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 3,
+      "title": "How does Python Import Modules",
+      "videoId": "448",
+      "videoUrl": "https://t.me/sm1523/448",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/449-3.%20How%20does%20Python%20Import%20Modules.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-452",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 4,
+      "title": "Imports and importlib",
+      "videoId": "451",
+      "videoUrl": "https://t.me/sm1523/451",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/452-4.%20Imports%20and%20importlib.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-455",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 5,
+      "title": "Import Variants and Misconceptions - Lecture",
+      "videoId": "454",
+      "videoUrl": "https://t.me/sm1523/454",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/455-5.%20Import%20Variants%20and%20Misconceptions%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/456-5.%2005%20-%20Import%20Variants.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-458",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 6,
+      "title": "Import Variants and Misconceptions - Coding",
+      "videoId": "457",
+      "videoUrl": "https://t.me/sm1523/457",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/458-6.%20Import%20Variants%20and%20Misconceptions%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-461",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 7,
+      "title": "Reloading Modules",
+      "videoId": "460",
+      "videoUrl": "https://t.me/sm1523/460",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/461-7.%20Reloading%20Modules.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-464",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 8,
+      "title": "Using __main__",
+      "videoId": "463",
+      "videoUrl": "https://t.me/sm1523/463",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/464-8.%20Using%20__main__.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-467",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 9,
+      "title": "Modules Recap",
+      "videoId": "466",
+      "videoUrl": "https://t.me/sm1523/466",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/467-9.%20Modules%20Recap.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/468-9.%2008%20-%20Modules%20Recap.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-470",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 10,
+      "title": "What are Packages - Lecture",
+      "videoId": "469",
+      "videoUrl": "https://t.me/sm1523/469",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/470-10.%20What%20are%20Packages%20-%20Lecture.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/471-10.%2009%20-%20What%20are%20Packages.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-473",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 11,
+      "title": "What are Packages  - Coding",
+      "videoId": "472",
+      "videoUrl": "https://t.me/sm1523/472",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/473-11.%20What%20are%20Packages%20%20-%20Coding.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-476",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 12,
+      "title": "Why Packages",
+      "videoId": "475",
+      "videoUrl": "https://t.me/sm1523/475",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/476-12.%20Why%20Packages.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/477-12.%2011%20-%20Why%20Packages.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-479",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 13,
+      "title": "Structuring Packages - Part 1",
+      "videoId": "478",
+      "videoUrl": "https://t.me/sm1523/478",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/479-13.%20Structuring%20Packages%20-%20Part%201.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-482",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 14,
+      "title": "Structuring Packages - Part 2",
+      "videoId": "481",
+      "videoUrl": "https://t.me/sm1523/481",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/482-14.%20Structuring%20Packages%20-%20Part%202.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-packages"
+      ]
+    },
+    {
+      "id": "p1-485",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 15,
+      "title": "Namespace Packages",
+      "videoId": "484",
+      "videoUrl": "https://t.me/sm1523/484",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/485-15.%20Namespace%20Packages.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/486-15.%2014%20-%20Namespace%20Packages.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-488",
+      "course": "Python Deep Dive · Part 1",
+      "section": 9,
+      "sectionTitle": "Modules, Packages and Namespaces",
+      "number": 16,
+      "title": "Importing from Zip Archives",
+      "videoId": "487",
+      "videoUrl": "https://t.me/sm1523/487",
+      "transcript": "/course-materials/part-1-functional/09.%20Modules%2C%20Packages%20and%20Namespaces/488-16.%20Importing%20from%20Zip%20Archives.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-492",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 1,
+      "title": "Python 3.10",
+      "videoId": "491",
+      "videoUrl": "https://t.me/sm1523/491",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/492-1.%20Python%203.10.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-495",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 2,
+      "title": "Python 3.9",
+      "videoId": "494",
+      "videoUrl": "https://t.me/sm1523/494",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/495-2.%20Python%203.9.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-498",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 3,
+      "title": "Python 3.8  3.7",
+      "videoId": "497",
+      "videoUrl": "https://t.me/sm1523/497",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/498-3.%20Python%203.8%20%203.7.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-501",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 4,
+      "title": "Python 3.6 Highlights",
+      "videoId": "500",
+      "videoUrl": "https://t.me/sm1523/500",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/501-4.%20Python%203.6%20Highlights.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-504",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 5,
+      "title": "Python 3.6 - Dictionary Ordering",
+      "videoId": "503",
+      "videoUrl": "https://t.me/sm1523/503",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/504-5.%20Python%203.6%20-%20Dictionary%20Ordering.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-507",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 6,
+      "title": "Python 3.6 - Underscores in Numeric Literals",
+      "videoId": "506",
+      "videoUrl": "https://t.me/sm1523/506",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/507-6.%20Python%203.6%20-%20Underscores%20in%20Numeric%20Literals.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-510",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 7,
+      "title": "Python_3_6_Preserved_Order_of_kwargs_and_Named_Tuple_Application",
+      "videoId": "509",
+      "videoUrl": "https://t.me/sm1523/509",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/510-7_Python_3_6_Preserved_Order_of_kwargs_and_Named_Tuple_Application.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-513",
+      "course": "Python Deep Dive · Part 1",
+      "section": 10,
+      "sectionTitle": "Python Updates",
+      "number": 8,
+      "title": "Python 3.6 - f-Strings",
+      "videoId": "512",
+      "videoUrl": "https://t.me/sm1523/512",
+      "transcript": "/course-materials/part-1-functional/10.%20Python%20Updates/513-8.%20Python%203.6%20-%20f-Strings.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-517",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 1,
+      "title": "Introduction",
+      "videoId": "516",
+      "videoUrl": "https://t.me/sm1523/516",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/517-1.%20Introduction.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-519",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 2,
+      "title": "Additional Resources",
+      "videoId": "518",
+      "videoUrl": "https://t.me/sm1523/518",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/519-2.%20Additional%20Resources.txt",
+      "slides": [
+        {
+          "title": "Lesson slides",
+          "url": "/course-materials/part-1-functional/11.%20Extras/520-2.%20Additional%20Resources.pdf"
+        }
+      ],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-522",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 3,
+      "title": "Random Seeds",
+      "videoId": "521",
+      "videoUrl": "https://t.me/sm1523/521",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/522-3.%20Random%20Seeds.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-525",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 4,
+      "title": "Random Choices",
+      "videoId": "524",
+      "videoUrl": "https://t.me/sm1523/524",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/525-4.%20Random%20Choices.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-528",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 5,
+      "title": "Random Samples",
+      "videoId": "527",
+      "videoUrl": "https://t.me/sm1523/527",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/528-5.%20Random%20Samples.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-531",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 6,
+      "title": "Timing code using timeit",
+      "videoId": "530",
+      "videoUrl": "https://t.me/sm1523/530",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/531-6.%20Timing%20code%20using%20timeit.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-534",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 7,
+      "title": "Don't Use args and kwargs Names Blindly",
+      "videoId": "533",
+      "videoUrl": "https://t.me/sm1523/533",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/534-7.%20Don%27t%20Use%20args%20and%20kwargs%20Names%20Blindly.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-537",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 8,
+      "title": "Command Line Arguments",
+      "videoId": "536",
+      "videoUrl": "https://t.me/sm1523/536",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/537-8.%20Command%20Line%20Arguments.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": []
+    },
+    {
+      "id": "p1-540",
+      "course": "Python Deep Dive · Part 1",
+      "section": 11,
+      "sectionTitle": "Extras",
+      "number": 9,
+      "title": "Sentinel Values for Parameter Defaults",
+      "videoId": "539",
+      "videoUrl": "https://t.me/sm1523/539",
+      "transcript": "/course-materials/part-1-functional/11.%20Extras/540-9.%20Sentinel%20Values%20for%20Parameter%20Defaults.txt",
+      "slides": [],
+      "minutes": 20,
+      "skills": [
+        "python-parameters"
+      ]
+    }
+  ],
   "skills": [
     {
       "id": "python-core",
@@ -15,12 +2671,21 @@
         {
           "title": "Official documentation",
           "url": "https://docs.python.org/3/tutorial/datastructures.html"
-        },
-        {
-          "title": "Your course / lab",
-          "url": "/"
         }
-      ]
+      ],
+      "lessonIds": [
+        "p1-63",
+        "p1-66",
+        "p1-75",
+        "p1-105"
+      ],
+      "lessonVideos": {
+        "p1-63": "62",
+        "p1-66": "65",
+        "p1-75": "74",
+        "p1-105": "104"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
     },
     {
       "id": "python-iterators",
@@ -43,7 +2708,8 @@
           "title": "Your course / lab",
           "url": "/"
         }
-      ]
+      ],
+      "courseNote": "Part 1 is useful background; this specific topic uses the linked specialist resource."
     },
     {
       "id": "python-resources",
@@ -66,7 +2732,8 @@
           "title": "Your course / lab",
           "url": "/"
         }
-      ]
+      ],
+      "courseNote": "Part 1 is useful background; this specific topic uses the linked specialist resource."
     },
     {
       "id": "python-testing",
@@ -109,7 +2776,8 @@
           "title": "Official documentation",
           "url": "https://docs.python.org/3/library/asyncio.html"
         }
-      ]
+      ],
+      "courseNote": "Part 1 is useful background; this specific topic uses the linked specialist resource."
     },
     {
       "id": "alg-hash",
@@ -147,7 +2815,14 @@
           "title": "Official documentation",
           "url": "https://docs.python.org/3/library/bisect.html"
         }
-      ]
+      ],
+      "lessonIds": [
+        "p1-309"
+      ],
+      "lessonVideos": {
+        "p1-309": "308"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
     },
     {
       "id": "alg-heaps",
@@ -167,7 +2842,8 @@
           "title": "Official documentation",
           "url": "https://docs.python.org/3/library/heapq.html"
         }
-      ]
+      ],
+      "courseNote": "Part 1 is useful background; this specific topic uses the linked specialist resource."
     },
     {
       "id": "alg-graphs",
@@ -627,6 +3303,291 @@
           "url": "/"
         }
       ]
+    },
+    {
+      "id": "python-memory",
+      "title": "References, identity and mutability",
+      "area": "Python",
+      "level": 1,
+      "requires": [],
+      "work": "Avoid shared-state bugs when transforming records.",
+      "interview": "Explain assignment, identity versus equality, and a tuple containing mutable objects.",
+      "exercise": "Write tests that expose aliasing in nested records, then implement a transformation that leaves the input unchanged.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        }
+      ],
+      "lessonIds": [
+        "p1-84",
+        "p1-105",
+        "p1-109",
+        "p1-113",
+        "p1-117"
+      ],
+      "lessonVideos": {
+        "p1-84": "83",
+        "p1-105": "104",
+        "p1-109": "108",
+        "p1-113": "112",
+        "p1-117": "116"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-parameters",
+      "title": "Function signatures, unpacking and safe defaults",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Design reusable ETL functions without hidden mutable state.",
+      "interview": "Explain positional, keyword-only and variadic parameters; when are defaults evaluated?",
+      "exercise": "Build a typed batch-transform function with a keyword-only limit and a fresh per-call error list; test repeated calls.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions"
+        }
+      ],
+      "lessonIds": [
+        "p1-244",
+        "p1-250",
+        "p1-262",
+        "p1-268",
+        "p1-274",
+        "p1-287",
+        "p1-291",
+        "p1-540"
+      ],
+      "lessonVideos": {
+        "p1-244": "243",
+        "p1-250": "249",
+        "p1-262": "261",
+        "p1-268": "267",
+        "p1-274": "273",
+        "p1-287": "286",
+        "p1-291": "290",
+        "p1-540": "539"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-functional",
+      "title": "First-class functions, sorting and partial application",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Compose reusable parsers, validators and sort keys.",
+      "interview": "Compare a key function, lambda, partial and a higher-order function.",
+      "exercise": "Build a configurable record validation pipeline and a deterministic sort by timestamp and id.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/functools.html"
+        }
+      ],
+      "lessonIds": [
+        "p1-303",
+        "p1-309",
+        "p1-325",
+        "p1-337"
+      ],
+      "lessonVideos": {
+        "p1-303": "302",
+        "p1-309": "308",
+        "p1-325": "324",
+        "p1-337": "336"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-closures",
+      "title": "Scopes, nonlocal state and closures",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-parameters",
+        "python-functional"
+      ],
+      "work": "Understand captured state in callbacks and transformation factories.",
+      "interview": "Why do functions created in a loop often use the same final value?",
+      "exercise": "Build per-source counters using closures. Test independent instances and fix a late-binding callback bug.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/classes.html#python-scopes-and-namespaces"
+        }
+      ],
+      "lessonIds": [
+        "p1-352",
+        "p1-358",
+        "p1-364",
+        "p1-367",
+        "p1-370"
+      ],
+      "lessonVideos": {
+        "p1-352": "351",
+        "p1-358": "357",
+        "p1-364": "363",
+        "p1-367": "366",
+        "p1-370": "369"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-decorators",
+      "title": "Decorators, wrappers and decorator factories",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-closures"
+      ],
+      "work": "Add timing, structured logging and reusable instrumentation to pipeline functions.",
+      "interview": "How do you preserve metadata and parameterize a decorator?",
+      "exercise": "Write a timing decorator with functools.wraps and configurable logging. Preserve return values and propagate exceptions.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
+        }
+      ],
+      "lessonIds": [
+        "p1-376",
+        "p1-379",
+        "p1-382",
+        "p1-385",
+        "p1-388",
+        "p1-391",
+        "p1-394"
+      ],
+      "lessonVideos": {
+        "p1-376": "375",
+        "p1-379": "378",
+        "p1-382": "381",
+        "p1-385": "384",
+        "p1-388": "387",
+        "p1-391": "390",
+        "p1-394": "393"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-numeric",
+      "title": "Floating-point accuracy, Decimal and financial data",
+      "area": "Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Prevent rounding and representation errors in payments and aggregations.",
+      "interview": "Why does 0.1 + 0.2 differ from 0.3? How does Decimal construction affect results?",
+      "exercise": "Compare float and Decimal totals for payment records and define explicit rounding rules.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/decimal.html"
+        }
+      ],
+      "lessonIds": [
+        "p1-160",
+        "p1-166",
+        "p1-178",
+        "p1-184",
+        "p1-190",
+        "p1-196"
+      ],
+      "lessonVideos": {
+        "p1-160": "159",
+        "p1-166": "165",
+        "p1-178": "177",
+        "p1-184": "183",
+        "p1-190": "189",
+        "p1-196": "195"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-packages",
+      "title": "Modules, imports and package design",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Ship reusable pipeline code with clear import boundaries.",
+      "interview": "Explain module caching, __main__, imports and package initialization.",
+      "exercise": "Split an ingestion script into a package with parsers, transforms and a CLI entry point; test imports from a clean environment.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/modules.html"
+        }
+      ],
+      "lessonIds": [
+        "p1-446",
+        "p1-449",
+        "p1-455",
+        "p1-464",
+        "p1-470",
+        "p1-479",
+        "p1-482"
+      ],
+      "lessonVideos": {
+        "p1-446": "445",
+        "p1-449": "448",
+        "p1-455": "454",
+        "p1-464": "463",
+        "p1-470": "469",
+        "p1-479": "478",
+        "p1-482": "481"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
+    },
+    {
+      "id": "python-records",
+      "title": "Tuples, named tuples and record contracts",
+      "area": "Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Represent structured results without fragile positional indexing.",
+      "interview": "When is a named tuple useful, and what does shallow immutability mean?",
+      "exercise": "Return a validated ingestion summary as a named tuple and compare its contract with a dictionary.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/collections.html#collections.namedtuple"
+        }
+      ],
+      "lessonIds": [
+        "p1-413",
+        "p1-419",
+        "p1-425",
+        "p1-437",
+        "p1-440"
+      ],
+      "lessonVideos": {
+        "p1-413": "412",
+        "p1-419": "418",
+        "p1-425": "424",
+        "p1-437": "436",
+        "p1-440": "439"
+      },
+      "courseNote": "Selected lessons from your supplied Python Deep Dive Part 1 materials."
     }
   ],
   "problems": [
@@ -1119,6 +4080,104 @@
       "url": "#skill-security",
       "minutes": 30,
       "body": "Specify reader/writer roles for a pipeline, audit access, mask a sensitive column and document a customer deletion flow across raw data and marts."
+    },
+    {
+      "id": "lab:python-parameters",
+      "title": "Function signatures, unpacking and safe defaults — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-parameters",
+      "difficulty": "Medium",
+      "skills": [
+        "python-parameters"
+      ],
+      "url": "#skill-python-parameters",
+      "minutes": 30,
+      "body": "Build a typed batch-transform function with a keyword-only limit and a fresh per-call error list; test repeated calls."
+    },
+    {
+      "id": "lab:python-functional",
+      "title": "First-class functions, sorting and partial application — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-functional",
+      "difficulty": "Medium",
+      "skills": [
+        "python-functional"
+      ],
+      "url": "#skill-python-functional",
+      "minutes": 30,
+      "body": "Build a configurable record validation pipeline and a deterministic sort by timestamp and id."
+    },
+    {
+      "id": "lab:python-closures",
+      "title": "Scopes, nonlocal state and closures — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-closures",
+      "difficulty": "Medium",
+      "skills": [
+        "python-closures"
+      ],
+      "url": "#skill-python-closures",
+      "minutes": 30,
+      "body": "Build per-source counters using closures. Test independent instances and fix a late-binding callback bug."
+    },
+    {
+      "id": "lab:python-decorators",
+      "title": "Decorators, wrappers and decorator factories — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-decorators",
+      "difficulty": "Medium",
+      "skills": [
+        "python-decorators"
+      ],
+      "url": "#skill-python-decorators",
+      "minutes": 30,
+      "body": "Write a timing decorator with functools.wraps and configurable logging. Preserve return values and propagate exceptions."
+    },
+    {
+      "id": "lab:python-numeric",
+      "title": "Floating-point accuracy, Decimal and financial data — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-numeric",
+      "difficulty": "Medium",
+      "skills": [
+        "python-numeric"
+      ],
+      "url": "#skill-python-numeric",
+      "minutes": 30,
+      "body": "Compare float and Decimal totals for payment records and define explicit rounding rules."
+    },
+    {
+      "id": "lab:python-packages",
+      "title": "Modules, imports and package design — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-packages",
+      "difficulty": "Medium",
+      "skills": [
+        "python-packages"
+      ],
+      "url": "#skill-python-packages",
+      "minutes": 30,
+      "body": "Split an ingestion script into a package with parsers, transforms and a CLI entry point; test imports from a clean environment."
+    },
+    {
+      "id": "lab:python-records",
+      "title": "Tuples, named tuples and record contracts — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-records",
+      "difficulty": "Medium",
+      "skills": [
+        "python-records"
+      ],
+      "url": "#skill-python-records",
+      "minutes": 30,
+      "body": "Return a validated ingestion summary as a named tuple and compare its contract with a dictionary."
     }
   ],
   "topicSkills": {

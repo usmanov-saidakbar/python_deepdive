@@ -10,3 +10,6 @@ playwright-report
 *.log
 .DS_Store
 **/.DS_Store
+
+# Generated large course assets (restored from checked parts)
+public/course-materials/part-1-functional/04. Numeric Types/173-12. 12 - Floats to Integers.pdf

@@ -1,0 +1,444 @@
+Hi and welcome back.
+So let's continue looking at packages and imports.
+So we saw in the last video how we could essentially specify exactly what we wanted exported from validators.
+And we were able to using this technique here, basically do the imports that we want inside the validators
+module code inside the dunder init, which means that in the main.py all I had to do was import common
+validators and then I would have direct access to these methods to these functions that I wanted.
+So this made life easier for our users.
+Now let's go ahead and do something similar, but now I'm going to use some nested packages as well.
+So let's go ahead and let's say that we're writing an application and it has data models.
+So I'm going to call this package models and models maybe is going to have things like users, okay,
+so I've created another package for users and under models I'm going to have maybe another package for
+posts.
+Maybe this is a website and we have users and posts and the users may actually I'm going to split that
+up into two different modules.
+I'm going to have a user module that's going to contain the object for user and all the helper functions
+that I might need.
+I might also need under posts, I'm going to need the same thing.
+I might have a post, okay, module where I'm going to where I'm going to define the class that I need
+for a post and maybe some helper functions.
+And then maybe I also need something for posts because I have, you know, users can post multiple posts,
+so I might have to accommodate that and have collections of posts and things like that.
+So now let's go ahead and fill out some of the code in here.
+So let's start with the init.
+And I'm just going to say that this is the post package.
+And I'll do the same thing for the users.
+So again, I just want to write this out here and say what it is, and then the init over here is the
+models package.
+Okay.
+All right.
+So that's all in the init for now.
+Now let's go to post.
+So this is the post.py file.
+And what do I want in here?
+Well I probably want a class called post, so we'll define a class.
+It's not going to do anything and maybe I'll write a helper function in here.
+So this will be post helper one and it's just going to pass and we could have other ones as well.
+I'll stick to just using one for posts.
+Well, very similar.
+So this is the post.py module and we're going to define a class called posts.
+And then we may also have a helper for posts.
+Okay.
+And then users is going to be very similar.
+This is the users user.py and we might have a class called user and then we may have some some helper
+functions as well.
+So user helper one for example.
+Okay.
+So now that we have this, we've got the structure right.
+We've got models, posts, posts and posts, users that have a user, how do we use them in the main
+package?
+So let's go to main.
+Let me close everything.
+Let's just clean that up.
+Okay?
+How would I do that?
+So here I'm importing comment just because I want to list what's out.
+So if I run this right now, I can see what's in the various packages.
+So in my namespaces, so in my namespace, in my global namespace for the main program, I have common
+and validators.
+Well yeah, I imported validators.
+This is the symbol, right?
+I imported common validators as validators.
+So my validator symbol is in my global namespace and points to whatever this package is.
+And then common I imported common as well.
+So I have here.
+If I hadn't done import common, it would not be my namespace.
+Okay.
+If I'd done this.
+So I just want to show you that very quickly.
+If I'd done something like this.
+Okay, Then of course this code isn't going to work.
+So let me comment that out.
+But I just want to show you that we would have common right because we imported common validators.
+But remember what it does, It puts the top level in there.
+But if I say import common dot validators as validators, it doesn't do that.
+It just puts the validators in our namespace.
+So watch out for that.
+That's a little tricky sometimes.
+And this is why, because I want to have the common reference because I'm listing out the namespace
+of Common here.
+I have to import it as well.
+Okay.
+So that's, that's the only reason.
+So let me uncomment this again.
+All right.
+So this is what we have.
+So our main global namespace has validators and comments in it.
+It doesn't have models.
+We never imported it.
+We would have to import it.
+So we'd have to say something like import common dot models and I'll do it as as models.
+Okay, so I'll do that.
+Let me go ahead and kind of I don't know, I just prefer having it kind of that way, having the more
+general one above and then the more specific ones below.
+Let's make this Pep eight compliant.
+Okay, so now I've got that and we can take a look at what's inside the models namespace.
+So let's go ahead and build that up.
+So now this is the models.
+So we're going to look at common dot models or just models.
+Since I've got both in my namespace, I can use either I'll just use the dotted path notation here and
+let's run this and take a look at what's inside the models namespace.
+Well, it's got the standard kind of Dunder properties and nothing else.
+So this means that I cannot access, let's say, posts by saying something like this, saying, you
+know, post, let's say johns post equals common dot models, dot posts, dot post dot posts.
+Okay, there it is.
+That's not going to work.
+First of all, PyCharm even tells you right here.
+But here when we run it, it tells us that the Common Models module has no attribute posts because we
+didn't import it.
+It doesn't know about it.
+So what we would have to do here is the same thing that we had in the beginning with the validators.
+We would have to say something like import common dot models, dot posts, dot posts.
+Okay.
+And now this would work.
+Now this is going to work just fine because that's been imported.
+Okay.
+But again, what's happening here is I'm forcing the user of my models package to know where things
+live.
+Okay?
+In order to get the post, they have to import that.
+If they want to get posts or users, they have to say import common dot models, dot posts, dot posts.
+Okay, so now they can say, you know, John posts equals common dot models, dot post dot posts dot
+posts.
+Okay, so it's model dot posts, dot posts.
+Okay.
+And if they want the user they're going to have to say John equals common dot models, dot users dot
+user dot user.
+Okay.
+And now all this will work just fine.
+Models, users.
+Well, I have to import it.
+I haven't done that.
+So import common dot models dot users dot user.
+Okay.
+I have to import that.
+So now everything will run just fine.
+Let's go ahead and run it.
+And you can see it ran fine.
+So it was able to find those objects and create them.
+But of course this is really tedious for our users and they also have to understand how we structured
+our code, which really has nothing to do with how they want to be able to use the models.
+Ideally, we'd just import common models and then we'd find posts and posts and users directly on the
+models.
+But we've seen how we can do that with validators.
+So let's go ahead and do the same thing.
+But now let's do this with our nested packages.
+So let's go ahead and clean this up.
+And we're going to use the exact same approach that we did with validators, right?
+With validators, we used this import star technique and then we used this Dunder all property that
+we could specify both in the package itself, the init file as well as in the individual modules where
+we could specify what we want to actually export.
+So let me go ahead and just close everything.
+Let's clean that up and let's start working our way through it.
+So let's start with post.
+Well, the first thing we want to do is specify what we want to actually export from here.
+So we only want to export post and posts.
+What do we want to export?
+Is the posts class, nothing else.
+So that's the only symbol we want to export.
+We have to now clean up the init so init.
+Now we want to pull those symbols from post and posts into the post package.
+So we're going to say we're going to use relative import from posts, import star and from post import
+star.
+But of course we also want to make sure that we're not exporting posts and post itself because if we
+do this, what's going to be in the namespace of posts?
+Well, it's going to be all the symbols from the posts module, all the symbols from the post module
+as well as symbols for posts and post.
+Let's take a look.
+We can see that in the main file.
+So now I don't have to import these anymore.
+I can remove that.
+And of course I don't need this one at all.
+The way we would reference post now is just to go to posts to the posts package inside the modules package
+and we can now actually look at what's inside the posts package.
+Okay.
+So we can look at common dot models, dot posts.
+So we can see what's inside this package.
+Let's run this and we can see that in the posts package.
+We have the posts object, the post object, but we also have these two modules posts and post.
+We can go to the posts to wherever we're loading this up, which is in here and here we need to specify
+what do we want to export?
+Well, what do I want to export?
+I want to export everything that's in posts that's being exported from posts and posts.
+So I'm just going to use the same technique as before.
+We're going to take posts Dunder all and we're going to concatenate that with post Dunder all.
+So that's all we need to do to export the specific symbols that we want out of posts and post.
+So now in our main program.
+We can just import common models post and then we have these.
+Okay.
+We can use models, posts, posts.
+And everything works as expected.
+So now let's do the same thing to users.
+We need to basically do the same thing here.
+So we're going to say from relative import to user import star.
+And here I'm going to specify the all property as well to be just simply the users Dunder all property.
+I don't have to actually concatenate anything here.
+So now if we go back to Main, we can do the same thing here.
+We don't have to import users dot user, we can just import users and now we can reference the user
+class directly from the users package because it's been imported via this import star and then specifying
+the dunder all which, which means that we're now limiting what symbols are being exported.
+So for example, we won't see user helper one being exported neither into this package here or in this
+one.
+Now, this one doesn't do anything yet.
+Right.
+So we'll fix that in a second.
+Let's go ahead and make sure this works fine.
+And it tells us that common models, users user has no attribute done at all.
+So that's because we need to specify the dundraw attribute in here to specify what we want to export.
+Okay.
+All right, so now we have the dunder init done for the users package.
+It's going to just basically only take the single module user.
+The posts gets things from two submodules the post and post submodules.
+And now we should be good to go in our main package in our main program and as we can see, it ran just
+fine.
+Okay.
+And we can see posts post the two modules that were loaded inside the posts package.
+But then we see that we have the posts and the post directly available under the posts package as opposed
+to having to dig down one more level two dot post or dot posts to get to these two things here.
+Now obviously we want to pull them up one more level, right?
+Ideally, we want to be able to just say common dot models import that and then say common dot models
+dot post the class directly.
+How do we do that?
+Well, it's just one more level.
+So all we need to do now is go to the models package.
+This is the models package.
+And we're just going to say from our relative import from posts, import star and from users import
+star.
+So now we have both those things.
+And again, I'm going to specify the all.
+I don't have to.
+Okay.
+Let me show you what happens if I don't do that.
+It's okay.
+So we can run.
+Everything runs just fine.
+But let's go ahead now and change this.
+Let's remove that and remove that.
+Okay, so now we're just importing common dot models and now our users can access the models classes
+directly inside the models package.
+Let's make sure everything runs just fine.
+Exit Code zero.
+But let's say that they do something like this.
+Instead of saying import common dot models, they want to do something like this.
+They want to say from common dot models, import star.
+Now that's not something really that we should be doing in code.
+It pollutes the namespace.
+You can run into conflicts where you have different packages that have the same names, and so you run
+into those issues that we've discussed before.
+But if we do this, we could then technically just use it this way.
+Okay.
+We can remove all the stuff and we can just import.
+We can just use these imports directly and we'll want to see what's in the self.
+So I'm not going to worry about this package anymore.
+Let's run this and let's see what we have in our global namespace.
+And you'll notice that we have in our global namespaces, we have these objects posts, posts, these
+classes that we defined user, but then we also have the packages, posts and users and maybe we want
+to make it easy for our users so that if they do an import star, at least those are not going to show
+up.
+Well, again, that's very simple.
+In the dunder init for models, we're going to restrict what symbols would be exported if somebody used
+an import star.
+So we would say Dunder all equals posts, dunder all plus and I could put on one line, but I'm just
+going to stick to this one.
+Plus users Dunder all.
+Okay, so now if we do this and we rerun, you'll notice what's inside our globals, our self.
+We have posts and post and user those classes, those data models, but we no longer have the posts
+and users packages in there.
+But of course that only works if you are exporting or importing using an import star.
+Remember that this dunder all only applies to import stars in our main.
+That's not what we should be doing anyways.
+That's not considered good practice.
+We shouldn't be importing things this way.
+We should be importing things this way and then we still have them to refer to common dot models.
+Now, if you wanted to, we could say, you know, import this common dot models as models, we can
+alias it.
+And now we could say models, dot post models, dot posts and models dot user.
+Okay.
+So if we look at that.
+Course it runs fine, and then we'll see that in our global namespace.
+We just have models and under models we are then able to access post posts and users.
+We can take a look at what's inside the models, for example.
+So for models we can see that those symbols are indeed in there.
+We just have to look at the dictionary.
+The namespace dictionary for models and let's see what we get.
+So here's the namespace dictionary for models.
+We have posts, posts and users and obviously we have the two packages that we've been using where we're
+pulling things from which are posts and users.
+So this is how you can use the dunder init files and imports and import stars and the dunder all property
+to kind of flatten your things out.
+Right?
+So now our users no longer have to understand how our code is structured under models.
+They just have to import models and then they can use the the data models directly, the posts and the
+user and so on.
+So much simpler for the end users.
+And if you're consuming your own packages, well, same thing.
+It's going to make your life easier if you can write code like this as opposed and this as opposed to
+having to nest yourself down based on how you structured the code, which is really just an internal
+implementation detail that doesn't need to be surfaced.
+And so we can use that technique to flatten things out and make the entire data model a little simpler
+to understand.
+One thing also that I'd like to mention is the dunder init.
+The dunder init.
+Remember as we discussed, it's just the code for the module.
+And so you'll find that sometimes people will do things like this.
+Let me go ahead and write, let's say a another package.
+So let's go and let's call this, you know, maybe helpers.
+I don't know.
+Let's go with helpers.
+And in the dunder init what I'm going to do for helpers
+is I might have, let's say a sub class, a sub module in here, let's say I'm going to call it calculator.
+So this is going to be a module and this is the calculator dot pi file.
+And here I'm going to maybe do a dunder all as well.
+And that's just going to be equal to, let's say, calc object, which I'm going to define now.
+Okay.
+And maybe it has some helpers as well.
+Oops.
+But only thing I want to export from there is the calc object class.
+So here in the dunder init I might say something like from calculator.
+So I'm using a relatively import.
+I'm not going to use an import star.
+I know that I only want, let's say to import calc.
+So I'll do it this way.
+Okay.
+But now what I can do is I can add some additional functionality in this thing.
+I can add some code.
+I could say def say hello, for example, and I pass in the name and I'm going to return just hello,
+name something like this.
+Or I might define another function, maybe def factorial.
+Let's do a factorial in here and we'll pass in n and we'll say if n is less than or equal to one return,
+one else return n times factorial of n minus one something like this for example.
+Okay, so I can add other code inside this init because this init is what it is.
+The code file associated with the helpers module.
+Because it is a module, it's a package, but it's also a module.
+So now inside our main I could do this.
+I could say import helpers.
+And now that I've got helpers in here and actually let me, I'll leave that code in, I could now say
+helpers dot, now I can create a calc.
+I can find calc in there.
+Okay.
+So I can say calc equals helpers.
+Calc that should be in there, right?
+If we run this everything.
+Oh, no module named helpers because I put helpers under common.
+Sorry.
+So import common helpers.
+Okay, so now let's run this.
+Everything runs just fine.
+We were able to create this calc, but also now we also have under helpers.
+We also have things like for example, say hello Python.
+Okay?
+Or we could also say, actually I'm just going to print this out.
+We could also print out helpers dot um actually import common dot helpers I have to say common right
+dot helpers.
+Or I could just do import common helpers.
+Um, as helpers.
+Okay, let's do it this way.
+So now I can just use helpers directly.
+Okay, so helpers say hello and helpers.
+Let's say factorial
+of five.
+Okay.
+And so we can run this code.
+And as you can see, we get Hello Python and we get the factorial of five, which is 120.
+And this is something that you'll find in various locations.
+You'll find that even in the standard library, this kind of technique is used.
+Personally, I don't like it.
+I think of the dunder init and especially given the name that the file has init initialization.
+I don't put code that's functional code inside my initializers.
+I don't do that.
+Let's say inside a class we wouldn't put, you know, things like that in a thunder init in a class.
+It would be just for the initialization of the class.
+So the same deal happens here.
+The fact that we can do it doesn't mean that we should.
+So let me clean this up.
+Let's close all let's reopen this so I don't like this technique here.
+I think that the dunder init should be used for import related things only.
+For example, let's take a look at a good example of that and it can get complicated.
+Let's do an async IO.
+Let's look at the async IO library.
+That's part of the standard library, the async IO package.
+And let's actually go and look at the code in that package.
+As you can see, it's got quite a bunch of code.
+It's not just simple stuff.
+It has to it imports this module.
+It has try accepts it's trying to import this selectors.
+If not, it goes back and looks for it elsewhere.
+If the platform is a Windows platform then it does various things.
+It tries this import, otherwise that import.
+Okay.
+And then here is where it's kind of here is where it's kind of packaging things together now and then
+doing the the dunder all so that if somebody does an import star from async IO, they'll just get these
+symbols being exported.
+Okay.
+And then we have even more things over here with if statements this is still okay it's code but it has
+to do with building up this package called async IO.
+On the other hand, you could look at something like, for example, the email package.
+So email is a package as well in the standard library and we can go and look at the code in there.
+And so, so far, so good, right?
+It's importing this dunder all well importing.
+It's specifying what the exports are.
+Okay.
+So it's doing them by hand one by one.
+And then look at this.
+Then you have these things here.
+Message from string.
+Message from bytes.
+Okay, Message from string is right here, message from bytes.
+So the functions that are being exported are actually defined right inside this thing over here.
+Okay?
+And so to me, that's not where I would put it.
+Okay?
+I wouldn't put those things in there.
+That's.
+That's just me.
+Okay.
+I don't like that approach that much.
+Maybe there was a reason for doing this.
+Maybe it was a backward compatibility reason.
+I'm not sure.
+But if we look at the email package itself, you can see what it looks like, right?
+This is just what we were looking at right now.
+And so here we have email parser, imports, bytes, parser.
+So it looks like it's this import is inside this function.
+But as you know, once you do that, that means that email parser got loaded, right?
+Because Python had to do this import, so it had to load email load parser and load bytes parser as
+well.
+So if we look now at the.
+Bouncer.
+That's right.
+Here.
+Let's go ahead and see this.
+You'll see that it also has its imports and it's now importing submodules or sub packages or submodules
+in this case, you know, and exporting the spouses symbol and so on.
+But that's in the parser.py that's a module.
+I expect code to live in there.
+What I don't expect is that some of the functions are actually defined in the dunder init.
+So this is just personal preference.
+I wouldn't do it that way, but of course you know, depending on your circumstance you may want to
+do it this way for some reason.
+Generally though, we don't do that.
+We restrict our initializations to be things that are going to be just for the packaging up of stuff.
+And of course it can get complicated as we saw with async IO, right?
+It can it can get pretty complicated.
+All right.
+Thanks for watching and I'll see you in the next video.

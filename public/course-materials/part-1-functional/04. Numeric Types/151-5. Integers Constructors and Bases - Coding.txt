@@ -1,0 +1,313 @@
+Hi and welcome to part two of our video on integer constructors and numerical bases.
+So without further ado, let's jump into the code and see how all that works.
+So integers have two constructors.
+Integers are classes.
+Right?
+If we say type of ten, then we get an integer, right?
+It's an int class.
+We can actually look at the internal documentation for integers by doing this, by doing help and then
+just typing in the type that we're interested in the class.
+And as you can see, we have two constructors, we have int x equals zero.
+So by default it will default to zero.
+So if we do something like a equals int with no value, then when we look at a, it will be equal to
+zero.
+Or we can pass in other numbers as well.
+So for example, we can say int of 10.5 and that will give us ten.
+Right.
+Even int of 10.99999, that will still be ten.
+Remember, we're truncating.
+Now we can pass in other values that are not floats or not integers.
+We can pass any numerical type we can do int of true, for example, which is one or end of false,
+which is zero.
+We can also use other numerical types, for example, fractions.
+Now we haven't covered fractions yet, but I'll just show you very quickly how to do that and we'll
+look at the details of it in an upcoming video.
+So let's import
+fractions.
+So we're going to import the fractions module and we're going to say a equals fractions dot fraction
+and maybe we'll do a fraction 22 over seven.
+Okay.
+So if we look at a, it's the fraction 22 over seven, but it obviously has a decimal representation
+and we can see what its decimal representation would be.
+With a decimal point, we can convert it to a float and we can float a and this is what it is.
+3.142857.
+Now we can of course convert it to an integer and again we will get the truncated version of that number
+here.
+So the next constructor we want to look at is the constructor that has the two parameters when we pass
+in a string.
+So remember, we can do something like one, two, three, one, two, three, four, five.
+We don't specify a base, so the default base will be ten.
+So we get one, two, three, four, five Python prints out integers in base ten.
+But we don't have to stick to base ten.
+We could, let's say look at 101 and base two and we get 5101.
+Base two is five in base ten.
+Now we can use other bases as well.
+We can say maybe f f in base 16.
+Well f f in base 16 is 255 in base ten.
+And again, the uppercase lowercase of these letters don't matter.
+They both work the same way.
+So if we lose lowercase f, we get to 55 as well.
+Now, obviously Python is using zero through nine and A through Z, so we can encode things using up
+to base 36.
+But we have to be careful if we use digits that are beyond the base.
+So what I mean by that, let's take a look at B in base 11.
+Well, first, let's look at a in base 11.
+Okay.
+What is a base 11?
+It's ten in base ten.
+But what would it be if we put B?
+Well, B doesn't exist in base 11, right?
+Base 11 is going to have zero through nine and eight.
+That's it.
+So if we do that, we'll get a value error.
+As we mentioned in the slides, we get this value error invalid literal.
+So the next thing we want to look at are the different base representations.
+Now we do have built in methods.
+Remember the Bin, Oct and Hex that we can use.
+So for example, we can say bin ten, now ten is the decimal number and the binary equivalent of ten
+is 1010.
+Or if we want to use five, which was the example we used just now, we get it's the binary number 101
+note the prefix zero B We can also look at octal, we can look at the octal representation for the base
+ten number ten and that's octal one, two and same thing.
+We have hex.
+Let's say we take 255, then it tells us it's 0XF.
+Now these prefixes are there to tell us that this number here.
+Well, first of all, it's a number, but this number here is in binary.
+This number here is in octal.
+This number there is in Hex.
+So we can also use that same notation for literals.
+So instead of saying a equals int 101 base two.
+We can also say B equals and we don't use quotes here.
+So no strings 0B101.
+And if we look at A, it's five and B is five as well.
+Okay.
+So we can use these literals by in binary octal and hex by using these prefixes zero B for binary zero
+zero for octal and zero X for hexadecimal.
+Okay.
+So now let's take a look at our custom base conversion.
+So the first method we're going to implement is that one that creates those digits.
+Okay, so we're going to call this def from base and we'll pass in from base ten, right?
+We're going to convert from base ten to some other base and we'll use N for our number and B for the
+base that we want to change our representation to.
+Now, we're not going to handle bases that are less than two.
+So if B is less than two, we're going to raise a value error and we might pass the message.
+Base B must be greater than or equal to two.
+Okay, So we'll do that.
+Now, if N is less than zero, we're not going to handle negative numbers here.
+We will handle negative numbers, but later.
+So if N is less than zero, we're going to raise a value error number.
+N must be greater than or equal to zero.
+Okay.
+So we're not going to allow those two things.
+Next, we know that if our number is zero, we can just return it.
+So if N is equal to zero return now remember, we're going to be returning a list of digits.
+So in this case, we have to create a list that contains zero, not just zero itself.
+Now we're going to create our empty list, which is our digits, and we're going to say while n.
+So now we're just implementing that algorithm we saw.
+So while N is greater than zero.
+Now we could say M equals n, mod B and n equals n div B Now it's really important for us to take the
+mod first, right?
+Because we have to take the mod of N and then we have to do n div B and then the next time around this
+n will actually be n div b and so we'll be doing end of B mod B okay.
+But it's important that we take the modulus first.
+Otherwise we're going to be taking the modulo of that div right away.
+So that's not what we want to do.
+So we can do it this way and then we would do digits dot insert zero comma n.
+We want to insert that modulo inside the digits as the first element because we're working our way from
+right to left.
+So this is one way of doing it.
+An alternative way might be to do m comma n equals n mod b n div b that would work as well.
+Okay.
+So we're basically using this tuple notation to do that.
+But there is actually a function in Python called div mod and the div mod function returns a tuple that
+contains the div and the mod.
+So that's exactly where we're going to do.
+Now the div we are storing in n the mod, we're storing in M and div mod returns the div mod in that
+order of N comma B right.
+Because we're doing n div B and n mod B, so this is an equivalent way of doing it as well.
+So that's the div mod function is quite useful.
+It does both operations at once and returns the results as a tuple that we can then assign to whatever
+we want.
+So that's it.
+Now all we have to do is return digits.
+And if.
+Yes, if B if the base is less than two.
+Okay, So that's our function.
+That's going to generate our digits.
+So let's test it out.
+Let's look at from base ten.
+Let's look at the value ten, the decimal base, ten value, ten in base two, what do we get?
+We get 1010.
+That's what we expected from base ten.
+Let's say we do 255 in base 16.
+What do we get?
+If I can type, we get 15 comma 15, which is if we're using these encodings, right?
+With F meaning 15, this would be f f.
+So this is not the encoding yet.
+This is just the algorithm to generate the digits in that different base that we're looking at.
+So the next step then we have to do is to do the encoding.
+So let's write it.
+Let's say Encode.
+Now what are we going to pass to the Encode function?
+Well, we need to pass the digits, right?
+That list of digits.
+And then the other thing we need to pass it is the mapping, right?
+That encoding map.
+So we'll pass it.
+We're not going to hardcode it inside the method.
+We'll pass it as a parameter and we will encode then using that map.
+So the one thing I want to do is a little bit of error checking.
+So if the max of the digits is greater than or equal to length of the digit map.
+Right.
+So if the highest number that we have in digits is greater than or equal to the number of characters
+we have in that string, in that mapping, then that's not going to work, right?
+Because remember that mapping is an ordinal mapping.
+So we're going to map the first character of the string is going to represent zero.
+The second character in the string is going to represent one and so on.
+So we need to make sure that we have that.
+Otherwise we're going to run into problems.
+So if that's the case, we'll raise an error right here.
+We'll say this is a value error and we'll say digit map is not long enough to encode the digits.
+Okay, something like that.
+Something that makes sense to our users.
+Okay, then we need to create our encoding.
+So remember, we can do it this way.
+Encoding equals empty string and then we can say for D in digits encoding plus equals.
+We look at the digit map of D.
+Right.
+And then we'll just return the encoding.
+So now if we want to encode, remember now we can try that and now we need to pass in.
+So let's pass in this result we had here 15 comma, 15 and the map that we want to use is going to be
+zero, one, two, three, four, five, six, seven, eight, nine, and then a, b, C, D, e, F.
+Okay, So that's the mapping that we want to use to encode.
+So we will run that.
+We get f f that looks more like our regular hex numbers.
+Now remember what I said about this?
+All this we can actually change into a much simpler expression.
+So I'll just comment this out
+and we can use list comprehensions instead.
+So we can say encoding equals and we need to do a join to get into a single string and then we're going
+to say digit map D for D in digits.
+So we can do that and then return the encoding.
+Or if we want even simpler, we just return that.
+Okay, so this is probably a better way of coding this.
+And then when we run the encode, we get the same thing, right?
+Supposed to generate the same thing.
+Okay, so now we have something that takes our number in base ten and gives us its base B representation
+and then we have a way to encode it in different ways.
+So now we can actually combine those two if we want to in a different function.
+So let's do that and let's call it def rebase from base ten and we'll do the number and the base.
+And in this case we're going to hardcode the mapping string inside this method.
+So we're going to do something very similar to Python.
+So the digit map and there's more than one way of generating the string, but I'm just going to do it
+by hand.
+Zero one, two, three, four, five, six, seven, eight, nine.
+And then I'm going to use uppercase letters a, b, c, d, e.
+F, g.
+A.
+B, c, d.
+E.
+F, g.
+H.
+I.
+J.
+K.
+L.
+M.
+N.
+There we go.
+And that should be in our okay.
+So that's going to be our map, right?
+Our encoding map.
+Now, if base is less than two, okay, we don't handle bases less than two.
+But in this case, we also can handle a base that's going to be higher than 36.
+Right?
+We've got 36 characters in this string.
+And so we can't handle base greater than 36.
+So we have to make that test.
+And that's the case.
+We're going to raise a value error and we're going to say invalid base two less than or equal to base
+less than or equal to 36, something like that, just to indicate what the problem is.
+Okay.
+So base must be in that range.
+Okay.
+We're also going to handle negative numbers here.
+Now, the way we're going to handle negative numbers is we're going to look at the sign of the number.
+So if it's negative, we're going to then keep that sign.
+We're going to make the number positive, do our regular base change and our encoding, and then we'll
+add the minus sign right at the end before we return the string.
+So we'll add the minus sign as a string.
+As a string character essentially before we return it.
+So let's do that and we're going to use the ternary if which if you don't know, that's okay.
+We'll cover it in an upcoming video.
+We'll say sign equals minus one if number is less than zero, else one.
+So this is equivalent to saying if number is less than zero, sign equals minus one else sign equals
+one.
+Right?
+This code here is equivalent to this code right here.
+So I'm going to keep the first one a little more concise.
+And still very expressive.
+And the next thing we want to do is we want to change the sign of number to a positive right.
+We want to make sure that it's a positive number, different ways we can do that.
+We could use the absolute value from the math library.
+We could again use an if statement.
+What I'm going to do is just multiply the number by the sign.
+If the number was positive, we're going to multiply it by one.
+It won't change.
+If the number was negative, we're going to multiply it by negative one, which means that the magnitude
+of the number won't change, but the sign will change to a positive number.
+So we're just going to say number times equals sign.
+Okay?
+So now we know we have a positive number next.
+Now we need to get the digits.
+So we're going to say digits equals we called it from base ten.
+We're going to give it the number that we're interested in and the base.
+Okay, that's it.
+And then our encoding is going to be encode the digits using the digit map that we created here inside
+our function.
+Okay, we're almost done.
+We still have to put in the sign, right?
+So now we're going to use a regular if statement.
+If sign equals minus one, then the encoding is going to be equal to the minus sign concatenated with
+encoding.
+Okay.
+So if there was a negative sign, we'll add it back here.
+And now we just return encoding and that's it.
+We're done with that function.
+We now have a method that will take a number and give us its representation in a different base.
+The number is in base ten, hence why I called it base from base ten.
+So we can try that out.
+Let's say a equals re base from ten, let's take ten and put it in base two and then we'll print E and
+then just to check, we'll print and we'll take that string representation that we have that E But now
+we'll use the constructor of the INT class that also specifies the base.
+Okay, like this.
+And let's make sure that we get the same things.
+So there we go.
+When we're base from ten, we had 1010 and when we took that string and put it into the INT constructor
+that uses a string with a base, we got ten back, which was our original number.
+So if we were to do, you know, 314 here, then we would get this right.
+This would be the binary representation of 314 base ten And if we put that back into the constructor,
+we get it back.
+So it looks like it's working.
+Now we can try other ones.
+We could try E equals re base from ten.
+Maybe we'll try, I don't know, 3451 in base 16 and then we'll print int e and we'll say the base was
+16.
+Okay.
+And maybe we should print E as well while we're at it.
+Okay, so this is the representation of 3451in base 16.
+It is D7B and if we pump it back into the constructor for INT, we get the same value back.
+So it looks like our code is working.
+Obviously in order to really be sure we would have to write more exhaustive unit tests.
+Now let's try lastly, a negative number.
+Let's make sure the negative numbers are getting carried through.
+I'm just going to change it up here and make it a -314.
+And indeed, we get that.
+We get minus our binary number and then we get negative that decimal back.
+Right?
+So that seems to work.
+And if we do that with our base 16, we get negative D, seven B and then we get negative three, four,
+five one back.
+So it looks like it's working.
+All right.
+Thanks for watching and I'll see you in the next video.

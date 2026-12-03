@@ -1,0 +1,450 @@
+Hi.
+In this video, we're going to look at rounding of floats.
+So we have the round function which is available in Python.
+It's built in.
+You don't have to import it from the math library or anything, and it takes in one parameter, at least
+mandatory, which is the number we want to round.
+And then another parameter n that defaults to zero that specifies, you know, the multiples of ten
+that we want to round to.
+So that's we'll wrap our heads around what that means exactly.
+It's actually pretty straightforward.
+So you might think of it if you see round 1.2, three comma one as you're rounding the number to one
+digit after the decimal point.
+And that's correct.
+That's true.
+But n can also be negative.
+And so it's not really just a number of digits after the decimal point that we can round to it's number
+of digits before the decimal point.
+And in fact, what it means is that we are rounding to multiples of powers of ten being the negative
+or positive.
+And we'll take a look at that in some detail.
+So the round function is the last way that we looked at of coercing floats to integers.
+So remember, we had truncation, we had ceiling, we have floor and now we also have round.
+And so we can use any of those methods to coerce a floating point number or a non integer number to
+an integer number.
+An integral number.
+So one thing to point out, if N is not specified, it defaults to zero.
+And so when we round with just the number but no n, we'll get an integer back.
+We're going to round to a power of ten to the -0, which is one, right, ten to the zero is one.
+So we're going to round to a multiple of one which are the integers, right?
+Integers are all multiples of one.
+So when we do that the round function will actually return an INT data type.
+So if we call round X for any valid or acceptable number here, we'll get an int back.
+However, if you actually specify N, then you'll get the same type that you used to call in.
+So if X was a float we'll get a float back.
+If x was an int, we'll get an int back.
+Of course you probably wouldn't pass in an int with an N that's positive.
+It doesn't make sense, but you might want to pass an int with a negative number.
+N Right, and we'll see examples of that later what that means.
+Now, it also does mean that if you call round x comma zero, we've actually specified N in this case,
+even though it's going to round X to an integral number, in other words, to a whole number, it will
+be the same type that was passed in.
+So if you use the float, you'll get a float back.
+So if you round 1.23, you'll get one back, which is the integer one.
+If you round 1.2, three comma zero you'll get 1.0 or 1 as a float back.
+Small distinction.
+And usually again in Python, we don't really care that much about the data types.
+Everything just works and we don't have to.
+Unlike other languages have static typing, so that's why we don't have to worry about it too much.
+But it's there just in case you need to know.
+So let's look at an example.
+Let's start with n equal to zero, which means what?
+We're looking at the closest multiple of ten to the negative N ten to the -0, which is one.
+So we're looking at the closest multiples of one.
+What are multiples of one?
+1234560 negative one, negative two, negative three, and so on.
+It's all the integers.
+So in fact, what we're going to do is look at this on a number line, much easier to see what's happening
+there.
+So the two contenders that we have are one and two.
+They are multiples of one, and they are the two numbers that are around 1.23.
+So 1.23 sits in this interval, 1 to 2 and to round we therefore have to find the closest one.
+So we have to look at the distance between X and those two and we find that the closest one is one.
+So when we call round 1.23, we'll get one.
+Okay, So pretty straightforward.
+Nothing very fancy here.
+That's called rounding to the closest but the closest what?
+Multiple of powers of ten.
+So for this case and equal to zero, we're looking to go to the closest multiples of one.
+Now we can look at n greater than zero.
+Let's look at N equals one.
+So we're rounding to the closest multiple of ten to the negative one, which is 0.1.
+So we're going to look at multiples of 0.1.
+What are multiples of 0.1 Well, 00.1, 0.20.3.
+And on the negative side, -0.1, -0.2, -0.3 and so forth.
+Again, let's just look at a number line.
+So if we look at X equals 1.23, then the two numbers that are going to be contenders for this are 1.2
+and 1.3 multiples of 0.1.
+Again, we have to look at the distance.
+And again, as we can see, 1.23 is closer to 1.2.
+And so therefore.
+The round of 1.23 comma one will give us 1.2 back.
+So now let's look at negative numbers.
+It works just as easily.
+So N equals negative one.
+Now, remember, we're looking at closest multiples of ten to the negative n, so that means ten to
+the negative negative one, which is ten to the one which is just ten.
+So when we specify N equals negative one, we're rounding to the closest multiples of ten.
+If we had N equal to negative two, we'd be rounding to the closest multiples of 100.
+If we had n equal to negative three closest multiples of 1000 and so on.
+So this n is very flexible, right?
+It allows us to work both ways.
+So let's take a look at 18.2 and we're going to want to round to the closest multiple of ten.
+So again, on a number line, what are the two contenders?
+Ten and 20?
+Right.
+These are both multiples of ten and 18.2 sits right between them.
+Again, we have to look at the closest one.
+So we look at the distances and we find that 20 is the closest.
+So round of 18.2 comma negative one will return 20.
+All right.
+It's the closest number.
+And you can work with higher values of N in the negative direction as well.
+Now, one thing I didn't talk about all ties.
+Ties is what really causes some of the issues with this.
+The closest that's easy.
+But look at this example here.
+Let's look at X equals 1.25 and let's assume we're working with multiples of 0.1.
+So an N equal to one.
+Then the two contenders are 1.2 and 1.3.
+What's the distance?
+Well, 0.050.05.
+It's the same distance.
+So what's the round equal to?
+Right.
+We don't have a closest value.
+There is no closest value.
+So we need a tiebreaker.
+We need to figure out, you know, we need to decide, well, which one are we going to pick?
+Now, typically we would expect 1.25 to round to 1.3.
+That's kind of what we've grown up with, what we learned in school.
+And we just always round up, right?
+That's called rounding up.
+Now, a better terminology than rounding up is called rounding away from zero.
+Because if you round 1.25 up to 1.3, you've moved just a little bit away from zero.
+Right?
+So we're rounding away from zero.
+And the reason why it's a better terminology, it becomes more apparent when we look at negative numbers
+as those pesky negative numbers, they always cause problems.
+So if we have round of -1.25 comma one, we would expect the result to be -1.3.
+In other words, we've rounded down, we've rounded away from zero, right?
+We were at -1.25 and we've now moved a slight step away from there.
+Right.
+Slight step away from zero down to -1.3.
+So instead of saying we're rounding up positive, we're rounding down for negatives, we can just say
+we're rounding away from zero.
+That's why it's a better terminology.
+It's consistent between those two.
+So this type of rounding is called rounding to nearest.
+That's how we round.
+And then we have to specify the tiebreaker with ties away from zero.
+So that's a standard way of rounding the one that we're just used to.
+However, here's what happens if you write this in Python round 1.25, comma one, and Python is not
+the only language that does that.
+Many others do it as well.
+If we round 1.25 to 1 decimal point and equals to one, we don't get 1.3 back, we get 1.2 back.
+It's like, Oh, so that's rounding down.
+Right.
+So it rounded towards zero, not away from zero.
+What's going on?
+Well, how about round 1.35?
+Well, that's 1.4 that rounded away from zero.
+What's going on?
+You know, it doesn't seem very consistent.
+Away from 0 to 1.0.
+Right?
+This one.
+Yeah.
+Okay.
+That's what we would do.
+But this 1.2.
+Well, we expected 1.3.
+And the same thing happens with negative numbers.
+If you look at -1.25, you get -1.2, which was towards zero and -1.35, you get -1.4, which is away
+from zero as well.
+So something's going on here.
+It's not the standard rounding algorithm.
+And that's why I said ties can be pesky, because you have different ways of determining and defining
+how you deal with ties.
+Everything is going to the closest value.
+So if you don't have a tie, then the round works just as expected.
+But when you have a ties, when you have a problem.
+So what's going on?
+Well, let's look at something called banker's rounding.
+That's kind of the common term for what we just saw.
+And it's basically specified in the IEEE 754 standard.
+You can go look it up if you want, But essentially, here's how it works.
+It rounds to the nearest value.
+So it's the regular closest value, but it ties for ties.
+They're rounded to the nearest value, which have an even least significant digit.
+So what does that mean?
+Let's look at an example.
+That's the easiest way to understand what's going on here.
+So here we have 1.25 and we're using an N of one again, which means the two contenders are 1.2 and
+1.3.
+So we need to find the closest one.
+In this case, we have a tie.
+And so what we do is we look at the least significant digit, which in this case here is two, and in
+this case here is three.
+And we round then to the one that's even.
+So in this case, two is even.
+Three is odd.
+Right.
+So two is even.
+Which means that when we round 1.25 comma one, we're going to return 1.2.
+If we look at X equals to 1.35, then 1.35 sits between 1.3 and 1.4.
+Again, it's equidistant we have a tie and the least significant digit for here is even three is odd.
+So since four is even right, we only looked at the last at the least significant digit four is even,
+which means that we're going to pick 1.4 for the round.
+And in fact, that's what it returns.
+It returns 1.4.
+So this is called banker's rounding.
+Now, why do we do that?
+Why not just use the round away from zero?
+The way that we kind of used to.
+Let's look at an example with n equal to negative one.
+So we round to the closest multiple of ten to the negative negative one, which is ten.
+Right?
+So we're going to round to the closest multiple of ten.
+So let's take a look at x equal to 15.
+And on the number line, it means that we want to show the two contenders of ten and 20.
+Again, the distance is equidistant.
+We have five, right?
+So we have a tie.
+So how do we define the tie?
+We look at the least significant digit.
+The least significant digit here is one.
+Here it's two.
+The zeros don't count.
+Remember that leading trailing zeros don't count.
+So two is even.
+So 20 is going to be our choice.
+And so when we round 15 with a negative one for N, we get 20 back.
+On the other hand, if we do 25, which sits between 20 and 30, the distance is also five.
+It's equidistant and we have a tie.
+The two here, the 20, right, the least significant digit two in the 20 is even.
+The three in here is odd.
+So we pick the even one.
+We'll always have one, even one odd.
+So we do that and therefore we'll return 20 as well.
+So that's kind of surprising.
+If we round 15, we'll get 20.
+If we round 25, we'll also get 20.
+So it's kind of sometimes we round away from zero, sometimes we round towards zero.
+Okay.
+It's kind of going to be hopefully evenly spread since we're picking the even one and we always have
+either even or odd, you know, digits.
+Now, why do that?
+Why do bankers rounding?
+Well, it's less biased than always taking ties away from zero.
+And consider this.
+Let's say we're averaging three numbers and this really comes into play when you're, let's say, doing
+a lot of computations with numbers.
+And banks do that, right?
+They add up amounts, maybe they calculate interest rates and they need to round to, let's say, two
+digits after the decimal point.
+And if each time they round and let's say that, you know, your your interest you earned for that month
+rounds and let's say you were at 1.25 then you're going to actually get rounded to 1.3.
+Well, if that's one digit, let's say let's say they round to one digit, 1.25 is going to round to
+1.3.
+1.35 is going to round to 1.4.
+Well each time they're giving you that 0.05 extra bit of interest that you didn't actually earn when
+you're at ties.
+Right, When you're on ties.
+And so what happens is that if you have billions of transactions, well, that decimal dust builds up
+pretty quick.
+In fact, that's how some people think that they can skim from banks, right?
+You basically kind of skim off the decimal dust after rounding and you can make a lot of money because
+you have a lot of transactions.
+So that's the problem with rounding away from zero is that, you know, you kind of have this bias where
+you're dealing with this with positive numbers and you're always rounding away from zero and you add
+that up, you're starting to move further and further away from the true addition.
+So we can look at that in a more simplistic way by looking at these three numbers.
+And let's say we want to average these three numbers.
+So if we average them, well, the sum is 4.5 divided by three.
+So the average is 1.5.
+Now let's say that we want to find the we're going to round first and then average.
+Let's see what happens.
+So using standard rounding 0.5 would become one.
+1.5 would be two.
+2.5 would be three.
+If we find that average, we get six divided by three, which is two.
+On the other hand, if we use banker's rounding, 0.5 will round to zero, 1.5 will round to two and
+2.5 will also round to two.
+Right.
+Every time we're rounding to the even.
+So now if we take a look at the average, this sum divided by three is 1.3 recurring, which is a little
+closer to 1.5 than two was.
+So this is what we mean by it's less biased than always moving away from zero.
+And in certain cases, banking, for example, it's really, really important that you consider those
+kinds of problems, you know, in finance as well.
+You want to be careful.
+And even in numerical computations, you want to be careful that, you know, you're rounding, errors
+don't accumulate too much.
+And so if you have a biased way of rounding, then you're going to further exacerbate the rounding errors
+and the rounding issues.
+So bankers round rounding is a pretty good way of getting rid of that bias.
+It doesn't necessarily get rid of it, but at least it tries to get rid of it.
+Now, if you really insist on rounding away from zero.
+Well, that's not built into Python, right?
+Your round is using banker's rounding.
+So what can we do?
+Well, a common way that comes up on the Internet, you'll find is this.
+They'll say, oh, just take X plus 0.5 and then truncate it.
+Right.
+And that kind of works 10.3.
+If you take the end of 10.3 plus 0.5, you get end of 10.8, which is ten, right?
+So we just rounded 10.3 to 10.
+We take 10.9.
+Well, 10.9 plus 0.5 adds up to 11.4.
+We take the truncation of that, we get 11.
+So 10.9 was rounded to 11.
+That kind of works.
+10.5.
+Right.
+We get 10.5 plus 0.5, which is 11.
+We truncate that, we get 11.
+Well, that kind of works to 10.5 rounded up to 11.
+So we're good.
+Now, there are a couple of problems with this, however.
+One is that this is only really valid for rounding to integers, right?
+But if you want other powers of ten, you'd have a more complicated way of doing this.
+The other thing, too, is that it doesn't work for negative numbers.
+And very often people forget about negative numbers.
+And if you're dealing with values that you know are always going to be positive, then this might work
+for you.
+And if you're trying to find a quick way of doing this round away from zero for positive numbers and
+you're rounding to integers, by all means, this works fine.
+This is great.
+However, if numbers could be negative, you'll run into a problem that's not going to work.
+Let's look at -10.3.
+If we're rounding away from zero, we should expect to get negative ten.
+But if we look at the end of -10.3 plus 0.5, which is what this formula was, we get end of -9.8,
+which is negative nine, not what we expected.
+So it doesn't work.
+And -10.9, that will actually round to negative ten.
+Again, not what we expected, not what we want.
+The problem here is that we needed to switch for a negative number.
+This needed to switch to a -0.5 and a -0.5.
+Then it would work.
+But now we have this thing of well, if X is positive, then add 0.5.
+If x is negative, subtract 0.5 and then truncate.
+So you have to be careful.
+It's not quite straightforward enough.
+And then the -10.5 also runs to negative ten.
+So same problem there.
+So this is an acceptable rounding method.
+That's fine.
+This is called rounding towards plus infinity.
+In other words, we always round up, right?
+Even with negative numbers, we'll round up.
+But of course, we still have to be careful, right?
+We have problems here.
+So rounding towards plus infinity is fine.
+That is an acceptable way of rounding.
+And when we get to the section on decimals, we'll take a look at that as well in more detail because
+all these rounding mechanisms are actually implemented in the decimal library.
+When you deal with decimal numbers, they are not, however, implemented in the floats.
+So this works, but it's not rounding towards zero.
+Okay.
+So if you really insist on rounding away from zero.
+Let's see how we could do it.
+So here's how we want to think about it.
+We first want to strip the sign of X away.
+Forget about the sign.
+Forget about whether it's negative or positive.
+So take the absolute value of X, add 0.5 to it, and then truncate it.
+So basically what we had before in the last slide, except that we have to take the absolute value of
+X and then after we have that result, put back the sign.
+Now what's the sign of x?
+Sine of x is simply a little function that returns one.
+If x is greater than or equal to zero and returns negative one if x is less than zero.
+Now, if you're used to math to the signum function, this is not the same as the signum function.
+It's got a little difference, right?
+We don't have a zero value for x equal to zero.
+This is a little different, so be careful there.
+So let's take a look at an example of how this actually works.
+So let's say we have 10.4, then the sign of X is plus, right?
+So the sign of x is going to be one.
+Now absolute of x plus 0.5 will be 10.9.
+We get 10.4 plus 0.5.
+The integer value of that is ten.
+And if we multiply the sign of x, which will be one, since we have a positive times this we get ten.
+So 10.4 got rounded down to ten.
+Now let's look at 10.5.
+Now, 10.5, we expect when we're rounding away from zero that it's going to go up to the next number.
+So it's going to go up to 11 because we have a tie.
+And so we're going to go away from zero.
+Again, the sign is positive, so it will be a value of one.
+The absolute value here of X is still 10.5 plus 0.5.
+We get one.
+If we truncate that, we get 11.
+Multiply that by one, we get 11.
+So we have the right result.
+Let's look at 10.6.
+Well, the same thing.
+It's positive.
+So the sign will be one.
+The absolute value is 11 of that 10.6 plus 0.5 is 11.1.
+We truncate it, multiply by one, we get 11.
+Everything works good so far, but these were positive numbers.
+Now we need to also make sure that works for negative numbers.
+So -10.4, that's a negative.
+So the sign is going to be negative one.
+The absolute value, well, it's going to be 10.4 plus 0.5.
+So 10.9.
+And now we get when we truncate, we get ten.
+We multiply that now by the negative one and we get negative ten.
+So that works.
+-10.4 rounded to negative ten.
+It rounded away from zero.
+Let's look at -10.5, which is the tie.
+Again, it's a negative value, so we'll have minus one for the sign.
+The absolute value plus 0.5 is 11.
+When we truncate that, we get 11 and we multiply that by negative one to get our result, which is
+-11.
+Again, that worked.
+The tie breaking rounded away from zero.
+That's what we wanted.
+With -10.6, it should just round to the closest, just like -10.4 or 10.4 and 10.6.
+Right.
+It's only for ties that we have to decide whether we go away from zero or not.
+So -10.6 is negative.
+We do the calculation 11 and we end up with -11.
+So this works, right?
+-10.4 rounded to negative ten.
+-10.5 to -11.
+-10.6 to -11 and positives worked as well.
+Now, I do want to point out that this formula here is also the same thing as doing this, as taking
+the sign of X, multiplying that by 0.5 and adding that to X.
+Basically we're saying, do we want to add or remove 0.5 from the value before we truncate?
+That's equivalent.
+And so this might be a little easier to code here.
+We only have a single kind of special function called sign, whereas here we have the sign and the absolute
+value.
+So a little more efficient.
+Now.
+Now Python doesn't have a sign function.
+But it does have a function in the math module called copy sign.
+Now, how does the copy sign work?
+Well.
+Copy sign takes two parameters X and Y, and it returns the magnitude of the absolute value of x, but
+with the sign of Y.
+So in other words, if we do sine of x, that's the same thing as saying copy sine of the sine of x
+and apply it to one that will then return either negative one or plus one.
+If x is greater than or equal to zero, the sign here will be one.
+So we'll get one back and if it's negative, we'll get a negative one back so we can use it that way.
+So let's look at this formula again, which was that original formula we looked at.
+And we can write this python code, right?
+So we have to grab the absolute and the copy sign methods and then we can just return copy, sign one
+comma x, that will be the sign of x times the int the truncation, right?
+Essentially of the absolute value of x plus 0.5.
+That will work just fine.
+But a simpler way to look at it is using this alternative way.
+And here we can just say int of x plus copy sign 0.5 comma x.
+So that works the same way and we'll see that in the code that they're equivalent.
+It's just a different way of writing it, which is a little simpler.
+All right.
+So thanks for watching.
+And in the next video, we'll jump right into the code.
+See you in a bit.

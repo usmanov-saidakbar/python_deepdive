@@ -1,0 +1,202 @@
+Hi and welcome to this video on complex numbers.
+Now, if you're not interested in complex numbers and don't plan on using them, by all means go ahead
+and skip this video.
+But if you are.
+Here we go.
+Let's take a look at it.
+So complex numbers are implemented in Python using the built in complex class.
+So it's a class and so it has a constructor.
+So the constructor takes two parameters X and y.
+And x is the real part and Y is the imaginary part.
+So basically we're working in rectangular coordinates.
+Now of course you can also have complex literals and the literals are simply written this way x plus
+y, j.
+Where x and Y are the two numbers?
+And this J here just represents that.
+That is the imaginary part and J can be uppercase or lowercase.
+J Both will work just fine.
+So just as some examples, we can take a equals complex one comma two and B equals one plus two J Those
+should be the same numbers, right?
+They're the same complex numbers.
+And in fact, when we do a equals equals B, we get true.
+But there's a little bit of a caveat to all this X and Y, the real and imaginary parts are actually
+floats, right?
+And actually, even in this case, where we specified X and Y to be integers one and two, if you look
+at the type of them, once they've been created into a complex number, they're floats and we'll see
+that in the code.
+So of course being floats, you've got to be careful with the equality testing, right?
+We have the same issues here that we have with regular floats.
+And we'll see that in code and we'll come back and touch on that later towards the end of the video.
+So we do have some instant properties and methods.
+So we have the real instance property which returns the real part of the complex number.
+We have the dot imag for imaginary, which returns the imaginary part of the number.
+And we also have a method conjugate which returns the complex conjugate of that particular number.
+So just as an example, if we take D equals two minus three J, then D rikl will return to D imaginary
+will return negative three.
+And in fact those will be floats.
+Right?
+So and we'll see that in the code, but just keep that in mind and then D dot conjugate will return
+the complex conjugate.
+So it will return two plus three j.
+The arithmetic operators like plus minus division multiplication and as well as powers work just as
+expected with complex numbers.
+So they work just fine.
+They polymorphic, they recognize when they're working with complex numbers.
+So you can add, multiply and do all those things with complex numbers without any problems.
+Here are some examples.
+You can also mix real and complex numbers.
+So if you want to add a complex number to a real number, that's fine.
+Obviously, you know, in real life, in real mathematics, that works just fine here as well.
+That is supported as well as multiplication and the other ones as well.
+So nothing fancy here.
+They work as expected with complex numbers.
+They just use complex arithmetic.
+Now the div and mod operators are not supported.
+So if you try and do a div and mod operation on complex numbers, you will get an exception.
+Now other operations.
+Let's talk about the equals, equals and the not equals.
+So they are supported.
+But again, we have the same problem as with floats, right?
+Complex numbers are stored as floats, which means that the equals equals is going to raise problems
+because we're not going to have exact representations of the numbers that we put in as maybe, you know,
+as finite decimal representations.
+So we'll run into the same problems we had with the floats.
+Now the comparison operators such as less than greater than again also are not supported.
+Right.
+What does it mean for a complex number to be greater than another one?
+Well, it might depend on your definition.
+It might depend on what you decide to be.
+That ordering of complex numbers.
+So in general, they're not supported.
+You'll have to create your own, basically.
+Now functions of the math module will not work.
+You cannot use any of the functions in the math module with complex numbers.
+Instead, you should use the Cmath math module which which is the basically the complex equivalent to
+the math module and it has most of the same functions in there, plus some extra ones that are more
+specific to complex numbers.
+So you have exponentials, you have logs, you have trigs and inverse Trig, you have hyperbolic, inverse,
+hyperbolic, you have polar and rectangular conversions.
+So that's an example of some of the functions that are in the math module, that are not in the math
+module.
+And you have also the is close method, which is also in the math module.
+And this one is you will work with complex numbers, but it does the same thing.
+So if you need a refresher on the close method with floats, you can go back to one of the videos on
+floats where we discussed that in some detail, but it works the same way.
+All right.
+So first, let's take a look at rectangular to polar.
+So just a quick recap, reminder of the end of the notation as well.
+So we have the real and imaginary axis.
+We've got this complex number here, X and, you know, rectangular coordinates.
+And it also has polar coordinates.
+Right?
+This angle, Phi and R, So if we import the math library, then we can use the phase function in there
+which will return Phi.
+Right.
+It will return the phase of the argument of the complex number X phi will be between negative pi and
+pi.
+Right.
+And it's measured clockwise from the real axis on.
+This way.
+So you go from you will go from negative pi to pi.
+Right.
+You measuring clockwise from the real axis.
+If it's down here, then you're going to be measuring clockwise from the real axis, which means you'll
+get a negative number and that's why you get negative pi to pi.
+But that's pretty standard.
+That's how it's done.
+Usually for complex numbers.
+Now the R value can be obtained by using the absolute value function.
+So we can use ABS X and that will return the magnitude essentially of this vector.
+If we think of this as a vector and it's just the Euclidean distance, it's just going to be R, so
+it returns the magnitude.
+So for example, a equals negative one plus zero J Then we can say C math dot phase of A, which will
+return pi and R will be one.
+Right?
+Negative, one plus zero.
+J is sitting out here somewhere at a distance of one from the origin.
+So the angle is pi, which is what we get and R would be one.
+And on the other hand, if we take a equals negative one J Well it's sitting down here, right?
+So we get an angle of negative pi over two and we get an R of one as well.
+And then if we take X to be one plus one J So sitting out here at an angle of 45 with coordinates,
+one and one basically on this, on this chart, then our angle is pi over four, right?
+45 degrees and the absolute value of a the this Euclidean distance is square root of two, but of course
+we'll get 1.414.
+We won't get an exact representation since square root of two is irrational.
+All right.
+And then we have the reverse.
+We can go from polar to rectangular.
+So again, we use the math library, the math module, and we can use the rect function which takes
+in the R and phi, the polar coordinates of the complex number.
+Right.
+And that will then return a complex number which will be in rectangular coordinates.
+So, for example, if we take what we had in the last slide, right where we take R to be the square
+root of two and phi to be pi over four, right.
+And you'll notice here that I used math dot pi over four and math dot square root of two.
+I'm not taking the complex square root of two, I'm just taking the real.
+So I'm using the math module.
+And with pi, it doesn't matter.
+I could have used math dot pi or math dot pi.
+It's the same number.
+Right.
+And we'll see that in the code.
+Well, I'll mix sometimes the pi.
+Right.
+But this one, you got to be careful.
+You can't use math dot square root of two because cmath dot square root of two will actually return
+two plus zero.
+It will return a complex data type.
+And this rect here expects a non complex data type in the first parameter and the first argument.
+So be careful there.
+So that should return one plus one.
+And it does.
+Right.
+But again, we're using floats.
+You know, we have irrational numbers.
+You know, we have this irrational, transcendental number here.
+So it's not going to be exact.
+Right.
+And even with finite representable decimal numbers, you might not get a finite representable binary
+float like 0.1 as we've seen before.
+So lastly, let's take a look at Euler's identities.
+One of my favorite equations, not just in complex analysis, but in math in general.
+I just think it's an awesome equation and let's test it out.
+Let's make sure that we actually get that in our code.
+So we would do it this way, right?
+We would do C math dot exp, which is the exponentiation function in the math module.
+And we're going to take i pi.
+So we need to take pi times i so we're going to do it this way.
+We're going to take C math dot pi.
+I could have used math dot pi.
+Doesn't matter times one j.
+Right.
+Which is basically zero plus one J So we multiply pi times I You know, when you think of I as the imaginary,
+that's kind of the more typical notation and then plus one and that should give us zero, but it doesn't.
+So it kind of spoils the effect, right?
+So these floats here kind of spoil the effect, plus the fact that, you know, we have to represent
+pi, we have to do it using a finite representation.
+And so we end up with something that's close to zero, but not exactly zero.
+So the next best thing we could do is to use the Is close method.
+And it works the same way as with floats.
+So we're going to say, see math dot is close.
+See math dot exp.
+Math dot pi.
+Just the same expression we had up here.
+And we're going to test to see if it's close to zero and we are going to specify an absolute tolerance.
+We have to write because we're testing numbers that are very close to zero.
+This one is close to zero and this one is actually equal to zero.
+So in this case, the relative tolerance is not going to work.
+And again, if you need a refresher on that, you can go back to the video on floats where we discussed
+the close method there and some of the caveats that you have to watch out for.
+So we have to specify an absolute tolerance.
+And then when we do that, we get that this result is true.
+So indeed we find that, you know, e plus I pi plus one is equal to zero, right?
+It's close enough to zero to be considered true.
+Now, again, as I just mentioned, if you don't specify the absolute tolerance, if you just run the
+method this way and settle for the default tolerance, which is a relative tolerance and an absolute
+tolerance of zero, then you will get that this is false, right?
+So be careful.
+You do.
+You should really specify the absolute tolerance, just as with floats.
+All right.
+So now we can switch to some code and take a look at all of that.
+Thanks for watching and I'll see you in a bit.

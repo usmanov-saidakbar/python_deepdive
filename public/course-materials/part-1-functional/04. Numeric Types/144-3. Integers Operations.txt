@@ -1,0 +1,393 @@
+Hi.
+In this video, we're going to continue our discussion on integers.
+And in this case, we're going to look at the different operations that we can do with integers.
+So integers support all the standard arithmetic operations that we're used to, like addition, subtraction,
+multiplication, division and even exponents using this double star notation.
+But what is the resulting type of each operation is something that we should ask ourselves.
+In other words, if we add two integers, what do we get back?
+Well, we get an integer back.
+That kind of makes sense.
+Three plus four is seven.
+They're both integers.
+Seven is an integer.
+That's fine.
+And subtraction will work the same way.
+Multiplication will work the same way.
+If you multiply two ints, you get an int back.
+And if you, you know, if you take the exponent of one int with another, again you'll get an integer
+back to, to the power of two is four which you know they're all integers.
+So that kind of makes sense.
+But division is a little bit different.
+Division will always return a float.
+Now it's pretty obvious when we do something like three divided by four, right?
+That's 0.75.
+So we can't expect 0.75 to be an integer data type and it's going to have to be a float, which is what
+Python will return.
+But maybe not so obvious is that if you do ten divided by two, well, yes, the answer is five.
+Technically, it's an integral number, but it will still get returned as a float type and we'll see
+that in the code section.
+So division will always return a float.
+So that gets us to two more operators that we have when we're dealing with integers.
+So first, let's take a look back to Long Division.
+We can remember that from our grade school.
+And that's when you wanted to divide you.
+You had a fraction like 155 over four, and you did long division on that.
+At that time, you didn't have a concept of a decimal point and numbers after the decimal point, everything
+was working with integers.
+So let's take a look at that.
+Right.
+So first, just some terminology.
+This top number here is called the numerator.
+The bottom here is called the denominator.
+So we're going to take 155 divided by four and we're going to take that long division approach.
+So four goes into 15 three times.
+So that's 12.
+So that leaves us with three.
+Bring down the five.
+We have 35 once more, four goes into 35 at most eight times, which is a value of 32.
+We're left with three and four doesn't go into three.
+That's it.
+We're done with the long division.
+And so we would write down our answer and say, well, 155 divided by four is 38 with remainder three.
+So we can also put it another way, and this is going to be the more important way of rephrasing this
+statement here, which is that 155 is four times 38 plus three.
+So 155.
+Right.
+Is four times this number, 38 plus the remainder.
+So we're going to give this a name.
+Essentially, we're going to say we're going to define some operator that we denote by a double slash.
+So a double division.
+150 5//4, that will return that number 38.
+And we're going to define another operator.
+The percent sign here.
+So 155% four will return that remainder term.
+So if we use that notation, then we get that 155 is four times this expression here, plus this expression
+here.
+This expression will evaluate to 38 and this one will evaluate to three.
+Okay, so four times 38 plus three, we get 155 back.
+So this operator here is called the floor division, which I'm just going to say div for short, but
+it's a it's an integer division, but more specifically, it's a floor division.
+Right.
+That's the name of that operation and this operation here.
+This operator here is called the modulo operator, which I'll just show usually as mod.
+So we'll have Div and mod as these two operators slash, slash and that percent sign.
+And the thing is about these two operators that they always satisfy.
+Well, exactly that equation that we saw here.
+So in general, they always satisfy this equation where n means the numerator and D means the denominator.
+So we have the numerator like 155 is equal to D, the denominator like for in this case times n div
+d 155 div four plus n mod d 155 mod four So this is an important equation because that will come back
+again and again as we discuss the div and the mod operators.
+So first, what is flow division?
+Exactly?
+What do we mean by flow division?
+Right.
+We gave it a name.
+We gave it a symbol.
+But what is it exactly?
+Well, first, we have to define what the flow of a number is.
+And we can take the floor of any real number.
+Right.
+It's not necessarily of an integer.
+So the floor of a real number A is the largest integer, less than or equal to a And that's really important
+to understand that and you'll see why in a bit.
+But it is the largest in the standard number order, right?
+If you draw out a number line, then you look at the number on the number line and you find the largest,
+which means to the left of it the largest number less than the largest integer number, less than or
+equal to the number you're looking at.
+Okay.
+So, for example, the floor of 3.14, well, the largest integer, less than 3.14 is three.
+Same thing with 1.9999.
+The largest integer less than 1.9999 is one.
+Okay.
+The floor of two.
+Well, it's two, right?
+Because the largest integer less than or equal to two is to itself.
+But watch out for negative numbers.
+This is where this definition is important.
+What's the floor of -3.1?
+Well, you might be tempted to say, well, it's minus three, right?
+With truncating here, we're just taking the integer portion of the number and throwing away the decimal
+points.
+Well, what comes after the decimal point?
+That's not quite how it works.
+Let's look at a number line.
+Right.
+Here's our number line.
+Here's negative four and here's negative three.
+And the number that we're that we're interested in is -3.1.
+That's between those two values.
+Now, if we look at the definition again of floor, it is the largest integer less than or equal to
+a.
+Well, what's the largest integer?
+Less than -3.1.
+It's minus four.
+It's not minus three.
+Minus three is greater than -3.1.
+So minus four is in fact the floor of -3.1.
+So that's an important distinction.
+Floor is not the same thing as truncation.
+It is the same when you're dealing with positive numbers, but not with negative numbers.
+And that has an impact on the mod operator that we saw.
+So we get to our definition of flow division.
+A div B is the flow of A divided by B, right?
+So if you get some a divided by B, that gives you -3.1.
+As a result, then you take the floor, which will be negative four and you will get minus four as your
+floor.
+Now let's look back at that formula again.
+Right.
+Remember that formula that we that we wrote down that we said, I'm not using N's and D's anymore.
+It doesn't really matter.
+Let's look at an example.
+Let's take a to be 135 and B equal to four.
+So 135 divided by four is 33.75 or 33.75.
+Right?
+So in other words, if we did long division, we would say 135 divided by four is 33 with a remainder
+of three.
+So 135 Div four is 33.
+Right.
+Because 33.75 floor is 33 135 Mod four turns out to be three that remainder that we had.
+And in fact, if we look at this equation again, and I'll bring up that equation many times, then
+we have four times 135 Div four plus 135 Mod four.
+Right.
+For being that the denominator over here.
+So we get is four times 33 plus three, which is 132 plus three, which is 135, which is indeed equal
+to a.
+So now let's deal with negative numbers.
+This is where things get a little crazy.
+So again I want to reiterate a div B is not the integer portion of a divided by b, it is not the truncation
+of a divided by b, it is the flaw of A divided by B.
+Now, if A and B are both greater than zero, then yeah, it is the same thing.
+But not when we're dealing with negative numbers.
+So let's take a look at an example.
+Let's say A is -135, negative one, three, five, and B is four.
+So same as before, except we've made a negative.
+So now if we do the division, well, that's -33.75.
+So we might say it's -33.75.
+So -135 divided by four in div right.
+-135 divided by four is -33.75.
+But the div is the floor of that.
+The floor of this number is -34.
+Compare that to when we had 135 div four, which was 33.
+So already we see there's a difference in the div value.
+What about the mod?
+When we say -135 mod four, we get a one, whereas before we got a three.
+Now remember that the mod is not the remainder, right?
+In the sense that it's not three.
+It's just something that has to satisfy that equation that we've talked about and I'll keep bringing
+up again and again.
+The div and mod operators are defined and calculated in such a way that this equation here always holds.
+So let's check.
+Let's make sure it holds.
+In this case.
+Well, we have four, right?
+The B was four times -135 div four plus -135 mod four.
+So if we do that calculation here, we have four times -34 plus one and so we get -136 plus one which
+is -135 and that matches the -135.
+So as you can see, that's how the div and mod operators work and they work in such a way that that
+equation is always satisfied.
+So let's expand this a little further.
+Let's take a equal to 13 and be equal to four.
+Well, 13 divided by four is 3.25.
+Now let's take a equal to -13 and be equal to still four.
+So now we've just made a negative.
+Well, -13 divided by four is -3.25.
+Let's take a look at when we stick the negative sign, not with A, but with B.
+So we leave A at 13 and we make B equal to negative four.
+Then 13 divided by negative four is still -3.25.
+Right.
+When we do regular division, it doesn't matter if you put the negative sign in the numerator or in
+the denominator.
+And lastly, let's look at when both of them have a negative sign.
+Now, we know that when we do regular division, the negative signs cancel out and in fact, it's still
+a positive 3.25, just like we had here.
+Okay.
+Now let's look at the div.
+Right.
+Well, the div of 13 and four is three.
+Right.
+Four goes into 13 three times this.
+So it's going to be 3.254, which is three.
+Here the div is going to be the floor of -3.25, which is going to be minus four.
+What about the div here?
+Well, same thing.
+It's going to be the floor of -3.25, which is negative four.
+And here the div is going to be the floor of 3.25, which gets us back to three.
+So as you can see, this looks this kind of follows the signs that we had with just regular division
+as well.
+Now let's look however, how the mods are affected.
+Well, 13 mod four is one -13, Mod four is actually three, and we'll see that when we check the equation.
+13 Mod negative four is negative three.
+So you'll notice how this mod is basically carrying the sign of the second portion here.
+Right of the denominator, if you want to think of it as a fraction.
+So 13 mod negative four is negative three.
+And here's another interesting one -13 mod negative four is negative one.
+It's carrying the sign of this second one here.
+And in each of these cases, it satisfies that equation.
+Let's check.
+So in the first one we have four times 13 div four plus 13 mod four, which is 12 plus one, which is
+13.
+So we're good, right?
+Matched.
+What about the next one.
+Well four times -13 div four plus -13, Mod four is -13, it matches our -13, we're good.
+And the same thing here that matches as well.
+And lastly this one here, right we have minus four times -13 div minus four plus -13, mod mod four,
+negative four, that gives us -12 minus one which is -13.
+And again that matches.
+Right.
+So when you get when you start dealing with negative numbers, it's a little more complicated.
+You have to be a little careful with that.
+Okay, So now let's look at some code and check all this out.
+So the first thing we're going to look at is the types when we do these arithmetic operations so we
+can look at the type of one plus one, and that gives us an int, right?
+We expected that we do one times.
+Well, let's do maybe two times three type of that as an int.
+We'll look at the type of, let's say subtraction, let's say four minus ten, that's a negative number,
+but it's still an integer.
+And same thing with exponents of integer numbers.
+So if we do three to the power of six, well that type is still an int.
+Now division is different.
+If we do type of two divided by three, well we would expect that to be a float, right?
+Because the two divided by three is 0.666 recurring and it is indeed a float.
+Now what's more interesting is if we do ten divided by two, right, ten divided by two is five, but
+the type is still afloat.
+Now we can print ten divided by two.
+It will print 5.0.
+Right now, if we do the actual print, you got to be careful with that.
+It's going to format it as 5.0.
+So if you wanted to print out as an int, you're going to have to do some formatting.
+Okay.
+Now next thing we should look at is the flow method.
+Now the flow method is in the math module.
+It's not part of the standard syntax.
+So we're going to import math and now we can use the flow.
+So let's take a look at the flow.
+3.15.
+Okay.
+And as we expect its three, right?
+If we do math dot floor of 3.999999 it's still three right?
+This is not a rounding it's basically taking the integer portion when we're dealing with positive integers
+or positive numbers, I should say.
+Okay.
+Now not so if we're looking at negative numbers, we can look at three -3.14 and what do we get?
+Minus four.
+That's the float right now.
+We can even look at the math dot floor of minus three point, let's say 601, two, three, four, five,
+six and one.
+Right.
+The floor of that.
+Yes.
+It's very close to negative three.
+And I've got to type it correctly.
+It's still negative for.
+Okay.
+So we are not rounding, we're not truncating.
+We are taking the floor, the largest integer less than or equal to this value here.
+Now, I want to sidetrack very quickly into something else.
+I just want to show you that just so you're aware of it and we'll come back and discuss this later.
+Let's go ahead and add I'm going to add 12 zeros.
+One, two, three, four, five, six, seven, eight, nine, ten, 11, 12, and then a one.
+Now, we would expect that the floor of that should still be negative four.
+Right?
+That's fine.
+Now let's try this again.
+And I'm going to put in three more zeros.
+And now the floor is negative three.
+What's going on?
+Well, it has to do with the fact that floats have a limited precision in Python.
+So minus three point.
+And then here we had 15 zeros and one is actually being represented as minus three with zeros and the
+one gets dropped.
+Okay.
+So it has to do with the limited precision that we have with floating point numbers and we'll get to
+that in the video on floating points.
+So just be aware of that.
+Okay.
+So now let's look at the floor division operator So let's take a look at an example.
+Let's take a equal to 33.
+Be equal to 16, and we're going to print A divided by B, okay, we're going to print a div B and we're
+going to print the floor of a divided by B, right, which should be equal to a div B, that's the definition.
+So let's see what results we get.
+So 33 divided by 16 is 2.0625.
+A div B is two, which is the floor of 2.0625.
+Okay.
+The largest integer less than or equal to this number here.
+Two So in both cases that works.
+Now let's just do an example.
+Now using a negative number.
+B equals 16.
+So we'll keep everything else the same, but just A becomes negative and we're going to print out the
+same thing.
+So I'm going to copy paste and here's what we get right?
+A divided by B is -2.0625.
+A div B is negative three, right?
+It is the largest integer less than this number here, while the largest integer less than this number
+is actually negative three.
+And of course the floor are matches because that's the definition of floor division.
+Now, I want to compare and contrast our truncation, right?
+So let's look at this one again.
+So I'm just going to copy and paste this code in here and we'll look at truncation.
+And for truncation we'll print math dot trunk A divided by B, and as you can see, the truncation is
+just giving us the integer portion of this number here.
+It's basically dropping everything after the decimal point and returning to us.
+Just the integer portion of this floating point number, which is negative two.
+So as you can see here, when we're dealing with negative numbers, the floor and the trunk are not
+the same thing.
+And so in general, floor and truncation is not the same thing.
+It is with positive numbers.
+But in general, you have to include negative numbers.
+It is not.
+So just a little caveat.
+Okay.
+So let's look at the mod operator.
+Now again, I want to remind you of the equation.
+A equals B times a div, B plus a mod B, Okay, So let's look at some examples of this.
+Let's say A equals 13 and B equals four, and we're going to print out the division.
+So now we've got a few more things.
+I'm going to actually try and format it a little bit.
+So zero divided by one.
+Well, the positional arguments equals two, and we're going to throw in a, B and a divided by B,
+Okay.
+Then we're going to print out the div of those two things.
+So let's go ahead and say that div one equals two dot format.
+A, b a div B right.
+So we're going to print out the results of the div.
+Lastly, we're going to do the A mod B so
+this way.
+Okay.
+And lastly, one thing I want to do is check and make sure that this equation is indeed being satisfied.
+So I'm going to print out is a equal to well, it should be equal to B times a div B plus a mod b.
+I don't have to put parentheses around this.
+This has higher precedence than the plus, but if you prefer, there's no harm in putting extra parentheses
+so we can put it in.
+Okay.
+So let's take a look at our results.
+And of course I have to close off the print statement.
+So there we go.
+All right.
+So 13 divided by four is 3.25.
+That was a float.
+13 div four was three.
+The floor of that 13 mod four is one and that equation is satisfied.
+You can see that it returns true.
+So A is indeed equal to this whole expression here.
+Now let's go ahead and do this as well for negative numbers.
+So let's take a equal to -13 and B equal to four.
+So we're going to run through the same examples that we had in the slides.
+And as you can see, we get -3.25 for the division, minus four for the floor, division three for the
+Mod, and that equation is satisfied.
+So I just want to basically go through and make sure that the equation is satisfied in every instance.
+So again, we'll copy paste that.
+And we'll stick the negative on the four.
+This time we'll leave the positive 13 alone.
+Run that.
+And as you can see, our equation evaluated to true.
+So again, that worked.
+And let's do one more where we're going to set both A and B to negative.
+And when we run that well, again, we get that the equation evaluated to true.
+So in other words, that equation was valid.
+So that expression evaluated to true, which means that the equation and this is the last time I'll
+mention it in this video, this equation here was indeed valid.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

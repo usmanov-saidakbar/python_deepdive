@@ -1,0 +1,106 @@
+Hi.
+In this video, we're going to take a quick look at conditionals.
+So conditionals.
+We'll look at the if statement and we can write something like this.
+So a equals, let's say two.
+And then if A is less than five, print A is less than five, and we can leave it at that.
+That's the if statement.
+So in this case, A was two, so it was less than five.
+So we printed that.
+If it's something greater than five, maybe six, then it won't do anything because, well, that's
+it.
+It's not going to execute this line.
+If a is is greater than or equal to five, if we wanted to execute, we can put an else statement and
+that will therefore happen when the condition is not met.
+And we can say here, print a is greater than or equal to five and we have that result there.
+If statements can also be nested within each other.
+So let's say we have a equals ten and we can say this if A is less than five and you can nest the if
+statements either inside the if block or in the else block, it doesn't matter.
+Either one will support it.
+Basically, you know, this is just a code block that can contain anything you want, any other python
+code you want comments, anything you want.
+So if A is less than five, well, let's print again A is less than five else.
+And here we'll do another test.
+If A is less than ten, well, we'll print and say that A is greater than or equal to five and less
+than ten, it's going to be between 5 and 10.
+Obviously, if A was is less than ten, but greater than five.
+Well, if it's greater than five, it's going to fall into the else statement.
+So it's going to be greater than or equal to five and here less than ten.
+Okay.
+And then we can also put in an else statement here.
+We'll say print A is greater than or equal to ten.
+Okay.
+So because A was ten, we printed a was greater than or equal to ten.
+If we make a equal to eight, then we see that A is between 5 and 10.
+And if we make a equal to four, we get a is less than five, and we can test the edge conditions like
+five and we get precisely a is greater than or equal to five and less than ten.
+There is, of course, an easier way to do it than writing nested if statements this way.
+In other languages you have something called the switch or the case statement and you have that in Java
+and C sharp and and swift and so on.
+What you don't have that in Python.
+The closest that we have to a switch or case statement in Python is the Lf.
+So let's take a look at that.
+So we'll do the same problem again and we'll say if a is less than five, print A is less than five
+lf So it's like saying else if.
+And now we have to give the condition again.
+So we'll say A is less than ten.
+We'll print that.
+A Well, that five is less than or equal to a is less than ten.
+Now we can put as many statements as we want so we can say if A is less than 15, then we'll print and
+say that ten is less than or equal to a is less than 15.
+Okay.
+And we can even put another one mean, as I said, we can put as many as we want.
+Let's put 20 here and print 20.
+No, 15 less equal to a less than 20.
+And then we can finally put our else at the very end and say A is greater than 20.
+Okay, so this is how it works.
+Now, obviously we can test out each branch so we can put a equal to three.
+It falls inside this branch here.
+If we put a equal to eight falls inside this branch, if we put a equal to 12 falls inside this 1 in
+18, you get the picture.
+And then the last one as well.
+Okay, So that's the if and if and else statements.
+And that's the most common way of branching of basically having a conditional evaluation.
+So we execute a piece of block, a piece of code, a block of code based on a condition being satisfied
+or not.
+The other thing is that Python also has something called a conditional expression, also known as the
+ternary operator.
+And the way it works is that it says the following.
+It will return X so it will evaluate and return X if some condition is true.
+Otherwise it will return y.
+So it's a bit like saying the following.
+So if we say a equals 25, if a is less than five print, well I'm going to put a B here.
+I'm going to say B is equal to A is less than five, else B equals A is greater than or equal to five.
+And now we'll just print B, So this is a just a regular if else statement, but we can use the ternary
+operator.
+Let me fix that typo over here.
+I don't like seeing that.
+Okay.
+So we can write this in a different way.
+We can say the following.
+We can say B equals A is less than five.
+If A is less than five else A is greater than or equal to five.
+And it just reads pretty straightforward.
+B is equal to this if this otherwise this.
+Right.
+And that's a pretty natural way of reading that.
+And if we print B, you'll see that we get a is greater than or equal to five.
+If we make a equal to four and we redo now, this just returns a value, right?
+This is an expression that gets evaluated to a value so we don't have to assign it to a variable in
+this interactive python as usual.
+Because remember, if we do something like this in the notebook, it just returns the value of whatever
+expression is there.
+Well, we can do the same thing with this over here.
+We can just return the value.
+So let's make a equal to four, okay?
+And let's just print out what that returns and it returns a string A is less than five.
+So that's the ternary operator.
+It's pretty useful for having short kind of one liners, but of course it can't handle blocks of code
+in here.
+It's really almost more like an and or or boolean operator in the sense that it's but it's not going
+to return.
+You know what the ends and the ORs returns.
+But it's it's a slightly different construct, but it's an expression that returns a value.
+It's not something to evaluate blocks of code for that you have to use the if and else statements.
+All right.
+Thanks for watching and I'll see you in the next video.

@@ -1,0 +1,369 @@
+Hi and welcome to this video where we're going to talk about multi-line statements and multi-line strings.
+So a Python program is nothing more than basically a text file, right?
+A text document that contains physical lines of code.
+And you write your code over multiple lines.
+You use the enter key on your keyboard to move to a new line.
+Right.
+So that's we call that a physical new line.
+Now that code is then passed by the Python compiler.
+And it then combines certain lines and makes up logical lines of code.
+And your logical lines of code are then tokenized so that the Python compiler and the interpreter can,
+you know, basically interpret what your code is trying to do and actually execute that on the computer.
+So physical lines of code will end with a physical newline character and logical lines of code once
+they've been tokenized and passed and so on will end with a new line token.
+So how that gets done and so on isn't really important.
+But what's important is that we have to realize that there's a difference between a physical newline
+character and a logical newline token.
+They're not necessarily the same thing.
+Very often they are, but not always.
+So sometimes physical newlines are ignored and they're ignored.
+In order to combine multiple physical lines into a single logical line of code, which is then terminated
+by the logical newline token.
+And that's what allows us to write code, you know, over multiple lines that technically should be
+written as a single line, right?
+We can actually write it over multiple lines.
+And why would we do that?
+It's really for readability, right?
+It allows us to make our code more easy to read.
+And that's really, really important because, you know, the compiler, the interpreter really doesn't
+care, you know, whether you, you know, write it over one line, over two lines.
+You know, at the end of the day, it's going to recombine lines into single lines as it as needed.
+It's going to tokenize everything you know.
+It doesn't care about human readability, but as developers, we need to care about human readability
+because we are reading our code.
+Other people might be reading our code, or you might even be reading your code six months later and
+trying to figure out what was I doing.
+So it's really important to make code readable.
+It's important to put comments.
+It's important to format things nicely.
+And this allows us to do that.
+So this conversion between physical and logical newlines right.
+This this removal of physical newline characters is done either implicitly or explicitly implicitly
+in some cases.
+And in other cases we have to do explicit line breaks.
+All right.
+So let's look at implicit line breaks first.
+And basically you can use implicit line breaks whenever you have expressions.
+So those are things that are enclosed by a variety of brackets like these square brackets.
+So for example, if you're doing list literals or list comprehensions, those are enclosed by square
+brackets.
+And you can write those over multiple lines.
+The same thing happens if you have something, an expression or a tuple, for example, that is surrounded
+by these parentheses.
+And it could also be a generator expression.
+And I covered generator expressions and list comprehensions in part two of this course.
+Now you can also have dictionary or set literals or dictionary or set comprehensions.
+And those are enclosed by these curly braces.
+Function arguments.
+Well the function arguments when you define a function are enclosed by these round brackets.
+And so you can write function arguments over multiple lines as many as you want.
+And all of these also support adding comments to the end of each physical line.
+And each physical line will then be reconstructed minus the comments into a single tokenized line.
+So for example, if we have a list, then we can just write the list items over multiple lines like
+so, and if you want, you can even add a comment at the end of each line.
+Those will be ignored and this syntax is perfectly legal.
+Of course, it could also be a comprehension.
+Here I did a list comprehension, but it could be a generate expression, a set comprehension, a dictionary
+comprehension.
+And again you can write those over multiple lines.
+Why would you want to do that?
+To make your code clearer for simple expressions you'll probably do them over a single line.
+But if you have comprehensions that are more difficult to understand, you'll probably want to split
+them over multiple lines.
+And again, you can add comments at the end of each of those physical lines.
+And of course, the same thing can be done if you just have a regular expression So you have, let's
+say ten plus 20, and you want to write this over two lines.
+For some reason.
+This is a silly example.
+You probably wouldn't, but you may have expressions that are more complicated, that have lots of calculations,
+like maybe sines and cosines and all kinds of things, and those you might want very well to write over
+multiple lines to make it more comprehensible to somebody looking at the code.
+So you can do that by simply enclosing your expression within these parentheses.
+And again, you can also add comments to the end of each of those physical lines.
+And then as I mentioned, you can do the same thing with functions.
+The function arguments.
+The parameters are essentially enclosed in these round brackets.
+So you can write your function arguments this way over multiple lines.
+And of course when you call your function well, the parameters that you're passing to the function
+as you're calling it are also enclosed within these round parentheses.
+So again you can also put them over multiple lines.
+And again, you can add a comment at the end of each of those physical lines.
+And so in all those cases Python is going to do this implicit tokenization.
+It's going to look at this and say okay well these things are actually just one single line.
+It's going to remove those physical line breaks.
+And it's going to essentially end up with what it needs in order to compile its code.
+So this is where implicit works.
+Now there are sometimes cases where we have long statements, and we want to break those up over multiple
+physical lines as well.
+But Python will not do implicit, um, removal of your newline characters.
+In that case, you have to explicitly specify that I'm doing a continuation of the code, and you do
+that by using this continuation character, the backslash character.
+So multiple line statements are not implicitly converted into a single logical line.
+Keep that in mind.
+So you have to use the backslash.
+So for example, if you want to break up an if statement that has multiple ands and ors and you know
+it gets really complicated, you know, and it might make more sense to break it out over multiple lines
+in order to understand what's happening, what that piece of code is doing.
+Again, readability.
+This won't work.
+You cannot do that.
+Right.
+If a python's going to look at this, it's going to put the new line token here.
+It's going to say well this isn't valid.
+Doesn't work right because it didn't find the colon.
+So instead what you can do is you can do an explicit line continuation using this backslash character.
+And this will work just fine.
+Now the one thing is you cannot put in comments after these, you know, backslashes or even before
+them.
+You have to put it, if you want to put a comment, you're going to have to put it either above, below,
+or you can put it right after the colon as well.
+That's fine, but you cannot make a comment part of a statement being inside a statement, not even
+a multi-line statement.
+So that won't work.
+So this, for example, is not legal.
+That won't work.
+All right.
+The next thing we need to look at are multi string literals.
+So we can also create strings that span multiple lines in our physical you know code.
+And we do that by using triple delimiters.
+Whether using single or double quote delimiters.
+Doesn't matter.
+You just triple them up.
+So instead of using a single single quote or a single double quote to delimit the string on either end,
+you use triple.
+And that then allows you to write strings over multiple lines or multiple physical lines, as in this
+example.
+So we have a triple single quote.
+This is got a new line.
+We hit the enter key here and a multi-line string continues.
+And then we end the string.
+And you can do the same thing using double quotes.
+So whatever you want to use now you have to really be aware that this works a little differently than
+the implicit, for example, continuation that we had with lists, where it was stripping out the newline
+character.
+Here Python is not going to strip out the newline character.
+So when you print the string out it will retain this newline character.
+In fact, it will retain any character that you've typed into that string, whether it be a new line,
+whether it be a tab, whether it be a Unicode character, you know, some hidden, you know, characters
+that doesn't print, but it's still there, right?
+So anything you type is going to be in that string, including multiple spaces and things like that.
+And so it's important if you're trying to get a string that's formatted for display, you want to be
+sure that you don't type extra characters.
+That allows you to line things up in your code, but then doesn't line up when you print.
+And we'll see examples of that throughout this course.
+So these are just regular strings.
+So you can use escape characters if you want, like backslash n, backslash t, you can use string formatting.
+You know, you can apply the format method.
+You can do all that stuff.
+They're just normal strings.
+They're no different.
+So multi-line string is just a regular string.
+The only difference is that you can have that string, you know, content that literal span multiple
+lines.
+Now one thing I want to point out is that multi-line strings are not the same thing as comments.
+Now they can be used as comments, especially with things with that we call doc strings that we'll look
+at in a lot more detail in the object oriented section.
+But strings and comments are not the same thing.
+So yes, you can put strings inside your code that are not assigned to a variable that are just sitting
+there in your code.
+That's perfectly fine.
+And you can use that for doc strings for documentation.
+But these are not comments.
+They're not the same thing.
+So when Python compiles your code those strings will be part of your code.
+They'll be compiled and they'll be put into your compiled bytecode.
+However, comments are tossed out.
+They're not.
+So they're different things.
+Not the same as.
+All right.
+So let's switch to some code and take a look at how all of this works.
+So we're going to start with a list.
+Now a list can be written over one line.
+Let's say something like that.
+But sometimes we may want to write it over multiple lines, in which case we can do something like this.
+And you don't have to put one item per line.
+You can put how many you know, however many you want, and we'll still get a regular list.
+Nothing has changed.
+It's just implicit line continuation.
+Now you can also add comments.
+So let's say we say one and let's call it item one.
+Now you have to be careful where you place the comma to separate your items.
+Because if you put a comma here then this comma is part of the comment, which means that it's not going
+to be a valid Python statement.
+So if we do two here and we try and run this, we get an invalid syntax error.
+Well yeah because there's no comma between the two.
+But there is a new line right.
+So instead what we would have to do to fix that.
+This is one of two solutions.
+First one is to put the comma right after the element but before the comment.
+That's one way of doing it.
+The other way of doing it is just to put the comma before the next element.
+And you can do that as well.
+And in both cases it will do the same thing.
+And if we look at the contents of a you'll notice it's just one comma two.
+The comment was ignored.
+Okay.
+Now this works the same way for tuples.
+So A equals one comma two comma three.
+We can put a comment here.
+We can put as many comments as we want.
+And we just get a regular tuple.
+Nothing different there.
+Same thing with sets, which I won't show you.
+It's the same thing and dictionaries as well.
+I will show you that one very quickly.
+So let's say we have a key value.
+Um, like so let's make it a value of one.
+We can add a comment.
+Right.
+So we can say this is a value for key one.
+And again where we place the comma is important either here or at the beginning of the next item, I'll
+put it at the beginning of the next item key two two value for key two.
+Now we have to be careful here as well, because you'll notice that I have a comment on the last line,
+which means that that closing brace over here is actually part of the comment.
+So if I try and run that I'll get a syntax error.
+Right?
+So we have to fix that by putting it on its own line Right.
+We have to do it that way.
+And now that will work.
+And we get a regular dictionary.
+Okay, now you can do the same thing when you have a function.
+So let's look.
+Def myfunc.
+We can certainly put a comma b comma c in this fashion right.
+But maybe I want to break it up.
+Maybe I've got lots of parameters in the function.
+Or I've got long names.
+Or maybe there's some other reason why I want to break it up.
+Um, and in this case, I'm going to break it up, let's say this way.
+Right.
+So we've broken up the function this way and we can add a comment.
+Right.
+We can say, uh, this is used to indicate blah blah blah, you know, and another comment here, right.
+Now again, you got to be careful about the placement of your commas.
+Don't place them after the comment.
+Otherwise they'll be part of the comment and ignored and you'll have a syntax error.
+Okay.
+So we can start with that.
+And then we can just say, you know, print a comma b comma c.
+So this function will just print whatever was passed in.
+Now when we call the function we can do the same thing we can call function with let's say ten 2030.
+Okay.
+That works just fine.
+But we can also call it by ah splitting the values over multiple lines.
+That's fine as well.
+And again that's fairly useful when you're dealing with functions that take in a lot of parameters.
+And maybe the parameter names are long.
+Maybe it's something that allows you to connect to a database.
+So you need to specify the database.
+You know the server the database, maybe the table, maybe the query that you're trying to run.
+So very often, you know, you end up writing function calls over multiple lines probably more often
+than you do writing the function headers themselves.
+So in this case we could do something like this func ten.
+And you know comment here that describes maybe what the value is 20.
+Another comment.
+30 another comment.
+And again, we have to be careful not to make that closing parentheses part of the comment itself.
+And this works just as before.
+Nothing different.
+Okay.
+So that's kind of the line continuation.
+The the implicit line continuation.
+Now let's take a look at explicit line continuation.
+So let's say if we have a equals ten b equals 20 c equals 30.
+Let's say we have these three variables and we write an if statement.
+And we say if A is greater than five and b is greater than ten and C is greater than 20, which is going
+to be true in this particular case, then we can print.
+Yes okay.
+So that works just fine.
+Now sometimes your expressions here might become very long or it could be other statements too.
+It's not just an if statement but maybe the line just becomes too long and it is preferred in Python
+to keep your, you know, your line length under a certain number of characters to make it more readable
+on a variety of screen resolutions and screen sizes.
+So proud of some of the best practices in Python.
+Um, which we'll talk about later.
+Actually, it's called a Pep.
+Pep eight, and we'll take a look at that in, uh, in an upcoming video.
+So let's change this and let's put in line continuations.
+Let's say that I want to have each expression, each subexpression, you know, those those comparisons
+on different lines, then I can do a line continuation character essentially using a backslash.
+Okay.
+And then we do another one here and there we go.
+We're over three lines.
+Now the indentation actually doesn't matter at this point.
+Because remember it doesn't matter how you indent your code here because those new lines are going to
+get removed and it's going to become a single line.
+So in this case I'm going to choose to indent it maybe this way, and that's perfectly fine too.
+And as you can see, it ran fine.
+So the line continuation character is just something you can put in wherever you want to break a physical
+line or a logical line into two physical lines or more physical lines.
+The next one are multi-line strings.
+Now multi-line strings are done with triple delimiters.
+So here I have three single quotes followed by three single quotes.
+That's the ending and closing quotes.
+And we can type something in there.
+This is a string okay.
+And if we print out a this is a string.
+It's still a string.
+So the triple delimiter just is a regular string.
+But what's different about the triple delimiter is that we can split it over multiple lines, as in
+this case, and you'll see the result is this backslash n right.
+And this is why I just wanted to print it out this way is a string.
+So that newline character was preserved.
+So if we print it for display let's say from the program we would actually get it over two lines.
+Now what's important to realize is that anything you type in here.
+So if we do something like this a equals triple quote.
+So now we have a multi-line this is a string.
+And let's say I put in a few extra spaces and maybe I'll put in an extra carriage return here I'll indent
+it some more.
+This is a string that is created.
+Over multiple lines.
+So now if we look at a you'll notice that we have those carriage returns and those spaces are there
+as well.
+So if we print a then we get exactly what we typed over here.
+So that's kind of important to remember because if you're trying to let's say define a multi-line string
+to, you know, create some text that you want to display to a user, let's say on the console.
+Then if you try and line things up so that the string looks good in your code, it may actually not
+look good in the actual console.
+You know, for example, if we do something like this, a equals let's say some items and I'm trying
+to, you know, line it up here as my list.
+So I'll go one item one two item two okay.
+It looks good in the code.
+But if you print it then it doesn't look that great right.
+It was indented over here A lot more than I had, right?
+Because this seemed to line up with just one character difference, right?
+Between this line and these items and this no longer does.
+So just something to be aware of.
+Okay.
+Now in particular, let's look at it this way.
+So we have def myfunc.
+And so now we have indentation already right.
+We're using a equals that's indented inside the function.
+And if we do a multi-line string and say a multi-line string I hit enter.
+That is.
+Now the program automatically shifts my my, you know, my line of code to the proper indentation.
+And most of the Python IDE's will do that as well.
+So a multi-line string that is indented in the second line and it will just this function will just
+return that string.
+Okay.
+So there we go.
+Now if we print my func.
+Called, then you'll notice what happened.
+That is indented in the second line was actually indented because.
+Why?
+Well this entire thing here is the string, which means it includes that indentation that was put in
+automatically for us.
+So in a case like this you've got to be careful.
+You have to really indent it if you want it to be not indented in the display.
+So it looks weird.
+It looks like you're breaking, you know, the indentation, but you're not.
+That's because remember that this is basically, you know, a line continuation.
+This is a single entity right here.
+This is a single string literal.
+And so whatever's inside it doesn't matter if it's indented or not.
+So in this case if we do this and now we print it, now we get maybe something more like we would have
+expected.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

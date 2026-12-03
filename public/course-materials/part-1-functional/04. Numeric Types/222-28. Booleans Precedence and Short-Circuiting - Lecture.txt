@@ -1,0 +1,326 @@
+Hi.
+In this video, we're going to continue our dive into Booleans and we're going to look at operators.
+We're going to look at operator precedence, and we'll also look at what short circuit evaluation is
+and how it works.
+So first of all, the Boolean operators are not and and or and here's a truth table.
+And if you haven't seen a truth table before, it's actually pretty straightforward.
+We just list out all the possible combinations of our input variables.
+In this case, I'm looking at two input variables X and Y, so the variables can be false or true.
+I'm using a zero for false and a one for true.
+So if x is false then not x will be true.
+Not false is true.
+Similarly, not true would be false.
+Or if we have two input variables like x and y or x or y.
+Well, if we take false and false that will be false.
+And false or false would be false as well.
+On the other hand, true and false would be false, but true or false would be true.
+So that's just what a truth table is.
+It's just a pretty straightforward way of listing out all the possible combinations of your input variables
+and then listing out what the result of whatever boolean expression is.
+Another way to also look at these Boolean operators is to think of electrical circuits and to think
+of switches in an electrical circuit.
+So here's an elect part of an electrical circuit.
+Let's say we have current that's coming into this side on the left and we have a switch.
+Now, the switch can be open, in which case no current is flowing out of the switch.
+And so we would consider this to be an a false state, right?
+The result would be an a false state when our switch is open or false.
+On the other hand, if we close the switch, when the switch is closed, we consider the switch to be
+in a true state and it actually allows current to flow through.
+And so if we have current coming in on this side, then we have current coming out on this side and
+we will consider that as a true result.
+So the or can be expressed as two switches in parallel.
+And so X or Y means that current is coming in and then it bifurcates and it flows through both branches
+here.
+So you can see that if X is closed, if X is true, then the current will actually flow out of the switch
+and so we end up with a true result.
+So this is the situation we have here.
+X is true and Y is false.
+It's open.
+And yet the result of our operation or operation is one is true, right?
+So this is how it works.
+So if X is true, it doesn't matter what the state is of the second switch, the result will always
+be true.
+And in fact we see that here, right?
+If X is true, then the or is always true irrespective of what Y was.
+Now, similarly, we can look at and and and we can represent as two switches in series.
+And again we can just make their boolean values something so we can keep X open, which would be a false
+and we can make y close, which would be a true.
+But you'll notice that if either of the switches are open, then the current can flow through.
+There's no way it can.
+So when X is false, let's say it's these first two rows, then it doesn't matter what Y is, the result
+will still be false.
+So we have this result here.
+False and false.
+Okay.
+All right.
+So let's look at some properties of the Boolean operators.
+So let's look at commutativity.
+Now, Commutativity just means that A or B is the same as B or A and A and B is the same as B and A
+doesn't matter in which order you do that.
+We also have distributivity.
+So A and B or C is the same thing as A and B or A and C.
+We can distribute this and this A and throughout this expression inside the parentheses.
+And then same thing here, A or B and C is A or B and A or C.
+So hopefully you've seen all these things before.
+I'm just refreshing your memory.
+Now, we also have associativity.
+Now associativity just says that you can group your or operators if you have multiple in any order you
+want that it doesn't matter.
+So A or B or C is the same thing as saying A or B or C.
+And so therefore we can write without any ambiguity A or B or C without parentheses.
+Now, when we evaluate it or Python evaluates an expression such as this, it will have to pick an order
+in which to evaluate the O's.
+It's going to have to pick one, right?
+And the same thing happens with and A and B and C is the same thing as A and B and C.
+So again, we can write it without any ambiguity as A and B and C.
+And so what's going to happen with Python?
+It's going to do a left to right evaluation.
+So in this case here, it's actually going to do this.
+It's going to evaluate A or B and then or IT with C and the same thing with A and B, it will evaluate
+that first and then end it with C, But of course, it doesn't matter which direction you do it in,
+if it's left or right or right to left, they're all exactly equivalent.
+Then we have the Morgan's laws, which basically tells you how you can distribute the not operator inside
+this parentheses.
+So not A or B gives us not A and not B, You'll notice that when we did the distribution of the not
+the or changed to an and and then the similar thing with and except that the and changes to an or.
+So those are called de Morgan's laws.
+And then just a few other miscellaneous things that also might be helpful when you're trying to look
+at Boolean expressions and maybe trying to simplify them so that you can make your if statements, for
+example, a little easier to understand.
+Keep in mind that not x less than Y.
+So if x is not less than y, it means that x is greater than or equal to y.
+Right.
+So the not of that becomes this operator here.
+Similarly, if we have not x less than or equal to y, so if x is not less than or equal to y, really
+it just means that x is greater than Y.
+And then we have the same thing with the other with the greater than and the greater than or equal to.
+It works the same way.
+We just flip the operator around and then we add or remove the equal sign depending on where it was.
+Also not not a is the same thing as a so a double not just comes back to the original value.
+So let's look at operator precedence now.
+And I'm including the parentheses, even though they're technically not an operator, but they do play
+into the precedence of operators and we'll see that in a second.
+And you've seen this before already anyways.
+So here we have some operators.
+These are comparison operators like less than greater than equal to not equal to in is.
+We've seen all these operators before then we have not we have and and we have or and the way that I've
+listed all these things out is that this is in order of highest to lowest precedence.
+What does that mean?
+Well, let's look at an example.
+Let's look at this expression.
+So we need to start evaluating this expression.
+But where do we start?
+Do we do true or true first and then end it with false?
+And the answer is no and has a higher precedence than or so in reality.
+We have to evaluate true and false first.
+So that's the first thing we do.
+So now we end up with true or false, since true and false is false.
+And now we can finally evaluate true or false and we get true.
+Now, this is not the same as if we had done the other way.
+And so to make this clear, let's put true or true, this will now force the Or to happen first, which
+wouldn't have happened here because of the precedence of and being higher than the precedence of or
+in this case, because of the parentheses.
+We have to evaluate that first.
+So we're going to evaluate true or true and true or true is true.
+And then we end that with false, which ends us with false.
+So as you can see, the order in which the ORs and the ands are evaluated in an expression like this
+matters, it makes a difference.
+So because of that, we need a precedence, essentially definition that tells us, well, in the case
+where you haven't specified these parentheses, what order should happen, what order should be used.
+So that's what the precedence is for.
+But when in doubt or to be absolutely sure, use parentheses.
+There's nothing wrong with putting a few extra parentheses in your expressions if it helps make it clearer.
+For example, it's perfectly fine to write true or true and false.
+That's okay.
+And yes, you technically don't need the parentheses, but you know it's more readable.
+You can understand what's going on and that's a key part to a lot of code, is you really want to try
+and make your code not just efficient for the machine to handle, but you also want to make it human
+readable.
+Humans are going to read your code.
+Other people are going to read your code.
+You might read your own code.
+And if you do it six months later and you made it very difficult to understand, you'll probably be
+looking at it, scratching your head saying, What was I thinking?
+I know it happens to me all the time.
+So it's important to make code human readable and comments is one way of helping.
+But that's not the only way.
+Just having nicely formatted code simplified.
+Simplified code makes a big difference.
+For example, look at this.
+Look at this expression here, A less than B or a greater than C and not X or Y.
+I'm sure you're scratching your head thinking, oh, what is this thing doing?
+And you know what?
+So is Bob.
+Bob's really confused.
+He's like, What's going on?
+And of course, we want to make sure Bob's not confused.
+So let's take a look.
+Well, the precedence here means that the less than and the greater than have to be evaluated first.
+So those are expressions are going to be evaluated before any of the other ones.
+Then next in the order of precedence is not.
+And here we have this, not X, so that will get evaluated next.
+So now we have some some value, let's say X or let's say capital A or capital B and capital C or Y,
+right?
+That's kind of what we have.
+So we have these or and and or operators that are left well again and has a higher precedence than or
+so we have to evaluate now this and first and now we're left with just something or something or something.
+And as we saw before, it doesn't matter now which order you do the ORs, it's A or B or C, it doesn't
+matter.
+Right?
+So in this case now, we could really have rewritten this expression equivalently this way as a set
+of parentheses, A less than B or some expression or Y, That whole expression is in parentheses.
+And then inside of that we have furthermore that it's calculated as A greater than C and not X.
+So it's a lot simpler to understand what's happening in this piece of code.
+And of course Bob's happy now because he gets it.
+All right.
+So my point is, you know, don't write.
+Things that are confusing.
+And one of the things that's easily confusing in code is writing Boolean expressions without parentheses
+and only relying on precedence of operators.
+Yes, it's fine.
+The machine will get it right.
+The machine doesn't care if you write it this way or this way.
+Python interpreter will work equally well with both, but humans are going to have an easier time reading
+this second one than this first one.
+So enough said.
+I'll keep quiet on the subject from now on.
+But let's now go and look at short circuit evaluation.
+Let's look at all first.
+We've seen this truth table before and let's think again and something this is something I've pointed
+out before, but you'll notice that the result of or is true in both these cases and it was because
+X was true.
+Remember, if we think of it as a switch, when X is true, then the result is true no matter what Y
+is.
+Why can be true or false.
+It doesn't matter.
+Current will still flow through the switch.
+So if x is true, then x or y will be true no matter the value of Y.
+In other words, another way of saying this is that x or Y can return true without evaluating y if x
+is true.
+And so that's what happens.
+If X is true, then we can return true without even calculating Y.
+That's short circuiting the calculation of Y with short circuiting the evaluation of Y.
+It works the same thing with and the same way.
+Except that with.
+And.
+You'll notice that we have always a false value when x is false.
+So if you think of switches again, if x is false, which means the switch is open, then it doesn't
+matter what the state of Y is.
+If it's true or false, the result will be false because nothing can flow through because of the false
+switch.
+And so if x is false, then x and Y will be false no matter the value of Y.
+Again, we can see this in the truth table over here.
+Another way of saying that is that x and Y will return false without evaluating y if x is false.
+So again, it's short circuiting this evaluation of y when X is false.
+It doesn't need to because we don't care.
+It doesn't matter.
+So that is short circuiting and that can be useful in a number of cases, a number of scenarios.
+So let's take a look at the first scenario.
+Let's say that you have a data feed of lists of stock symbols and some maybe associated financial data.
+Maybe it's the number of shares traded or whatever it is.
+This is just an example.
+So suppose that you've got this feed of data that you're getting and you've got stock symbols that come
+in and your job is to monitor the feed, looking for some specific stock symbols.
+You're only interested in a few stock symbols out of the thousands and tens of thousands that are coming
+through.
+You're only interested in a few, and you also want to take some action if the price of that stock is
+above some certain threshold.
+But getting the current price of a stock and that's the caveat here, has a cost.
+Maybe it's a hard cost.
+Maybe every time you make a request to say, hey, give me the price of Apple at at the moment, it's
+going to maybe cost you something or maybe it costs you something In terms of resources, you have to
+open up a database connection, or maybe you have to set up an Http connection to an API, and then
+you've got to make a call to the API and that that API has to make a call to some database somewhere.
+So the point is that there's a cost associated with getting the price of that symbol.
+So let's see how we might code this.
+Let's assume we didn't have short circuiting at all then you would probably write it this way.
+The first thing is you would have an outer if if symbol in watch list, right?
+So the first thing is, is the symbol one that we're interested in.
+So this watch list would be a list of symbols, right?
+And we're going to check to see if the symbol we just received in the feed is in that list.
+If that's the case, now we go and retrieve the price.
+And if the price of the symbol is greater than some threshold, then we go ahead and do something or
+other.
+So the thing here is that calling the price method has a cost.
+So you don't want to call the price method every time you want to, you know, make sure that you're
+not racking up your cost, looking up the price of a symbol that you're not even interested in.
+So we could write it this way.
+However, if we do have short circuiting, we can write it equivalently.
+This way.
+If symbol in watch list and price of symbol is greater than threshold, do something.
+Well, that's equivalent because of the short circuiting.
+If the symbol is not in the watch list, then this will evaluate to false.
+And because of short circuiting false and anything is always false, this will actually not get evaluated.
+Python will not run this part of the end statement because it says, well, I don't need to know this
+is false, so I can basically skip this part and just return false.
+And this result of this if statements expression here would be false and we wouldn't execute the code.
+Of course, on the other hand, if the symbol is in the watch list, then this returns true that point
+there is no short circuiting and and when your first operand is a true.
+So it's going to have to evaluate the second operand of and and so now it will go ahead and run that.
+Okay so at that point this runs but only if this thing here is true.
+If it's false, it never runs.
+And so it's equivalent to writing this nested if statement.
+All right.
+Another example might be, let's say you're returning a name from a database, and let's suppose that
+it's a nullable string.
+So your name can be in three different states, right?
+It can be a null, which means that typically you would end up with a none object in Python.
+It kind of depends on the database connections you're using, or at least the database API that you're
+using, the library and so on.
+So but typically null in the database translates back to a none object in Python, or it could be just
+an empty string.
+It's okay to have an empty string in a text field in a database.
+So it might be that it's not the same thing as null though, right?
+None and empty string are not the same thing.
+Or it could actually contain characters.
+So those are the three possible states of a name.
+And let's say that we want to perform some action.
+If the first character in the string is a digit, right, zero through nine.
+So you might be tempted to write something like this.
+We might write if name zero in string dot digits and that just takes the first character of name and
+string dot digits.
+Well, string is a module you can import and digits is just a string that contains 0123456789.
+We'll see that in the code when we switch to that.
+But this just basically checks to see is the first character of name in one of those digits.
+Is it is it a digit?
+If it is, do something or other?
+Well, this is okay, but it's going to break, right?
+It's going to break if name is none or if it's an empty string.
+If name is none.
+Well, none doesn't have you know, you can't find an index.
+None.
+The none object is not a sequence type.
+It's not indexable.
+Same thing if the string is empty.
+Yes.
+At this point you can use indexes, but since the string is empty, there is nothing in position.
+Zero.
+That is also going to break our code.
+So that's not going to work.
+What we need to do is to really say, well, I want name to not be none to also not be empty.
+And then and only then do I want to check if the first character of name is a digit.
+So we could just write it this way by using short circuiting and truth values if name and name zero
+in string dot digits.
+So let's see what this does.
+Well, first of all, name is an object, but we're looking at the truthiness of this object.
+And remember, that name will be false.
+If it's none.
+None is always Falsy name will also be Falsy if it's an empty sequence and otherwise it will be truthy.
+So look at what happens here.
+If name is Falsy, then because of short circuiting this does not get executed.
+Name zero does not get evaluated.
+So if name is Truthy then it evaluates name of zero.
+But name can only be truthy if it contains characters.
+Otherwise it would be false.
+It would either be none or an empty string.
+And so we're only going to execute the second part here, which was the one that was causing us a problem
+if it's okay to do so.
+All right.
+So if the name is Falsy, I'm just going to repeat this.
+Either none or an empty string, then this is not evaluated because of short circuiting.
+So short circuiting can be really interesting and we'll see some more examples of short circuiting coming
+up in a future video where that will also be quite useful.
+All right.
+For now, let's jump into the code and just take a look at all this in action.
+So we'll do that in the next video.
+I'll see you in a bit.

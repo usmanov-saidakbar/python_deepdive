@@ -1,0 +1,204 @@
+Hi.
+In this video, we're going to take a quick look at functions.
+So functions well, There's lots of functions that are built into Python.
+Some are available just by default.
+As soon as you start running Python, you have a lot of things that are available.
+For example, if we take s to be some kind of list, then we have the Len function which just returns
+the number of elements in s.
+So that's built in.
+Sometimes you have other built in functions that Python provides that you have to import from some module.
+So for example, we might have from math import square root.
+So now we have this square root function available to us and we can just call it this way, right?
+So we get square root of four is two.
+You can also just import the entire module, in which case you'll have access to everything that's inside
+that module.
+For example, math dot pi, which is a constant that's available in there or all the functions as well.
+So we can take maybe the exponent so e to the power of one.
+So that will give us the value of E So those are things that are built in, but we can also define our
+own functions.
+Now functions are just objects that basically contain some stuff, including our code when we write
+a function and then we assign that to a name to a variable, and that's what the def statement does.
+The def statement, essentially you specify the name of the function that you want.
+So maybe func one then we have parentheses that we use to put in parameters.
+In this case I'm not going to define any parameters, but we still need the parentheses there and we
+might say print.
+Running Funk one.
+Okay, so here we have our function.
+Now we can call this function, we can invoke the function.
+And at that time, then Python will go ahead and run.
+What's defined for that function?
+Now, you have to be careful.
+You cannot just call the function like this.
+If you do that, what you're really getting is the function itself, right?
+The function exists as an object and it's called func underscore one to call the function to run the
+function or to invoke the function, you have to say func underscore one with the parentheses.
+In this case we have no parameters, so no arguments.
+And there we go.
+We see that it ran running func one.
+Now we can define variables parameters basically that we're going to pass into the function and we just
+give them a name and this is going to be a name that's going to be local to the function and maybe we're
+going to return A times B.
+Now you'll notice that there's no types and we'll get into that later, but there are no static types.
+You don't define the type in Python of what you have in your function.
+Now if you want, you can actually put in something called an annotation, something like maybe int
+saying int.
+So basically you're saying, hey, I'm, I'm going to be passing two integers.
+That's what I expect in this function, but this is just a documentation thing.
+It's got nothing to do with the Python interpreter actually looking at this.
+And if you pass in because if we do this we can certainly pass in two comma three.
+So we pass in some integers, but we can also pass in, let's say, a string and an integer.
+So let's do that, which returns the string times B, which just repeats the string a certain number
+of times.
+We can also call maybe a list.
+And we'll repeat it three times.
+And here we go.
+We have the elements repeated three times in that list.
+So this really didn't stop us from calling either of these functions with these parameters here.
+So it's just a documentation thing.
+Many ides will use that so that as you're typing your code and as you're calling func underscore to
+it will tell you, hey, you know, you need a parameter of type int, you need a parameter of type
+int you know, or whatever the case may be.
+Other, you know, other libraries, external libraries can use that to understand what it's supposed
+to do, what it's supposed to pass in.
+But really that's not built into Python.
+Python is very polymorphic.
+And here we see an example of that, right?
+We can pass two integers and the star operator will work and you can pass in a string and an integer
+that will work as well.
+You can pass in a list and an integer that will work as well.
+Now, it doesn't work in all cases, right?
+Sometimes things don't work.
+So if we pass in two strings, that's not going to work because, well, it's not defined.
+We don't have multiplication defined for two for two strings.
+So this is an example of polymorphism.
+We'll come back to polymorphism in a lot more detail later in the course when we start looking at object
+oriented programming.
+So anyway, back to functions.
+So we can create our own functions and to call and invoke the function, we just have to to put in the
+square the round brackets.
+And if we have any parameters, we put our arguments in there as we call the function.
+So pretty straightforward.
+The next thing is that functions are just like a variable in the sense that it's just a name.
+This functor here is just a name.
+And as we saw earlier, if we don't call func to if we just do this.
+Then it tells us that this is a function, this is a function that exists and it was assigned to the
+name and that's what def does.
+Def Basically, as soon as Python encounters this statement over here, this def statement, it looks
+at this and say, okay, you want to create a function which is going to be named Func2.
+It's going to have these parameters and this is the code that's inside Func2, but it doesn't execute
+the code inside Func2 At this point, it doesn't even really look at it.
+It kind of stores it and puts it away into an object.
+The only thing it does is it creates the function and the metadata around the function to include things
+like the parameter list and so on, and also the code block that's associated with the function, but
+it's not the function itself.
+In fact, what we can do therefore, is we can call functions inside this that haven't been defined
+yet.
+So if you have a piece of code like this, so def func one, let's redefine func one and here I'm going
+to return the result of calling func two.
+Now you'll notice that func two hasn't been defined yet.
+So here I'm going to now define func two and actually.
+We already have Funk one and Funk two.
+And so you might think that this is working because we have that.
+So let me go ahead and call it Funk three and we'll call Funk four.
+We've never seen those functions before.
+They don't exist.
+They're not built in.
+So let's see if this works.
+And then here we'll return.
+Um, Running Funk four.
+Okay.
+So at this point I can just run this code.
+And these functions have been defined.
+They are fine.
+They exist.
+They're there.
+But you'll notice we didn't get an error because even though we called func four here, it didn't exist.
+It wasn't even defined yet.
+But that's okay.
+Python doesn't care about that because it's just creating the function right now.
+So this will work.
+And if we call func three now at this point, now it's going to look at the code inside func three and
+execute it.
+And so at that point it's going to require func four to exist.
+And of course it works just fine.
+If we had done this instead.
+Def func.
+Now I'll use five.
+Def func five and we'll return func six.
+If now I call func five from here and then define func six which will print running function six.
+Okay.
+If we do that now we get an error because func five is being evaluated right here.
+It's being invoked, it's being executed, which means that it needs to execute this line of code.
+But of course func six isn't defined, so now it has a problem.
+So as you can see it's okay.
+And in most modules that's what happens.
+You define, you put your functions at the top and then if you have code that actually runs inside the
+module, then you put it after all your definitions.
+But the order in which you put in your definition of your functions in your module, as long as they're
+not being invoked, doesn't matter.
+You can invoke a function before or you can write a statement that is going to invoke a function before
+you've actually defined the function itself in the module.
+That's fine.
+That will work just fine.
+So the next thing I want to look at is another way of defining a function.
+We saw how to define a function using def, but we also have something called a lambda and we'll take
+a look at lambdas in a lot more detail later.
+But for now, let's just see how that works.
+Lambda is basically something that allows you to create the function, but it doesn't use this syntax
+here.
+It doesn't, you know, have you define a name for the function at that point.
+You don't even have to give the function a name.
+Basically, it's just an expression that's going to create a function for you and return the function.
+Since a function is just, you know, a type like an integer or like a float, it's no different.
+It's still just a regular object.
+In fact, we can take a look at type of Func six and we'll see that.
+I don't have one six.
+Oh, I never defined Funk six.
+That was the whole idea.
+So let's go ahead and look at Funk five.
+Okay.
+It's a function, so it's just another object in memory.
+In fact, we can even assign that function to another variable.
+We can say maybe my funk equals funk five.
+Well, let's use Funk four because I want something that actually works.
+Okay, so my funk equals funk.
+Four.
+Now, if I call Funk four, I get running Funk four, but I can also call my funk because it's the same
+thing.
+And so it also says Running Funk four.
+So as you can see, we can just assign a function to a variable name.
+That's what Def does.
+Lambda does the same thing than def, but it doesn't assign it a name.
+You don't have to give it a name.
+So we'd write something like this lambda let's say, and it takes a parameter X and it's going to return
+x squared.
+Okay.
+And so what did this do?
+Well, as you can see, it returned a function.
+So we're going to have to give it a name if we want to be able to use it in this context.
+In other contexts, you may not do that.
+You may just pass that to as the argument to some other function that needs a function to evaluate.
+And we'll get into that in detail and see how all that works.
+That might be confusing.
+For now, I just want to point out that I can say, you know, FN one is equal to Lambda X and that
+will return X squared.
+So now we've given it a name, we've given this thing here, this function, a name called FN one,
+and now we can call FN one and we can pass in a parameter of two and we get four back.
+So those are lambdas.
+We'll take a look at lambdas in a lot more detail later on in this course.
+But what I wanted to point out is that it's just a function, right?
+Just like def is, and functions are just objects that we can assign to variables and then invoke them
+by using this parentheses over here.
+So that's how we invoke the functions.
+But FN one itself is just that lambda function.
+All right, so it's no different than a regular function.
+The thing is, with lambdas, you can't have big code blocks.
+It kind of has to fit all in one line.
+Of course you can do line continuations, that's okay.
+But it's not meant to replace the def, it's just meant to be for kind of inline anonymous functions
+that you can pass to another function because you can pass functions to functions and we'll see that
+later on in this course as well.
+So that's functions in a nutshell, just the basics, and then we'll dig much deeper into them throughout
+this course.
+All right.
+Thanks for watching and I'll see you in a bit.

@@ -1,0 +1,162 @@
+Hi.
+In this video, we're going to look at how we can coerce a float to an integer.
+So in other words, we want to take a float number, a floating point number potentially with digits
+after the decimal point, but we want to only take an integer of it and an integer approximation essentially.
+So that means that we're going to have in general data loss.
+It's inevitable if we have 10.2.
+Well, what is the integer that represents 10.2?
+Well, it's it's not going to be 10.2.
+It's going to be ten.
+It's going to be 11.
+You know, maybe something else, but it's certainly not going to be 10.2 because that's not an integer.
+So we have data loss.
+So there's different ways that we can go ahead in terms of, you know, how do we want this data loss
+to happen?
+And what I mean by this is let's take a look at some numbers.
+Let's look at 10.4.
+If we want to coerce that to an integer, well, what should it be?
+Should it be ten?
+Should it be 11?
+Well, there's cases where, you know, you can make the argument that, yeah, I want it to be 11,
+or maybe that's what you want because maybe it's, you know, the number of times that you have to run
+a loop in order to make sure something gets completed.
+And maybe you do a calculation and say, that's 10.4.
+Well, that means that ten isn't quite enough.
+11 will be enough.
+So in other words, you might actually want to take 10.4 and make it into 11.
+When you look at it from an integer perspective, in other cases, maybe you're doing computations or
+something and you'd say, Well, no, I want to take the lower number, I want to take ten.
+We'll look at 10.5 there again.
+Which where do we go?
+Is that ten or is that 11?
+If we round using rounding up the kind of typical rounding we're used to, we'd say, well, we're going
+to take 11.
+Although ten could be an equally acceptable value.
+What about 10.6?
+Well, that 1st May be.
+Yeah, we'll make that 11.
+That's closer to 11.
+We'll take the closest integer.
+You know, And then also you have 10.001 or 10.9999.
+Where do you want to go?
+Do you want to go to ten?
+Do you want to go to 11?
+Maybe something else.
+But it has to be an integer.
+So there's different methods we can use to do all this stuff.
+And we'll take a look at that in the next few videos.
+So we have truncation, we have floor, we have ceiling and we have rounding.
+So in this video, we'll take a look at the first three.
+We'll keep rounding for a separate video because that can get into a pretty kind of detailed subject.
+But in all cases, you have data loss.
+So just pick your poison.
+You're going to have some data loss when you convert to an integer.
+So let's look at truncation first.
+So truncation simply returns the integer portion of the number.
+So basically it ignores everything after the decimal point and you just get the number that's to the
+left of the decimal point.
+You can think of it that way.
+So the math module provides us with a truncation function called trunc, so we can use it this way.
+We have to import math first, obviously, and then we can call math dot trunc 10.4 and that will return
+ten.
+10.5 will return ten.
+10.6 will also return ten.
+Right?
+We just ditching what's after the decimal point and it works the same way with negative numbers, right?
+We just ditch what's after the decimal point and we just retain the integer portion of that float.
+Now I want to talk about the INT constructor very quickly here because the INT constructor in Python
+accepts a float, so it uses truncation when casting the float to an end.
+In other words, if you say int of 10.4, it's the same as saying trunc of 10.4.
+Right.
+And the same thing with these other numbers that we saw before.
+So if you don't want to, if you want to use truncation and you don't want to import the math library
+or you don't want to import just the trunk from the math library, you can also just use the constructor
+for int.
+It will essentially return the same thing.
+So next we have floor.
+So the floor of a number is the largest integer that is less than or equal to the number.
+So in mathematical notation, the floor of X is the max of all the integers that are less than or equal
+to x.
+So let's take a look at an example of that.
+It makes more sense if we use a number line.
+So here we have the number line 1011 and then we have 12, 13, 14 and then nine, eight, seven, six,
+etcetera on both sides and 10.4 sits between 10 and 11.
+So the floor is the largest integer that is less than or equal to the number.
+So we're looking for the largest integer that is less than x or equal to x, but in this case less than
+x, it's ten.
+So ten is the floor.
+Now we also have to consider negative numbers.
+What's the flaw of -10.4?
+All, you might be tempted to say it's negative ten, but it's not.
+Why?
+Let's look at it on the number line again.
+So here's -11, minus ten, and here's -10.4.
+Right?
+Sitting right between those two again, what's the flaw?
+It is the largest integer, less than or equal to X.
+Well, in this case, the largest integer that's less than X is -11.
+And so that is the flow.
+So the flow of 10.4 is ten, but the flow of -10.4 is -11.
+So for positive numbers, flow and truncation are actually equivalent, right?
+If we took the trunk of X, we would get ten and the flow of x would also be ten.
+And for any positive value, that will be true.
+But that is not the case for negative values, right?
+The truncation of X in this case would be negative ten, but the floor is -11, so be careful.
+Floor and trunk are not the same thing when it comes to negative numbers.
+Now, I also want to talk very quickly again about flow division.
+We saw this div operator a while back and remember how we defined it.
+We defined the flow division in combination with the mod operator and we said it satisfied this equality
+here.
+So this was integer division and this was the mod operator.
+Now, in fact, floor division.
+And the reason why it's called floor division, it's because it's defined this way.
+A div B is precisely equal to the floor of A divided by B, So that's why we call that the floor.
+We call that a floored division.
+And if we use this definition for floor division, then it will drive the definition of the mod operator
+and it will always satisfy that equality.
+Okay.
+So let's look at the floor again.
+So the math module provides the flow function so we can get it from the math library.
+And if we say math dot flow of 10.4, we get ten.
+If we look at 10.5, obviously any number within this interval here, but not including 11 will flow
+to ten.
+If we have a number equal to 11, its flow will be 11 because the greatest the largest number less than
+or equal to X.
+So in this case, anything from ten up to but not including 11 will flow to ten.
+And similarly with negative numbers, if we take any number in this interval here, but excluding negative
+ten, they will flow to -11.
+So all these will flow to -11.
+So the next one is ceiling.
+Ceiling is kind of the opposite of floor.
+Floor.
+We took the largest integer less than or equal to the number for the ceiling.
+We're going to take the smallest integer greater than or equal to the number.
+So again, in mathematical notation, the ceiling of x is the minimum over every integer, such that
+that integer is greater than or equal to x.
+Again, let's look at a number line.
+So here's our number line 1011.
+And obviously it continues on both ends of the spectrum and X sits somewhere inside that interval.
+So what's the ceiling?
+Well, the ceiling is the smallest integer that's greater than or equal to the number.
+Well, that would be 11 in this case.
+Right?
+11 is greater than x.
+Ten is not greater than X.
+12 is also greater than X, but it's not the smallest integer greater than X.
+The smallest one is 11.
+So that's our ceiling.
+And obviously any number that falls within this interval, excluding ten will ceiling to 11.
+Now let's look at negative numbers.
+So negative numbers.
+Again, let's look at a number line -11.
+Negative ten X sits right in between.
+The ceiling, therefore, is going to be negative ten.
+So the ceiling is negative ten for any number in that interval here, excluding -11.
+Obviously, if the number is -11 or the number is ten, then the ceiling in this case would be ten.
+Right.
+Because we're looking at every number greater than or equal to the number we're looking at.
+So if we're looking at ten, then I, you know, equal to ten is equal to ten and therefore the minimum
+will be ten anyways.
+Just be careful with your open closed intervals on the floor and the ceiling.
+So we'll look at some code next in the next video.
+Thanks for watching and I'll see you in a bit.

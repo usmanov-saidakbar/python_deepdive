@@ -1,0 +1,189 @@
+Hi.
+In this video, we're going to continue looking at decorators and in particular, we're going to look
+at how to parameterize our decorators.
+We've seen already that python has some built in decorators that can take parameters.
+For example, the wraps decorator takes in a parameter, the function that we're decorating that allows
+us to copy some of the metadata over into the decorated function.
+We also saw that the LRU cache, the memoization built in decorator can also take some parameters.
+For example, max size being the maximum size of the cache.
+Now that should look quite different from the decorators that we've been creating.
+For example, we've been creating this timed decorator and you'll notice that there's a major difference
+between those two.
+This is a function call.
+You can see the parentheses, LRU, cache, parentheses, and then the parameter that's a function call.
+Same thing with wraps, wraps, parameter parentheses, and then the parameter that's again a function
+call.
+This is very different from our decorator, which doesn't take any functions, which doesn't take any
+sorry, any parameters and doesn't have a call.
+It doesn't have these parentheses.
+It's not being called so timed is a decorator, but it's being used differently than these decorators
+over here.
+So what's going on?
+Well, in order to do that, let's go back to our time decorator and let's just make a few tweaks to
+it.
+So if you don't remember the time decorator, you can go back a couple of videos.
+Back in one of the applications, we developed this timed decorator and you really should understand
+it quite well because we're going to use that throughout this video in the next.
+Basically what I've done is I've tweaked this.
+So instead of calling the function once, calculating the elapsed time, printing out the elapsed time
+and then returning the result of the function call, I'm actually going to call the function ten times
+and then calculate an average.
+So basically what I'm doing here, I'm setting my total elapsed time to zero.
+I then have a loop, which I'm where I'm looping ten times.
+I set my start of inside that loop, so I set my start time.
+I call the function and then to the total elapsed time, I add the elapsed time for this particular
+iteration of the loop.
+Then once the loop has finished, I calculate the average elapsed time being the total elapsed divided
+by ten.
+Right?
+And then we print the average elapsed time we return the result.
+It actually we had ten results, but we just returned the last one.
+It doesn't matter.
+They should all have the same result in this case, if we use our Fibonacci, for example, and then
+we return the inner function.
+Okay, so that's our decorator.
+Nothing different except that I've added in this thing where it repeats the function, call ten times
+and then calculates the average elapsed time.
+So now we can decorate myfunc using either the decorator syntax at time as we've done before.
+Or and this is important to understand that this is equivalent.
+We can say my func equals timed of my func.
+So timed is our decorator, which takes in a single parameter.
+FN.
+In this case my func whatever my func is.
+Okay.
+So there's a problem though here.
+The value of ten has been hardcoded and that's never a good idea to hardcode values in our code.
+What happens if I want to time a function by calling it five times or 100 times?
+Well, I can't.
+I'm kind of stuck with ten.
+Right.
+I'd have to go back in the code and change this to five.
+But then what happens if in the same piece of code I want to time something with five calls, five repetitions,
+and another another function I want to time with maybe 100 repetitions.
+Well, I can't do it right.
+So we have to put this as a parameter.
+We have to pass this in as a parameter.
+Where are we going to pass this in as a parameter?
+Well, a pretty obvious way here would be to pass it into the time decorator.
+So let's see how we might try something like that.
+So this is the same decorator as before, the same timed function.
+But you'll notice now that I've added this reps parameter to the timed function and the reps parameter
+now is reference.
+So it's a free variable, right?
+This extra parameter is now a free variable.
+It's being referenced inside inner.
+So we have a closure that contains reps.
+Reps is coming in from the parameter to timed.
+And then we do the same thing as before, except now we no longer have a hard coded value of ten.
+All right, so now can we use this to decorate our function?
+And the answer is yes, We can do it this way.
+We can say my func equals timed of my func comma ten.
+Right?
+We're going to call the timed function.
+We're going to pass it.
+The function myfunc into FN and ten will go into Rouse.
+That works just fine.
+This is fine.
+The problem is that this syntax will not work because at timed well, what is it doing?
+It's calling timed ten first.
+That's the first thing it's going to do.
+Time ten well timed expects two parameters, not one.
+Here we're only passing one in, so this syntax will fail completely.
+So that's not going to work.
+So we have to try and change our approach here and see, well, how can we make this work?
+So rethinking the solution.
+If we look at what this is at timed and then we have our function myfunc, what it means equivalently
+is that myfunc equals timed of myfunc, right?
+So timed is a function that returns that inner closure that contains our original function right when
+timed is called.
+It's called with this function Myfunc.
+It returns the inner function.
+So in order for this to work as intended, it means that timed ten so calling timed with ten that should
+return the decorator, not the inner function.
+It should return the decorator.
+So Time10 will need to return our original timed decorator when called.
+So now we would have it this way.
+If we want to break it out, we could say Dec equals time ten.
+Time ten.
+So timed is a function.
+It's not our current timed function, right?
+It's a different function that takes in a single parameter ten and it's going to return a decorator
+and let's assign it to the label Dec and then we can decorate my func with this decorator Dec.
+Just as before.
+You'll notice that we don't have the parentheses here.
+So what's important to understand is that this this type of decorator timed is not the decorator.
+Timed is a function that takes in one or more parameters or zero depending on how you write it.
+But that can take in parameters, but you have to call it in order to get a decorator back.
+And then you apply that decorator to Myfunc.
+Okay, so let's see how we can do that.
+Let's go ahead and create this auto function that takes in a single parameter called reps.
+And I'm just going to take that timed decorator that we had as is and paste it right in here.
+Nothing has changed.
+This is the original decorator that we were doing just now, right?
+Except that I took away reps from the parameter list for timed.
+If timed is going to be a decorator, it can only take a single parameter.
+The function being decorated.
+That's it.
+But you'll notice what's happening here is that reps is really the reps that's in the outer function,
+right?
+This is a free variable that's bound to reps in outer.
+Right reps is not defined in inner, it's not assigned a value in inner.
+It's not assigned a value in timed, but it is being created in outer.
+Okay, so now we have our time decorator as before.
+It has its inner function.
+When timed will be called, it will return that inner function.
+But now in addition we return timed.
+So you'll notice that if we call outer with, let's say, ten, what is it going to return?
+It's going to return a decorator and that decorator will know what reps is because it's a free variable.
+It's a closure.
+So calling alter n will return our original decorator with reps set to n.
+Right.
+The closure.
+So now we could decorate our function.
+This way.
+We could say my func equals outer ten.
+So we call outer first with ten, we get the time decorator back and then we apply that to my func.
+We decorate it that way.
+So that syntax will work just fine, which means that this syntax will work just fine as well because
+that's doing exactly the same thing.
+So you see what's happening here.
+This outer function is not a decorator.
+It is creating a decorator.
+So the outer function is not itself a decorator.
+It creates a decorator when it's called.
+And for that reason, it's called a decorator factory.
+Okay.
+Because it's a factory function.
+It creates a decorator.
+So it's a decorator factory.
+So to wrap things up, we probably don't want our decorator to be called outer right.
+We probably want it to be called timed.
+Well, that's very simple.
+All we need to do is to change the name of that outer function to timed.
+And of course, the inner function, which is also called timed, is going to have to change to something
+else now so it doesn't clash.
+So this is how I would make more sense to write.
+But keep in mind that time is not the decorator.
+Time is a decorator factory that, when called in this case parentheses ten.
+It's being called with value ten with a parameter ten.
+And that will then return the decorator that then gets applied to Myfunc.
+So all we need to do is change the names of the outer and the timed functions so we can do it this way.
+Now, our outer function, we're calling it timed.
+The inner function that used to be called timed is now called Dec decorator deck, whatever you want
+to call it.
+And of course, we return the inner function.
+We return the decorator, and we're done.
+Okay.
+Now, of course, I also added in the wraps, we can still use wraps.
+That's perfectly fine.
+Right?
+Our decorator function Dec can have wraps in it.
+Okay.
+And now we can decorate it this way.
+At time ten def myfunc.
+All right, so let's switch to some code and let's see this in action and I'll add a few more examples
+as well so we can see what's going on with this idea of a factory, right?
+A factory function as opposed to having a direct decorator.
+All right.
+Thanks for watching.
+And I'll see you in the next video.

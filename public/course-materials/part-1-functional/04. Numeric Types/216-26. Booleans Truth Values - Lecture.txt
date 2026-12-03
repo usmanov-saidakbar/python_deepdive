@@ -1,0 +1,149 @@
+Hi.
+In this video, we're going to continue looking at Booleans and in particular, we're going to look
+at object truth values.
+Objects have an associated truth value in Python and in fact, all objects have an associated truth
+value.
+We saw this in the last video with integers.
+We saw that for example, bool of zero would return false, but bool of one would return true and bool
+of any integer other than zero would return true.
+And we call that truthiness of integers.
+Now, to be fair, bool is a subclass of int.
+So we might think that well, this really is just a special case.
+It only applies to integers because bool is a subclass of int.
+So there's a direct relationship between the two.
+But this actually applies to any object in Python.
+It works the same way for any object.
+And now the rules are pretty straightforward to determining whether an object is going to evaluate as
+truthy or falsy.
+The default is that objects evaluate to true.
+They just evaluate to true by default, except in a few cases which are well the none object.
+The none singleton object always evaluates to false.
+The false singleton object also always evaluates to false, which is probably a good thing.
+Zero and any numeric type be it int float complex decimal.
+It doesn't matter if it's zero, it will evaluate to false.
+If it's non zero it will evaluate to true.
+But here we're talking about the exceptions.
+So if it's zero it will be false.
+Empty sequences.
+So things like lists or tuples or strings if they are empty, if they have no elements, they will be
+falsy.
+Same thing with mapping types.
+Things like dictionaries or sets or frozen sets.
+If they have no elements, then they will also evaluate to false.
+And then custom classes.
+When we write our own custom classes, we can also provide a way to determine how to make the truthiness
+of that class, of that object.
+And that's done by implementing either the Dunder method or the Dunder Len method will take that.
+Take a look at that in a minute.
+And if those return false or zero, then the object will be falsy.
+And so these are the only times when an object will evaluate to false.
+We'll have an associated truth value of false.
+Otherwise it's going to be true.
+So let's take a look under the hood a little closer at how this is achieved.
+So classes define the truth values by defining a special instance method.
+The bool Method.
+Now, if the bool method isn't found, it can also look at the underscore.
+The double underscore or dunder Len method.
+So when we call bool of x, where x is an instance of some class, then what's actually happening is
+that x python is executing x dot dunder bool dunder.
+So it's trying to execute that method.
+If that method exists, it will return whatever that method returns.
+So that's why we said earlier that in general, the way to get our custom object to be falsy is for
+the bool method to return false.
+That's exactly how we would do it.
+Now, if it doesn't find the x underscore underscore bool so it will execute the Len method instead.
+If bool is not defined so the first choice it will try to execute down the bool.
+If it doesn't find it, it will try to execute Dunder Len on the object and if that still fails then
+it's just going to return.
+True.
+So the default is true.
+So the default truthiness of every object in Python is true unless there is a bool or Len method that
+returns false or zero, in which case it will be false.
+Now, of course, if bool returns true or Len returns something other than zero, then the associated
+value would be true.
+So let's take a look at how this might be implemented in the integer class.
+So the integer class will define a method called Dundee bool, and it's an instance method.
+As you can see, we have this parameter self and this is all it does.
+It just returns self, not equal to zero.
+That's the implementation of the Dunder bool method for iNts.
+So when we call bool of 100, then Python executes 100 dot dunder bool.
+It looks at the instance method bool and calls it for this particular instance which was 100.
+So it's going to return the result of 100 not equal to zero.
+It evaluates that and of course 100 is not equal to zero, so it will return.
+True.
+So bool of 100 is true, 100 is truthy.
+On the other hand, if we call bool of zero, well Python again executes the bool Dunder method bool
+for this object zero for this instance.
+So it's going to look at the result of zero, not equal to zero, which of course is going to be false.
+Zero is equal to zero.
+So this would return false.
+And so we would get that bool of zero would be exactly false.
+Zero is falsy.
+Again, we saw that in the previous slide as one of the exceptions to when objects are falsy.
+Now we'll cover this and many other special functions in a later video.
+In in the course on object oriented programming.
+And we'll take a look at all these special functions and we'll actually code them up and and actually
+implement those things ourselves.
+For now, let's just take a look at some of the examples that we have.
+So if we take bool of this list, well, this list has a Len Dunder Len method.
+It's a sequence type and the length is three.
+It's not zero.
+So the truthiness of three is true.
+So bool of this non empty list would be true.
+However, bool of this empty list would be false.
+Now bull of the none object is false as well.
+Now, if we put those two things together, let's take a look and just do a little aside and look at
+this code.
+If my list and then execute this code block what's happening here is that the code block will execute
+if and only if my list is both, not none and not empty.
+So this is really equivalent to the following code.
+If my list is not done and Len of my list is greater than zero, execute the code block.
+These two pieces of code do the same thing.
+So you might ask, well, how is it doing all this in in here?
+Well, we're putting this object inside this if statement.
+So this expression here, Python knows needs to be a boolean result.
+So it's going to look at the truthiness of my list.
+It's going to look at the associated truth value of my list.
+If the associated value is true.
+It will then execute the code block.
+If it's false, it won't.
+So how does it evaluate the truth value of my list?
+Well, if my list is none, it's going to be false.
+So this code block will not execute if my list is none.
+On the other hand, suppose my list is not none, right?
+That it is a list.
+It is a real list that's been instantiated or been created.
+Suppose that the length of the list is zero.
+In other words, it has no elements.
+Then bool of that is going to return false.
+So my list will again be falsy and therefore this code block will not execute.
+But if my list is an actual list instance, so it's not none.
+And if it contains elements also, then it will be truthy because the Len is going to be something other
+than zero.
+It's going to be something like this one up here, which means it's going to be true and therefore the
+code block will execute.
+So this and this are actually totally equivalent.
+All right.
+So enough of it aside.
+Let's go back.
+Let's continue.
+So if we look at a string A, B, C, again, that's a sequence type.
+It has a non zero character count.
+It has a length that's greater than zero.
+That's truthy as well.
+An empty string.
+On the other hand, well, zero elements in the string, zero elements in the sequence.
+That's going to be false.
+Boolean of zeros we've seen before is false.
+Why?
+Well, zero is, you know, the number is zero.
+And that's always going to be false.
+And it doesn't matter if it's a complex number.
+If it's zero, that will be false as well.
+Works the same with decimals.
+On the other hand, if we have non-zero numbers, even negative one, as we saw in the last video,
+that will be true.
+Same thing with a non-zero complex number.
+That will be true and same thing with a non-zero decimal number.
+That will be true as well.
+So let's jump into some code and just take a look at this in action and I'll see you in a bit.

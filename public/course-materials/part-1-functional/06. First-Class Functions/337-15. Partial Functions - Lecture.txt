@@ -1,0 +1,182 @@
+Hi.
+In this video, we're going to look at something called partial functions.
+Now, the idea behind partial functions is actually quite simple.
+It's really how can we reduce the number of required arguments when calling a function?
+And there's various reasons why we might want to do this that we'll get into later.
+But really it boils down to is there a way that we can call a function which let's say has three arguments?
+So for example, let's say we have a function myfunc that has three mandatory positional arguments A,
+B and C, It does something with those three arguments.
+In this case, I'm just going to print them out.
+Can we somehow rework this so that my funk can only take two parameters?
+In other words, we'll need to provide some kind of value.
+Maybe a default.
+You can think of it as a default value for a Now my funk doesn't have a default, so how can we do this?
+Well, pretty simply, we could do it this way.
+We could say.
+Def fn.
+So now we created a new function which takes in two parameters, let's say B and C, and it's going
+to return.
+It's going to call my funk, it's going to return the value that's returned from my funk when we set
+a equal to ten and then B and C passed in as normal.
+So you can see we've reduced the number of arguments needed to call my funk by one because now we've
+specified a value for ten.
+We've predetermined what that value should be.
+Now, of course, we could do something a little more fancy.
+We could maybe put an A equals ten in here.
+But of course now we can't put it in front, so we'd have to put it at the back.
+So we'd say B comma, C, comma A equals ten.
+And we could now call f n with just B and C and then put A in here.
+We could do that.
+We'll see how that works actually later on using partial functions.
+But now if we call f n of 2030, we're going to get the output ten, 2030 because A was set to ten.
+So we've reduced the number of arguments needed to call my func.
+Now my func still needs three arguments.
+Okay.
+That's still that we can't change.
+But the way we call my func we don't have to specify three arguments.
+Now we can just specify two because we've kind of preset what one of them would be.
+We can also use a lambda to do the same thing.
+So in this case, all we're going to do here is we're going to do the same thing.
+We're going to take in two arguments and then we're going to call Myfunc and we're going to pass in
+ten for A and then the B and C arguments will get passed to the B and C arguments of Myfunc.
+So exactly the same thing as what we did in this def here.
+And so the output will again be ten, 20, 30.
+So that's pretty standard.
+You can do things that way.
+We'll see why you may want to decrease the number of arguments and predetermined or preset what an argument
+might be ahead of time.
+But you can also do it using the partial function that's available in the Func Tools module.
+So this function takes in first parameter is the callable that you want to call.
+So in this case it's my func, right, we want to call my func and then you specify values for parameters
+of my func.
+In this case I've only specified one in keeping with what we had over here.
+So this one here is a positional argument.
+So this is the first positional argument.
+It will get passed in as the first positional argument of my func.
+So now I can call F with 20 and 30.
+So now 20 and 30 will get passed as the second and third positional arguments.
+Seeing that ten over here is the first one and it's going to call my func therefore with ten, 20 and
+30.
+And so our output is ten, 20, 30, same as before.
+So the syntax is maybe just a little simpler, a little clearer here.
+You don't have the lambda or a def coming in between.
+It's maybe more straightforward.
+Now you can handle more complex arguments.
+Let's say that we have myfunc that takes in A and B two mandatory positional arguments, an arbitrary
+number of positional arguments to keyword only arguments mandatory.
+They have no defaults and then a variable number of keyword arguments.
+So here again, my function is just going to print the stuff out.
+So now let's say we want to reduce the number of arguments that we're sending to Myfunc.
+So we want to be able to call Myfunc, but with less arguments.
+That means we're going to have to provide values for those arguments that we're not going to specify.
+So in this case, I'm going to pick ten for a.
+So the first positional argument is going to go into the first positional argument.
+So ten will go into a B, which you'll notice is the first positional argument of F is going to be passed
+in as the second positional argument of myfunc then star args.
+I'm just going to take star args as is and pass it as here to basically star args as well.
+Next I'm going to specify an actual value for k one.
+So you'll notice I'm not requesting k one here.
+Okay.
+Instead k one I'm going to set it to the value of a and I'm going to pass that value as the keyword
+value.
+And then for K two, I'm just going to get whatever the person sent in as the argument here for this
+k two keyword.
+I'm going to pass that and I'm going to do the same thing with the Star Star arguments.
+I'm going to just pass them straight into Myfunc.
+So you'll notice that what we've done here is we've reduced the need to, when we're calling Myfunc
+to specify A and K one, we've now reduced it by two arguments.
+So now if I say F equals partial myfunc ten and k one equals A, this will achieve the same thing.
+So whatever we had here will get essentially done here as well.
+So you can see now it's actually a little simpler Now the syntax, it's more visibly simpler than in
+the previous example, which was very simple.
+Okay.
+So let's take a look.
+Also, when we're handling more complex arguments, let's say we have this function here called power,
+which takes a base and an exponent, and it's just going to return the base to the power of the exponent.
+So two to the power of 3 or 3 to the power of 1.5, things like that.
+Okay.
+And I want to create a new function.
+So I'm going to use partial.
+It's going to create a new function.
+It's going to take in power as the function, the callable, and it's going to specify that the exponent
+is two.
+Now you'll notice power is actually taking in two positional arguments.
+But of course we can always pass arguments, even positional arguments in Python using keyword values.
+In this case I'm specifying that exponent is two.
+So what I've eliminated from the call to power is the exponent.
+I can do the same thing with Cube.
+We can say it's a partial of power of the exponent equal to three.
+So now if we call square five, what's happening?
+Well, five is a positional argument, and we're not specifying it with a keyword.
+It's just a positional argument.
+It's the first positional argument.
+It's going to get thrown to the first positional argument of power exponent, which is defined here,
+will get passed to exponent.
+So we've satisfied what power needs.
+We gave it one positional argument and one named argument exponent, which is going to go into exponent
+here.
+So when we call square of five, we actually get 25 and when we call Cube of five, we get 75 because
+it's basically predetermined that the exponent is going to be three.
+Now, if you want, you can also specify base equals five.
+You can pass in.
+Instead of using this as a positional argument, you can pass it in as a named argument as well.
+That's fine.
+Right.
+Because we have this named argument followed by this named argument.
+So that's fine, too.
+Now beware, because.
+Because we can pass in named arguments.
+And because we have keyword value arguments as well, in the more general cases, you have to be careful
+because we could do the following.
+We could say square five or base equals five comma, exponent equals three.
+What's happening here is that we're essentially going to override the value of exponent that's defined
+in Cube.
+It will actually honor that.
+So when we call square sorry, in square, so Square has an exponent of two.
+When we call square here, we're saying, No, no, make the exponent three so you can still override
+the values.
+And in this case we get 75.
+So just be aware that you can do that.
+And we'll see an example of where this might actually be useful.
+We'll see that in the coding section.
+Now, one other point that you should be really careful with is when you use variables, when you're
+creating partials.
+So there's a similar issue that arises to the one that we had when we were using default values for
+arguments.
+Remember that the default value for an argument was kind of fixed once the function was defined, right?
+Was created not when it was run, it was when it was created.
+So we have the same issue here.
+Let's go back to my funk.
+Three parameters A, B and C.
+Let's say we have a equals ten, and now we say F is equal to partial of my funk, comma a.
+What's happening here is that the memory address that A is pointing to is baked into the partial, not
+the label A.
+Right.
+Remember, what's getting passed in here is not the label.
+It's the memory address, the reference that A has.
+So be careful because it's ten really that's coded into partial, not a.
+So if we call ten F of 2030, we get as expected, ten, 20, 30.
+But if we now set a, let's say, equal to 100, what have we done to a.
+Well, A is remembered just a label.
+A was pointing to ten.
+Now A is pointing to 100.
+So A points to a different memory address.
+But the partial still points to the original object, which was ten.
+So if we call now F 20 and 30, do not expect to see 100 comma, 20, comma, 30 come through, you'll
+still get ten, 20, 30.
+So just be careful with that.
+It's a similar problem to what we've seen in the past.
+Now, if A is mutable, let's say it's a list.
+Let's say that A was a list, for example.
+Then when we call myfunc and A right.
+So now A is going to be a reference to that list.
+If I change the pointer of the list, if I change a to point to a new list, then yeah, everything
+will behave as I just described.
+But if I append something to the list, well, the memory address that A was pointing to in that partial
+therefore is using, That hasn't changed.
+So if you can change the contents of the object without changing the memory address reference, then
+then you'll find you're going to see those changes.
+Again, we've seen that when we were looking at argument defaults, same thing happened there.
+All right.
+So let's switch to some code and let's see all this in action.
+Thanks for watching and I'll see you in a bit.
