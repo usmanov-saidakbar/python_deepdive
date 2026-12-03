@@ -6,8 +6,8 @@ Run the entire app from this directory, with Docker and the Compose plugin insta
 docker compose up --build -d
 ```
 
-Open **http://localhost:47863/preparation.html** for Interview Preparation or
-**http://localhost:47863/courses.html** for courses. No Node installation, Upstash account,
+Open **http://localhost:8080/preparation.html** for Interview Preparation or
+**http://localhost:8080/courses.html** for courses. No Node installation, Upstash account,
 Telegram login, environment file or manual dataset extraction is needed.
 In this workspace, the parent `courses/` directory also has a Compose include;
 a GitHub clone runs directly from the repository root.
@@ -33,7 +33,7 @@ Browser-only progress still works without an email. Email-based sync retains the
 existing convenience identifier behavior, with no password authentication.
 The web port and database port bind to localhost by default.
 
-Optional settings in `.env` (or shell environment): `WEB_PORT=47863`, `DB_PORT=5433`,
+Optional settings in `.env` (or shell environment): `WEB_PORT=8080`, `DB_PORT=5433`,
 `POSTGRES_PASSWORD=courses_local`. No `.env` secrets are copied into either image,
 and the backend does not receive Telegram session credentials. For `npm start`
 against the Compose database, set
