@@ -30,6 +30,7 @@ function normalizeEmail(raw) {
   return EMAIL_RE.test(email) ? email : null;
 }
 
+app.get("/", (req, res) => res.redirect(302, "/preparation.html"));
 app.get("/leetcode.html", (req, res) => res.redirect(301, "/preparation.html"));
 app.use(express.static(path.join(__dirname, "public")));
 // Roadmap progress includes free-text daily logs, so allow more than the 100kb default.

@@ -1,4 +1,4 @@
-# Courses and Interview Preparation
+# SaidakbaR \* LMS
 
 Run the entire app from this directory, with Docker and the Compose plugin installed:
 
@@ -6,8 +6,8 @@ Run the entire app from this directory, with Docker and the Compose plugin insta
 docker compose up --build -d
 ```
 
-Open **http://localhost:3000/preparation.html** for Interview Preparation or
-**http://localhost:3000** for courses. No Node installation, Upstash account,
+Open **http://localhost:47863/preparation.html** for Interview Preparation or
+**http://localhost:47863/courses.html** for courses. No Node installation, Upstash account,
 Telegram login, environment file or manual dataset extraction is needed.
 In this workspace, the parent `courses/` directory also has a Compose include;
 a GitHub clone runs directly from the repository root.
@@ -33,7 +33,7 @@ Browser-only progress still works without an email. Email-based sync retains the
 existing convenience identifier behavior, with no password authentication.
 The web port and database port bind to localhost by default.
 
-Optional settings in `.env` (or shell environment): `WEB_PORT=3000`, `DB_PORT=5433`,
+Optional settings in `.env` (or shell environment): `WEB_PORT=47863`, `DB_PORT=5433`,
 `POSTGRES_PASSWORD=courses_local`. No `.env` secrets are copied into either image,
 and the backend does not receive Telegram session credentials. For `npm start`
 against the Compose database, set
@@ -53,29 +53,61 @@ LeetCode history keeps the same localStorage key; existing server history keeps
 its `leetcode:<email>` key and problem ids. The old `/leetcode.html` URL redirects
 to `/preparation.html`. Existing Question Library checkmarks remain on `/interview.html`.
 
-## Learning and interview preparation
+## Daily growth coaching
 
-Everything is inside **Interview Preparation**:
+**SaidakbaR * LMS** opens on a redesigned Today dashboard. Desktop has a persistent
+workspace sidebar; mobile has a bottom navigation bar. Learning, practice, real
+assessments, progress and profile settings are separate views. The existing Python,
+Databricks, Spark and Russian course pages share the new workspace design.
 
-- Choose your current role, learning target (junior foundations, middle delivery,
-  senior ownership), daily minutes and tool focus.
-- Assess 31 skills across SQL, Python, advanced Python, PySpark, modeling, quality,
-  BI/DAX, Airflow, dbt, streaming, operations and platform design. Each card includes
-  work relevance, an interview prompt, official reading and a concrete exercise.
-- First learn the prerequisite, then practise related questions. Mark a concept
-  “Understood” to make related practice eligible for daily recommendations.
-  “Applied” and “Can explain” require your own evidence. Levels are self-assessed
-  learning milestones, not a certification or an automatic promotion.
-- The daily plan prioritizes forgetting risk and weak skills within the time budget.
-  Mistakes promote remedial learning; the next exercises change as skills improve.
-  Practice rotates across LeetCode, DataLemur and HackerRank, plus work labs and
-  supplied assessments. External platforms can require an account; rate those
-  attempts manually here. Only LeetCode has automatic submission import.
-- Ratings adapt review intervals to difficulty, elapsed time and past mistakes.
-  “Needed help” returns tomorrow. Strong skills still receive maintenance reviews.
-  Recall percentages are estimates from a heuristic, not measured probabilities.
-- The optional original 80-day LeetCode schedule and calendar are retained.
-  The practice library supports platform, tool, difficulty, learning stage, status and text filters.
+Your routine uses actual course completion, unfinished lessons, recent practice
+results, skill assessments, tool focus, target and daily study time. Use the same
+email as your course tracker to load its existing completion map automatically.
+The dashboard has no invented sample progress. Without an email, lesson completion
+and practice history stay in this browser.
+
+- 158 lessons from the supplied `telegram-course/part-1-functional` folder are
+  indexed by transcript, section and exact Telegram video id. The supplied
+  `video-links.md` is matched by section and lesson title and supplies all 158
+  video URLs, with direct Watch video actions beside recommended lessons. Selected
+  lessons map to useful skills: memory and mutability, function signatures and safe
+  defaults, first-class functions, closures, decorators, numeric accuracy, named
+  tuples and package design. Transcripts open inside the app; slides and video
+  links remain available beside each lesson.
+- Completed lessons are skipped. An unfinished relevant lesson is resumed first.
+  Finished concepts move toward an independent work exercise. Repeated mistakes
+  prioritize a relevant refresher. Two independent practice days can establish
+  familiarity for subsequent recommendations; this does not award applied or
+  senior competence. Explicit self assessments take precedence.
+- 39 skill cards cover Python, advanced Python, SQL, PySpark, modeling, quality,
+  orchestration, streaming, operations and platform design. Each includes a work
+  scenario, interview prompt and exercise. Part 1 is not claimed to teach topics
+  such as full generator protocols, context managers, async I/O or PySpark; those
+  retain their specialist resources and labs.
+- Today’s blocks are saved for the local calendar day. Completing one marks it
+  finished instead of generating endless replacement tasks. A new day or changed
+  profile generates a new routine. Changing a skill assessment or explicitly
+  refreshing course progress also replans it.
+- Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
+  work labs and imported assessments. “Applied” and “Can explain” assessments need
+  your own evidence. Learning stages are personal milestones, not job certification.
+- Review intervals adapt to difficulty, elapsed time and mistakes. Strong skills
+  continue maintenance reviews. Recall percentages are heuristic estimates.
+  External platforms use manual ratings; only LeetCode imports submissions.
+- The original 80-day LeetCode plan remains in My progress. Course watch statuses,
+  question logs and notes retain their existing ids and storage namespaces.
+
+Rebuild the supplied course catalog after updating local materials:
+
+```bash
+python3 scripts/build_course_catalog.py
+python3 scripts/build_preparation_catalog.py
+```
+
+The original `telegram-course/` input stays on your machine. Its complete transcripts
+and PDFs are copied into versioned `public/course-materials/` assets. PDFs larger than
+20 MiB are stored as checked parts; Docker restores them automatically in both images.
+A fresh clone needs neither your Downloads folder nor the original input directory.
 
 ## Imported Telegram files and practice database
 

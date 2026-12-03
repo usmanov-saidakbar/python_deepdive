@@ -151,9 +151,18 @@ test('all 158 course transcripts and their exact synced video links are present'
   const content=require('../data/content.json');const videos=new Map(content.map(v=>[v.id,v]));
   for(const lesson of catalog.lessons){
     assert.equal(videos.get(lesson.videoId)?.link,lesson.videoUrl);
-    assert.ok(fs.existsSync('public'+decodeURI(lesson.transcript)),lesson.id);
+    assert.ok(fs.existsSync('public'+decodeURIComponent(lesson.transcript)),lesson.id);
   }
   const ids=new Set(catalog.lessons.map(l=>l.id));
   for(const s of catalog.skills)for(const id of s.lessonIds||[])assert.ok(ids.has(id),id);
   assert.equal(catalog.skills.find(s=>s.id==='python-concurrency').lessonIds,undefined,'do not pretend Part 1 covers async I/O');
+});
+
+test('all course videos use the supplied video-links.md and preserve lesson identity',()=>{
+  const markdown=fs.readFileSync('public/course-materials/part-1-functional/video-links.md','utf8');
+  const urls=[...markdown.matchAll(/\]\((https:\/\/t\.me\/[^)]+)\)/g)].map(m=>m[1]);
+  assert.equal(urls.length,158);
+  for(const lesson of catalog.lessons){assert.equal(lesson.videoSource,'video-links.md');assert.ok(urls.includes(lesson.videoUrl),lesson.id);}
+  assert.equal(catalog.lessons.find(l=>l.id==='p1-364').videoUrl,'https://t.me/sm1523/363');
+  assert.equal(catalog.lessons.find(l=>l.id==='p1-376').videoUrl,'https://t.me/sm1523/375');
 });

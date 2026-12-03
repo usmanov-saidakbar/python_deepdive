@@ -22,7 +22,6 @@ LESSON_MAP={
  'python-numeric':[160,166,178,184,190,196],
  'python-packages':[446,449,455,464,470,479,482],
  'python-records':[413,419,425,437,440],
- 'alg-window':[309],
 }
 
 def enrich(skills,lessons):
@@ -36,5 +35,6 @@ def enrich(skills,lessons):
     for lesson in lessons:
         lesson['skills']=[key for key,ids in LESSON_MAP.items() if lesson['id'] in ['p1-'+str(n) for n in ids]]
     for skill in skills:
+        skill['resources']=[r for r in skill['resources'] if r['url']!='/']
         if skill['area']=='Advanced Python' and not skill.get('lessonIds'):
             skill['courseNote']='Part 1 is useful background; this specific topic uses the linked specialist resource.'

@@ -5,7 +5,7 @@ module.exports = defineConfig({
   workers: 1,
   timeout: 30000,
   use: {
-    baseURL: process.env.TEST_BASE_URL || 'http://127.0.0.1:3000',
+    baseURL: process.env.TEST_BASE_URL || 'http://127.0.0.1:47863',
     browserName: 'chromium',
     channel: process.env.PLAYWRIGHT_CHROMIUM ? undefined : 'chrome',
     timezoneId: 'Asia/Samarkand',

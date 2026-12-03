@@ -856,6 +856,7 @@ function refresh() {
   renderPracticeLibrary();
   renderSources();
   renderNotes();
+  restoreViewTarget();
   window.scrollTo(0, scrollY);
 }
 

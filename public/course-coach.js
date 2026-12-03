@@ -3,6 +3,16 @@ let courseSyncError = '';
 let readerLessonId = '';
 let courseBrowserOpen = false;
 let courseSaveChain = Promise.resolve();
+let restoredTarget = '';
+function restoreViewTarget() {
+  const id=location.hash.slice(1);
+  if(id===restoredTarget || !(id.startsWith('skill-')||id.startsWith('source-')))return;
+  const target=document.getElementById(id);if(!target)return;
+  restoredTarget=id;target.open=true;
+  if(id.startsWith('skill-'))openSkills.add(id.slice(6));
+  else openSources.add(id.slice(7));
+  requestAnimationFrame(()=>target.scrollIntoView());
+}
 const VIEW_NAMES = { today:'Today', learning:'Learning path', practice:'Practice studio', assessments:'Real assessments', progress:'My progress', settings:'Profile & preferences' };
 function routeView() {
   const hash = location.hash.slice(1);
@@ -12,8 +22,8 @@ function routeView() {
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden=p.dataset.panel!==view);
   document.querySelectorAll('[data-view]').forEach(a => { a.classList.toggle('active',a.dataset.view===view); if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
   document.getElementById('view-label').textContent=VIEW_NAMES[view];
-  document.title=VIEW_NAMES[view]+' · Interview Preparation';
-  if(hash.startsWith('source-')||hash.startsWith('skill-'))requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView());
+  document.title=VIEW_NAMES[view]+' · SaidakbaR * LMS';
+  if(hash.startsWith('source-')||hash.startsWith('skill-'))restoreViewTarget();
   else window.scrollTo(0,0);
 }
 function showView(view) {
@@ -129,6 +139,7 @@ function renderRoutineDashboard() {
       card.insertAdjacentHTML('beforeend',`<div class="routine-course">${task.lesson ? '▤ '+escapeHtml(task.lesson.course)+' · '+escapeHtml(task.lesson.sectionTitle) : escapeHtml(task.skill.area)+' · '+escapeHtml(task.skill.exercise)}</div><div class="routine-card-actions"></div>`);
       const actions=card.querySelector('.routine-card-actions');
       const open=document.createElement('button');open.type='button';open.className='button-primary';open.textContent=task.lesson?'Open lesson ↗':'Open learning card ↗';open.addEventListener('click',()=>task.lesson?openLesson(task.lesson.id):focusSkill(task.skill.id));actions.appendChild(open);
+      if(task.lesson){const video=document.createElement('a');video.href=task.lesson.videoUrl;video.target='_blank';video.rel='noopener';video.className='button-quiet';video.textContent='Watch video ↗';actions.appendChild(video);}
       if(complete)actions.insertAdjacentHTML('beforeend','<span class="routine-complete">✓ Block complete</span>');
       else{const finish=document.createElement('button');finish.type='button';finish.className='lesson-done';finish.textContent=task.lesson?'Mark complete ✓':'Understood & finish ✓';finish.addEventListener('click',()=>finishBlock(task));actions.appendChild(finish);}
     }else if(task.problem){const ul=document.createElement('ul');ul.className='list';ul.appendChild(renderProblem(task.problem,{showTrack:true}));card.appendChild(ul);}
@@ -158,7 +169,7 @@ function renderCourseLearning() {
   const lessons=catalog.lessons||[];const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
   const el=document.getElementById('course-summary');
   el.innerHTML=`<div class="course-strip"><div><span class="mini-label">YOUR OWN LEARNING MATERIALS</span><p><strong>Python Deep Dive · Part 1</strong></p><p>${watched} / ${lessons.length} lessons complete · transcripts, slides & course videos</p></div><progress max="${lessons.length||1}" value="${watched}" aria-label="Part 1 completion"></progress></div>`;
-  const sync=document.createElement('button');sync.type='button';sync.className='button-quiet';sync.textContent=email?'Refresh course progress ↻':'Connect my course progress ↗';sync.addEventListener('click',async()=>{if(!email){showView('settings');return;}await loadCourseProgress();invalidateRoutine();refresh();});el.querySelector('.course-strip').appendChild(sync);
+  const sync=document.createElement('button');sync.type='button';sync.className='button-quiet';sync.textContent=email?'Refresh course progress ↻':'Connect my course progress ↗';sync.addEventListener('click',async()=>{if(!email){showView('settings');return;}await loadCourseProgress();invalidateRoutine();refresh();});el.querySelector('.course-strip').appendChild(sync);const allVideos=document.createElement('a');allVideos.href='/course-materials/part-1-functional/video-links.md';allVideos.target='_blank';allVideos.rel='noopener';allVideos.textContent='All video links ↗';allVideos.className='course-video-index';el.querySelector('.course-strip').appendChild(allVideos);
   const browser=document.createElement('details');browser.className='prep-skill course-browser';browser.open=courseBrowserOpen;browser.innerHTML=`<summary>Browse all ${lessons.length} course lessons</summary><div class="lesson-list"></div>`;
   browser.addEventListener('toggle',()=>courseBrowserOpen=browser.open);
   lessons.forEach(l=>browser.querySelector('.lesson-list').appendChild(lessonRow(l)));el.appendChild(browser);
@@ -176,5 +187,5 @@ function lessonRow(lesson) {
   const status=getLessonStatus(lesson);const row=document.createElement('div');row.className='lesson-row'+(status==='done'?' is-done':'');
   const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=status==='done';checkbox.setAttribute('aria-label',`Mark ${lesson.title} complete`);checkbox.addEventListener('change',()=>markLesson(lesson.id,checkbox.checked?'done':'not_watched'));
   const button=document.createElement('button');button.type='button';button.textContent=lesson.title;button.addEventListener('click',()=>openLesson(lesson.id));
-  const small=document.createElement('small');small.textContent=status==='in_progress'?'Continue →':'Read / watch ↗';row.append(checkbox,button,small);return row;
+  const small=document.createElement('small');small.textContent=status==='in_progress'?'Continue →':'Read / watch ↗';const video=document.createElement('a');video.className='lesson-video-link';video.href=lesson.videoUrl;video.target='_blank';video.rel='noopener';video.textContent='Video ↗';video.setAttribute('aria-label','Watch '+lesson.title+' video');row.append(checkbox,button,small,video);return row;
 }
