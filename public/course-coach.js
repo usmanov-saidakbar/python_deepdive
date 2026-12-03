@@ -13,7 +13,7 @@ function restoreViewTarget() {
   else openSources.add(id.slice(7));
   requestAnimationFrame(()=>target.scrollIntoView());
 }
-const VIEW_NAMES = { today:'Today', learning:'Learning path', practice:'Practice studio', assessments:'Real assessments', progress:'My progress', settings:'Profile & preferences' };
+const VIEW_NAMES = { today:'Today', learning:'Learning path', practice:'Practice studio', assessments:'Real assessments', progress:'My progress', competence:'Evidence', settings:'Profile & preferences' };
 function routeView() {
   const hash = location.hash.slice(1);
   const aliases = { 'practice-library':'practice', 'reviews':'practice', 'sources':'assessments', 'growth':'settings', 'skill-path':'learning', 'daily-plan':'today' };
@@ -89,21 +89,22 @@ document.getElementById('reader-complete').addEventListener('click',()=>{
   for(const task of routine?.tasks||[])if(task.lessonId===readerLessonId)progress.checked[routineTaskKey(task)]=true;
   persistProgress();document.getElementById('lesson-reader').close();refresh();
 });
-function routineTaskKey(task){return `routine:${todayIso()}:${task.type}:${task.lessonId||task.skillId||task.problemId}`;}
+function routineTaskKey(task){return `routine:${todayIso()}:${task.type}:${task.action?.id||task.lessonId||task.skillId||task.problemId}`;}
 function invalidateRoutine(){delete progress.routines[todayIso()];}
 function routineToday() {
-  const stamp=JSON.stringify([catalog.version,progress.profile.target,progress.profile.minutes,progress.profile.focus]);
+  const stamp=JSON.stringify([catalog.version,progress.profile.target,progress.profile.minutes,progress.profile.focus,'competence-v1']);
   let stored=progress.routines[todayIso()];
   if(!stored||stored.stamp!==stamp){
-    const daily=PrepEngine.dailyPlan(catalog,plan.problems,progress,todayIso());
-    stored={stamp,budget:daily.budget,tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonId:t.lesson?.id,problemId:t.problem?.id,minutes:t.minutes,reason:t.reason,revisit:t.revisit||false}))};
+    const daily=buildCompetenceRoutine();
+    stored={stamp,budget:daily.budget,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonId:t.lesson?.id,problemId:t.problem?.id,action:t.action,minutes:t.minutes,reason:t.reason,revisit:t.revisit||false}))};
     progress.routines[todayIso()]=stored;
     for(const date of Object.keys(progress.routines).sort().slice(0,-90))delete progress.routines[date];
     persistSoon();
   }
-  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem)};
+  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action)};
 }
 function routineDone(task) {
+  if(task.action&&task.action.kind!=='project')return competenceActionDone(task.action);
   if(progress.checked[routineTaskKey(task)])return true;
   if(task.problem)return stateOf(task.problem.id).last?.[0]===todayIso();
   if(task.lesson&&!task.revisit)return getLessonStatus(task.lesson)==='done';
@@ -115,36 +116,37 @@ function finishBlock(task){
   else if(task.skill){const old=progress.skills[task.skill.id]||{};progress.skills[task.skill.id]={...old,level:Math.max(1,Number(old.level)||0),date:todayIso()};}
   persistProgress();refresh();
 }
+let todayTool='All';
+function taskTool(task){const area=task.skill?.area||task.problem?.track;if(task.action)return 'Skill checks';if(area==='Python'||area==='Advanced Python'||area==='py')return 'Python';if(area==='SQL'||area==='sql')return 'SQL';if(area==='PySpark'||area==='spark')return 'PySpark';return 'Other engineering';}
 function renderRoutineDashboard() {
-  const routine=routineToday();
-  const done=routine.tasks.filter(routineDone).length;
-  const minutes=routine.tasks.reduce((n,t)=>n+t.minutes,0);
-  const first=routine.tasks.find(t=>!routineDone(t));
-  const hero=document.getElementById('routine-overview');
-  hero.innerHTML=`<div class="routine-hero"><span class="mini-label">YOUR DAILY GROWTH PLAN</span><h2>${first ? 'A focused plan.<br>A stronger engineer.' : 'You showed up.<br>That’s how growth happens.'}</h2><p>${first ? `${minutes} minutes of learning and deliberate practice, shaped around your progress.` : 'Today’s planned blocks are finished. Take a break or explore an extra challenge.'}</p><div class="hero-footer"><button class="button-primary" id="start-routine">${first ? done ? 'Continue my routine →' : 'Let’s get started →' : 'Explore the learning path →'}</button><span>${done} / ${routine.tasks.length} blocks complete</span></div></div><div class="routine-stats"><div><strong>${minutes}<small> min</small></strong><span>Planned today</span></div><div><strong>${done}<small> / ${routine.tasks.length}</small></strong><span>Blocks finished</span></div><div><strong>${(catalog.lessons||[]).filter(l=>getLessonStatus(l)==='done').length}</strong><span>Course lessons done</span></div></div>`;
-  document.getElementById('start-routine').addEventListener('click',()=>{
-    if(first?.lesson)openLesson(first.lesson.id);
-    else if(first?.skill)focusSkill(first.skill.id);
-    else if(first?.problem)document.getElementById('daily-plan').scrollIntoView({behavior:'smooth'});
-    else showView('learning');
-  });
-  const el=document.getElementById('daily-plan');
-  el.innerHTML=`<div class="section-title-row"><h2>Today’s routine</h2><span>${done} of ${routine.tasks.length} complete</span></div><div class="routine-list"></div>`;
-  if(!routine.tasks.length)el.querySelector('.routine-list').innerHTML='<div class="routine-card"><h3>You’re ready to choose your next challenge.</h3><p>Adjust your focus or assess your existing skills to build a new routine.</p><a href="#settings">Update my plan →</a></div>';
-  routine.tasks.forEach((task,index)=>{
-    const complete=routineDone(task);
-    const card=document.createElement('article');card.className='routine-card'+(complete?' done':'');
-    card.innerHTML=`<div class="routine-card-top"><span class="block-number">${complete?'✓':String(index+1).padStart(2,'0')}</span><span class="routine-kind">${task.type==='learn' ? task.lesson ? task.revisit?'Revisit a concept':'Learn something useful' : 'Learn & apply' : task.type==='review'?'Strengthen your recall':'Put it into practice'}</span><span class="routine-time">${task.minutes} min</span></div><h3>${escapeHtml(task.lesson?.title||task.skill?.title||task.problem?.title||'Practice')}</h3><p class="routine-reason">${escapeHtml(task.reason)}</p>`;
-    if(task.skill){
-      card.insertAdjacentHTML('beforeend',`<div class="routine-course">${task.lesson ? '▤ '+escapeHtml(task.lesson.course)+' · '+escapeHtml(task.lesson.sectionTitle) : escapeHtml(task.skill.area)+' · '+escapeHtml(task.skill.exercise)}</div><div class="routine-card-actions"></div>`);
-      const actions=card.querySelector('.routine-card-actions');
-      const open=document.createElement('button');open.type='button';open.className='button-primary';open.textContent=task.lesson?'Open lesson ↗':'Open learning card ↗';open.addEventListener('click',()=>task.lesson?openLesson(task.lesson.id):focusSkill(task.skill.id));actions.appendChild(open);
-      if(task.lesson){const video=document.createElement('a');video.href=task.lesson.videoUrl;video.target='_blank';video.rel='noopener';video.className='button-quiet';video.textContent='Watch video ↗';actions.appendChild(video);}
-      if(complete)actions.insertAdjacentHTML('beforeend','<span class="routine-complete">✓ Block complete</span>');
-      else{const finish=document.createElement('button');finish.type='button';finish.className='lesson-done';finish.textContent=task.lesson?'Mark complete ✓':'Understood & finish ✓';finish.addEventListener('click',()=>finishBlock(task));actions.appendChild(finish);}
-    }else if(task.problem){const ul=document.createElement('ul');ul.className='list';ul.appendChild(renderProblem(task.problem,{showTrack:true}));card.appendChild(ul);}
-    el.querySelector('.routine-list').appendChild(card);
-  });
+  const routine=routineToday();const done=routine.tasks.filter(routineDone).length;const minutes=routine.tasks.reduce((n,t)=>n+t.minutes,0);
+  document.getElementById('routine-overview').innerHTML=`<div class="checklist-summary"><strong>${done} / ${routine.tasks.length} finished</strong><span>About ${minutes} minutes planned</span><a href="#competence">View evidence →</a></div>`;
+  const tools=['All',...new Set(routine.tasks.map(taskTool))];const filter=document.getElementById('today-tool-filter');filter.innerHTML='';
+  for(const tool of tools){const button=document.createElement('button');button.type='button';button.textContent=tool;button.className=todayTool===tool?'selected':'';button.setAttribute('aria-pressed',String(todayTool===tool));button.addEventListener('click',()=>{todayTool=tool;renderRoutineDashboard();});filter.appendChild(button);}
+  const el=document.getElementById('daily-plan');el.innerHTML='';
+  for(const tool of tools.slice(1).filter(t=>todayTool==='All'||todayTool===t)){
+    const section=document.createElement('section');section.className='checklist-group';section.innerHTML=`<h2>${escapeHtml(tool)}</h2>`;
+    for(const task of routine.tasks.filter(t=>taskTool(t)===tool)){
+      const complete=routineDone(task);const card=document.createElement('article');card.className='routine-card checklist-row'+(complete?' done':'');
+      const title=task.action?.title||task.lesson?.title||task.skill?.title||task.problem?.title||'Practice';
+      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=complete;checkbox.setAttribute('aria-label','Complete '+title);
+      if(task.action&&task.action.kind!=='project')checkbox.disabled=true;
+      checkbox.addEventListener('change',()=>{if(checkbox.checked){if(task.action){progress.checked[routineTaskKey(task)]=true;persistProgress();refresh();}else finishBlock(task);}else{delete progress.checked[routineTaskKey(task)];if(task.lesson)markLesson(task.lesson.id,'not_watched');persistProgress();refresh();}});
+      card.appendChild(checkbox);const body=document.createElement('div');body.className='checklist-row-body';body.innerHTML=`<h3>${escapeHtml(title)}</h3><div class="checklist-meta">${task.minutes} min · ${task.action?'Scored evidence':task.lesson?'Course lesson':task.problem?'Practice':'Learn & apply'}</div>`;
+      const actions=document.createElement('div');actions.className='checklist-actions';
+      const open=document.createElement(task.problem&&!task.problem.url?.startsWith('#')?'a':'button');
+      if(open.tagName==='BUTTON')open.type='button';else{open.href=problemUrl(task.problem);open.target='_blank';open.rel='noopener';}
+      open.textContent=task.action?'Open check →':task.lesson?'Read lesson →':task.problem?'Open exercise →':'Learn / build →';
+      if(open.tagName==='BUTTON')open.addEventListener('click',()=>task.action?openCompetenceAction(task.action):task.lesson?openLesson(task.lesson.id):task.skill?focusSkill(task.skill.id):showView('practice'));
+      actions.appendChild(open);
+      if(task.lesson){const video=document.createElement('a');video.href=task.lesson.videoUrl;video.target='_blank';video.rel='noopener';video.textContent='Watch video ↗';actions.appendChild(video);}
+      body.appendChild(actions);const details=document.createElement('details');details.className='checklist-reason';details.innerHTML=`<summary>Why this?</summary><p>${escapeHtml(task.reason)}</p>`;
+      if(task.problem){const ul=document.createElement('ul');ul.className='list';ul.appendChild(renderProblem(task.problem,{showTrack:true}));details.appendChild(ul);}
+      body.appendChild(details);card.appendChild(body);section.appendChild(card);
+    }
+    el.appendChild(section);
+  }
+  if(!routine.tasks.length)el.innerHTML='<p>No tasks planned. Choose a tool in your profile or open Evidence for the next checkpoint.</p>';
   renderCoachDetails();
 }
 function renderCoachDetails() {

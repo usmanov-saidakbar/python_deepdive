@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const cron = require("node-cron");
 const { createStorage } = require("./lib/storage");
+const { createService } = require("./lib/competence");
 const { sync } = require("./sync");
 
 const app = express();
@@ -49,6 +50,25 @@ app.get("/api/health", async (req, res) => {
 app.get("/api/preparation-catalog", (req, res) => {
   res.sendFile(path.join(__dirname, "data", "preparation-catalog.json"));
 });
+
+// Assessment evidence is managed here, separately from editable course/self-rating maps.
+const competence = createService(storage);
+app.get('/api/competence/catalog', (req,res) => res.json(competence.catalog()));
+function competenceRoute(handler) {
+  return async (req,res) => {
+    if(!storage)return res.status(503).json({error:'Assessment storage is unavailable.'});
+    const identity=normalizeEmail(req.params.identity);
+    if(!identity)return res.status(400).json({error:'Invalid profile identifier.'});
+    try{res.json(await handler(identity,req));}
+    catch(error){res.status(error.status||500).json({error:error.status?error.message:'Could not save assessment evidence. Please retry.'});}
+  };
+}
+app.get('/api/competence/:identity',competenceRoute(id=>competence.status(id)));
+app.post('/api/competence/:identity/attempts',competenceRoute((id,req)=>competence.start(id,req.body)));
+app.get('/api/competence/:identity/attempts/:attempt',competenceRoute((id,req)=>competence.get(id,req.params.attempt)));
+app.post('/api/competence/:identity/attempts/:attempt',competenceRoute((id,req)=>competence.submit(id,req.params.attempt,req.body)));
+app.post('/api/competence/:identity/attempts/:attempt/cancel',competenceRoute((id,req)=>competence.cancel(id,req.params.attempt)));
+app.post('/api/competence/:identity/projects/:project',competenceRoute((id,req)=>competence.project(id,req.params.project,req.body)));
 
 function loadContent() {
   try {

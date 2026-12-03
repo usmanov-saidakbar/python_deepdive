@@ -82,6 +82,7 @@ async function loadProgress() {
   if (!email) {
     progress = readLocal();
     await loadCourseProgress();
+    await loadCompetence();
     return;
   }
   try {
@@ -99,6 +100,7 @@ async function loadProgress() {
     progressError = "Couldn't load Interview Preparation progress from the server — showing this browser's copy.";
   }
   await loadCourseProgress();
+  await loadCompetence();
 }
 
 function saveLocal() {
@@ -856,6 +858,7 @@ function refresh() {
   renderPracticeLibrary();
   renderSources();
   renderNotes();
+  renderCompetence();
   restoreViewTarget();
   window.scrollTo(0, scrollY);
 }

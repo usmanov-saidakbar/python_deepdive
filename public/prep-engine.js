@@ -90,20 +90,24 @@
         }
       }
       const explicit = progress.skills?.[skill.id];
-      const inferred = ids.length && watched.length === ids.length || clean >= 2 && cleanDays.size >= 2 ? 1 : 0;
+      const checkpointReady=(progress.checkpointFamiliarity||[]).includes(skill.id);
+      const inferred = checkpointReady || ids.length && watched.length === ids.length || clean >= 2 && cleanDays.size >= 2 ? 1 : 0;
       const level = explicit ? competency(progress, skill.id) : inferred;
-      result.set(skill.id, { level, watched, resume, help, clean, nextId: resume || ids.find(id => !watched.includes(id)), total:ids.length });
+      result.set(skill.id, { level, watched, resume, help, clean, nextId:checkpointReady&&!help&&!explicit?null:resume || ids.find(id => !watched.includes(id)), checkpointReady, total:ids.length });
     }
     return result;
   }
   function skillNeeds(skills, progress, problems, today, target = 2) {
     const evidence = knowledge(skills, problems, progress, today);
-    return skills.filter(s => s.level <= target).map(skill => {
+    return skills.filter(s => s.level <= target || (progress.assessmentSignals||[]).some(signal=>signal.skill===s.id&&signal.incorrect)).map(skill => {
       const e = evidence.get(skill.id);
       const missing = (skill.requires || []).filter(id => (evidence.get(id)?.level || 0) < 1);
       const stale = progress.skills?.[skill.id]?.date && dayNumber(today) - dayNumber(progress.skills[skill.id].date) > 30;
+      const assessmentFailures=(progress.assessmentSignals||[]).filter(signal=>signal.skill===skill.id&&signal.incorrect);
+      if(assessmentFailures.length){e.help+=assessmentFailures.length*2;}
       const partial = e.watched.length > 0 && e.watched.length < e.total;
       let reason = e.help > 0 ? `Recent attempts needed help in ${skill.title.toLowerCase()}; revisit the underlying concept.`
+        : e.checkpointReady ? 'Independent knowledge checks cover this topic. Apply it in a working example.'
         : e.resume ? 'Continue the lesson you already started in your Python course.'
         : partial ? `${e.watched.length} of ${e.total} relevant course lessons completed. Continue with the next unfinished lesson.`
         : e.total && e.watched.length === e.total ? `You completed all ${e.total} mapped course lessons. Apply this knowledge in a working example.`
@@ -121,6 +125,7 @@
     const focus = progress.profile?.focus || 'all';
     const evidence = knowledge(catalog.skills, problems, progress, today);
     const allowedSkills = new Set(catalog.skills.filter(s => (focus === 'all' || s.area === focus) && s.level <= target).map(s => s.id));
+    for(const signal of progress.assessmentSignals||[])if(signal.incorrect)allowedSkills.add(signal.skill);
     function includePrerequisites(id) { for(const dep of catalog.skills.find(s=>s.id===id)?.requires || []) if(!allowedSkills.has(dep)){allowedSkills.add(dep);includePrerequisites(dep);} }
     for(const id of [...allowedSkills]) includePrerequisites(id);
     const applicable = p => focus === 'all' || (p.skills || []).some(id => catalog.skills.find(s => s.id === id)?.area === focus);

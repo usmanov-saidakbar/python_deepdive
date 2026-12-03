@@ -13,7 +13,7 @@ async function main() {
   const pool = new Pool({connectionString:process.env.DATABASE_URL});
   try {
     await storage.ping();
-    for (const prefix of ['progress','databricks','roadmap','russian','leetcode','interview','anki']) {
+    for (const prefix of ['progress','databricks','roadmap','russian','leetcode','interview','anki','competence']) {
       const key = `${prefix}:${email}`;
       const value = await source.get(key);
       if (value === null) { console.log(`${prefix}: no source data`); continue; }

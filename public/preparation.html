@@ -6,7 +6,7 @@
   <title>Today · SaidakbaR * LMS</title>
   <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="growth-app.css">
 </head>
-<body class="growth-app">
+<body class="growth-app checklist-home">
   <aside class="app-sidebar">
     <a class="app-brand" aria-label="SaidakbaR * LMS" href="#today"><span class="brand-mark">↗</span><span>SaidakbaR<span class="brand-sub">* LMS</span></span></a>
     <span class="nav-caption">INTERVIEW PREPARATION</span>
@@ -23,13 +23,14 @@
     <a class="sidebar-settings" href="#settings" data-view="settings">⚙ <span>Profile & preferences</span></a>
   </aside>
   <div class="app-workspace">
-    <header class="app-topbar"><a href="#today" class="mobile-brand">SaidakbaR * LMS</a><div class="workspace-label">Your workspace <span>/</span> <strong id="view-label">Today</strong></div><div class="topbar-right"><span class="personal-chip">● PERSONAL LEARNING PLAN</span><a href="#settings" id="profile-avatar" class="profile-avatar" aria-label="Open profile">Y</a></div></header>
+    <header class="app-topbar"><a href="#today" class="mobile-brand">SaidakbaR * LMS</a><div class="workspace-label"><strong id="view-label">Today</strong></div><nav class="compact-navigation" aria-label="Workspace"><a href="#today">Today</a><a href="#learning">Learn</a><a href="#practice">Practise</a><a href="#competence">Evidence</a></nav><div class="topbar-right"><span class="personal-chip">● PERSONAL LEARNING PLAN</span><a href="#settings" id="profile-avatar" class="profile-avatar" aria-label="Open profile">Y</a></div></header>
     <main class="app-main">
       <div id="status" class="status" role="status" aria-live="polite"></div>
       <section data-panel="today" id="today-view">
-        <div class="page-intro"><div><p class="app-eyebrow" id="today-date"></p><h1>A little better, every day.</h1><p>Your next step, based on what you’ve learned and where you get stuck.</p></div><button class="button-quiet" type="button" id="adjust-plan">Adjust my plan ↗</button></div>
-        <div class="dashboard-layout"><div class="dashboard-primary"><div id="routine-overview"></div><section id="daily-plan"></section></div><aside class="dashboard-rail"><div id="coach-insight"></div><div id="weekly-activity"></div><div class="rail-note"><span class="mini-label">THE LONG GAME</span><h3>Learn it. Use it.<br>Explain it.</h3><p>Progress means building something you can understand, test and defend.</p><a href="#learning">Explore your learning path →</a></div></aside></div>
+        <div class="page-intro"><div><p class="app-eyebrow" id="today-date"></p><h1>Today’s checklist</h1><p>Learn something useful. Practise it. Check it off.</p></div><button class="button-quiet" type="button" id="adjust-plan">Adjust my plan ↗</button></div>
+        <div class="dashboard-layout"><div class="dashboard-primary"><div id="routine-overview"></div><div class="today-tool-filter" id="today-tool-filter" aria-label="Filter today by tool"></div><section id="daily-plan"></section></div><aside class="dashboard-rail"><div id="coach-insight"></div><div id="weekly-activity"></div><div class="rail-note"><span class="mini-label">THE LONG GAME</span><h3>Learn it. Use it.<br>Explain it.</h3><p>Progress means building something you can understand, test and defend.</p><a href="#learning">Explore your learning path →</a></div></aside></div>
       </section>
+      <section data-panel="competence" hidden><div class="page-intro"><div><h1>Evidence of independent delivery</h1><p>Checks and projects behind your simple daily checklist.</p></div></div><div id="competence-panel"></div></section>
       <section data-panel="learning" hidden><div class="page-intro"><div><p class="app-eyebrow">YOUR NEXT CHAPTER</p><h1>Build skills that stay with you.</h1><p>Your course lessons, work exercises and interview concepts, connected.</p></div></div><section id="course-summary"></section><section id="skill-path"></section></section>
       <section data-panel="practice" hidden><div class="page-intro"><div><p class="app-eyebrow">PUT IT TO WORK</p><h1>Practice with a purpose.</h1><p>Learn the concept first. Then solve, explain and revisit.</p></div></div><div id="reviews"></div><section id="practice-library"></section></section>
       <section data-panel="assessments" hidden><div class="page-intro"><div><p class="app-eyebrow">BEYOND THE EXERCISE</p><h1>The questions behind the interview.</h1><p>Real datasets, original task files and a clear assessment of difficulty.</p></div></div><section id="sources"></section></section>
@@ -37,8 +38,9 @@
       <section data-panel="settings" hidden><div class="page-intro"><div><p class="app-eyebrow">MAKE IT YOURS</p><h1>A plan that fits your life.</h1><p>Choose your direction, available time and the skills you want to strengthen.</p></div></div><section class="settings-card"><h2>Keep your progress connected</h2><p>Use the same email as your course tracker to include the lessons you’ve already watched.</p><div id="account" class="account"></div></section><section id="growth" class="settings-card"></section></section>
     </main>
   </div>
-  <nav class="mobile-navigation" aria-label="Mobile workspace"><a href="#today" data-view="today">◷<span>Today</span></a><a href="#learning" data-view="learning">▤<span>Learn</span></a><a href="#practice" data-view="practice">⌘<span>Practice</span></a><a href="#assessments" data-view="assessments">▧<span>Assess</span></a><a href="#progress" data-view="progress">↗<span>Progress</span></a><a href="#settings" data-view="settings">⚙<span>Profile</span></a></nav>
+  <nav class="mobile-navigation" aria-label="Mobile workspace"><a href="#today" data-view="today">◷<span>Today</span></a><a href="#learning" data-view="learning">▤<span>Learn</span></a><a href="#practice" data-view="practice">⌘<span>Practice</span></a><a href="#competence" data-view="competence">✓<span>Evidence</span></a><a href="#progress" data-view="progress">↗<span>Progress</span></a><a href="#settings" data-view="settings">⚙<span>Profile</span></a></nav>
   <dialog id="lesson-reader"><div class="reader-top"><span class="app-eyebrow">YOUR COURSE · PART 1</span><button type="button" id="close-reader" class="button-quiet" aria-label="Close lesson">✕</button></div><h2 id="reader-title"></h2><div id="reader-links"></div><div id="reader-content" tabindex="0"></div><div class="reader-bottom"><span>Read, watch, then try it in your own code.</span><button type="button" id="reader-complete" class="button-primary">Mark lesson complete ✓</button></div></dialog>
-  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="leetcode.js"></script>
+  <dialog id="competence-session"><div class="reader-top"><span class="mini-label" id="session-label">Skill check</span><button type="button" class="button-quiet" id="session-close" aria-label="Close assessment">✕</button></div><div id="session-body"></div><p id="session-error" role="status"></p></dialog>
+  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="leetcode.js"></script>
 </body>
 </html>

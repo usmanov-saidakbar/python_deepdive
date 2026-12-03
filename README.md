@@ -47,11 +47,73 @@ DATABASE_URL=postgresql://courses:courses_local@localhost:5433/courses npm run m
 ```
 
 That command reads the Upstash credentials from your private `.env`, copies all
-seven page namespaces for the supplied email, and skips destination records that
+eight progress namespaces for the supplied email, and skips destination records that
 already exist. It does not delete or modify Upstash data. Existing browser-only
 LeetCode history keeps the same localStorage key; existing server history keeps
 its `leetcode:<email>` key and problem ids. The old `/leetcode.html` URL redirects
 to `/preparation.html`. Existing Question Library checkmarks remain on `/interview.html`.
+
+## Strong-middle learning pathway
+
+Today is a compact checklist grouped by Python, SQL, PySpark and other engineering
+work. Check off a lesson or working block; open **Evidence** only when taking a
+checkpoint or recording a project review. A completed daily block is not a passed
+competence requirement. Existing course and practice progress is retained.
+
+The separate **strong-middle benchmark** requires all 17 requirements below. It is
+an authored learning target, not a validated job-level certification or a guarantee
+of employment. An employer's expectations and the quality/authenticity of submitted
+work still matter.
+
+1. **Ten required knowledge domains:** production Python, SQL, modeling, quality,
+   orchestration, PySpark, streaming/CDC, operations, security and independent design.
+   A 20-question diagnostic identifies gaps. Each domain has six distinct original
+   scenario concepts and three-question checks. All six concepts, at least 85% latest
+   accuracy and a 90% model estimate are required, plus independent passing checks
+   at least seven real days apart. Knowledge evidence ages out after 90 days.
+2. **Three practical output checks:** canonical Python payment batches, SQL customer
+   cohorts and deterministic PySpark/CDC state. For each, the learner implements the
+   transformation locally, then submits JSON outputs for eight seeded input cases.
+   All cases must match on two different variants. The server checks outputs; it
+   does not execute uploaded code or prove which tool produced those outputs.
+3. **Four sequential projects:** restartable Python/SQL warehouse, orchestrated
+   PySpark delivery, replayable CDC/streaming, then a NorthBank reconciliation and
+   live-change defense. Each needs a commit-pinned artifact, test/recovery/performance
+   reports and a recorded external review: at least 3/4 in every critical dimension
+   and 85% overall. A self-review remains a draft. Reviewer identity and review
+   authorship are not authenticated by this personal, email-keyed application.
+
+No domain can be averaged away by stronger results elsewhere. Videos, self-ratings,
+manual problem ratings and client-supplied completion flags cannot pass these gates.
+Assisted attempts are useful practice but are excluded from independent evidence.
+Assistance itself is self-reported. The application is open source and is not a
+proctored, tamper-proof examination system.
+
+Knowledge estimates use an explicit Bayesian knowledge tracing update with authored
+prior/guess/slip/learning parameters (0.2 / 0.25 / 0.1 / 0.08). Only the first
+independent answer to an item on each UTC day updates the model. These parameters
+are provisional and have not been calibrated to this question bank or hiring data.
+The method is informed by [Corbett and Anderson's knowledge-tracing paper](https://doi.org/10.1007/BF01099821).
+The chosen competency areas are an authored interpretation of independent delivery,
+with the [government data engineer capability framework](https://understand-digital-data-roles-skills.service.gov.uk/role/data-engineer/)
+as a reference; no endorsement or official equivalence is claimed.
+
+Graded misconceptions feed the existing lesson planner, including specific supplied
+Python lessons. The next checkpoint follows prerequisite gaps, delayed rechecks,
+fresh practical variants and unfinished project reviews. Course completion remains
+learning history rather than evidence of independent delivery.
+
+Assessment state is stored under `competence:<profile>` by dedicated backend routes.
+Generic course-progress PUT routes cannot edit it. Submission ids are idempotent,
+server clocks enforce expiry/retention, and active attempts can be resumed/discarded.
+Anonymous checks use a random browser profile; use the connected email before
+starting for cross-device access. This retains the app's convenience identity model,
+not password authentication. There is no paid API or new service dependency.
+
+```bash
+npm test                 # scheduler, course links, grading and gate invariants
+npm run test:e2e          # checklist, learning, grading, persistence and mobile flows
+```
 
 ## Daily growth coaching
 
