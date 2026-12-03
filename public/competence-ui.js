@@ -1,11 +1,30 @@
 let competenceCatalog=null,competenceState=null,competenceError='',assessmentSession=null,questionIndex=0;
 const openProjects=new Set();
-function assessmentIdentity(){if(email)return email;let id=localStorage.getItem('lms-evidence-profile');if(!id){id='browser-'+crypto.randomUUID()+'@local.lms';localStorage.setItem('lms-evidence-profile',id);}return id;}
+let anonymousAssessmentId='';
+function assessmentIdentity(){
+  if(email)return email;
+  if(anonymousAssessmentId)return anonymousAssessmentId;
+  let id='';
+  try{id=localStorage.getItem('lms-evidence-profile')||'';}catch{}
+  if(!id){
+    // getRandomValues is available on plain HTTP; randomUUID requires a secure context.
+    const bytes=new Uint8Array(16);
+    globalThis.crypto.getRandomValues(bytes);
+    bytes[6]=(bytes[6]&15)|64;
+    bytes[8]=(bytes[8]&63)|128;
+    const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+    const uuid=[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+    id='browser-'+uuid+'@local.lms';
+    try{localStorage.setItem('lms-evidence-profile',id);}catch{}
+  }
+  anonymousAssessmentId=id;
+  return id;
+}
 function evidenceUrl(path=''){return '/api/competence/'+encodeURIComponent(assessmentIdentity())+path;}
 async function evidenceRequest(url,body){const res=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw new Error(data.error||'The check could not be saved.');return data;}
 async function loadCompetence(){
-  const identity=assessmentIdentity();competenceError='';
-  try{const [catalogue,state]=await Promise.all([competenceCatalog||evidenceRequest('/api/competence/catalog'),evidenceRequest(evidenceUrl())]);if(identity!==assessmentIdentity())return;competenceCatalog=catalogue;competenceState=state;progress.assessmentSignals=state.signals;progress.checkpointFamiliarity=state.familiarSkills||[];}
+  competenceError='';
+  try{const identity=assessmentIdentity();const [catalogue,state]=await Promise.all([competenceCatalog||evidenceRequest('/api/competence/catalog'),evidenceRequest(evidenceUrl())]);if(identity!==assessmentIdentity())return;competenceCatalog=catalogue;competenceState=state;progress.assessmentSignals=state.signals;progress.checkpointFamiliarity=state.familiarSkills||[];}
   catch(error){competenceState=null;progress.assessmentSignals=[];progress.checkpointFamiliarity=[];competenceError='Evidence is unavailable. Learning still works; no benchmark status can be awarded until checks load.';}
 }
 function competenceActionDone(action){if(!competenceState)return false;if(action.kind==='diagnostic')return competenceState.diagnosticCompleted;if(action.kind==='check'){const d=competenceState.domains.find(d=>d.id===action.domainId);return action.retention?d?.passed:d?.passes>0;}if(action.kind==='lab')return (competenceState.labs.find(l=>l.id===action.labId)?.passes||0)>=(action.requiredPasses||2);if(action.kind==='project')return competenceState.projects.find(p=>p.id===action.projectId)?.passed;return false;}
