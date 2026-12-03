@@ -3,7 +3,7 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 const cron = require("node-cron");
-const { Redis } = require("@upstash/redis");
+const { createStorage } = require("./lib/storage");
 const { sync } = require("./sync");
 
 const app = express();
@@ -20,15 +20,8 @@ const INTERVIEW_FILE = path.join(__dirname, "data", "interview-questions.json");
 // Progress storage: keyed by whatever email the visitor typed in, with no
 // password check. This is a convenience identifier, not authentication —
 // anyone who knows (or guesses) an email can see and edit that progress.
-// Needs a free Upstash Redis database (see README) so it survives redeploys;
-// without it, progress just isn't saved server-side.
-const redis =
-  process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-    ? new Redis({
-        url: process.env.UPSTASH_REDIS_REST_URL,
-        token: process.env.UPSTASH_REDIS_REST_TOKEN,
-      })
-    : null;
+// Compose uses PostgreSQL. Existing Upstash installations still work.
+const storage = createStorage();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -37,9 +30,24 @@ function normalizeEmail(raw) {
   return EMAIL_RE.test(email) ? email : null;
 }
 
+app.get("/leetcode.html", (req, res) => res.redirect(301, "/preparation.html"));
 app.use(express.static(path.join(__dirname, "public")));
 // Roadmap progress includes free-text daily logs, so allow more than the 100kb default.
 app.use(express.json({ limit: "1mb" }));
+
+app.get("/api/health", async (req, res) => {
+  try {
+    if (!storage) return res.status(503).json({ ok: false, storage: "unconfigured" });
+    await storage.ping();
+    res.json({ ok: true, storage: storage.kind });
+  } catch {
+    res.status(503).json({ ok: false, storage: storage?.kind });
+  }
+});
+
+app.get("/api/preparation-catalog", (req, res) => {
+  res.sendFile(path.join(__dirname, "data", "preparation-catalog.json"));
+});
 
 function loadContent() {
   try {
@@ -200,11 +208,11 @@ app.get("/api/leetcode/:username", async (req, res) => {
 // keys so each page can PUT its whole map without clobbering the others'.
 function progressRoutes(route, keyPrefix) {
   app.get(`${route}/:email`, async (req, res) => {
-    if (!redis) return res.status(503).json({ error: "progress storage not configured" });
+    if (!storage) return res.status(503).json({ error: "progress storage not configured" });
     const email = normalizeEmail(req.params.email);
     if (!email) return res.status(400).json({ error: "invalid email" });
     try {
-      const data = await redis.get(`${keyPrefix}:${email}`);
+      const data = await storage.get(`${keyPrefix}:${email}`);
       res.json(data || {});
     } catch (err) {
       res.status(500).json({ error: err.message });
@@ -212,14 +220,14 @@ function progressRoutes(route, keyPrefix) {
   });
 
   app.put(`${route}/:email`, async (req, res) => {
-    if (!redis) return res.status(503).json({ error: "progress storage not configured" });
+    if (!storage) return res.status(503).json({ error: "progress storage not configured" });
     const email = normalizeEmail(req.params.email);
     if (!email) return res.status(400).json({ error: "invalid email" });
     if (typeof req.body !== "object" || req.body === null || Array.isArray(req.body)) {
       return res.status(400).json({ error: "body must be a status map" });
     }
     try {
-      await redis.set(`${keyPrefix}:${email}`, req.body);
+      await storage.set(`${keyPrefix}:${email}`, req.body);
       res.json({ ok: true });
     } catch (err) {
       res.status(500).json({ error: err.message });
@@ -269,7 +277,7 @@ app.post("/api/sync", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 
   if (!process.env.TG_SESSION) {
@@ -284,3 +292,10 @@ app.listen(PORT, () => {
     sync().catch((err) => console.error("Scheduled sync failed:", err.message));
   });
 });
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => server.close(async () => {
+    if (storage) await storage.close();
+    process.exit(0);
+  }));
+}

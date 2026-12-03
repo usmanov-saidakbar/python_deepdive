@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interview Preparation · Data Engineering</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <nav class="page-nav">
+      <a href="/">Python Deep Dive</a>
+      <a href="/databricks.html">Databricks Course</a>
+      <a href="/roadmap.html">Spark Roadmap</a>
+      <a href="/russian.html">Russian Roadmap</a>
+      <a href="/preparation.html" class="active">Interview Preparation</a>
+      <a href="/interview.html">Question Library</a>
+    </nav>
+    <header>
+      <p class="prep-eyebrow">DATA ENGINEERING · LEARN, BUILD, EXPLAIN</p>
+      <h1>Interview Preparation</h1>
+      <p class="subtitle">Grow from junior foundations toward independent delivery and senior ownership. Learn the prerequisites, practise across platforms and real assessments, then revisit what you are likely to forget.</p>
+    </header>
+    <nav class="prep-tabs" aria-label="Preparation sections"><a href="#growth">Growth path</a><a href="#daily-plan">Today’s next steps</a><a href="#reviews">Reviews</a><a href="#practice-library">Practice library</a><a href="#sources">Real assessments</a></nav>
+    <div id="account" class="account"></div>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <section id="growth" class="section"></section>
+    <section id="daily-plan" class="section"></section>
+    <details class="prep-optional"><summary>LeetCode calendar and 80-day plan</summary>
+    <section id="heatmap" class="hm-card"></section>
+    <div class="overall">
+      <div class="overall-label">Overall progress</div>
+      <div id="overall-progress"></div>
+    </div>
+    <div class="start-date">
+      <label for="start-date">Started on</label>
+      <input type="date" id="start-date" />
+      <span id="today-hint" class="muted"></span>
+    </div>
+
+    
+
+
+
+    <section class="daily">
+      <div id="week-grid" class="lc-weeks"></div>
+      <p class="activity-note">Green: all solved · ring: today · italic: catch-up and mock day.</p>
+      <div id="day-panel"></div>
+    </section>
+
+    </details>
+    <div id="reviews"></div>
+    <section id="skill-path" class="section"></section>
+    <section id="practice-library" class="section"></section>
+    <section id="sources" class="section"></section>
+    <div id="notes" class="section"></div>
+  </main>
+  <script src="lc-heatmap.js"></script>
+  <script src="interview-markdown.js"></script>
+  <script src="prep-engine.js"></script>
+  <script src="preparation-growth.js"></script>
+  <script src="leetcode.js"></script>
+</body>
+</html>

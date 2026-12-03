@@ -267,12 +267,14 @@ function renderSets() {
       <h3 class="section-heading">${escapeHtml(set.title)}
         <span class="muted" data-set-count="${escapeHtml(set.id)}"></span></h3>
       <p class="iq-intro">${inline(set.intro)}</p>
-      <p class="iq-intro">${inline(set.data)} <a href="${escapeHtml(set.dataUrl)}" target="_blank" rel="noopener">The folder on GitHub</a>.</p>`;
+      <p class="iq-intro">${inline(set.data)} ${set.dataUrl ? `<a href="${escapeHtml(set.dataUrl)}" target="_blank" rel="noopener">Original folder</a>` : ""}</p>
+      <p class="iq-intro">${(set.downloads || []).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.title)}</a>`).join(" · ")}</p>
+      <p class="iq-intro"><a href="/preparation.html#practice-library">Practise with prerequisite guidance and adaptive reviews in Interview Preparation</a></p>`;
 
     const reference = document.createElement("details");
     reference.className = "lc-group iq-ref";
     reference.innerHTML =
-      `<summary>Tables, schema and Ledger Rulebook <span class="muted">read these before the questions</span></summary>` +
+      `<summary>Dataset and shared rules <span class="muted">read these before the questions</span></summary>` +
       set.reference
         .map((r) => `<h4 class="iq-ref-title">${escapeHtml(r.title)}</h4><div class="md">${renderMarkdown(r.body)}</div>`)
         .join("");

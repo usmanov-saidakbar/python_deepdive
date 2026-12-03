@@ -4,7 +4,7 @@ const DAY_KEY = "leetcode-day";
 const NOTES_KEY = "log";
 const REVIEW_LIMIT = 8;
 const SQL_LANGS = new Set(["mysql", "mssql", "oraclesql", "postgresql"]);
-const TRACKS = { sql: "SQL", pd: "Pandas", sh: "Shell", py: "Python" };
+const TRACKS = { sql: "SQL", pd: "Pandas", sh: "Shell", py: "Python", spark: "PySpark", bi: "BI / DAX", work: "Work exercise" };
 const RESULTS = { help: "Needed help", ok: "Solved", easy: "Easy for me" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -32,7 +32,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, checked: {}, notes: {} };
+  return { startDate: "", username: "", log: {}, checked: {}, notes: {}, skills: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
 }
 
 function isPlainObject(value) {
@@ -41,11 +41,10 @@ function isPlainObject(value) {
 
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
-  for (const key of ["log", "checked", "notes"]) if (!isPlainObject(result[key])) result[key] = {};
+  for (const key of ["log", "checked", "notes", "skills"]) if (!isPlainObject(result[key])) result[key] = {};
+  result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   for (const [id, entries] of Object.entries(result.log)) {
-    const clean = Array.isArray(entries)
-      ? entries.filter((e) => Array.isArray(e) && /^\d{4}-\d\d-\d\d$/.test(e[0]) && RESULTS[e[1]])
-      : [];
+    const clean = PrepEngine.cleanLog(entries);
     if (clean.length) result.log[id] = clean;
     else delete result.log[id];
   }
@@ -54,7 +53,7 @@ function normalizeProgress(data) {
 }
 
 function hasProgress(p) {
-  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0;
+  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username);
 }
 
 function escapeHtml(str) {
@@ -88,9 +87,15 @@ async function loadProgress() {
     const res = await fetch(`/api/leetcode-progress/${encodeURIComponent(email)}`);
     if (!res.ok) throw new Error(`status ${res.status}`);
     progress = normalizeProgress(await res.json());
+    // A new self-hosted database can start with the copy already in this browser.
+    const local = readLocal();
+    if (!hasProgress(progress) && hasProgress(local)) {
+      progress = local;
+      await persistProgress();
+    }
   } catch {
     progress = readLocal();
-    progressError = "Couldn't load your saved LeetCode progress from the server — showing this browser's copy.";
+    progressError = "Couldn't load Interview Preparation progress from the server — showing this browser's copy.";
   }
 }
 
@@ -109,15 +114,19 @@ function persistProgress() {
   saveLocal();
   if (!email) return persistChain;
   const targetEmail = email;
-  persistChain = persistChain.then(() => {
-    const body = JSON.stringify(progress);
-    return fetch(`/api/leetcode-progress/${encodeURIComponent(targetEmail)}`, {
+  const body = JSON.stringify(progress);
+  persistChain = persistChain.then(async () => {
+    const res = await fetch(`/api/leetcode-progress/${encodeURIComponent(targetEmail)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body,
       keepalive: new TextEncoder().encode(body).length < 60000,
-    }).catch(() => {});
-  });
+    });
+    if (!res.ok) throw new Error(`status ${res.status}`);
+    progressError = "";
+  }).catch(() => {
+    progressError = "Could not save to the server. Your changes are saved in this browser; make another change to retry.";
+  }).then(renderStatus);
   return persistChain;
 }
 
@@ -182,22 +191,10 @@ function todayInPlan() {
 }
 
 // ---------------------------------------------------------------- spaced repetition
-// Stage = how far the problem has climbed. Each re-solve is due `intervals[stage]` days after the last
-// solve (1, 3, 7, 21 days). "Solved" climbs one stage, "Easy for me" two, "Needed help" drops one.
-// Past the last stage the problem is mastered and isn't asked again.
+// Replay existing solve logs using the adaptive scheduler, retaining their stable ids.
 
 function stateOf(id) {
-  const log = progress.log[id] || [];
-  const gaps = plan.intervals;
-  let stage = 0;
-  let due = null;
-  for (const [date, result] of log) {
-    if (result === "help") stage = Math.max(stage - 1, 0);
-    else stage = Math.min(stage + (result === "easy" ? 2 : 1), gaps.length);
-    due = stage >= gaps.length ? null : addDays(date, gaps[stage]);
-  }
-  const last = log.length ? log[log.length - 1] : null;
-  return { log, stage, due, last, started: log.length > 0, mastered: log.length > 0 && due === null };
+  return PrepEngine.state(progress.log[id], byId.get(id)?.difficulty, todayIso());
 }
 
 function isDue(st, today = todayIso()) {
@@ -231,7 +228,7 @@ function applyRecent(recent) {
   if (!progress.startDate || !Array.isArray(recent)) return [];
   const added = [];
   for (const sub of [...recent].sort((a, b) => a.ts - b.ts)) {
-    const tracks = SQL_LANGS.has(sub.lang) ? ["sql", "pd"] : sub.lang === "pythondata" ? ["pd", "sql"] : sub.lang === "bash" ? ["sh"] : ["py"];
+    const tracks = SQL_LANGS.has(sub.lang) ? ["sql"] : sub.lang === "pythondata" ? ["pd"] : sub.lang === "bash" ? ["sh"] : ["py"];
     const problem = tracks.map((t) => byId.get(`${t}:${sub.slug}`)).find(Boolean);
     if (!problem) continue;
     const date = isoOf(new Date(sub.ts * 1000));
@@ -247,7 +244,7 @@ function applyRecent(recent) {
 // ---------------------------------------------------------------- problem rows
 
 function problemUrl(p) {
-  return `https://leetcode.com/problems/${p.slug}/`;
+  return p.url || `https://leetcode.com/problems/${p.slug}/`;
 }
 
 function statusText(st) {
@@ -255,14 +252,14 @@ function statusText(st) {
   if (!st.started) return "";
   const [date, result, src] = st.last;
   const from = src === "lc" ? " (from LeetCode)" : "";
-  const next = st.mastered ? " · ★ mastered" : ` · re-solve on ${shortDate(st.due)}`;
+  const next = `${st.mastered ? " · ★ strong" : ""} · re-solve on ${shortDate(st.due)}`;
   if (date === today) return `${RESULTS[result]} today${from}${next}`;
   if (isDue(st, today)) {
     const since = st.due < today ? `since ${shortDate(st.due)}` : "today";
     return `Re-solve due ${since} · last time: ${RESULTS[result].toLowerCase()} on ${shortDate(date)}`;
   }
   const times = st.log.length === 1 ? "" : ` · ${st.log.length} solves`;
-  if (st.mastered) return `★ Mastered · last solved ${shortDate(date)}${times}`;
+  if (st.mastered) return `★ Strong · last solved ${shortDate(date)}${times} · review ${shortDate(st.due)}`;
   return `${RESULTS[result]} on ${shortDate(date)}${from}${times} · re-solve on ${shortDate(st.due)}`;
 }
 
@@ -278,11 +275,13 @@ function renderProblem(p, { showTrack = false } = {}) {
   main.className = "lc-main";
   const track = showTrack ? `<span class="badge lc-track lc-track-${p.track}">${TRACKS[p.track]}</span>` : "";
   main.innerHTML = `
-    <div class="lc-title">${track}<a href="${problemUrl(p)}" target="_blank" rel="noopener">${p.n}. ${escapeHtml(p.title)}</a>
+    <div class="lc-title">${track}<a href="${escapeHtml(problemUrl(p))}" ${p.url?.startsWith("#") ? "" : 'target="_blank" rel="noopener"'}>${p.n ? `${p.n}. ` : ""}${escapeHtml(p.title)}</a>
       <span class="lc-diff lc-${p.difficulty.toLowerCase()}">${p.difficulty}</span></div>
+    <div class="lc-status">${escapeHtml(p.platform || "LeetCode")}</div>
     ${st.started ? `<div class="lc-status">${escapeHtml(statusText(st))}</div>` : ""}
   `;
   li.appendChild(main);
+  appendPreparationContext(main, p);
 
   if (actionable) {
     const buttons = document.createElement("div");
@@ -479,16 +478,13 @@ function renderHeat() {
 
 function reviewLists() {
   const today = todayIso();
-  const due = [];
   const doneToday = [];
   for (const p of plan.problems) {
     const st = stateOf(p.id);
     if (!st.started) continue;
     if (st.last[0] === today && st.log.length > 1) doneToday.push(p);
-    else if (isDue(st, today)) due.push({ p, due: st.due });
   }
-  due.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
-  return { due: due.map((d) => d.p), doneToday };
+  return { due: PrepEngine.reviewQueue(plan.problems, progress, today).map(x => x.p), doneToday };
 }
 
 function nextReview() {
@@ -513,7 +509,7 @@ function renderReviews() {
   card.className = "part day-card lc-reviews";
   card.innerHTML = `
     <h3 class="part-heading">Re-solve today <span class="muted">${due.length ? `${due.length} due` : ""}${doneToday.length ? `${due.length ? " · " : ""}${doneToday.length} done` : ""}</span></h3>
-    <p class="activity-note">Open each one and solve it again from an empty editor, without your old answer. Then say how it went: <b>Needed help</b> brings it back tomorrow, <b>Solved</b> moves it further out (3 → 7 → 21 days), <b>Easy for me</b> skips a step. A clean solve at the last step makes it mastered.</p>
+    <p class="activity-note">Try again without your old answer. Ratings adapt the interval using difficulty, elapsed time and earlier mistakes. Needed help returns tomorrow; strong skills still receive maintenance reviews. The queue prioritises estimated forgetting risk and mixes topics. Recall percentages are estimates from a heuristic.</p>
   `;
   const ul = document.createElement("ul");
   ul.className = "list";
@@ -525,7 +521,7 @@ function renderReviews() {
     const more = document.createElement("button");
     more.type = "button";
     more.className = "secondary-btn lc-more";
-    more.textContent = showAllReviews ? "Show fewer" : `Show all ${due.length} (oldest first; the rest can wait a day)`;
+    more.textContent = showAllReviews ? "Show fewer" : `Show all ${due.length} by review priority`;
     more.addEventListener("click", () => {
       showAllReviews = !showAllReviews;
       refresh();
@@ -725,7 +721,7 @@ function renderTopics() {
     });
     const summary = document.createElement("summary");
     summary.innerHTML = `<span class="badge lc-track lc-track-${topic.track}">${TRACKS[topic.track]}</span>${escapeHtml(topic.title)}
-      <span class="muted">${solved}/${problems.length} solved${mastered ? ` · ${mastered} mastered` : ""}</span>`;
+      <span class="muted">${solved}/${problems.length} solved${mastered ? ` · ${mastered} strong` : ""}</span>`;
     details.appendChild(summary);
     const learn = document.createElement("div");
     learn.className = "lc-learn";
@@ -756,7 +752,7 @@ function renderOverallProgress() {
   holder.innerHTML = `
     <div class="progress">
       <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-      <div class="progress-text">${pct}% — ${solved} of ${total} problems solved · ${mastered} mastered</div>
+      <div class="progress-text">${pct}% — ${solved} of ${total} problems attempted · ${mastered} strong</div>
     </div>`;
 }
 
@@ -850,7 +846,11 @@ function refresh() {
   renderReviews();
   renderWeekGrid();
   renderDayPanel();
-  renderTopics();
+  renderGrowth();
+  renderDailyPlan();
+  renderSkillPath();
+  renderPracticeLibrary();
+  renderSources();
   renderNotes();
   window.scrollTo(0, scrollY);
 }
@@ -859,8 +859,16 @@ async function main() {
   email = localStorage.getItem(EMAIL_KEY) || "";
   renderAccount();
   try {
-    const [data] = await Promise.all([fetch("/api/leetcode-plan").then((r) => r.json()), loadProgress()]);
+    const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); };
+    const [data, learning, interviews] = await Promise.all([get("/api/leetcode-plan"), get("/api/preparation-catalog"), get("/api/interview-questions"), loadProgress()]);
+    catalog = learning;
+    interviewSets = interviews.sets || [];
     plan = { ...plan, ...data };
+    plan.problems = [
+      ...plan.problems.map(p => ({ ...p, platform: "LeetCode", skills: catalog.topicSkills[p.topic] || [] })),
+      ...catalog.problems,
+      ...interviewSets.flatMap(set => set.questions.map(q => ({ ...q, id: `real:${set.id}:${q.id}`, sourceId: set.id, track: set.track || "sql", topic: q.skills?.[0] || "sql-basics", platform: set.id === "northbank-stage1" ? "Real assessment" : "Telegram exercises", difficulty: q.difficulty || "Medium", skills: q.skills || ["sql-basics"], url: `#source-${set.id}`, minutes: q.difficulty === "Hard" ? 45 : 20 }))),
+    ];
     byId = new Map(plan.problems.map((p) => [p.id, p]));
     topicByKey = new Map(plan.topics.map((t) => [t.key, t]));
     let saved = null;
@@ -870,7 +878,7 @@ async function main() {
     activeDay = todayInPlan() || (saved >= 1 && saved <= plan.days.length ? saved : 1);
     refresh();
   } catch {
-    document.getElementById("status").textContent = "Could not load the LeetCode plan.";
+    document.getElementById("status").textContent = "Could not load Interview Preparation. Reload to retry.";
     return;
   }
   loadHeat();

@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+node_modules
+__pycache__
+interview
+*.ipynb
+*.py
+test
+*.log
+.DS_Store

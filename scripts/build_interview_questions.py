@@ -14,6 +14,7 @@ import json
 import os
 import re
 import sys
+from question_levels import classify, RUBRIC
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "interview-questions.json")
@@ -133,8 +134,16 @@ def build_set(cfg):
 
 def main():
     sets = [build_set(cfg) for cfg in SETS]
+    sets[0]["track"] = "sql"
+    sets[0]["data"] = "Loaded automatically by the root Docker Compose stack in schema nb. Use database courses on localhost:5433 (user courses). Put your answers in schema work."
+    for q in sets[0]["questions"]:
+        classify("northbank-stage1", q)
+    imported = os.path.join(ROOT, "interview", "telegram", "sets.json")
+    if os.path.exists(imported):
+        with open(imported, encoding="utf-8") as f:
+            sets.extend(json.load(f))
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"sets": sets}, f, ensure_ascii=False, indent=1)
+        json.dump({"sets": sets, "classificationRubric": RUBRIC}, f, ensure_ascii=False, indent=1)
         f.write("\n")
     for s in sets:
         print(f"{s['id']}: {len(s['questions'])} questions, {len(s['reference'])} reference blocks")

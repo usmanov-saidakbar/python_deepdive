@@ -1,0 +1,1214 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "python-core",
+      "title": "Python collections, mutability and functions",
+      "area": "Python",
+      "level": 1,
+      "requires": [],
+      "work": "Transform records without accidentally sharing mutable state; choose dicts, sets, lists and tuples deliberately.",
+      "interview": "Why is a mutable default argument dangerous? When is set membership useful?",
+      "exercise": "Write a pure function that deduplicates event dictionaries by id, preserves order and does not mutate its input. Test empty input and duplicate ids.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/datastructures.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/"
+        }
+      ]
+    },
+    {
+      "id": "python-iterators",
+      "title": "Iterators, generators and bounded-memory processing",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Process files larger than RAM and compose lazy ETL transformations.",
+      "interview": "Explain iterable versus iterator, exhaustion and when a generator saves memory.",
+      "exercise": "Implement a generator that reads JSONL in batches of 1,000 records. Measure peak memory on a large file and handle malformed lines explicitly.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/tutorial/classes.html#generators"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/"
+        }
+      ]
+    },
+    {
+      "id": "python-resources",
+      "title": "Context managers and exception boundaries",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Close files and database resources reliably when a pipeline fails.",
+      "interview": "Explain __enter__/__exit__, finally, and which errors should be retried.",
+      "exercise": "Build a context manager for an atomic output file: write a temporary file and rename only on success. Prove that an exception leaves no partial final file.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/contextlib.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/"
+        }
+      ]
+    },
+    {
+      "id": "python-testing",
+      "title": "Testing, types and reproducible transformations",
+      "area": "Python",
+      "level": 2,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Catch schema drift and edge cases before deploying a transformation.",
+      "interview": "How do you test a pipeline without calling the real API?",
+      "exercise": "Add typed input/output records and unit tests for a parser, including missing fields, timezone boundaries, nulls and a fake paginated API.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/unittest.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/"
+        }
+      ]
+    },
+    {
+      "id": "python-concurrency",
+      "title": "Async I/O, threads, processes and backpressure",
+      "area": "Advanced Python",
+      "level": 3,
+      "requires": [
+        "python-iterators",
+        "python-testing"
+      ],
+      "work": "Ingest several APIs within rate limits without unbounded tasks or memory.",
+      "interview": "When do you use asyncio, a thread pool or a process pool? How do you bound concurrency?",
+      "exercise": "Build an API ingestion prototype with at most five requests in flight, timeouts, bounded retries and cancellation. Explain CPU versus I/O bottlenecks.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/asyncio.html"
+        }
+      ]
+    },
+    {
+      "id": "alg-hash",
+      "title": "Hash maps, sets and frequency counting",
+      "area": "Python",
+      "level": 1,
+      "requires": [
+        "python-core"
+      ],
+      "work": "Deduplicate events, count dimensions and join small in-memory datasets.",
+      "interview": "Explain expected lookup complexity and the cost of collisions and memory.",
+      "exercise": "Implement a two-sum lookup and an event frequency counter. Explain time and memory complexity and test duplicate values.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/collections.html"
+        }
+      ]
+    },
+    {
+      "id": "alg-window",
+      "title": "Sorting, two pointers and sliding windows",
+      "area": "Python",
+      "level": 2,
+      "requires": [
+        "alg-hash"
+      ],
+      "work": "Find bursts in logs, rolling counts and overlapping time ranges.",
+      "interview": "When does a sliding window work, and why do negative values break some sum-window algorithms?",
+      "exercise": "Find the maximum events in any five-minute interval from sorted timestamps. Specify boundary inclusion and test equal timestamps.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/bisect.html"
+        }
+      ]
+    },
+    {
+      "id": "alg-heaps",
+      "title": "Heaps, top-K and merging ordered streams",
+      "area": "Advanced Python",
+      "level": 2,
+      "requires": [
+        "alg-hash",
+        "python-iterators"
+      ],
+      "work": "Merge partitioned logs or keep top-K records without sorting everything.",
+      "interview": "Compare a heap to sorting and explain O(n log k) merging.",
+      "exercise": "Merge three sorted event iterators lazily, then maintain the top ten amounts using bounded memory. Test an empty stream and equal keys.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/heapq.html"
+        }
+      ]
+    },
+    {
+      "id": "alg-graphs",
+      "title": "Graphs, dependency order and cycles",
+      "area": "Python",
+      "level": 2,
+      "requires": [
+        "alg-hash"
+      ],
+      "work": "Reason about DAG dependencies and detect impossible schedules.",
+      "interview": "Explain topological sort and how to detect a cycle.",
+      "exercise": "Given a task dependency map, return a valid execution order or a useful cycle error. Test disconnected components and a self-loop.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.python.org/3/library/graphlib.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-basics",
+      "title": "SQL grain, joins, aggregation and NULL",
+      "area": "SQL",
+      "level": 1,
+      "requires": [],
+      "work": "Build correct daily business metrics without multiplying rows in joins.",
+      "interview": "What is the result grain? How do LEFT JOIN filters and NULL change a result?",
+      "exercise": "Use interview_sql.customer_orders to report daily order count and distinct customers. Add a second order for a customer in a transaction, compare the metrics, then roll back.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/tutorial-sql.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-windows",
+      "title": "Window functions, ties and time series",
+      "area": "SQL",
+      "level": 2,
+      "requires": [
+        "sql-basics"
+      ],
+      "work": "Compute top-N per group, latest records and running balances.",
+      "interview": "Compare ROW_NUMBER, RANK and DENSE_RANK; explain ROWS versus RANGE.",
+      "exercise": "Return each customer’s latest order and cumulative spend. Use a deterministic tie-breaker and test multiple orders on the same date.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/tutorial-window.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-plans",
+      "title": "Indexes, EXPLAIN and query performance",
+      "area": "SQL",
+      "level": 2,
+      "requires": [
+        "sql-basics"
+      ],
+      "work": "Find expensive scans and joins using measured execution plans.",
+      "interview": "Why might PostgreSQL ignore an index? What do rows and loops reveal?",
+      "exercise": "In nb.transactions, capture EXPLAIN (ANALYZE, BUFFERS) for an account/date query, add an index, rerun and record the read and runtime differences.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/using-explain.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-transactions",
+      "title": "Transactions, isolation and idempotent writes",
+      "area": "SQL",
+      "level": 2,
+      "requires": [
+        "sql-basics"
+      ],
+      "work": "Retry a pipeline safely and prevent partial or duplicate writes.",
+      "interview": "Explain isolation anomalies, UPSERT and the boundaries of exactly-once claims.",
+      "exercise": "Write a staging-to-target load with a unique event key and ON CONFLICT. Run it twice and simulate failure before commit; record row counts.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/transaction-iso.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-temporal",
+      "title": "As-of joins, event time and financial reconciliation",
+      "area": "SQL",
+      "level": 2,
+      "requires": [
+        "sql-windows"
+      ],
+      "work": "Convert currencies with the correct historical rate and reconcile time-dependent balances.",
+      "interview": "How do you join to the latest prior rate without duplicating rows? Which timestamp defines a business day?",
+      "exercise": "Join canonical NorthBank postings to the correct historical FX rate. Test weekends, duplicate rate loads and exact timestamp boundaries; compare row counts before and after the join.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/queries-table-expressions.html"
+        }
+      ]
+    },
+    {
+      "id": "sql-recursion",
+      "title": "Recursive SQL, hierarchies and cycle-safe graph traversal",
+      "area": "SQL",
+      "level": 3,
+      "requires": [
+        "sql-windows",
+        "alg-graphs"
+      ],
+      "work": "Roll up corrupted hierarchies and trace account flows without infinite recursion.",
+      "interview": "How do you separate a cycle member from a descendant of a cycle? When is a path maximal?",
+      "exercise": "Solve NorthBank T7 on a tiny graph containing a root, a cycle, a cycle descendant and an orphan. Demonstrate termination without an arbitrary depth cutoff.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/queries-with.html"
+        }
+      ]
+    },
+    {
+      "id": "data-modeling",
+      "title": "Data grain, star schemas and slowly changing dimensions",
+      "area": "Data modeling",
+      "level": 2,
+      "requires": [
+        "sql-basics"
+      ],
+      "work": "Make facts, dimensions and historical attributes answer consistent business questions.",
+      "interview": "Where do you place the grain, and when is SCD type 2 useful?",
+      "exercise": "Design a star schema for the banking workbook. State fact grain, natural/surrogate keys and how you retain a customer country change.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/ddl-constraints.html"
+        }
+      ]
+    },
+    {
+      "id": "data-quality",
+      "title": "Contracts, data tests and quarantine",
+      "area": "Data quality",
+      "level": 2,
+      "requires": [
+        "sql-basics"
+      ],
+      "work": "Stop invalid data from silently changing a dashboard.",
+      "interview": "Which checks block publication, and what happens to rejected rows?",
+      "exercise": "Validate uniqueness, required fields, timestamps and FX coverage in interview_bi. Quarantine failures and produce a compact quality report.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.getdbt.com/docs/build/data-tests"
+        }
+      ]
+    },
+    {
+      "id": "bi-basics",
+      "title": "Power Query types, cleaning and sorted categories",
+      "area": "BI / DAX",
+      "level": 1,
+      "requires": [],
+      "work": "Clean spreadsheet inputs with reproducible steps and explicit data types.",
+      "interview": "How do you handle missing values, invalid dates and category boundaries?",
+      "exercise": "Load the banking workbook, assign explicit types and build ordered age buckets. Identify the missing age-50 rule and document your assumption.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://learn.microsoft.com/en-us/power-query/power-query-what-is-power-query"
+        }
+      ]
+    },
+    {
+      "id": "bi-dax",
+      "title": "Power Query, filter context and DAX measures",
+      "area": "BI / DAX",
+      "level": 2,
+      "requires": [
+        "data-modeling",
+        "bi-basics"
+      ],
+      "work": "Build comparable business metrics across dates, cohorts and selections.",
+      "interview": "Explain row versus filter context and dynamic versus fixed ranking.",
+      "exercise": "Complete the workbook’s requested date relationships and age-bucket rankings. State assumptions for age 50 and invalid loan dates.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-quickstart-learn-dax-basics"
+        }
+      ]
+    },
+    {
+      "id": "spark-dataframes",
+      "title": "PySpark DataFrames, expressions and nulls",
+      "area": "PySpark",
+      "level": 2,
+      "requires": [
+        "python-core",
+        "sql-basics"
+      ],
+      "work": "Transform distributed datasets with expressions instead of row-by-row Python.",
+      "interview": "Why prefer built-in expressions to Python UDFs? What is lazy evaluation?",
+      "exercise": "Complete Day 12’s ETL exercises using explicit schemas and built-in functions. Test null values and inspect the physical plan.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/spark-lab/notebooks/zillacode_prep_day12.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "spark-joins",
+      "title": "Spark joins, shuffles, partitions and skew",
+      "area": "PySpark",
+      "level": 2,
+      "requires": [
+        "spark-dataframes",
+        "sql-windows"
+      ],
+      "work": "Diagnose slow joins and hot partitions before increasing the cluster size.",
+      "interview": "When is a broadcast join appropriate? How do AQE and salting affect skew?",
+      "exercise": "Run the Days 14–15 join lab. Compare broadcast and shuffle plans, create a hot key and record partition-size and runtime differences.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/spark-lab/notebooks/zillacode_prep_day14_15.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "spark-performance",
+      "title": "Spark plans, pruning, caching and file layout",
+      "area": "PySpark",
+      "level": 3,
+      "requires": [
+        "spark-joins",
+        "sql-plans"
+      ],
+      "work": "Reduce bytes scanned, small files and avoidable recomputation.",
+      "interview": "How do you prove a cache or repartition improves a real workload?",
+      "exercise": "Use the optimization lab to compare scan metrics before and after pruning and file compaction. Record tradeoffs and remove a cache that adds overhead.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/spark-lab/notebooks/zillacode_prep_day14_15.ipynb"
+        }
+      ]
+    },
+    {
+      "id": "orchestration",
+      "title": "Airflow DAGs, retries, scheduling and backfills",
+      "area": "Orchestration",
+      "level": 2,
+      "requires": [
+        "python-testing",
+        "sql-transactions"
+      ],
+      "work": "Make a daily pipeline restartable and safe to backfill.",
+      "interview": "Explain logical date, data interval, retries and why reading latest is unsafe.",
+      "exercise": "Design a three-task daily pipeline with a fixed data interval, idempotent output and quality gate. Describe a seven-day backfill with no duplicates.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html"
+        }
+      ]
+    },
+    {
+      "id": "dbt-models",
+      "title": "dbt models, incremental loads and lineage",
+      "area": "Orchestration",
+      "level": 2,
+      "requires": [
+        "data-modeling",
+        "sql-transactions"
+      ],
+      "work": "Turn warehouse SQL into dependency-aware, testable transformations.",
+      "interview": "How do incremental models handle late updates and schema changes?",
+      "exercise": "Sketch staging, intermediate and mart models for orders. Define unique keys, freshness and tests; simulate a corrected old order.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://docs.getdbt.com/docs/build/incremental-models"
+        }
+      ]
+    },
+    {
+      "id": "streaming",
+      "title": "Kafka partitions, offsets and delivery semantics",
+      "area": "Streaming",
+      "level": 3,
+      "requires": [
+        "sql-transactions",
+        "orchestration"
+      ],
+      "work": "Build replayable ingestion with explicit duplicate and ordering behavior.",
+      "interview": "What ordering does Kafka guarantee? When can a committed offset lose data?",
+      "exercise": "Design a consumer that writes events idempotently to a database. Walk through crashes before and after the write and offset commit.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://kafka.apache.org/documentation/#design"
+        }
+      ]
+    },
+    {
+      "id": "spark-streaming",
+      "title": "Event time, watermarks and streaming state",
+      "area": "Streaming",
+      "level": 3,
+      "requires": [
+        "spark-joins",
+        "streaming"
+      ],
+      "work": "Aggregate out-of-order events with bounded state and explicit lateness rules.",
+      "interview": "What do a watermark and checkpoint guarantee, and what can still be dropped?",
+      "exercise": "Specify a ten-minute event-time aggregation with five-minute lateness. Test out-of-order, duplicate and very late events; explain checkpoint recovery.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://spark.apache.org/docs/latest/streaming/index.html"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "title": "Parquet, partitioning and object storage",
+      "area": "Data modeling",
+      "level": 2,
+      "requires": [
+        "data-modeling"
+      ],
+      "work": "Choose layouts that support pruning without millions of tiny objects.",
+      "interview": "Compare row and column formats; explain partition cardinality and schema evolution.",
+      "exercise": "Write the same dataset as CSV and Parquet partitioned by date. Compare bytes scanned for a one-day query and explain the small-files tradeoff.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://parquet.apache.org/docs/"
+        }
+      ]
+    },
+    {
+      "id": "operations",
+      "title": "Observability, freshness and incident response",
+      "area": "Operations",
+      "level": 3,
+      "requires": [
+        "orchestration",
+        "data-quality"
+      ],
+      "work": "Detect stale or incomplete data and restore service with an auditable recovery.",
+      "interview": "How do you distinguish a successful task from a healthy data product?",
+      "exercise": "Define freshness and completeness SLOs, alert thresholds and a runbook for a pipeline that succeeds but produces zero records. Rehearse recovery.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://sre.google/workbook/implementing-slos/"
+        }
+      ]
+    },
+    {
+      "id": "system-design",
+      "title": "Data platform design, cost and tradeoffs",
+      "area": "System design",
+      "level": 3,
+      "requires": [
+        "storage",
+        "streaming",
+        "operations"
+      ],
+      "work": "Choose batch versus streaming using business latency, cost and failure requirements.",
+      "interview": "Design a payment analytics platform: sizing, partitioning, replay, quality and privacy.",
+      "exercise": "Write a design for 100 million events/day with hourly analytics and a five-minute fraud feed. Estimate throughput/storage, compare two designs and document failure recovery.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://cloud.google.com/architecture/framework"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Least privilege, secrets and sensitive data",
+      "area": "Operations",
+      "level": 3,
+      "requires": [
+        "sql-transactions"
+      ],
+      "work": "Limit access to customer data and keep credentials out of pipelines and logs.",
+      "interview": "How do you rotate secrets and make deletion propagate to downstream copies?",
+      "exercise": "Specify reader/writer roles for a pipeline, audit access, mask a sensitive column and document a customer deletion flow across raw data and marts.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.postgresql.org/docs/16/user-manag.html"
+        }
+      ]
+    },
+    {
+      "id": "shell-git",
+      "title": "Shell pipelines, Git and reproducible environments",
+      "area": "Operations",
+      "level": 1,
+      "requires": [],
+      "work": "Inspect files, review changes and run the same environment on another machine.",
+      "interview": "How do exit codes, pipes and environment variables affect a failed batch job?",
+      "exercise": "Create a shell check that validates a CSV header and fails on a missing input. Document a clean Compose startup and a database backup restore.",
+      "minutes": 25,
+      "resources": [
+        {
+          "title": "Official documentation",
+          "url": "https://www.gnu.org/software/bash/manual/bash.html"
+        },
+        {
+          "title": "Your course / lab",
+          "url": "/"
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "id": "datalemur:sql-histogram-tweets",
+      "title": "Histogram of Tweets",
+      "platform": "DataLemur",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datalemur.com/questions/sql-histogram-tweets",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "datalemur:laptop-mobile-viewership",
+      "title": "Laptop vs. Mobile Viewership",
+      "platform": "DataLemur",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datalemur.com/questions/laptop-mobile-viewership",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "datalemur:sql-top-three-salaries",
+      "title": "Top Three Salaries",
+      "platform": "DataLemur",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datalemur.com/questions/sql-top-three-salaries",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "datalemur:rolling-average-tweets",
+      "title": "Tweets’ Rolling Averages",
+      "platform": "DataLemur",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datalemur.com/questions/rolling-average-tweets",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "hackerrank:the-pads",
+      "title": "The PADS",
+      "platform": "HackerRank",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://www.hackerrank.com/challenges/the-pads/problem",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "hackerrank:the-report",
+      "title": "The Report",
+      "platform": "HackerRank",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://www.hackerrank.com/challenges/the-report/problem",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "hackerrank:weather-observation-station-20",
+      "title": "Weather Observation Station 20",
+      "platform": "HackerRank",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://www.hackerrank.com/challenges/weather-observation-station-20/problem",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "hackerrank:collections-counter",
+      "title": "collections.Counter()",
+      "platform": "HackerRank",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Easy",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://www.hackerrank.com/challenges/collections-counter/problem",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "hackerrank:itertools-product",
+      "title": "itertools.product()",
+      "platform": "HackerRank",
+      "track": "py",
+      "topic": "python-iterators",
+      "difficulty": "Easy",
+      "skills": [
+        "python-iterators"
+      ],
+      "url": "https://www.hackerrank.com/challenges/itertools-product/problem",
+      "minutes": 20,
+      "body": ""
+    },
+    {
+      "id": "lab:python-iterators",
+      "title": "Iterators, generators and bounded-memory processing — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-iterators",
+      "difficulty": "Medium",
+      "skills": [
+        "python-iterators"
+      ],
+      "url": "#skill-python-iterators",
+      "minutes": 30,
+      "body": "Implement a generator that reads JSONL in batches of 1,000 records. Measure peak memory on a large file and handle malformed lines explicitly."
+    },
+    {
+      "id": "lab:python-resources",
+      "title": "Context managers and exception boundaries — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-resources",
+      "difficulty": "Medium",
+      "skills": [
+        "python-resources"
+      ],
+      "url": "#skill-python-resources",
+      "minutes": 30,
+      "body": "Build a context manager for an atomic output file: write a temporary file and rename only on success. Prove that an exception leaves no partial final file."
+    },
+    {
+      "id": "lab:python-testing",
+      "title": "Testing, types and reproducible transformations — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-testing",
+      "difficulty": "Medium",
+      "skills": [
+        "python-testing"
+      ],
+      "url": "#skill-python-testing",
+      "minutes": 30,
+      "body": "Add typed input/output records and unit tests for a parser, including missing fields, timezone boundaries, nulls and a fake paginated API."
+    },
+    {
+      "id": "lab:python-concurrency",
+      "title": "Async I/O, threads, processes and backpressure — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "python-concurrency",
+      "difficulty": "Hard",
+      "skills": [
+        "python-concurrency"
+      ],
+      "url": "#skill-python-concurrency",
+      "minutes": 30,
+      "body": "Build an API ingestion prototype with at most five requests in flight, timeouts, bounded retries and cancellation. Explain CPU versus I/O bottlenecks."
+    },
+    {
+      "id": "lab:alg-window",
+      "title": "Sorting, two pointers and sliding windows — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "alg-window",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "#skill-alg-window",
+      "minutes": 30,
+      "body": "Find the maximum events in any five-minute interval from sorted timestamps. Specify boundary inclusion and test equal timestamps."
+    },
+    {
+      "id": "lab:alg-heaps",
+      "title": "Heaps, top-K and merging ordered streams — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "alg-heaps",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-heaps"
+      ],
+      "url": "#skill-alg-heaps",
+      "minutes": 30,
+      "body": "Merge three sorted event iterators lazily, then maintain the top ten amounts using bounded memory. Test an empty stream and equal keys."
+    },
+    {
+      "id": "lab:alg-graphs",
+      "title": "Graphs, dependency order and cycles — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "alg-graphs",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-graphs"
+      ],
+      "url": "#skill-alg-graphs",
+      "minutes": 30,
+      "body": "Given a task dependency map, return a valid execution order or a useful cycle error. Test disconnected components and a self-loop."
+    },
+    {
+      "id": "lab:sql-windows",
+      "title": "Window functions, ties and time series — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "#skill-sql-windows",
+      "minutes": 30,
+      "body": "Return each customer’s latest order and cumulative spend. Use a deterministic tie-breaker and test multiple orders on the same date."
+    },
+    {
+      "id": "lab:sql-plans",
+      "title": "Indexes, EXPLAIN and query performance — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "sql-plans",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-plans"
+      ],
+      "url": "#skill-sql-plans",
+      "minutes": 30,
+      "body": "In nb.transactions, capture EXPLAIN (ANALYZE, BUFFERS) for an account/date query, add an index, rerun and record the read and runtime differences."
+    },
+    {
+      "id": "lab:sql-transactions",
+      "title": "Transactions, isolation and idempotent writes — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "sql-transactions",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-transactions"
+      ],
+      "url": "#skill-sql-transactions",
+      "minutes": 30,
+      "body": "Write a staging-to-target load with a unique event key and ON CONFLICT. Run it twice and simulate failure before commit; record row counts."
+    },
+    {
+      "id": "lab:sql-temporal",
+      "title": "As-of joins, event time and financial reconciliation — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "sql-temporal",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-temporal"
+      ],
+      "url": "#skill-sql-temporal",
+      "minutes": 30,
+      "body": "Join canonical NorthBank postings to the correct historical FX rate. Test weekends, duplicate rate loads and exact timestamp boundaries; compare row counts before and after the join."
+    },
+    {
+      "id": "lab:sql-recursion",
+      "title": "Recursive SQL, hierarchies and cycle-safe graph traversal — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "sql-recursion",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-recursion"
+      ],
+      "url": "#skill-sql-recursion",
+      "minutes": 30,
+      "body": "Solve NorthBank T7 on a tiny graph containing a root, a cycle, a cycle descendant and an orphan. Demonstrate termination without an arbitrary depth cutoff."
+    },
+    {
+      "id": "lab:data-modeling",
+      "title": "Data grain, star schemas and slowly changing dimensions — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "#skill-data-modeling",
+      "minutes": 30,
+      "body": "Design a star schema for the banking workbook. State fact grain, natural/surrogate keys and how you retain a customer country change."
+    },
+    {
+      "id": "lab:data-quality",
+      "title": "Contracts, data tests and quarantine — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "data-quality",
+      "difficulty": "Medium",
+      "skills": [
+        "data-quality"
+      ],
+      "url": "#skill-data-quality",
+      "minutes": 30,
+      "body": "Validate uniqueness, required fields, timestamps and FX coverage in interview_bi. Quarantine failures and produce a compact quality report."
+    },
+    {
+      "id": "lab:bi-dax",
+      "title": "Power Query, filter context and DAX measures — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "bi-dax",
+      "difficulty": "Medium",
+      "skills": [
+        "bi-dax"
+      ],
+      "url": "#skill-bi-dax",
+      "minutes": 30,
+      "body": "Complete the workbook’s requested date relationships and age-bucket rankings. State assumptions for age 50 and invalid loan dates."
+    },
+    {
+      "id": "lab:spark-dataframes",
+      "title": "PySpark DataFrames, expressions and nulls — work exercise",
+      "platform": "Work lab",
+      "track": "spark",
+      "topic": "spark-dataframes",
+      "difficulty": "Medium",
+      "skills": [
+        "spark-dataframes"
+      ],
+      "url": "#skill-spark-dataframes",
+      "minutes": 30,
+      "body": "Complete Day 12’s ETL exercises using explicit schemas and built-in functions. Test null values and inspect the physical plan."
+    },
+    {
+      "id": "lab:spark-joins",
+      "title": "Spark joins, shuffles, partitions and skew — work exercise",
+      "platform": "Work lab",
+      "track": "spark",
+      "topic": "spark-joins",
+      "difficulty": "Medium",
+      "skills": [
+        "spark-joins"
+      ],
+      "url": "#skill-spark-joins",
+      "minutes": 30,
+      "body": "Run the Days 14–15 join lab. Compare broadcast and shuffle plans, create a hot key and record partition-size and runtime differences."
+    },
+    {
+      "id": "lab:spark-performance",
+      "title": "Spark plans, pruning, caching and file layout — work exercise",
+      "platform": "Work lab",
+      "track": "spark",
+      "topic": "spark-performance",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-performance"
+      ],
+      "url": "#skill-spark-performance",
+      "minutes": 30,
+      "body": "Use the optimization lab to compare scan metrics before and after pruning and file compaction. Record tradeoffs and remove a cache that adds overhead."
+    },
+    {
+      "id": "lab:orchestration",
+      "title": "Airflow DAGs, retries, scheduling and backfills — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "orchestration",
+      "difficulty": "Medium",
+      "skills": [
+        "orchestration"
+      ],
+      "url": "#skill-orchestration",
+      "minutes": 30,
+      "body": "Design a three-task daily pipeline with a fixed data interval, idempotent output and quality gate. Describe a seven-day backfill with no duplicates."
+    },
+    {
+      "id": "lab:dbt-models",
+      "title": "dbt models, incremental loads and lineage — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "dbt-models",
+      "difficulty": "Medium",
+      "skills": [
+        "dbt-models"
+      ],
+      "url": "#skill-dbt-models",
+      "minutes": 30,
+      "body": "Sketch staging, intermediate and mart models for orders. Define unique keys, freshness and tests; simulate a corrected old order."
+    },
+    {
+      "id": "lab:streaming",
+      "title": "Kafka partitions, offsets and delivery semantics — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "streaming",
+      "difficulty": "Hard",
+      "skills": [
+        "streaming"
+      ],
+      "url": "#skill-streaming",
+      "minutes": 30,
+      "body": "Design a consumer that writes events idempotently to a database. Walk through crashes before and after the write and offset commit."
+    },
+    {
+      "id": "lab:spark-streaming",
+      "title": "Event time, watermarks and streaming state — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "spark-streaming",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-streaming"
+      ],
+      "url": "#skill-spark-streaming",
+      "minutes": 30,
+      "body": "Specify a ten-minute event-time aggregation with five-minute lateness. Test out-of-order, duplicate and very late events; explain checkpoint recovery."
+    },
+    {
+      "id": "lab:storage",
+      "title": "Parquet, partitioning and object storage — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "storage",
+      "difficulty": "Medium",
+      "skills": [
+        "storage"
+      ],
+      "url": "#skill-storage",
+      "minutes": 30,
+      "body": "Write the same dataset as CSV and Parquet partitioned by date. Compare bytes scanned for a one-day query and explain the small-files tradeoff."
+    },
+    {
+      "id": "lab:operations",
+      "title": "Observability, freshness and incident response — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "operations",
+      "difficulty": "Hard",
+      "skills": [
+        "operations"
+      ],
+      "url": "#skill-operations",
+      "minutes": 30,
+      "body": "Define freshness and completeness SLOs, alert thresholds and a runbook for a pipeline that succeeds but produces zero records. Rehearse recovery."
+    },
+    {
+      "id": "lab:system-design",
+      "title": "Data platform design, cost and tradeoffs — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design"
+      ],
+      "url": "#skill-system-design",
+      "minutes": 30,
+      "body": "Write a design for 100 million events/day with hourly analytics and a five-minute fraud feed. Estimate throughput/storage, compare two designs and document failure recovery."
+    },
+    {
+      "id": "lab:security",
+      "title": "Least privilege, secrets and sensitive data — work exercise",
+      "platform": "Work lab",
+      "track": "work",
+      "topic": "security",
+      "difficulty": "Hard",
+      "skills": [
+        "security"
+      ],
+      "url": "#skill-security",
+      "minutes": 30,
+      "body": "Specify reader/writer roles for a pipeline, audit access, mask a sensitive column and document a customer deletion flow across raw data and marts."
+    }
+  ],
+  "topicSkills": {
+    "sql-select": [
+      "sql-basics"
+    ],
+    "sql-joins": [
+      "sql-basics"
+    ],
+    "sql-self-joins": [
+      "sql-basics"
+    ],
+    "sql-group": [
+      "sql-basics"
+    ],
+    "sql-ratios": [
+      "sql-basics"
+    ],
+    "sql-case": [
+      "sql-basics"
+    ],
+    "sql-subqueries": [
+      "sql-basics"
+    ],
+    "sql-text-dates": [
+      "sql-basics"
+    ],
+    "sql-rank": [
+      "sql-windows"
+    ],
+    "sql-first-last": [
+      "sql-windows"
+    ],
+    "sql-running": [
+      "sql-windows"
+    ],
+    "sql-islands": [
+      "sql-windows"
+    ],
+    "sql-recursive": [
+      "sql-recursion"
+    ],
+    "sql-multistep": [
+      "sql-windows"
+    ],
+    "pd-pandas": [
+      "python-core",
+      "sql-basics"
+    ],
+    "sh-shell": [
+      "shell-git"
+    ],
+    "py-hash": [
+      "alg-hash"
+    ],
+    "py-topk": [
+      "alg-hash"
+    ],
+    "py-strings": [
+      "python-core"
+    ],
+    "py-arrays": [
+      "alg-window"
+    ],
+    "py-windows": [
+      "alg-window"
+    ],
+    "py-intervals": [
+      "alg-window"
+    ],
+    "py-stacks": [
+      "python-iterators"
+    ],
+    "py-heaps": [
+      "alg-heaps"
+    ],
+    "py-design": [
+      "alg-hash",
+      "python-resources"
+    ],
+    "py-graphs": [
+      "alg-graphs"
+    ],
+    "py-classics": [
+      "python-core"
+    ]
+  },
+  "levels": {
+    "1": "Junior foundations",
+    "2": "Middle: independent delivery",
+    "3": "Senior: design and ownership"
+  }
+}

@@ -1,3 +1,147 @@
+# Courses and Interview Preparation
+
+Run the entire app from this directory, with Docker and the Compose plugin installed:
+
+```bash
+docker compose up --build -d
+```
+
+Open **http://localhost:3000/preparation.html** for Interview Preparation or
+**http://localhost:3000** for courses. No Node installation, Upstash account,
+Telegram login, environment file or manual dataset extraction is needed.
+The same command works from the parent `courses/` directory via its Compose include.
+
+The stack starts PostgreSQL 16, the Express backend and an Nginx frontend.
+Health checks keep the backend waiting until dataset initialization finishes.
+First startup imports the 107 MiB NorthBank archive (2.78 million transactions),
+the four SQL exercise tables and the five banking workbook tables; allow a few minutes.
+The courses themselves still open their videos in Telegram; containers serve the
+course catalog, tracking and preparation features, not copies of those videos.
+
+```bash
+docker compose ps
+docker compose logs --tail=50 db backend
+docker compose down              # stops services; keeps database and progress
+docker compose up --build -d     # rebuilds code; keeps existing progress
+```
+
+PostgreSQL stores all pages' progress as JSONB in `tracker.progress` in the named
+`courses_postgres_data` volume. It survives container replacement and rebuilds.
+Do not use `docker compose down -v` unless you intend to erase all saved data.
+Browser-only progress still works without an email. Email-based sync retains the
+existing convenience identifier behavior, with no password authentication.
+The web port and database port bind to localhost by default.
+
+Optional settings in `.env` (or shell environment): `WEB_PORT=3000`, `DB_PORT=5433`,
+`POSTGRES_PASSWORD=courses_local`. No `.env` secrets are copied into either image,
+and the backend does not receive Telegram session credentials. For `npm start`
+against the Compose database, set
+`DATABASE_URL=postgresql://courses:courses_local@localhost:5433/courses`.
+Existing Upstash deployments remain supported when `DATABASE_URL` is absent.
+Existing hosted progress is not automatically moved between databases; use the
+migration command below for each email before switching storage.
+
+```bash
+DATABASE_URL=postgresql://courses:courses_local@localhost:5433/courses npm run migrate-progress -- you@example.com
+```
+
+That command reads the Upstash credentials from your private `.env`, copies all
+seven page namespaces for the supplied email, and skips destination records that
+already exist. It does not delete or modify Upstash data. Existing browser-only
+LeetCode history keeps the same localStorage key; existing server history keeps
+its `leetcode:<email>` key and problem ids. The old `/leetcode.html` URL redirects
+to `/preparation.html`. Existing Question Library checkmarks remain on `/interview.html`.
+
+## Learning and interview preparation
+
+Everything is inside **Interview Preparation**:
+
+- Choose your current role, learning target (junior foundations, middle delivery,
+  senior ownership), daily minutes and tool focus.
+- Assess 31 skills across SQL, Python, advanced Python, PySpark, modeling, quality,
+  BI/DAX, Airflow, dbt, streaming, operations and platform design. Each card includes
+  work relevance, an interview prompt, official reading and a concrete exercise.
+- First learn the prerequisite, then practise related questions. Mark a concept
+  “Understood” to make related practice eligible for daily recommendations.
+  “Applied” and “Can explain” require your own evidence. Levels are self-assessed
+  learning milestones, not a certification or an automatic promotion.
+- The daily plan prioritizes forgetting risk and weak skills within the time budget.
+  Mistakes promote remedial learning; the next exercises change as skills improve.
+  Practice rotates across LeetCode, DataLemur and HackerRank, plus work labs and
+  supplied assessments. External platforms can require an account; rate those
+  attempts manually here. Only LeetCode has automatic submission import.
+- Ratings adapt review intervals to difficulty, elapsed time and past mistakes.
+  “Needed help” returns tomorrow. Strong skills still receive maintenance reviews.
+  Recall percentages are estimates from a heuristic, not measured probabilities.
+- The optional original 80-day LeetCode schedule and calendar are retained.
+  The practice library supports platform, tool, difficulty, learning stage, status and text filters.
+
+## Imported Telegram files and practice database
+
+79 questions were imported from the supplied `Downloads/Telegram Desktop` files,
+alongside the existing ten NorthBank SQL tasks:
+
+| Set | Questions | Provenance |
+| --- | ---: | --- |
+| SQL datasets | 4 | Prompts reconstructed from scripts, solutions and output screenshots |
+| Python basics / lists / tuples / control flow | 65 | Original course assignment prompts; not labeled as confirmed hiring questions |
+| Banking BI / Power Query / DAX | 10 | Original workbook: report, cleaning and eight BI tasks |
+
+Each imported question has an independent difficulty/stage assessment and a rationale.
+Classification ignores source hiring titles and distinguishes foundation challenges
+from independent delivery and advanced correctness/ownership.
+
+Original downloads, expected-output screenshots and collapsed SQL solutions are
+available in the module. The workbook’s ambiguous loan-date instruction and
+missing age-50 bucket are explicitly called out. SQL data preserves source
+inconsistencies for the cleaning exercises. Excel dates are converted to ISO.
+Power BI Desktop and Python/PySpark notebook execution use your own tools; they
+are not bundled as browser execution services in this stack.
+
+Connect using your SQL client at `localhost:5433`, database/user `courses`, default
+password `courses_local`, or open psql inside the running database:
+
+```bash
+docker compose exec db psql -U courses -d courses
+```
+
+Schemas: `nb` (NorthBank), `interview_sql` (four small SQL exercises),
+`interview_bi` (five workbook tables), `work` (your answers), `tracker` (app state).
+Example: `SET search_path = interview_sql, public; SELECT * FROM customer_orders;`.
+The existing standalone NorthBank Compose file continues to work independently.
+The main stack uses port 5433 to avoid that stack's default port 5432.
+
+Rebuild content after editing sources:
+
+```bash
+python3 scripts/import_telegram_interviews.py "/path/to/Telegram Desktop"
+python3 scripts/build_interview_questions.py
+python3 scripts/build_preparation_catalog.py
+```
+
+The importer uses only Python's standard library and records source filenames and
+SHA-256 hashes in `interview/telegram/manifest.json`. The generated catalogs and
+assets are committed source files; production does not need your Downloads folder.
+Dataset seeds run only on a fresh volume. To refresh imported practice tables in
+an existing database, back up first, drop only `interview_sql` and `interview_bi`,
+then apply `interview/telegram/seed.sql` inside the container; keep `tracker` intact.
+
+## Validation
+
+```bash
+npm ci
+npm test
+npm run test:e2e              # running Compose stack; uses installed Google Chrome
+```
+
+The engine tests cover interval adaptation, lapses, date boundaries, prerequisites,
+weakness-driven recommendations, platform rotation, budgets and import integrity.
+Browser tests exercise the actual learning/rating/persistence flow. To use a bundled
+browser instead of Chrome, run `npx playwright install chromium` and set
+`PLAYWRIGHT_CHROMIUM=1` when running the browser tests.
+
+---
+
 # Course Tracker
 
 Lists the video posts from a Telegram channel on a simple webpage. Clicking a
@@ -107,7 +251,7 @@ past the limit, the oldest messages (the start of Part 1) silently drop out
 and every course after it shifts. Keep `TG_FETCH_LIMIT` comfortably above the
 channel's message count.
 
-## 4. Set up progress storage (Upstash, free)
+## Legacy option: hosted Upstash storage
 
 1. Create a free account at https://upstash.com and a new Redis database
    (any region close to you).
@@ -115,10 +259,9 @@ channel's message count.
    `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` values.
 3. Paste them into `.env`.
 
-Without this, the site still works — browsing, search, tabs — it just can't
-save anyone's progress.
+The default Docker Compose setup uses its own PostgreSQL and needs no Upstash account. For `npm start` without a database URL, these optional credentials retain the old hosted storage behavior.
 
-## 5. Run it locally
+## Run without containers (legacy / development)
 
 ```bash
 npm start
@@ -126,7 +269,7 @@ npm start
 
 Open http://localhost:3000.
 
-## Deploying for free
+## Legacy deployment on free hosting
 
 **Render.com (recommended, easiest)**
 
@@ -329,7 +472,7 @@ box for the error log. Set a start date and the page opens on today's day.
   fields left over from the old on-page trainer (`cards`, `myWords`, `wordLog`)
   are dropped when progress loads.
 
-## LeetCode tab
+## Original LeetCode plan (now inside Interview Preparation)
 
 `/leetcode.html` (the "LeetCode" tab) is practice for data engineering
 interviews: 186 free LeetCode problems in 80 days (12 weeks), grouped by the
@@ -357,12 +500,7 @@ patterns that SQL and Python screens ask.
   and 35 minutes of Python, easiest first. Day 7 of each week has no new
   problems: catch up, then a timed mock of the week's hardest SQL-side and
   Python problem (20 minutes each).
-- **Re-solving (spaced repetition).** After each problem pick how it went:
-  *Needed help* (solve it again tomorrow), *Solved* (in 3 days, then 7, then
-  21) or *Easy for me* (skips a step). *Needed help* on a re-solve drops it one
-  step back. A clean solve at the 21-day step makes it mastered. Due problems
-  show in "Re-solve today", oldest first. A second click on the same day
-  changes that day's answer; *undo* removes it.
+- **Adaptive reviews.** The new scheduler replays the existing solve history. Difficulty, elapsed time, successful spaced retrieval and lapses change the interval. Strong problems continue receiving maintenance reviews (maximum 180-day interval); there is no permanent retirement. Review priority combines estimated forgetting risk and repeated mistakes, with topic mixing. This is a transparent heuristic, not a fitted memory model.
 - **Auto-marking.** When the page loads with a username and a start date, your
   latest 20 accepted LeetCode submissions (from the start date on) mark plan
   problems as *Solved*: new ones, or re-solves that were due. The language

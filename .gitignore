@@ -1,3 +1,7 @@
 node_modules/
 .env
 upload_progress_part*.json
+
+.DS_Store
+playwright-report/
+test-results/

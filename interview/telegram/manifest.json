@@ -1,0 +1,95 @@
+{
+  "source": "User-supplied Telegram Desktop files",
+  "files": [
+    {
+      "file": "Day-1-expected_output.png",
+      "asset": "Day-1-expected_output.png",
+      "sha256": "9ea53cfa963966197d9cc197587f4d57d46861d539d082afdbaaff824c2381f6"
+    },
+    {
+      "file": "Day+1-+Scripts+.txt",
+      "asset": "Day-1--Scripts-.txt",
+      "sha256": "4607abb5d5d08df6dc7ca146a39e74841cb7be27ef0d21b09c188063946a3b8c"
+    },
+    {
+      "file": "Day+1-+Solution.txt",
+      "asset": "Day-1--Solution.txt",
+      "sha256": "77febe690f7b32b57f2b411bceea08af9a69d0b8f63fef702a26ee2d5293dcb2"
+    },
+    {
+      "file": "Day-2-expected_output.png",
+      "asset": "Day-2-expected_output.png",
+      "sha256": "19cb587b081f4536279204e4f3d4983dc0faf9ff3e29c905ae6f942fcd5af716"
+    },
+    {
+      "file": "Day+2-+Scripts.txt",
+      "asset": "Day-2--Scripts.txt",
+      "sha256": "a9c029b71f3e5c35ad78ca6019b7f4e042ed6fa0e5fec7d639b3cb0c4da101bc"
+    },
+    {
+      "file": "Day+2-+Solution.txt",
+      "asset": "Day-2--Solution.txt",
+      "sha256": "90464bcae59d352ab3a12d9ea4ac6ec78d5eb1ca27f7c69e55b2b77796409ce8"
+    },
+    {
+      "file": "Day-3-expected_output.png",
+      "asset": "Day-3-expected_output.png",
+      "sha256": "d50fdf4e6f44db7299c7eb5a4ba0bc5294e991a63f9235484b8263bf066642e1"
+    },
+    {
+      "file": "Day+3-+Scripts.txt",
+      "asset": "Day-3--Scripts.txt",
+      "sha256": "e7b244a42db0e1fd06aeed4b34ee957ae55092273f9d17e5edc2626ad2b65f91"
+    },
+    {
+      "file": "Day+3-+Solution.txt",
+      "asset": "Day-3--Solution.txt",
+      "sha256": "36b5667f8b2e1af39f0f7e8fe391e87b460fc0de4b64c7e4d8b96d8e889f92ed"
+    },
+    {
+      "file": "Day-4-expected_output.png",
+      "asset": "Day-4-expected_output.png",
+      "sha256": "dfc9d71fd919e846ea9ea8eb3339043a2e281c58bcf553f8d57f2b9927fa4ca6"
+    },
+    {
+      "file": "Day+4-+Scripts.txt",
+      "asset": "Day-4--Scripts.txt",
+      "sha256": "c05bf7f44320fc62061bbd86402469061b8d1cbd759c465ac358cedb44e317d8"
+    },
+    {
+      "file": "Day+4-+Solution.txt",
+      "asset": "Day-4--Solution.txt",
+      "sha256": "a761d546d737591c7d651d83d1abe3fbe79fcbf34ee59d28288e734d1e5d6d86"
+    },
+    {
+      "file": "assignment_solution.zip",
+      "asset": "assignment_solution.zip",
+      "sha256": "2c702075e0d69c49cbd0299548ebd77e97cfab58ffa7768d263ef360f14a87ca"
+    },
+    {
+      "file": "list_assignment_solution.zip",
+      "asset": "list_assignment_solution.zip",
+      "sha256": "bf7b4c83cd7d34536e83ae0ed442f75d4604ce96d15a788ae82fbe881f3940bc"
+    },
+    {
+      "file": "tuple_assignment_solution.zip",
+      "asset": "tuple_assignment_solution.zip",
+      "sha256": "10a276281a9f7dc115895e56f29f32164ac49318896ce0d66f21dc9e31ec1ce2"
+    },
+    {
+      "file": "assignments .ipynb",
+      "asset": "assignments-.ipynb",
+      "sha256": "65875b484bca6c4e13ab08b6245cf95437970861c339e1180912417ce0fd5d0e"
+    },
+    {
+      "file": "assignment_solutions.ipynb",
+      "asset": "assignment_solutions.ipynb",
+      "sha256": "c8917d46911baaec36a716e40815f86b5e22631ebbd2a8bb96e35b4a06864159"
+    },
+    {
+      "file": "Technical Task.xlsx",
+      "asset": "Technical-Task.xlsx",
+      "sha256": "0017b8023e966e1b6f2a0ef38f9fbbf6bb0a7339dec3fcffb44bed7c71343639"
+    }
+  ]
+}

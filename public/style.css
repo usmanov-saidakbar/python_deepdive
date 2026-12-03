@@ -792,3 +792,51 @@ select.status-select {
   line-height: 1.45;
 }
 .md-code code { background: none; padding: 0; font-size: inherit; }
+
+/* Interview preparation and the data engineering growth path. */
+.prep-eyebrow { color: var(--accent); font-size: .72rem; letter-spacing: .08em; font-weight: 700; }
+.prep-tabs { display:flex; flex-wrap:wrap; gap:10px 20px; margin:20px 0; }
+.prep-tabs a, .prep-context a, .prep-step a, .prep-skill a, .prep-source a { color:var(--accent); }
+.prep-controls { display:flex; flex-wrap:wrap; gap:12px; margin:18px 0; align-items:end; }
+.prep-field { display:flex; flex-direction:column; gap:6px; font-size:.82rem; color:var(--muted); }
+.prep-field select, #library-search { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:7px; padding:10px; max-width:100%; min-height:42px; }
+#library-search { flex:1; min-width:180px; }
+.prep-stages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.prep-stage { background:var(--panel, #181c25); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+.prep-stage.selected { border-color:var(--accent); }
+.prep-stage strong { font-size:.95rem; }
+.prep-stage .muted { font-size:.8rem; }
+.prep-stage progress { width:100%; height:9px; accent-color:var(--accent); }
+.prep-step { border:1px solid var(--border); border-radius:12px; padding:18px; margin:12px 0; background:var(--panel, #181c25); }
+.prep-step-heading { display:flex; justify-content:space-between; gap:12px; }
+.prep-step p, .prep-skill p, .prep-source p { font-size:.9rem; line-height:1.6; }
+.prep-step h3 { margin:10px 0; font-size:1rem; }
+.prep-optional { border:1px solid var(--border); border-radius:12px; padding:16px; margin:24px 0; }
+.prep-optional > summary { font-size:1rem; font-weight:600; cursor:pointer; }
+.prep-optional[open] > summary { margin-bottom:20px; }
+.prep-skill, .prep-source { border:1px solid var(--border); border-radius:10px; padding:16px; margin:10px 0; scroll-margin-top:20px; }
+.prep-skill > summary, .prep-source > summary { cursor:pointer; font-size:.95rem; line-height:1.8; }
+.prep-skill > summary .muted { font-size:.78rem; }
+.prep-skill-body { margin-top:12px; }
+.prep-evidence-label { display:block; margin:16px 0 8px; font-size:.85rem; }
+.prep-assessment { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.prep-assessment .chosen { border-color:var(--accent); color:var(--accent); }
+.prep-context { font-size:.8rem; margin-top:7px; }
+.prep-prereq { color:var(--muted); line-height:1.6; }
+.prep-question { margin-top:12px; }
+.prep-question > summary, .prep-reference > summary { cursor:pointer; color:var(--accent); }
+.prep-question p { line-height:1.6; }
+.prep-question details { margin:12px 0; }
+.prep-reference { margin:12px 0; padding:10px; background:var(--bg); border-radius:6px; }
+.prep-output { max-width:100%; height:auto; margin-top:12px; border-radius:6px; }
+.prep-downloads { display:flex; flex-wrap:wrap; gap:8px; }
+#growth h2, #daily-plan h2, #skill-path h2, #practice-library h2, #sources h2 { font-size:1.25rem; margin:0 0 12px; }
+#daily-plan h2 .muted { font-size:.85rem; font-weight:400; }
+@media(max-width:650px) {
+  .prep-stages { grid-template-columns:1fr; }
+  .prep-controls { align-items:stretch; }
+  .prep-field { flex:1 1 45%; min-width:130px; }
+  .prep-step, .prep-skill, .prep-source { padding:13px; }
+  .lc-row { flex-wrap:wrap; }
+  .lc-main { min-width:0; width:100%; }
+}

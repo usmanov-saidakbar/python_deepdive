@@ -7,7 +7,10 @@
     "start": "node server.js",
     "login": "node login.js",
     "sync": "node sync.js",
-    "upload": "node upload.js"
+    "upload": "node upload.js",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "migrate-progress": "node scripts/migrate-progress.js"
   },
   "dependencies": {
     "@upstash/redis": "^1.38.4",
@@ -15,6 +18,10 @@
     "express": "^4.19.2",
     "input": "^1.0.1",
     "node-cron": "^3.0.3",
+    "pg": "^8.23.1",
     "telegram": "^2.22.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
   }
 }
