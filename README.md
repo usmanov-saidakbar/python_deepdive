@@ -31,7 +31,10 @@ PostgreSQL stores all pages' progress as JSONB in `tracker.progress` in the name
 Do not use `docker compose down -v` unless you intend to erase all saved data.
 Browser-only progress still works without an email. Email-based sync retains the
 existing convenience identifier behavior, with no password authentication.
-The web port and database port bind to localhost by default.
+The web port is published on all host interfaces; PostgreSQL remains bound to localhost.
+On a server, allow TCP port 8080 in its firewall and the provider's firewall, then open
+`http://<server-ip-or-domain>:8080` (for example, `http://linkdata.uz:8080`).
+This port serves HTTP directly; HTTPS requires a TLS reverse proxy.
 
 Optional settings in `.env` (or shell environment): `WEB_PORT=8080`, `DB_PORT=5433`,
 `POSTGRES_PASSWORD=courses_local`. No `.env` secrets are copied into either image,
