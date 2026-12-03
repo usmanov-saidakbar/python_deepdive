@@ -1,0 +1,180 @@
+let currentView = 'today';
+let courseSyncError = '';
+let readerLessonId = '';
+let courseBrowserOpen = false;
+let courseSaveChain = Promise.resolve();
+const VIEW_NAMES = { today:'Today', learning:'Learning path', practice:'Practice studio', assessments:'Real assessments', progress:'My progress', settings:'Profile & preferences' };
+function routeView() {
+  const hash = location.hash.slice(1);
+  const aliases = { 'practice-library':'practice', 'reviews':'practice', 'sources':'assessments', 'growth':'settings', 'skill-path':'learning', 'daily-plan':'today' };
+  const view = VIEW_NAMES[hash] ? hash : aliases[hash] || (hash.startsWith('skill-') ? 'learning' : hash.startsWith('source-') ? 'assessments' : 'today');
+  currentView = view;
+  document.querySelectorAll('[data-panel]').forEach(p => p.hidden=p.dataset.panel!==view);
+  document.querySelectorAll('[data-view]').forEach(a => { a.classList.toggle('active',a.dataset.view===view); if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
+  document.getElementById('view-label').textContent=VIEW_NAMES[view];
+  document.title=VIEW_NAMES[view]+' · Interview Preparation';
+  if(hash.startsWith('source-')||hash.startsWith('skill-'))requestAnimationFrame(()=>document.getElementById(hash)?.scrollIntoView());
+  else window.scrollTo(0,0);
+}
+function showView(view) {
+  if(location.hash!=='#'+view)location.hash=view;
+  currentView=view;
+  document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==view);
+}
+window.addEventListener('hashchange',routeView);
+routeView();
+document.getElementById('adjust-plan').addEventListener('click',()=>showView('settings'));
+
+async function loadCourseProgress() {
+  courseSyncError='';
+  if(!email){progress.courseProgress={};return;}
+  try {
+    const res=await fetch(`/api/progress/${encodeURIComponent(email)}`);
+    if(!res.ok)throw new Error('Could not load course progress');
+    const data=await res.json();
+    progress.courseProgress=Object.fromEntries(Object.entries(data).filter(([,status])=>['done','in_progress','not_watched'].includes(status)));
+  } catch { courseSyncError='Course sync is unavailable. Your saved lesson progress is still used.'; }
+}
+function lessonById(id){return (catalog.lessons||[]).find(l=>l.id===id);}
+function getLessonStatus(lesson){return PrepEngine.lessonStatus(progress,lesson);}
+function saveCourseStatus(lesson,status) {
+  if(!email)return Promise.resolve();
+  const target=email;
+  courseSaveChain=courseSaveChain.then(async()=>{
+    const url=`/api/progress/${encodeURIComponent(target)}`;
+    const latest=await fetch(url);if(!latest.ok)throw new Error('load');
+    const statuses=await latest.json();statuses[lesson.videoId]=status;
+    const result=await fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(statuses)});
+    if(!result.ok)throw new Error('save');
+    if(target===email){progress.lessons[lesson.id].dirty=false;courseSyncError='';persistProgress();}
+  }).catch(()=>{courseSyncError='Lesson saved here; course sync will retry when you update the lesson again.';renderCoachDetails();});
+  return courseSaveChain;
+}
+function markLesson(id,status='done') {
+  const lesson=lessonById(id);if(!lesson)return;
+  progress.lessons[id]={status,date:todayIso(),dirty:!!email};
+  progress.courseProgress[lesson.videoId]=status;
+  persistProgress();saveCourseStatus(lesson,status);refresh();
+}
+async function openLesson(id) {
+  const lesson=lessonById(id);if(!lesson)return;
+  readerLessonId=id;
+  const dialog=document.getElementById('lesson-reader');
+  document.getElementById('reader-title').textContent=lesson.title;
+  document.getElementById('reader-links').innerHTML=`<a href="${escapeHtml(lesson.videoUrl)}" target="_blank" rel="noopener">Watch course video ↗</a>${downloads(lesson.slides)}`;
+  document.getElementById('reader-content').textContent='Loading your lesson…';
+  if(!dialog.open)dialog.showModal();
+  if(getLessonStatus(lesson)==='not_watched')markLesson(id,'in_progress');
+  try{
+    const res=await fetch(lesson.transcript);if(!res.ok)throw new Error('load');
+    const body=await res.text();if(readerLessonId!==id)return;
+    document.getElementById('reader-content').textContent=body;
+    document.getElementById('reader-content').scrollTop=0;
+  }catch{document.getElementById('reader-content').textContent='The transcript could not load. Try the course video link above, or close and reopen this lesson.';}
+}
+document.getElementById('close-reader').addEventListener('click',()=>document.getElementById('lesson-reader').close());
+document.getElementById('reader-complete').addEventListener('click',()=>{
+  markLesson(readerLessonId);
+  const routine=progress.routines[todayIso()];
+  for(const task of routine?.tasks||[])if(task.lessonId===readerLessonId)progress.checked[routineTaskKey(task)]=true;
+  persistProgress();document.getElementById('lesson-reader').close();refresh();
+});
+function routineTaskKey(task){return `routine:${todayIso()}:${task.type}:${task.lessonId||task.skillId||task.problemId}`;}
+function invalidateRoutine(){delete progress.routines[todayIso()];}
+function routineToday() {
+  const stamp=JSON.stringify([catalog.version,progress.profile.target,progress.profile.minutes,progress.profile.focus]);
+  let stored=progress.routines[todayIso()];
+  if(!stored||stored.stamp!==stamp){
+    const daily=PrepEngine.dailyPlan(catalog,plan.problems,progress,todayIso());
+    stored={stamp,budget:daily.budget,tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonId:t.lesson?.id,problemId:t.problem?.id,minutes:t.minutes,reason:t.reason,revisit:t.revisit||false}))};
+    progress.routines[todayIso()]=stored;
+    for(const date of Object.keys(progress.routines).sort().slice(0,-90))delete progress.routines[date];
+    persistSoon();
+  }
+  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem)};
+}
+function routineDone(task) {
+  if(progress.checked[routineTaskKey(task)])return true;
+  if(task.problem)return stateOf(task.problem.id).last?.[0]===todayIso();
+  if(task.lesson&&!task.revisit)return getLessonStatus(task.lesson)==='done';
+  return false;
+}
+function finishBlock(task){
+  progress.checked[routineTaskKey(task)]=true;
+  if(task.lesson)markLesson(task.lesson.id);
+  else if(task.skill){const old=progress.skills[task.skill.id]||{};progress.skills[task.skill.id]={...old,level:Math.max(1,Number(old.level)||0),date:todayIso()};}
+  persistProgress();refresh();
+}
+function renderRoutineDashboard() {
+  const routine=routineToday();
+  const done=routine.tasks.filter(routineDone).length;
+  const minutes=routine.tasks.reduce((n,t)=>n+t.minutes,0);
+  const first=routine.tasks.find(t=>!routineDone(t));
+  const hero=document.getElementById('routine-overview');
+  hero.innerHTML=`<div class="routine-hero"><span class="mini-label">YOUR DAILY GROWTH PLAN</span><h2>${first ? 'A focused plan.<br>A stronger engineer.' : 'You showed up.<br>That’s how growth happens.'}</h2><p>${first ? `${minutes} minutes of learning and deliberate practice, shaped around your progress.` : 'Today’s planned blocks are finished. Take a break or explore an extra challenge.'}</p><div class="hero-footer"><button class="button-primary" id="start-routine">${first ? done ? 'Continue my routine →' : 'Let’s get started →' : 'Explore the learning path →'}</button><span>${done} / ${routine.tasks.length} blocks complete</span></div></div><div class="routine-stats"><div><strong>${minutes}<small> min</small></strong><span>Planned today</span></div><div><strong>${done}<small> / ${routine.tasks.length}</small></strong><span>Blocks finished</span></div><div><strong>${(catalog.lessons||[]).filter(l=>getLessonStatus(l)==='done').length}</strong><span>Course lessons done</span></div></div>`;
+  document.getElementById('start-routine').addEventListener('click',()=>{
+    if(first?.lesson)openLesson(first.lesson.id);
+    else if(first?.skill)focusSkill(first.skill.id);
+    else if(first?.problem)document.getElementById('daily-plan').scrollIntoView({behavior:'smooth'});
+    else showView('learning');
+  });
+  const el=document.getElementById('daily-plan');
+  el.innerHTML=`<div class="section-title-row"><h2>Today’s routine</h2><span>${done} of ${routine.tasks.length} complete</span></div><div class="routine-list"></div>`;
+  if(!routine.tasks.length)el.querySelector('.routine-list').innerHTML='<div class="routine-card"><h3>You’re ready to choose your next challenge.</h3><p>Adjust your focus or assess your existing skills to build a new routine.</p><a href="#settings">Update my plan →</a></div>';
+  routine.tasks.forEach((task,index)=>{
+    const complete=routineDone(task);
+    const card=document.createElement('article');card.className='routine-card'+(complete?' done':'');
+    card.innerHTML=`<div class="routine-card-top"><span class="block-number">${complete?'✓':String(index+1).padStart(2,'0')}</span><span class="routine-kind">${task.type==='learn' ? task.lesson ? task.revisit?'Revisit a concept':'Learn something useful' : 'Learn & apply' : task.type==='review'?'Strengthen your recall':'Put it into practice'}</span><span class="routine-time">${task.minutes} min</span></div><h3>${escapeHtml(task.lesson?.title||task.skill?.title||task.problem?.title||'Practice')}</h3><p class="routine-reason">${escapeHtml(task.reason)}</p>`;
+    if(task.skill){
+      card.insertAdjacentHTML('beforeend',`<div class="routine-course">${task.lesson ? '▤ '+escapeHtml(task.lesson.course)+' · '+escapeHtml(task.lesson.sectionTitle) : escapeHtml(task.skill.area)+' · '+escapeHtml(task.skill.exercise)}</div><div class="routine-card-actions"></div>`);
+      const actions=card.querySelector('.routine-card-actions');
+      const open=document.createElement('button');open.type='button';open.className='button-primary';open.textContent=task.lesson?'Open lesson ↗':'Open learning card ↗';open.addEventListener('click',()=>task.lesson?openLesson(task.lesson.id):focusSkill(task.skill.id));actions.appendChild(open);
+      if(complete)actions.insertAdjacentHTML('beforeend','<span class="routine-complete">✓ Block complete</span>');
+      else{const finish=document.createElement('button');finish.type='button';finish.className='lesson-done';finish.textContent=task.lesson?'Mark complete ✓':'Understood & finish ✓';finish.addEventListener('click',()=>finishBlock(task));actions.appendChild(finish);}
+    }else if(task.problem){const ul=document.createElement('ul');ul.className='list';ul.appendChild(renderProblem(task.problem,{showTrack:true}));card.appendChild(ul);}
+    el.querySelector('.routine-list').appendChild(card);
+  });
+  renderCoachDetails();
+}
+function renderCoachDetails() {
+  if(!catalog.skills.length)return;
+  const lessons=catalog.lessons||[];
+  const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+  document.getElementById('profile-avatar').textContent=email?email[0].toUpperCase():'Y';
+  document.getElementById('sidebar-course-progress').innerHTML=`<progress max="${lessons.length||1}" value="${watched}" aria-label="Course completion"></progress><span>${watched} / ${lessons.length} lessons complete</span>`;
+  const needs=PrepEngine.skillNeeds(catalog.skills,progress,plan.problems,todayIso(),Number(progress.profile.target));
+  const weak=needs.find(s=>s.help>0);
+  document.getElementById('coach-insight').innerHTML=`<div class="insight-card"><div class="insight-icon">✧</div><span class="mini-label">A NOTE FOR YOU</span><h3>${weak?'Turn a sticking point into a strength.':watched?'Your next step starts with what you know.':'Start with a clear picture of yourself.'}</h3><p>${escapeHtml(weak?.reason|| (watched?`${watched} course lessons are already complete. Your routine skips those lessons and moves to your next useful concept or a practical exercise.`:'Connect your course email or mark the lessons you already know. Your routine will adapt as you learn and practise.'))}</p><a href="${weak?'#skill-'+weak.skill.id:email?'#learning':'#settings'}">${weak?'Work on this concept →':email?'See my learning path →':'Connect my progress →'}</a>${courseSyncError?`<p role="status">${escapeHtml(courseSyncError)}</p>`:''}</div>`;
+  const counts=new Map();
+  for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))counts.set(date,(counts.get(date)||0)+1);
+  for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)counts.set(entry.date,(counts.get(entry.date)||0)+1);
+  let total=0;const days=[];
+  for(let i=6;i>=0;i--){const date=PrepEngine.addDays(todayIso(),-i);const value=counts.get(date)||0;total+=value;days.push({date,value});}
+  const max=Math.max(1,...days.map(d=>d.value));
+  document.getElementById('weekly-activity').innerHTML=`<div class="activity-card"><span class="mini-label">CONSISTENCY OVER INTENSITY</span><h3>Your last 7 days</h3><div class="week-bars">${days.map(d=>`<div title="${d.date}: ${d.value} learning activities"><span class="week-bar${d.date===todayIso()?' today':''}" style="height:${Math.max(4,d.value/max*48)}px"></span><small>${new Date(d.date+'T12:00:00').toLocaleDateString('en',{weekday:'narrow'})}</small></div>`).join('')}</div><div class="activity-total">${total} recorded learning activities</div></div>`;
+}
+function renderCourseLearning() {
+  const lessons=catalog.lessons||[];const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
+  const el=document.getElementById('course-summary');
+  el.innerHTML=`<div class="course-strip"><div><span class="mini-label">YOUR OWN LEARNING MATERIALS</span><p><strong>Python Deep Dive · Part 1</strong></p><p>${watched} / ${lessons.length} lessons complete · transcripts, slides & course videos</p></div><progress max="${lessons.length||1}" value="${watched}" aria-label="Part 1 completion"></progress></div>`;
+  const sync=document.createElement('button');sync.type='button';sync.className='button-quiet';sync.textContent=email?'Refresh course progress ↻':'Connect my course progress ↗';sync.addEventListener('click',async()=>{if(!email){showView('settings');return;}await loadCourseProgress();invalidateRoutine();refresh();});el.querySelector('.course-strip').appendChild(sync);
+  const browser=document.createElement('details');browser.className='prep-skill course-browser';browser.open=courseBrowserOpen;browser.innerHTML=`<summary>Browse all ${lessons.length} course lessons</summary><div class="lesson-list"></div>`;
+  browser.addEventListener('toggle',()=>courseBrowserOpen=browser.open);
+  lessons.forEach(l=>browser.querySelector('.lesson-list').appendChild(lessonRow(l)));el.appendChild(browser);
+  for(const s of catalog.skills){
+    const body=document.querySelector(`#skill-${s.id} .prep-skill-body`);if(!body)continue;
+    const relevant=(s.lessonIds||[]).map(lessonById).filter(Boolean);
+    const count=relevant.filter(l=>getLessonStatus(l)==='done').length;
+    const box=document.createElement('div');box.className='mapped-course';
+    box.innerHTML=`<p class="course-note">${relevant.length?`${count} / ${relevant.length} relevant course lessons complete` : escapeHtml(s.courseNote||'Use the specialist resources for this topic.')}</p>`;
+    if(relevant.length){const list=document.createElement('div');list.className='lesson-list';relevant.forEach(l=>list.appendChild(lessonRow(l)));box.appendChild(list);}
+    body.insertBefore(box,body.querySelector('.prep-evidence-label'));
+  }
+}
+function lessonRow(lesson) {
+  const status=getLessonStatus(lesson);const row=document.createElement('div');row.className='lesson-row'+(status==='done'?' is-done':'');
+  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=status==='done';checkbox.setAttribute('aria-label',`Mark ${lesson.title} complete`);checkbox.addEventListener('change',()=>markLesson(lesson.id,checkbox.checked?'done':'not_watched'));
+  const button=document.createElement('button');button.type='button';button.textContent=lesson.title;button.addEventListener('click',()=>openLesson(lesson.id));
+  const small=document.createElement('small');small.textContent=status==='in_progress'?'Continue →':'Read / watch ↗';row.append(checkbox,button,small);return row;
+}

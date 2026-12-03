@@ -105,3 +105,55 @@ test('content assessment separates hard foundation work from advanced engineerin
     assert.ok(q.classification.reason.length>30,q.id);
   }
 });
+
+test('course watch progress skips completed lessons and resumes the unfinished topic',()=>{
+  const p=progress();p.profile.focus='Advanced Python';p.courseProgress={};
+  const skills=catalog.skills.filter(s=>['python-core','python-parameters'].includes(s.id));
+  const core=skills.find(s=>s.id==='python-core');const parameters=skills.find(s=>s.id==='python-parameters');
+  for(const id of core.lessonIds)p.courseProgress[core.lessonVideos[id]]='done';
+  p.courseProgress[parameters.lessonVideos['p1-244']]='done';
+  p.courseProgress[parameters.lessonVideos['p1-250']]='in_progress';
+  const daily=engine.dailyPlan({...catalog,skills},[],p,today);
+  const learn=daily.tasks.find(t=>t.type==='learn');
+  assert.equal(learn.skill.id,'python-parameters');assert.equal(learn.lesson.id,'p1-250');
+  assert.match(learn.reason,/already started/);
+  assert.equal(p.skills['python-core'],undefined,'watching never awards applied competence');
+});
+test('completed course concepts become a work exercise instead of another generic rewatch',()=>{
+  const p=progress();p.courseProgress={};
+  const skill=catalog.skills.find(s=>s.id==='python-core');
+  for(const id of skill.lessonIds)p.courseProgress[skill.lessonVideos[id]]='done';
+  const daily=engine.dailyPlan({...catalog,skills:[skill]},[],p,today);
+  const next=daily.tasks.find(t=>t.type==='learn');
+  assert.equal(next.lesson,undefined);assert.match(next.reason,/completed all/);
+});
+test('repeated mistakes in decorators recommend the supplied decorator lesson',()=>{
+  const p=progress();p.courseProgress={};
+  for(const skill of catalog.skills)for(const id of skill.lessonIds||[])p.courseProgress[skill.lessonVideos[id]]='done';
+  p.log.bad=[['2026-12-01','help'],['2026-12-02','help']];
+  const daily=engine.dailyPlan(catalog,[{id:'bad',skills:['python-decorators'],difficulty:'Medium',minutes:20}],p,today);
+  const learning=daily.tasks.find(t=>t.type==='learn');
+  assert.equal(learning.skill.id,'python-decorators');assert.equal(learning.lesson.id,'p1-376');assert.equal(learning.revisit,true);
+});
+test('advanced focus includes missing foundations rather than returning an empty plan',()=>{
+  const p=progress();p.profile.focus='Advanced Python';
+  const daily=engine.dailyPlan(catalog,[],p,today);
+  assert.equal(daily.tasks[0].skill.id,'python-core');assert.ok(daily.tasks[0].lesson);
+});
+test('two independent practice days advance learning recommendations without a manual assessment',()=>{
+  const p=progress();p.log.basic=[['2026-12-01','ok'],['2026-12-02','ok']];
+  const evidence=engine.knowledge(catalog.skills,[{id:'basic',skills:['sql-basics']}],p,today);
+  assert.equal(evidence.get('sql-basics').level,1);
+  assert.equal(p.skills['sql-basics'],undefined);
+});
+test('all 158 course transcripts and their exact synced video links are present',()=>{
+  assert.equal(catalog.lessons.length,158);
+  const content=require('../data/content.json');const videos=new Map(content.map(v=>[v.id,v]));
+  for(const lesson of catalog.lessons){
+    assert.equal(videos.get(lesson.videoId)?.link,lesson.videoUrl);
+    assert.ok(fs.existsSync('public'+decodeURI(lesson.transcript)),lesson.id);
+  }
+  const ids=new Set(catalog.lessons.map(l=>l.id));
+  for(const s of catalog.skills)for(const id of s.lessonIds||[])assert.ok(ids.has(id),id);
+  assert.equal(catalog.skills.find(s=>s.id==='python-concurrency').lessonIds,undefined,'do not pretend Part 1 covers async I/O');
+});

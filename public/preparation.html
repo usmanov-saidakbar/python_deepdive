@@ -1,64 +1,44 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Interview Preparation · Data Engineering</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c32">
+  <title>Today · Interview Preparation</title>
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="growth-app.css">
 </head>
-<body>
-  <main>
-    <nav class="page-nav">
-      <a href="/">Python Deep Dive</a>
-      <a href="/databricks.html">Databricks Course</a>
-      <a href="/roadmap.html">Spark Roadmap</a>
-      <a href="/russian.html">Russian Roadmap</a>
-      <a href="/preparation.html" class="active">Interview Preparation</a>
-      <a href="/interview.html">Question Library</a>
+<body class="growth-app">
+  <aside class="app-sidebar">
+    <a class="app-brand" href="#today"><span class="brand-mark">↗</span><span>upshift<span class="brand-sub">YOUR ENGINEERING GROWTH</span></span></a>
+    <span class="nav-caption">YOUR WORKSPACE</span>
+    <nav class="app-navigation" aria-label="Growth workspace">
+      <a href="#today" data-view="today"><span>◷</span>Today<span class="nav-dot"></span></a>
+      <a href="#learning" data-view="learning"><span>▤</span>Learning path</a>
+      <a href="#practice" data-view="practice"><span>⌘</span>Practice studio</a>
+      <a href="#assessments" data-view="assessments"><span>▧</span>Real assessments</a>
+      <a href="#progress" data-view="progress"><span>↗</span>My progress</a>
     </nav>
-    <header>
-      <p class="prep-eyebrow">DATA ENGINEERING · LEARN, BUILD, EXPLAIN</p>
-      <h1>Interview Preparation</h1>
-      <p class="subtitle">Grow from junior foundations toward independent delivery and senior ownership. Learn the prerequisites, practise across platforms and real assessments, then revisit what you are likely to forget.</p>
-    </header>
-    <nav class="prep-tabs" aria-label="Preparation sections"><a href="#growth">Growth path</a><a href="#daily-plan">Today’s next steps</a><a href="#reviews">Reviews</a><a href="#practice-library">Practice library</a><a href="#sources">Real assessments</a></nav>
-    <div id="account" class="account"></div>
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-    <section id="growth" class="section"></section>
-    <section id="daily-plan" class="section"></section>
-    <details class="prep-optional"><summary>LeetCode calendar and 80-day plan</summary>
-    <section id="heatmap" class="hm-card"></section>
-    <div class="overall">
-      <div class="overall-label">Overall progress</div>
-      <div id="overall-progress"></div>
-    </div>
-    <div class="start-date">
-      <label for="start-date">Started on</label>
-      <input type="date" id="start-date" />
-      <span id="today-hint" class="muted"></span>
-    </div>
-
-    
-
-
-
-    <section class="daily">
-      <div id="week-grid" class="lc-weeks"></div>
-      <p class="activity-note">Green: all solved · ring: today · italic: catch-up and mock day.</p>
-      <div id="day-panel"></div>
-    </section>
-
-    </details>
-    <div id="reviews"></div>
-    <section id="skill-path" class="section"></section>
-    <section id="practice-library" class="section"></section>
-    <section id="sources" class="section"></section>
-    <div id="notes" class="section"></div>
-  </main>
-  <script src="lc-heatmap.js"></script>
-  <script src="interview-markdown.js"></script>
-  <script src="prep-engine.js"></script>
-  <script src="preparation-growth.js"></script>
-  <script src="leetcode.js"></script>
+    <span class="nav-caption">YOUR COURSES</span>
+    <nav class="course-navigation" aria-label="Courses"><a href="/">Python Deep Dive <span>↗</span></a><a href="/databricks.html">Databricks <span>↗</span></a><a href="/roadmap.html">Spark roadmap <span>↗</span></a><a href="/russian.html">Russian roadmap <span>↗</span></a></nav>
+    <div class="sidebar-course"><span class="mini-label">CONNECTED COURSE</span><strong>Python Deep Dive</strong><span>Part 1 · Functional</span><div id="sidebar-course-progress"></div><a href="#learning">Continue learning →</a></div>
+    <a class="sidebar-settings" href="#settings" data-view="settings">⚙ <span>Profile & preferences</span></a>
+  </aside>
+  <div class="app-workspace">
+    <header class="app-topbar"><a href="#today" class="mobile-brand">↗ upshift</a><div class="workspace-label">Your workspace <span>/</span> <strong id="view-label">Today</strong></div><div class="topbar-right"><span class="personal-chip">● PERSONAL LEARNING PLAN</span><a href="#settings" id="profile-avatar" class="profile-avatar" aria-label="Open profile">Y</a></div></header>
+    <main class="app-main">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <section data-panel="today" id="today-view">
+        <div class="page-intro"><div><p class="app-eyebrow" id="today-date"></p><h1>A little better, every day.</h1><p>Your next step, based on what you’ve learned and where you get stuck.</p></div><button class="button-quiet" type="button" id="adjust-plan">Adjust my plan ↗</button></div>
+        <div class="dashboard-layout"><div class="dashboard-primary"><div id="routine-overview"></div><section id="daily-plan"></section></div><aside class="dashboard-rail"><div id="coach-insight"></div><div id="weekly-activity"></div><div class="rail-note"><span class="mini-label">THE LONG GAME</span><h3>Learn it. Use it.<br>Explain it.</h3><p>Progress means building something you can understand, test and defend.</p><a href="#learning">Explore your learning path →</a></div></aside></div>
+      </section>
+      <section data-panel="learning" hidden><div class="page-intro"><div><p class="app-eyebrow">YOUR NEXT CHAPTER</p><h1>Build skills that stay with you.</h1><p>Your course lessons, work exercises and interview concepts, connected.</p></div></div><section id="course-summary"></section><section id="skill-path"></section></section>
+      <section data-panel="practice" hidden><div class="page-intro"><div><p class="app-eyebrow">PUT IT TO WORK</p><h1>Practice with a purpose.</h1><p>Learn the concept first. Then solve, explain and revisit.</p></div></div><div id="reviews"></div><section id="practice-library"></section></section>
+      <section data-panel="assessments" hidden><div class="page-intro"><div><p class="app-eyebrow">BEYOND THE EXERCISE</p><h1>The questions behind the interview.</h1><p>Real datasets, original task files and a clear assessment of difficulty.</p></div></div><section id="sources"></section></section>
+      <section data-panel="progress" hidden><div class="page-intro"><div><p class="app-eyebrow">LOOK HOW FAR YOU’VE COME</p><h1>Make progress visible.</h1><p>Practice history and evidence of what you can build.</p></div></div><div class="overall"><span class="mini-label">PRACTICE COVERAGE</span><div id="overall-progress"></div></div><section id="heatmap" class="hm-card"></section><div id="notes" class="section"></div><details class="prep-optional"><summary>Original 80-day LeetCode plan</summary><div class="start-date"><label for="start-date">Started on</label><input type="date" id="start-date"><span id="today-hint"></span></div><div id="week-grid" class="lc-weeks"></div><div id="day-panel"></div></details></section>
+      <section data-panel="settings" hidden><div class="page-intro"><div><p class="app-eyebrow">MAKE IT YOURS</p><h1>A plan that fits your life.</h1><p>Choose your direction, available time and the skills you want to strengthen.</p></div></div><section class="settings-card"><h2>Keep your progress connected</h2><p>Use the same email as your course tracker to include the lessons you’ve already watched.</p><div id="account" class="account"></div></section><section id="growth" class="settings-card"></section></section>
+    </main>
+  </div>
+  <nav class="mobile-navigation" aria-label="Mobile workspace"><a href="#today" data-view="today">◷<span>Today</span></a><a href="#learning" data-view="learning">▤<span>Learn</span></a><a href="#practice" data-view="practice">⌘<span>Practice</span></a><a href="#progress" data-view="progress">↗<span>Progress</span></a><a href="#settings" data-view="settings">⚙<span>Profile</span></a></nav>
+  <dialog id="lesson-reader"><div class="reader-top"><span class="app-eyebrow">YOUR COURSE · PART 1</span><button type="button" id="close-reader" class="button-quiet" aria-label="Close lesson">✕</button></div><h2 id="reader-title"></h2><div id="reader-links"></div><div id="reader-content" tabindex="0"></div><div class="reader-bottom"><span>Read, watch, then try it in your own code.</span><button type="button" id="reader-complete" class="button-primary">Mark lesson complete ✓</button></div></dialog>
+  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="leetcode.js"></script>
 </body>
 </html>

@@ -32,7 +32,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, checked: {}, notes: {}, skills: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
+  return { startDate: "", username: "", log: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
 }
 
 function isPlainObject(value) {
@@ -41,7 +41,7 @@ function isPlainObject(value) {
 
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
-  for (const key of ["log", "checked", "notes", "skills"]) if (!isPlainObject(result[key])) result[key] = {};
+  for (const key of ["log", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   for (const [id, entries] of Object.entries(result.log)) {
     const clean = PrepEngine.cleanLog(entries);
@@ -53,7 +53,7 @@ function normalizeProgress(data) {
 }
 
 function hasProgress(p) {
-  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username);
+  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username) || Object.keys(p.lessons).length > 0;
 }
 
 function escapeHtml(str) {
@@ -81,6 +81,7 @@ async function loadProgress() {
   progressError = "";
   if (!email) {
     progress = readLocal();
+    await loadCourseProgress();
     return;
   }
   try {
@@ -97,6 +98,7 @@ async function loadProgress() {
     progress = readLocal();
     progressError = "Couldn't load Interview Preparation progress from the server — showing this browser's copy.";
   }
+  await loadCourseProgress();
 }
 
 function saveLocal() {
@@ -801,6 +803,7 @@ function renderAccount() {
       email = "";
       localStorage.removeItem(EMAIL_KEY);
       await loadProgress();
+      invalidateRoutine();
       renderAccount();
       refresh();
       loadHeat();
@@ -825,6 +828,7 @@ function renderAccount() {
     email = value;
     localStorage.setItem(EMAIL_KEY, email);
     await loadProgress();
+      invalidateRoutine();
     // First time syncing this email: carry over what was solved in this browser.
     if (!progressError && !hasProgress(progress) && hasProgress(local)) {
       progress = local;

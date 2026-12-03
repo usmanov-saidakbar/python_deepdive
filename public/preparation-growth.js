@@ -12,7 +12,9 @@ function practiceStage(p) { return p.careerStage || Math.max(1, ...(p.skills || 
 function focusSkill(id) {
   const s = skillById(id);
   if (!s) return;
+  showView('learning');
   skillArea = 'all'; openSkills.add(id); renderSkillPath();
+  location.hash='skill-'+id;
   document.getElementById('skill-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', event => {
@@ -104,31 +106,7 @@ function followupProblems(skill) {
   }
   return result;
 }
-function renderDailyPlan() {
-  const el = document.getElementById('daily-plan');
-  const daily = PrepEngine.dailyPlan(catalog, plan.problems, progress, todayIso());
-  el.innerHTML = `<h2>Today’s next steps <span class="muted">${daily.used} / ${daily.budget} min planned</span></h2><p class="activity-note">A study budget, not a timer. Based on your target, prerequisites, skill assessments and practice history. ${daily.dueCount} reviews are due in your focus; the full queue is below. The 80-day LeetCode plan remains available as an optional reference.</p>`;
-  if (!daily.tasks.length) {
-    el.insertAdjacentHTML('beforeend','<p>Assess your skills below or choose a broader focus to get your next learning step.</p>'); return;
-  }
-  for (const task of daily.tasks) {
-    const card = document.createElement('article'); card.className = 'prep-step';
-    card.innerHTML = `<div class="prep-step-heading"><span class="badge">${task.type === 'learn' ? '1 · Learn / deepen' : task.type === 'review' ? 'Review' : '2 · Practise'}</span><span class="muted">${task.minutes} min</span></div><p class="activity-note">${escapeHtml(task.reason)}</p>`;
-    if (task.type === 'learn') {
-      const s = task.skill;
-      card.insertAdjacentHTML('beforeend', `<h3><a href="#skill-${s.id}">${escapeHtml(s.title)}</a></h3><p><strong>Useful at work:</strong> ${escapeHtml(s.work)}</p><p><strong>Interview check:</strong> ${escapeHtml(s.interview)}</p><p>${downloads(s.resources)}</p><p><strong>Then practise:</strong> ${followupProblems(s).map(p => `<a href="#practice-library" data-practice-id="${p.id}">${escapeHtml(p.platform)}: ${escapeHtml(p.title)}</a>`).join(' · ') || escapeHtml(s.exercise)}</p><button type="button" class="secondary-btn">Open learning card and assessment</button>`);
-      card.querySelector('button').addEventListener('click', () => focusSkill(s.id));
-      card.querySelectorAll('[data-practice-id]').forEach(a => a.addEventListener('click', () => {
-        const problem = byId.get(a.dataset.practiceId);
-        libraryFilter = { platform:problem.platform, area:'all', status:'all', difficulty:'all', stage:'all', search:problem.title, limit:12 };
-        renderPracticeLibrary();
-      }));
-    } else {
-      const ul = document.createElement('ul'); ul.className = 'list'; ul.appendChild(renderProblem(task.problem, { showTrack:true })); card.appendChild(ul);
-    }
-    el.appendChild(card);
-  }
-}
+function renderDailyPlan() { renderRoutineDashboard(); }
 function renderSkillPath() {
   const el = document.getElementById('skill-path');
   el.innerHTML = '<h2>Learn first, then build</h2><p class="activity-note">Each card connects a skill to real work, an interview prompt and a practical exercise. The numbers show your own assessment; solving questions does not silently award career-level skills.</p>';
@@ -159,12 +137,13 @@ function renderSkillPath() {
       button.addEventListener('click', () => {
         if(n>=2 && !evidence.value.trim()) { evidence.setCustomValidity('Add a concrete example or explanation before selecting this level.'); evidence.reportValidity(); return; }
         progress.skills[s.id] = {level:n, evidence:evidence.value, date:todayIso()};
-        persistProgress(); refresh();
+        invalidateRoutine(); persistProgress(); refresh();
       });
       details.querySelector('.prep-assessment').appendChild(button);
     }
     el.appendChild(details);
   }
+  renderCourseLearning();
 }
 function renderPracticeLibrary() {
   const el = document.getElementById('practice-library');

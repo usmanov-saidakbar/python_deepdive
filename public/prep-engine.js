@@ -70,14 +70,15 @@
   const competency = (progress, id) => clamp(Number(progress.skills?.[id]?.level) || 0, 0, 3);
   function lessonStatus(progress, lesson) {
     if (!lesson) return 'not_watched';
-    return progress.courseProgress?.[lesson.videoId] || progress.lessons?.[lesson.id]?.status || 'not_watched';
+    const own=progress.lessons?.[lesson.id];
+    return own?.dirty ? own.status : progress.courseProgress?.[lesson.videoId] || own?.status || 'not_watched';
   }
   function knowledge(skills, problems, progress, today) {
     const result = new Map();
     for (const skill of skills) {
       const ids = skill.lessonIds || [];
-      const watched = ids.filter(id => progress.lessons?.[id]?.status === 'done' || progress.courseProgress?.[skill.lessonVideos?.[id]] === 'done');
-      const resume = ids.find(id => progress.lessons?.[id]?.status === 'in_progress' || progress.courseProgress?.[skill.lessonVideos?.[id]] === 'in_progress');
+      const watched = ids.filter(id => lessonStatus(progress,{id,videoId:skill.lessonVideos?.[id]}) === 'done');
+      const resume = ids.find(id => lessonStatus(progress,{id,videoId:skill.lessonVideos?.[id]}) === 'in_progress');
       let help = 0, clean = 0;
       const cleanDays = new Set();
       for (const problem of problems.filter(p => p.skills?.includes(skill.id))) {
