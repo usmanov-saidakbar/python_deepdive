@@ -92,7 +92,7 @@ document.getElementById('reader-complete').addEventListener('click',()=>{
 function routineTaskKey(task){return `routine:${todayIso()}:${task.type}:${task.action?.id||task.lessonId||task.skillId||task.problemId}`;}
 function invalidateRoutine(){delete progress.routines[todayIso()];}
 function routineToday() {
-  const stamp=JSON.stringify([catalog.version,progress.profile.target,progress.profile.minutes,progress.profile.focus,'competence-v1']);
+  const stamp=JSON.stringify([catalog.version,progress.profile.target,progress.profile.minutes,progress.profile.focus,progress.profile.levelGoal,'levels-v1']);
   let stored=progress.routines[todayIso()];
   if(!stored||stored.stamp!==stamp){
     const daily=buildCompetenceRoutine();
@@ -119,6 +119,7 @@ function finishBlock(task){
 let todayTool='All';
 function taskTool(task){const area=task.skill?.area||task.problem?.track;if(task.action)return 'Skill checks';if(area==='Python'||area==='Advanced Python'||area==='py')return 'Python';if(area==='SQL'||area==='sql')return 'SQL';if(area==='PySpark'||area==='spark')return 'PySpark';return 'Other engineering';}
 function renderRoutineDashboard() {
+  renderLearningLevels();
   const routine=routineToday();const done=routine.tasks.filter(routineDone).length;const minutes=routine.tasks.reduce((n,t)=>n+t.minutes,0);
   document.getElementById('routine-overview').innerHTML=`<div class="checklist-summary"><strong>${done} / ${routine.tasks.length} finished</strong><span>About ${minutes} minutes planned</span><a href="#competence">View evidence →</a></div>`;
   const tools=['All',...new Set(routine.tasks.map(taskTool))];const filter=document.getElementById('today-tool-filter');filter.innerHTML='';

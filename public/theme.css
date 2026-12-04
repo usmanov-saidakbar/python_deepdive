@@ -1,0 +1,26 @@
+.theme-toggle { display:grid;place-items:center;flex:none;width:35px;height:35px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--text);font-size:20px!important;line-height:1;padding:0; }
+html[data-theme="light"] { background:#f5f7f5;color-scheme:light; }
+html[data-theme="dark"] { background:#111a17;color-scheme:dark; }
+html[data-theme="dark"] .growth-app { --bg:#111a17;--card:#1a2721;--panel:#1a2721;--text:#e2ede6;--muted:#adbdaf;--border:#35483d;--accent:#8fd4ad;--soft:#22382b;color-scheme:dark; }
+html[data-theme="dark"] .growth-app :is(.app-topbar,.mobile-navigation,.routine-card,.checklist-row.routine-card,.routine-stats,.insight-card,.activity-card,.settings-card,.prep-skill,.prep-source,.lc-row,.hm-card,.overall,.part,.evidence-section,.learning-levels,.day-cell,.course-page .item,.course-page .iq-card) { background:var(--card);color:var(--text);border-color:var(--border); }
+html[data-theme="dark"] .growth-app :is(#lesson-reader,#competence-session) { background:var(--card);color:var(--text);border-color:var(--border); }
+html[data-theme="dark"] .growth-app.checklist-home .app-topbar { background:transparent; }
+html[data-theme="dark"] .growth-app :is(.button-quiet,.today-tool-filter button,.prep-controls select,.prep-field select,#library-search,.secondary-btn,.notes,.account input,.project-review input,.project-review select,.project-review textarea,.lab-output-label textarea,.level-target select,.course-page input,.course-page .tab,.course-page .status-select,.lc-rate-btn) { background:var(--bg);color:var(--text);border-color:var(--border); }
+html[data-theme="dark"] .growth-app :is(.routine-hero,.rail-note,.course-strip,.evidence-summary,.routine-card.done,.prep-stage.selected,.prep-stage,.today-tool-filter .selected,.secondary-btn.chosen,.lc-rate-btn.chosen,.day-cell.active,.course-page .tab.active) { background:var(--soft);color:var(--text);border-color:#54785a; }
+html[data-theme="dark"] .growth-app :is(.assessment-question label,.md-code,.prep-reference,.routine-course,.lc-rate-btn,.course-page .status-select) { background:var(--bg);color:var(--text);border-color:var(--border); }
+html[data-theme="dark"] .growth-app :is(.md-table th,.md-table td) { background:var(--card);color:var(--text);border-color:var(--border); }
+html[data-theme="dark"] .growth-app :is(.mini-label,.app-eyebrow,.prep-eyebrow,.routine-kind,.course-note,.lesson-row.is-done button,.checklist-row.done h3,.routine-hero p,.routine-hero .hero-footer,.personal-chip,.activity-total,.week-bars small,.level-requirements small) { color:var(--muted); }
+html[data-theme="dark"] .growth-app :is(.mobile-brand,.mobile-navigation a.active,.lesson-row button,.lc-title,.lc-easy,.routine-complete,.lesson-done,.lc-track,.level-requirements .met>span) { color:var(--accent)!important; }
+html[data-theme="dark"] .growth-app .lc-track { background:var(--soft); }
+html[data-theme="dark"] .growth-app .lc-medium { color:#ecc27e; }
+html[data-theme="dark"] .growth-app .lc-hard { color:#f4a797; }
+html[data-theme="dark"] .growth-app .status { background:#3c3020;color:#f1c68f; }
+html[data-theme="dark"] .growth-app .profile-avatar { background:var(--soft);border-color:var(--border);color:var(--accent)!important; }
+html[data-theme="dark"] .growth-app .prep-skill summary .badge { background:var(--soft);color:var(--accent); }
+html[data-theme="dark"] .growth-app .course-page .progress-track { background:var(--border); }
+html[data-theme="dark"] .growth-app .week-bar { background:#42644a; }
+html[data-theme="dark"] .growth-app .week-bar.today { background:#8fc498; }
+html[data-theme="dark"] .growth-app #session-error { color:#f4a797; }
+html[data-theme="dark"] .growth-app .assessment-question input,html[data-theme="dark"] .growth-app .checklist-row>input { accent-color:#8fc498; }
+html[data-theme="dark"] .growth-app :is(#lesson-reader,#competence-session)::backdrop { background:#020a08cc; }
+@media(max-width:700px) { .growth-app .topbar-right { gap:10px; }.growth-app .topbar-right>.button-quiet { font-size:10px!important;padding:8px; }.theme-toggle { width:32px;height:32px; } }

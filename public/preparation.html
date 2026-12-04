@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#123c32">
+  <script src="theme.js"></script>
   <title>Today · SaidakbaR * LMS</title>
-  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="growth-app.css">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="growth-app.css"><link rel="stylesheet" href="theme.css">
 </head>
 <body class="growth-app checklist-home">
   <aside class="app-sidebar">
@@ -28,6 +29,7 @@
       <div id="status" class="status" role="status" aria-live="polite"></div>
       <section data-panel="today" id="today-view">
         <div class="page-intro"><div><p class="app-eyebrow" id="today-date"></p><h1>Today’s checklist</h1><p>Learn something useful. Practise it. Check it off.</p></div><button class="button-quiet" type="button" id="adjust-plan">Adjust my plan ↗</button></div>
+        <section id="learning-levels" class="learning-levels" aria-label="Learning levels"></section>
         <div class="dashboard-layout"><div class="dashboard-primary"><div id="routine-overview"></div><div class="today-tool-filter" id="today-tool-filter" aria-label="Filter today by tool"></div><section id="daily-plan"></section></div><aside class="dashboard-rail"><div id="coach-insight"></div><div id="weekly-activity"></div><div class="rail-note"><span class="mini-label">THE LONG GAME</span><h3>Learn it. Use it.<br>Explain it.</h3><p>Progress means building something you can understand, test and defend.</p><a href="#learning">Explore your learning path →</a></div></aside></div>
       </section>
       <section data-panel="competence" hidden><div class="page-intro"><div><h1>Evidence of independent delivery</h1><p>Checks and projects behind your simple daily checklist.</p></div></div><div id="competence-panel"></div></section>
@@ -41,6 +43,6 @@
   <nav class="mobile-navigation" aria-label="Mobile workspace"><a href="#today" data-view="today">◷<span>Today</span></a><a href="#learning" data-view="learning">▤<span>Learn</span></a><a href="#practice" data-view="practice">⌘<span>Practice</span></a><a href="#competence" data-view="competence">✓<span>Evidence</span></a><a href="#progress" data-view="progress">↗<span>Progress</span></a><a href="#settings" data-view="settings">⚙<span>Profile</span></a></nav>
   <dialog id="lesson-reader"><div class="reader-top"><span class="app-eyebrow">YOUR COURSE · PART 1</span><button type="button" id="close-reader" class="button-quiet" aria-label="Close lesson">✕</button></div><h2 id="reader-title"></h2><div id="reader-links"></div><div id="reader-content" tabindex="0"></div><div class="reader-bottom"><span>Read, watch, then try it in your own code.</span><button type="button" id="reader-complete" class="button-primary">Mark lesson complete ✓</button></div></dialog>
   <dialog id="competence-session"><div class="reader-top"><span class="mini-label" id="session-label">Skill check</span><button type="button" class="button-quiet" id="session-close" aria-label="Close assessment">✕</button></div><div id="session-body"></div><p id="session-error" role="status"></p></dialog>
-  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="leetcode.js"></script>
+  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="learning-levels.js"></script><script src="leetcode.js"></script>
 </body>
 </html>

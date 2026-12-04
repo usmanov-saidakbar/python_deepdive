@@ -63,6 +63,30 @@ work. Check off a lesson or working block; open **Evidence** only when taking a
 checkpoint or recording a project review. A completed daily block is not a passed
 competence requirement. Existing course and practice progress is retained.
 
+Today also shows **Your next level**. Choose a target without a fixed deadline:
+
+- **Data engineering:** Junior → Middle → Strong Middle. Junior requires core
+  Python/SQL knowledge, modeling/quality/security foundations, independent Python
+  and SQL output checks, and a reviewed restartable warehouse. Middle adds the
+  remaining engineering concepts, two variants of each lab, and reviewed PySpark
+  delivery. Strong Middle is the complete benchmark below, including retained
+  knowledge, streaming and the NorthBank defense.
+- **Python, SQL and PySpark:** Foundations → Intermediate → Advanced. Foundations
+  needs the diagnostic and at least two correct independent concepts with 70%
+  accuracy. Intermediate needs all six domain concepts, the knowledge thresholds
+  below and one independently passed practical variant. Advanced adds retained
+  knowledge, a related engineering domain, a second lab variant and reviewed work.
+
+Requirements are cumulative and computed by the backend from existing assessment
+evidence. The percentage counts requirements met, not a predicted probability of
+being hired. Course checkboxes and self ratings prepare the learner but cannot
+award a level. Expired knowledge evidence can lower the current level until refreshed.
+Expand **My levels & requirements** for exact criteria and current tool levels.
+Selecting a target saves it with the learning profile and immediately replans Today;
+ordinary completion keeps the rest of today's checklist stable. Tool targets guide
+learning and practice toward that tool and its prerequisites. Available practical
+work continues during the seven-day delay before a knowledge recheck.
+
 The separate **strong-middle benchmark** requires all 17 requirements below. It is
 an authored learning target, not a validated job-level certification or a guarantee
 of employment. An employer's expectations and the quality/authenticity of submitted
@@ -120,10 +144,14 @@ npm run test:e2e          # checklist, learning, grading, persistence and mobile
 
 ## Daily growth coaching
 
-**SaidakbaR * LMS** opens on a redesigned Today dashboard. Desktop has a persistent
-workspace sidebar; mobile has a bottom navigation bar. Learning, practice, real
+**SaidakbaR * LMS** opens on a compact Today checklist. Desktop has a small top
+navigation; mobile has a bottom navigation bar. Learning, practice, real
 assessments, progress and profile settings are separate views. The existing Python,
 Databricks, Spark and Russian course pages share the new workspace design.
+
+The sun/moon button switches light and dark mode across the workspace and course
+pages. The first visit follows the system theme; an explicit choice is saved in
+this browser and applied before the page is painted.
 
 Your routine uses actual course completion, unfinished lessons, recent practice
 results, skill assessments, tool focus, target and daily study time. Use the same

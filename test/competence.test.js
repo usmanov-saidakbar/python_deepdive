@@ -5,7 +5,7 @@ function fixture(){const map=new Map();let clock=Date.UTC(2026,0,1);const storag
 async function passQuiz(f,domainId,assisted=false){const attempt=await f.service.start('learner@example.test',{kind:domainId?'check':'diagnostic',domainId});const stored=f.map.get('competence:learner@example.test').attempts.find(a=>a.id===attempt.id);const answers=Object.fromEntries(stored.questions.map(q=>[q.itemId,q.options.find(o=>o.index===0).id]));return f.service.submit('learner@example.test',attempt.id,{answers,assisted});}
 function projectEvidence(){return {artifact:'https://example.test/repository',commit:'a'.repeat(40),reviewKind:'peer',reviewer:'External reviewer',testReport:'Integration test results with nulls, duplicate business keys, late updates and deterministic timestamp ties. '.repeat(2),failureDrill:'Killed the task after staging, retried twice, restored the partition, and reconciled every output row. '.repeat(2),performanceReport:'Compared repeated equivalent runs on fixed inputs and recorded scan bytes, shuffles, memory and wall time. '.repeat(2),reviewNotes:'The reviewer requested a new late-correction rule and observed the implementation, tests and explanation of failure semantics. '.repeat(2),scores:{correctness:4,repeatability:4,testing:4,performance:4,defense:4}};}
 
-test('manual ratings and video completion cannot satisfy the benchmark',()=>{const s=summary({skills:{sql:{level:3}},lessons:{all:{status:'done'}}});assert.equal(s.benchmarkComplete,false);assert.ok(s.domains.every(d=>!d.passed));});
+test('manual ratings and video completion cannot satisfy the benchmark or earn a level',()=>{const s=summary({skills:{sql:{level:3}},lessons:{all:{status:'done'}},levels:{sql:'advanced'}});assert.equal(s.benchmarkComplete,false);assert.ok(s.domains.every(d=>!d.passed));assert.ok(s.levels.tracks.every(t=>t.current===null));});
 test('public catalog and active attempts contain no answer key',async()=>{const f=fixture();const c=f.service.catalog();assert.equal(c.items,undefined);const a=await f.service.start('learner@example.test',{kind:'diagnostic'});assert.equal(a.questions.length,20);for(const q of a.questions){assert.equal(q.choices,undefined);assert.equal(q.options[0].index,undefined);assert.equal(q.correct,undefined);}});
 test('incomplete and expired submissions cannot become evidence',async()=>{const f=fixture();const a=await f.service.start('learner@example.test',{kind:'check',domainId:'sql'});await assert.rejects(f.service.submit('learner@example.test',a.id,{answers:{},assisted:false}),/every question/);f.advance(1);await assert.rejects(f.service.submit('learner@example.test',a.id,{answers:{},assisted:false}),/expired/);assert.equal((await f.service.status('learner@example.test')).domains.find(d=>d.id==='sql').passes,0);});
 test('submission is idempotent and assisted answers do not establish mastery',async()=>{const f=fixture();const first=await passQuiz(f,'sql',true);assert.equal(first.status.domains.find(d=>d.id==='sql').passes,0);const again=await f.service.submit('learner@example.test',first.attempt.id,{answers:{},assisted:false});assert.equal(again.attempt.result.assisted,true);assert.equal(f.map.get('competence:learner@example.test').attempts.length,1);});
@@ -47,4 +47,49 @@ test('passing independent knowledge checks changes learning advice without award
   const bank=require('../data/preparation-catalog.json');const planner=require('../public/prep-engine');
   const core=bank.skills.find(s=>s.id==='python-core');const p={profile:{target:2,minutes:30},skills:{},log:{},checkpointFamiliarity:['python-core']};
   const next=planner.dailyPlan({...bank,skills:[core]},[],p,'2026-01-10').tasks[0];assert.equal(next.lesson,undefined);assert.match(next.reason,/Independent knowledge/);assert.equal(p.skills['python-core'],undefined);
+});
+
+const trackLevel=(status,track,level)=>status.levels.tracks.find(t=>t.id===track).levels.find(l=>l.id===level);
+test('a level requires independent evidence and foundation SQL never awards a career level',async()=>{
+  const f=fixture();await passQuiz(f,undefined,true);await passQuiz(f,'sql',true);
+  let s=await f.service.status('learner@example.test');assert.equal(trackLevel(s,'sql','foundations').earned,false);
+  await passQuiz(f,'sql');s=await f.service.status('learner@example.test');
+  assert.equal(trackLevel(s,'sql','foundations').earned,true);
+  assert.equal(s.levels.tracks.find(t=>t.id==='sql').current.title,'SQL foundations');
+  assert.equal(trackLevel(s,'sql','intermediate').earned,false);
+  assert.equal(trackLevel(s,'data-engineering','junior').earned,false);
+});
+test('Intermediate SQL needs all concepts and an independent practical variant, and persists',async()=>{
+  const f=fixture();await passQuiz(f);await passQuiz(f,'sql');
+  assert.equal(trackLevel(await f.service.status('learner@example.test'),'sql','intermediate').earned,false);
+  f.advance(7);await passQuiz(f,'sql');
+  let s=await f.service.status('learner@example.test');assert.equal(trackLevel(s,'sql','intermediate').nextAction.kind,'lab');
+  const a=await f.service.start('learner@example.test',{kind:'lab',labId:'sql-cohort'});
+  await f.service.submit('learner@example.test',a.id,{outputs:a.cases.map(c=>expected('sql-cohort',c)),assisted:false});
+  s=await f.service.status('learner@example.test');assert.equal(trackLevel(s,'sql','intermediate').earned,true);
+  assert.equal(trackLevel(s,'sql','advanced').earned,false);
+  const again=createService({get:async k=>f.map.get(k),set:async(k,v)=>f.map.set(k,v)},{now:f.now});
+  assert.equal(trackLevel(await again.status('learner@example.test'),'sql','intermediate').earned,true);
+  f.advance(91);assert.equal(trackLevel(await f.service.status('learner@example.test'),'sql','intermediate').earned,false);
+});
+test('waiting for retention does not block an available lab for the selected level',async()=>{
+  const f=fixture();await passQuiz(f);await passQuiz(f,'sql');
+  const level=trackLevel(await f.service.status('learner@example.test'),'sql','intermediate');
+  assert.equal(level.nextAction.kind,'lab');assert.equal(level.nextAction.labId,'sql-cohort');
+  const a=await f.service.start('learner@example.test',{kind:'lab',labId:'sql-cohort'});
+  const s=(await f.service.submit('learner@example.test',a.id,{outputs:a.cases.map(c=>expected('sql-cohort',c)),assisted:false})).status;
+  const waiting=trackLevel(s,'sql','intermediate').nextAction;
+  assert.equal(waiting.kind,'wait');assert.equal(waiting.availableAt,f.now()+7*DAY);
+});
+test('the full benchmark earns every cumulative career and tool level',async()=>{
+  const f=fixture();await passQuiz(f);for(const d of domains)await passQuiz(f,d.id);f.advance(7);for(const d of domains)await passQuiz(f,d.id);
+  for(const l of labs)for(let i=0;i<2;i++){const a=await f.service.start('learner@example.test',{kind:'lab',labId:l.id});await f.service.submit('learner@example.test',a.id,{outputs:a.cases.map(c=>expected(l.id,c)),assisted:false});}
+  // Reviewed delivery, rather than a high quiz average, is required for the career levels.
+  assert.equal(trackLevel(await f.service.status('learner@example.test'),'data-engineering','junior').earned,false);
+  await f.service.project('learner@example.test','warehouse',projectEvidence());
+  let s=await f.service.status('learner@example.test');assert.equal(trackLevel(s,'data-engineering','junior').earned,true);assert.equal(trackLevel(s,'data-engineering','middle').earned,false);
+  await f.service.project('learner@example.test','batch',projectEvidence());
+  s=await f.service.status('learner@example.test');assert.equal(trackLevel(s,'data-engineering','middle').earned,true);assert.equal(trackLevel(s,'data-engineering','strong-middle').earned,false);
+  for(const p of projects.slice(2))await f.service.project('learner@example.test',p.id,projectEvidence());
+  s=await f.service.status('learner@example.test');assert.equal(s.benchmarkComplete,true);assert.ok(s.levels.tracks.every(t=>t.levels.every(l=>l.earned&&l.percent===100&&l.nextAction===null)));
 });

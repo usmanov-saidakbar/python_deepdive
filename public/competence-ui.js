@@ -29,11 +29,12 @@ async function loadCompetence(){
 }
 function competenceActionDone(action){if(!competenceState)return false;if(action.kind==='diagnostic')return competenceState.diagnosticCompleted;if(action.kind==='check'){const d=competenceState.domains.find(d=>d.id===action.domainId);return action.retention?d?.passed:d?.passes>0;}if(action.kind==='lab')return (competenceState.labs.find(l=>l.id===action.labId)?.passes||0)>=(action.requiredPasses||2);if(action.kind==='project')return competenceState.projects.find(p=>p.id===action.projectId)?.passed;return false;}
 function buildCompetenceRoutine(){
-  const budget=Math.max(15,Math.min(180,Number(progress.profile.minutes)||60));const action=competenceState?.nextAction;
-  if(!action||action.kind==='maintenance'||budget<action.minutes+10)return PrepEngine.dailyPlan(catalog,plan.problems,progress,todayIso());
-  const available=budget-action.minutes;
-  const base=PrepEngine.dailyPlan(catalog,plan.problems,{...progress,profile:{...progress.profile,minutes:available}},todayIso());
-  let remaining=available;const tasks=[{type:'checkpoint',action,minutes:action.minutes,reason:action.reason}];
+  const goal=learningGoalPlan();const budget=Math.max(15,Math.min(180,Number(progress.profile.minutes)||60));const action=goal.action;
+  if(!action||['maintenance','wait'].includes(action.kind))return PrepEngine.dailyPlan(catalog,plan.problems,goal.progress,todayIso());
+  const checkMinutes=Math.min(budget,action.minutes);const available=budget-checkMinutes;
+  if(available<10)return {budget,tasks:[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}],used:checkMinutes};
+  const base=PrepEngine.dailyPlan(catalog,plan.problems,{...goal.progress,profile:{...goal.progress.profile,minutes:available}},todayIso());
+  let remaining=available;const tasks=[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}];
   for(const t of base.tasks){if(remaining<5)break;const minutes=Math.min(t.minutes,remaining);tasks.push({...t,minutes});remaining-=minutes;}
   return {budget,tasks,used:budget-remaining};
 }

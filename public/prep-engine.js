@@ -115,7 +115,8 @@
         : stale ? 'It has been over a month since your last skill assessment. Check your understanding.'
         : e.level === 0 ? 'Build this prerequisite before related questions.'
         : e.level < 2 ? 'Move from understanding to an independent working example.' : 'Practise explaining the tradeoffs in your implementation.';
-      return { skill, ...e, missing, reason, score:(3-e.level)*8 + e.help*18 + (e.resume?20:partial?10:0) + (stale?6:0) - Math.min(10,e.clean*2) - skill.level*2 };
+      const goalPriority=(progress.profile?.prioritySkills||[]).includes(skill.id)?12:0;
+      return { skill, ...e, missing, reason, score:(3-e.level)*8 + e.help*18 + goalPriority + (e.resume?20:partial?10:0) + (stale?6:0) - Math.min(10,e.clean*2) - skill.level*2 };
     }).filter(x => !x.missing.length && (x.level < 3 || x.help > 0 || x.score > 6))
       .sort((a,b) => b.score-a.score || skills.indexOf(a.skill)-skills.indexOf(b.skill));
   }
@@ -123,12 +124,18 @@
     const budget = clamp(Number(progress.profile?.minutes) || 60, 15, 180);
     const target = clamp(Number(progress.profile?.target) || 2, 1, 3);
     const focus = progress.profile?.focus || 'all';
+    const focusAreas = progress.profile?.focusAreas;
+    const inFocus = area => focusAreas?.length ? focusAreas.includes(area) : focus === 'all' || area === focus;
     const evidence = knowledge(catalog.skills, problems, progress, today);
-    const allowedSkills = new Set(catalog.skills.filter(s => (focus === 'all' || s.area === focus) && s.level <= target).map(s => s.id));
-    for(const signal of progress.assessmentSignals||[])if(signal.incorrect)allowedSkills.add(signal.skill);
+    const allowedSkills = new Set(catalog.skills.filter(s => inFocus(s.area) && s.level <= target).map(s => s.id));
+    const requiredSkills = new Set(progress.profile?.requiredSkills || []);
+    function includeGoalPrerequisites(id) { for(const dep of catalog.skills.find(s=>s.id===id)?.requires || []) if(!requiredSkills.has(dep)){requiredSkills.add(dep);includeGoalPrerequisites(dep);} }
+    for(const id of [...requiredSkills])includeGoalPrerequisites(id);
+    for(const id of requiredSkills)allowedSkills.add(id);
+    for(const signal of progress.assessmentSignals||[])if(signal.incorrect&&inFocus(catalog.skills.find(s=>s.id===signal.skill)?.area))allowedSkills.add(signal.skill);
     function includePrerequisites(id) { for(const dep of catalog.skills.find(s=>s.id===id)?.requires || []) if(!allowedSkills.has(dep)){allowedSkills.add(dep);includePrerequisites(dep);} }
     for(const id of [...allowedSkills]) includePrerequisites(id);
-    const applicable = p => focus === 'all' || (p.skills || []).some(id => catalog.skills.find(s => s.id === id)?.area === focus);
+    const applicable = p => (p.skills || []).some(id => inFocus(catalog.skills.find(s => s.id === id)?.area) || requiredSkills.has(id));
     let remaining = budget;
     const tasks = [];
     const due = reviewQueue(problems, progress, today).filter(x => applicable(x.p));

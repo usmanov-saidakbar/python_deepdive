@@ -53,7 +53,7 @@ function normalizeProgress(data) {
 }
 
 function hasProgress(p) {
-  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username) || Object.keys(p.lessons).length > 0;
+  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username || p.profile?.levelGoal) || Object.keys(p.lessons).length > 0;
 }
 
 function escapeHtml(str) {

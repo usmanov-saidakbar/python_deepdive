@@ -166,3 +166,20 @@ test('all course videos use the supplied video-links.md and preserve lesson iden
   assert.equal(catalog.lessons.find(l=>l.id==='p1-364').videoUrl,'https://t.me/sm1523/363');
   assert.equal(catalog.lessons.find(l=>l.id==='p1-376').videoUrl,'https://t.me/sm1523/375');
 });
+
+test('a Python level covers advanced Python and its prerequisites while a SQL goal excludes unrelated failures',()=>{
+  const p=progress();p.profile.focusAreas=['Python','Advanced Python'];p.profile.prioritySkills=['python-decorators'];
+  let daily=engine.dailyPlan(catalog,catalog.problems,p,today);
+  assert.equal(daily.tasks[0].skill.id,'python-core');
+  assert.ok(daily.tasks.every(t=>!t.skill||['Python','Advanced Python'].includes(t.skill.area)));
+  p.profile.focusAreas=['SQL'];p.assessmentSignals=[{skill:'python-decorators',incorrect:true}];
+  daily=engine.dailyPlan(catalog,catalog.problems,p,today);
+  assert.ok(daily.tasks.length>0);assert.ok(daily.tasks.every(t=>!t.skill||t.skill.area==='SQL'));
+});
+
+test('tool levels include required project skills and their cross-tool prerequisites',()=>{
+  const p=progress();p.profile.focusAreas=['Python','Advanced Python'];p.profile.requiredSkills=['data-quality'];
+  const daily=engine.dailyPlan(catalog,catalog.problems,p,today);
+  assert.ok(daily.tasks.some(t=>t.skill?.id==='sql-basics'));
+  assert.equal(daily.tasks.some(t=>t.skill?.id==='data-quality'),false,'teach the missing prerequisite first');
+});
