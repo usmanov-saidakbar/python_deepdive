@@ -1,12 +1,14 @@
+const {existingLearner}=require('./profile-fixture');
 const { test, expect } = require('@playwright/test');
+test.beforeEach(async({page})=>existingLearner(page));
 const { items } = require('../../lib/competence');
 
 test('choosing a tool level guides Today, persists, and keeps a short plan usable',async({page})=>{
   await page.goto('/preparation.html');
   await expect(page.locator('#learning-levels')).toContainText('Building foundations');
   await page.locator('#level-goal').selectOption('sql:intermediate');
-  await expect(page.locator('.checklist-group > h2')).toHaveText(['Skill checks','SQL']);
-  await page.locator('.level-details > summary').click();
+  await expect(page.locator('.checklist-group > h2')).toHaveText(['SQL']);
+  await page.locator('#learning-levels .level-details > summary').click();
   await expect(page.locator('.level-requirements')).toContainText('SQL: first versus returning customers');
   await page.reload();
   await expect(page.locator('#level-goal')).toHaveValue('sql:intermediate');
@@ -14,8 +16,7 @@ test('choosing a tool level guides Today, persists, and keeps a short plan usabl
   await page.goto('/preparation.html#today');
   await expect(page.locator('.checklist-row')).toHaveCount(1);
   await expect(page.locator('.checklist-summary')).toContainText('15 minutes');
-  await page.locator('.checklist-row').getByRole('button',{name:'Open check'}).click();
-  await expect(page.locator('#competence-session')).toBeVisible();
+  await expect(page.locator('.checklist-row')).toContainText('Learn / build');
 });
 
 test('scored evidence updates visible tool levels without awarding a career title',async({page,request})=>{
@@ -26,11 +27,11 @@ test('scored evidence updates visible tool levels without awarding a career titl
   await page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
   await page.goto('/preparation.html');
   await page.locator('#level-goal').selectOption('sql:intermediate');
-  await expect(page.locator('.level-heading h2')).toHaveText('SQL foundations');
-  await page.locator('.level-details > summary').click();
+  await expect(page.locator('#learning-levels .level-heading h2')).toHaveText('SQL foundations');
+  await page.locator('#learning-levels .level-details > summary').click();
   await expect(page.locator('.level-tracks>div').filter({hasText:'Data engineering'})).toContainText('Not assessed');
   await expect(page.locator('.level-tracks>div').filter({hasText:'SQL'})).toContainText('SQL foundations');
-  await page.reload();await expect(page.locator('.level-heading h2')).toHaveText('SQL foundations');
+  await page.reload();await expect(page.locator('#learning-levels .level-heading h2')).toHaveText('SQL foundations');
 });
 
 test('dark mode follows the system and a saved choice survives reloads and course navigation',async({page})=>{
@@ -48,7 +49,7 @@ test('dark mode follows the system and a saved choice survives reloads and cours
     await expect(page.getByRole('button',{name:'Switch to light mode'})).toBeVisible();
   }
   await page.goto('/preparation.html');await page.setViewportSize({width:390,height:844});
-  await page.locator('.level-details > summary').click();
+  await page.locator('#learning-levels .level-details > summary').click();
   for(const view of ['today','learning','practice','competence','settings']){
     await page.locator(`.mobile-navigation [data-view="${view}"]`).click();
     await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();

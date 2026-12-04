@@ -1,4 +1,6 @@
+const {existingLearner}=require('./profile-fixture');
 const { test, expect } = require('@playwright/test');
+test.beforeEach(async({page})=>existingLearner(page));
 const { chromium } = require('@playwright/test');
 
 test('a public-style HTTP origin loads with crypto.randomUUID unavailable', async () => {
@@ -9,6 +11,7 @@ test('a public-style HTTP origin loads with crypto.randomUUID unavailable', asyn
   });
   try {
     const page = await browser.newPage();
+    await existingLearner(page);
     await page.goto(`http://lms-http.test:${port}/preparation.html`);
     expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
     expect(await page.evaluate(() => typeof crypto.randomUUID)).toBe('undefined');

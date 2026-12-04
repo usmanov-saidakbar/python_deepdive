@@ -65,6 +65,29 @@ competence requirement. Existing course and practice progress is retained.
 
 Today also shows **Your next level**. Choose a target without a fixed deadline:
 
+First visits open a three-step baseline: experience and tool familiarity, three
+original fundamentals questions, then the career destination and study schedule.
+Imported Telegram/NorthBank interview questions are used for preparation after
+learning, never as the welcome assessment. Existing lessons, notes and practice
+history are preserved. The survey syncs with the learning profile and can be
+updated from **Your career path**. Self-reported familiarity helps placement; it
+does not award a level or overwrite recorded work.
+
+The career path is capped at **Junior → Middle → Strong Middle**. It displays
+remaining calendar-day ranges using topic effort budgets (12/22/32 hours by
+curriculum stage), project budgets (35/60/60/80 hours), a 60% review/retry allowance,
+and minutes per day × study days per week. These are authored planning assumptions,
+not calibrated career predictions. Completed lessons and independent checks reduce
+remaining effort. After seven elapsed days, a second estimate uses completed
+checklist minutes over up to 14 previous days, including missed days. The plan cannot
+guarantee an employer's level or a completion date; reviews and demonstrated delivery
+are required. There is no senior target.
+
+Daily work follows the first unmet milestone up to the chosen destination. Beginners
+learn and try a small exercise before external problems. Checkpoints enter Today
+when their topics are familiar; the mixed 20-question quiz is optional in Evidence.
+Its completion is no longer a prerequisite for earning a level.
+
 - **Data engineering:** Junior → Middle → Strong Middle. Junior requires core
   Python/SQL knowledge, modeling/quality/security foundations, independent Python
   and SQL output checks, and a reviewed restartable warehouse. Middle adds the
@@ -72,7 +95,7 @@ Today also shows **Your next level**. Choose a target without a fixed deadline:
   delivery. Strong Middle is the complete benchmark below, including retained
   knowledge, streaming and the NorthBank defense.
 - **Python, SQL and PySpark:** Foundations → Intermediate → Advanced. Foundations
-  needs the diagnostic and at least two correct independent concepts with 70%
+  needs at least two correct independent concepts with 70%
   accuracy. Intermediate needs all six domain concepts, the knowledge thresholds
   below and one independently passed practical variant. Advanced adds retained
   knowledge, a related engineering domain, a second lab variant and reviewed work.
@@ -175,7 +198,7 @@ and practice history stay in this browser.
   Finished concepts move toward an independent work exercise. Repeated mistakes
   prioritize a relevant refresher. Two independent practice days can establish
   familiarity for subsequent recommendations; this does not award applied or
-  senior competence. Explicit self assessments take precedence.
+  Strong Middle competence. Explicit self assessments take precedence.
 - 39 skill cards cover Python, advanced Python, SQL, PySpark, modeling, quality,
   orchestration, streaming, operations and platform design. Each includes a work
   scenario, interview prompt and exercise. Part 1 is not claimed to teach topics

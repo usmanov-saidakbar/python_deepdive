@@ -140,5 +140,5 @@ M = {k: ['sql-basics'] for k in ['sql-select','sql-joins','sql-self-joins','sql-
 M.update({k:['sql-windows'] for k in ['sql-rank','sql-first-last','sql-running','sql-islands','sql-recursive','sql-multistep']})
 M['sql-recursive'] = ['sql-recursion']
 M.update({'pd-pandas':['python-core','sql-basics'],'sh-shell':['shell-git'],'py-hash':['alg-hash'],'py-topk':['alg-hash'],'py-strings':['python-core'],'py-arrays':['alg-window'],'py-windows':['alg-window'],'py-intervals':['alg-window'],'py-stacks':['python-iterators'],'py-heaps':['alg-heaps'],'py-design':['alg-hash','python-resources'],'py-graphs':['alg-graphs'],'py-classics':['python-core']})
-(ROOT/'data/preparation-catalog.json').write_text(json.dumps({'version':2,'lessons':lessons,'skills':S,'problems':P,'topicSkills':M,'levels':{'1':'Junior foundations','2':'Middle: independent delivery','3':'Senior: design and ownership'}},ensure_ascii=False,indent=2)+'\n')
+(ROOT/'data/preparation-catalog.json').write_text(json.dumps({'version':2,'lessons':lessons,'skills':S,'problems':P,'topicSkills':M,'levels':{'1':'Junior foundations','2':'Middle: independent delivery','3':'Strong Middle: design and ownership'}},ensure_ascii=False,indent=2)+'\n')
 print(f'{len(S)} skills, {len(P)} external problems / work labs')

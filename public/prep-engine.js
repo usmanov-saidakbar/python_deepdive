@@ -91,9 +91,10 @@
       }
       const explicit = progress.skills?.[skill.id];
       const checkpointReady=(progress.checkpointFamiliarity||[]).includes(skill.id);
-      const inferred = checkpointReady || ids.length && watched.length === ids.length || clean >= 2 && cleanDays.size >= 2 ? 1 : 0;
+      const baselineReady=(progress.baselineFamiliarity||[]).includes(skill.id);
+      const inferred = baselineReady || checkpointReady || ids.length && watched.length === ids.length || clean >= 2 && cleanDays.size >= 2 ? 1 : 0;
       const level = explicit ? competency(progress, skill.id) : inferred;
-      result.set(skill.id, { level, watched, resume, help, clean, nextId:checkpointReady&&!help&&!explicit?null:resume || ids.find(id => !watched.includes(id)), checkpointReady, total:ids.length });
+      result.set(skill.id, { level, watched, resume, help, clean, nextId:(checkpointReady||baselineReady)&&!help&&!explicit?null:resume || ids.find(id => !watched.includes(id)), checkpointReady, total:ids.length });
     }
     return result;
   }
@@ -171,6 +172,12 @@
       const minutes = p.minutes || 20;
       if (minutes > remaining || tasks.filter(t => t.type === 'practice').length >= 2) continue;
       tasks.push({ type: 'practice', problem: p, minutes, reason: 'Prerequisites learned. Apply them to a fresh problem.' }); remaining -= minutes;
+    }
+    if (!tasks.some(t => t.type === 'practice') && learn && remaining >= 10 && progress.profile?.onboarding?.version===1) {
+      const minutes=Math.min(15,remaining);
+      const lesson=tasks.find(t=>t.type==='learn')?.lesson;
+      const exercise=lesson?`Use the concept from “${lesson.title}” in a 5–10-line example. Predict its output, run it, then change one input and explain the difference.`:learn.skill.exercise;
+      tasks.push({type:'apply',skill:learn.skill,minutes,exercise,reason:'After the lesson, practise the concept in a small example before interview questions.'});remaining-=minutes;
     }
     if (!tasks.some(t => t.type === 'practice') && remaining >= 10) {
       const second = needs.find(x => x !== learn && x.skill.area !== learn?.skill.area);

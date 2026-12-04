@@ -12,13 +12,15 @@ function selectedLearningGoal() {
 function learningGoalPlan() {
   const goal = selectedLearningGoal();
   if (!goal) return { progress, action: competenceState?.nextAction };
-  const level = goal.level.earned ? goal.track.levels.find(l => !l.earned) || goal.level : goal.level;
+  const level = goal.track.id==='data-engineering' ? goal.track.levels.find(l=>!l.earned&&l.stage<=goal.level.stage)||goal.level : goal.level;
+  const prepared=CareerPlan.effectiveProgress(progress);
   const skills = [...new Set(level.requirements.filter(r => !r.passed).flatMap(r => r.skills || []))];
   // A role target never prevents teaching an advanced concept required by its checks.
   const target = Math.max(Number(progress.profile.target) || 2, level.stage, ...skills.map(id => skillById(id)?.level || 1));
   return {
-    progress: { ...progress, profile: { ...progress.profile, target, focusAreas: goal.track.areas, prioritySkills: skills, requiredSkills: skills } },
+    progress: { ...prepared, profile: { ...prepared.profile, target, focusAreas: goal.track.areas, prioritySkills: skills, requiredSkills: skills } },
     action: level.nextAction,
+    milestone: level.title,
   };
 }
 
@@ -52,10 +54,10 @@ function renderLearningLevels() {
   const bar = document.createElement('progress'); bar.max = level.total; bar.value = level.met;
   bar.setAttribute('aria-label', `${level.title} requirements met`); el.appendChild(bar);
   const note = document.createElement('p'); note.className = 'level-next';
-  const action = level.nextAction;
+  const next=learningGoalPlan();const action=next.action;
   if (level.earned) note.textContent = `${level.title} earned. Choose your next target when you’re ready.`;
   else if (action?.kind === 'wait') note.textContent = `Next check: ${new Date(action.availableAt).toLocaleDateString('en-GB')}. Today keeps you learning and practising in the meantime.`;
-  else note.textContent = `Next: ${action?.title || 'Continue today’s learning and practice'}.`;
+  else note.textContent = `Now building: ${next.milestone}. Learn and practise today; take checks once the topics are familiar.`;
   el.appendChild(note);
   const details = document.createElement('details'); details.className = 'level-details'; details.open = levelDetailsOpen;
   details.innerHTML = '<summary>My levels & requirements</summary>';

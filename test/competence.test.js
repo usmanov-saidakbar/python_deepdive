@@ -117,3 +117,11 @@ test('unknown answers can mix with correct choices while missing and invalid ans
   const result=await f.service.submit('learner@example.test',a.id,{answers,assisted:false});
   assert.ok(Math.abs(result.attempt.result.score-100/3)<1e-10);assert.equal(result.attempt.result.feedback.filter(r=>r.unknown).length,2);
 });
+
+
+test('levels use progressive checks without requiring the optional mixed diagnostic',async()=>{
+  const f=fixture();const initial=await f.service.status('learner@example.test');
+  assert.equal(initial.nextAction.kind,'check');assert.ok(initial.levels.tracks.every(t=>t.levels.every(l=>l.requirements.every(r=>r.kind!=='diagnostic'))));
+  await passQuiz(f,'sql');const state=await f.service.status('learner@example.test');
+  assert.equal(state.diagnosticCompleted,false);assert.equal(trackLevel(state,'sql','foundations').earned,true);
+});

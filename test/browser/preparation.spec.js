@@ -1,4 +1,6 @@
+const {existingLearner}=require('./profile-fixture');
 const { test, expect } = require('@playwright/test');
+test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
@@ -95,10 +97,10 @@ test('a simple checklist opens a real scored diagnostic without awarding a job l
   const {items}=require('../../lib/competence');const email=`codex-pathway-${Date.now()}@example.test`;
   await seedEmail(page,email);await page.goto('/');
   await expect(page.locator('.app-sidebar')).not.toBeVisible();
-  await expect(page.locator('.checklist-group > h2')).toHaveText(['Skill checks','Python','SQL']);
-  await expect(page.locator('.checklist-row').first().locator('input[type="checkbox"]')).toBeDisabled();
+  await expect(page.locator('.checklist-group > h2')).toHaveText(['Python','SQL']);
+  await page.goto('/preparation.html#competence');
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
-  await page.locator('.checklist-row').first().getByRole('button',{name:'Open check'}).click();
+  await page.goto('/preparation.html#competence');await page.locator('#baseline-start').click();
   const attempt=await(await pending).json();await expect(page.locator('#competence-session')).toBeVisible();
   for(const question of attempt.questions){
     const answer=items.find(i=>i.id===question.id).choices[0];
@@ -135,7 +137,7 @@ test('I do not know persists through navigation and resume, submits, and links t
   const email=`codex-unknown-${Date.now()}@example.test`;
   await seedEmail(page,email);await page.goto('/');
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
-  await page.locator('.checklist-row').first().getByRole('button',{name:'Open check'}).click();
+  await page.goto('/preparation.html#competence');await page.locator('#baseline-start').click();
   const a=await(await pending).json();
   await page.locator('#question-next').click();await expect(page.locator('#session-error')).toContainText('I don’t know yet');
   await page.getByRole('radio',{name:"I don't know yet",exact:true}).check();

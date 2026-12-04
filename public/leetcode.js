@@ -43,6 +43,9 @@ function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
   for (const key of ["log", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
+  if(result.profile.levelGoal==='data-engineering:senior')result.profile.levelGoal='data-engineering:strong-middle';
+  if(result.profile.careerGoal==='senior')result.profile.careerGoal='strong-middle';
+  if(result.profile.onboarding?.goal==='senior')result.profile.onboarding.goal='strong-middle';
   for (const [id, entries] of Object.entries(result.log)) {
     const clean = PrepEngine.cleanLog(entries);
     if (clean.length) result.log[id] = clean;
@@ -53,7 +56,7 @@ function normalizeProgress(data) {
 }
 
 function hasProgress(p) {
-  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username || p.profile?.levelGoal) || Object.keys(p.lessons).length > 0;
+  return Object.keys(p.log).length > 0 || Object.keys(p.checked).length > 0 || Object.keys(p.skills).length > 0 || Object.keys(p.notes).length > 0 || Boolean(p.startDate || p.username || p.profile?.levelGoal || p.profile?.onboarding) || Object.keys(p.lessons).length > 0;
 }
 
 function escapeHtml(str) {
@@ -853,6 +856,7 @@ function refresh() {
   renderWeekGrid();
   renderDayPanel();
   renderGrowth();
+  renderCareerPath();
   renderDailyPlan();
   renderSkillPath();
   renderPracticeLibrary();
@@ -861,6 +865,7 @@ function refresh() {
   renderCompetence();
   restoreViewTarget();
   window.scrollTo(0, scrollY);
+  if(needsOnboarding()&&!onboardingDialog.open)openOnboarding();
 }
 
 async function main() {

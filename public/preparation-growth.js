@@ -75,13 +75,14 @@ function renderGrowth() {
   const controls = document.createElement('div'); controls.className = 'prep-controls';
   const update = (key, value) => { progress.profile[key] = value; persistProgress(); refresh(); };
   controls.append(
-    makeSelect('prep-current', 'Current role', [[1,'Junior'],[2,'Middle'],[3,'Senior']], progress.profile.current, v => {
+    makeSelect('prep-current', 'Current role', [[1,'Junior'],[2,'Middle'],[3,'Strong Middle']], progress.profile.current, v => {
       progress.profile.current = Number(v);
       progress.profile.target = Math.max(Number(v), Number(progress.profile.target));
       persistProgress(); refresh();
     }),
-    makeSelect('prep-target', 'Learning target', [[1,'Junior foundations'],[2,'Middle: independent delivery'],[3,'Senior: design and ownership']], progress.profile.target, v => update('target', Number(v))),
+    makeSelect('prep-target', 'Learning target', [[1,'Junior foundations'],[2,'Middle: independent delivery'],[3,'Strong Middle: reliable delivery']], progress.profile.target, v => update('target', Number(v))),
     makeSelect('prep-minutes', 'Daily study budget', [[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'60 minutes'],[90,'90 minutes'],[120,'120 minutes']], progress.profile.minutes, v => update('minutes', Number(v))),
+    makeSelect('prep-days', 'Study days per week', [2,3,4,5,6,7].map(n=>[n,n+' days']), progress.profile.daysPerWeek||5, v=>update('daysPerWeek',Number(v))),
     makeSelect('prep-focus', 'Focus', [['all','All tools'], ...[...new Set(catalog.skills.map(s => s.area))].map(a => [a,a])], progress.profile.focus, v => update('focus', v))
   );
   el.appendChild(controls);
@@ -116,7 +117,7 @@ function renderSkillPath() {
     const level = PrepEngine.competency(progress,s.id);
     const details = document.createElement('details'); details.className = 'prep-skill'; details.id='skill-'+s.id; details.open=openSkills.has(s.id);
     details.addEventListener('toggle', () => { if(details.open) openSkills.add(s.id); else openSkills.delete(s.id); });
-    details.innerHTML = `<summary><span class="badge">${escapeHtml(s.area)}</span> ${escapeHtml(s.title)} <span class="muted">${escapeHtml(LEVEL_LABELS[level])} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Senior'}</span></summary>
+    details.innerHTML = `<summary><span class="badge">${escapeHtml(s.area)}</span> ${escapeHtml(s.title)} <span class="muted">${escapeHtml(LEVEL_LABELS[level])} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Strong Middle'}</span></summary>
       <div class="prep-skill-body"><p><strong>Prerequisites:</strong> ${s.requires.length ? skillLinks(s.requires) : 'Start here; no prerequisite.'}</p><p><strong>At work:</strong> ${escapeHtml(s.work)}</p><p><strong>In interviews:</strong> ${escapeHtml(s.interview)}</p><p class="prep-resources">${downloads(s.resources)}</p><p><strong>Build it:</strong> ${escapeHtml(s.exercise)}</p><label class="prep-evidence-label" for="evidence-${s.id}">Evidence: code link, result, test or explanation</label><textarea id="evidence-${s.id}" class="notes prep-evidence" rows="3" placeholder="What did you build, test or explain?">${escapeHtml(typeof assessed.evidence==='string' ? assessed.evidence : '')}</textarea><div class="prep-assessment" role="group" aria-label="Assess ${escapeHtml(s.title)}"></div><p class="muted">${assessed.date ? `Last assessed ${escapeHtml(assessed.date)}.` : 'Self assessment. Start with what you already know.'}</p></div>`;
     const evidence = details.querySelector('textarea');
     evidence.addEventListener('input', () => {
@@ -128,7 +129,7 @@ function renderSkillPath() {
           button.classList.toggle('chosen', n === 1);
           button.setAttribute('aria-pressed', String(n === 1));
         });
-        details.querySelector('summary .muted').textContent = `${LEVEL_LABELS[1]} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Senior'}`;
+        details.querySelector('summary .muted').textContent = `${LEVEL_LABELS[1]} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Strong Middle'}`;
       }
       persistSoon(); renderGrowth(); renderDailyPlan();
     });
