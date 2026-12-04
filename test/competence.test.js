@@ -93,3 +93,27 @@ test('the full benchmark earns every cumulative career and tool level',async()=>
   for(const p of projects.slice(2))await f.service.project('learner@example.test',p.id,projectEvidence());
   s=await f.service.status('learner@example.test');assert.equal(s.benchmarkComplete,true);assert.ok(s.levels.tracks.every(t=>t.levels.every(l=>l.earned&&l.percent===100&&l.nextAction===null)));
 });
+
+test('I do not know is available on new and resumed quizzes and records a learning gap',async()=>{
+  const f=fixture();const a=await f.service.start('learner@example.test',{kind:'diagnostic'});
+  for(const q of a.questions){assert.equal(q.options.length,5);assert.deepEqual(q.options.at(-1),{id:'unknown',text:"I don't know yet"});}
+  // The option is added on read, so stored attempts from before this feature work too.
+  const stored=f.map.get('competence:learner@example.test').attempts[0];assert.equal(stored.questions[0].options.length,4);
+  const resumed=await f.service.get('learner@example.test',a.id);assert.equal(resumed.questions[0].options.at(-1).id,'unknown');
+  const answers=Object.fromEntries(resumed.questions.map(q=>[q.id,'unknown']));
+  const result=await f.service.submit('learner@example.test',a.id,{answers,assisted:false});
+  assert.equal(result.attempt.result.score,0);assert.equal(result.attempt.result.passed,false);assert.equal(result.attempt.result.assisted,false);
+  assert.ok(result.attempt.result.feedback.every(r=>r.unknown&&!r.correct&&r.skill));
+  assert.ok(result.status.domains.every(d=>!d.passed&&d.correct===0));assert.ok(result.status.signals.length>0);
+  assert.ok(result.status.levels.tracks.every(t=>t.current===null));
+});
+test('unknown answers can mix with correct choices while missing and invalid answers remain rejected',async()=>{
+  const f=fixture();const a=await f.service.start('learner@example.test',{kind:'check',domainId:'python'});
+  const answers=Object.fromEntries(a.questions.map(q=>[q.id,'unknown']));
+  answers[a.questions[0].id]=a.questions[0].options.find(o=>o.text===items.find(i=>i.id===a.questions[0].id).choices[0]).id;
+  const first={...answers};delete first[a.questions[1].id];
+  await assert.rejects(f.service.submit('learner@example.test',a.id,{answers:first,assisted:false}),/supplied choices/);
+  await assert.rejects(f.service.submit('learner@example.test',a.id,{answers:{...answers,[a.questions[1].id]:'invalid'},assisted:false}),/supplied choices/);
+  const result=await f.service.submit('learner@example.test',a.id,{answers,assisted:false});
+  assert.ok(Math.abs(result.attempt.result.score-100/3)<1e-10);assert.equal(result.attempt.result.feedback.filter(r=>r.unknown).length,2);
+});

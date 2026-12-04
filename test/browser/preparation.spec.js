@@ -130,3 +130,29 @@ test('editable course progress cannot forge server-managed evidence',async({requ
   const status=await(await request.get(`/api/competence/${email}`)).json();expect(status.benchmarkComplete).toBeFalsy();expect(status.domains.every(d=>d.distinct===0)).toBeTruthy();
   expect((await request.put(`/api/competence/${email}`,{data:{benchmarkComplete:true}})).status()).toBe(404);
 });
+
+test('I do not know persists through navigation and resume, submits, and links to learning',async({page,request})=>{
+  const email=`codex-unknown-${Date.now()}@example.test`;
+  await seedEmail(page,email);await page.goto('/');
+  const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
+  await page.locator('.checklist-row').first().getByRole('button',{name:'Open check'}).click();
+  const a=await(await pending).json();
+  await page.locator('#question-next').click();await expect(page.locator('#session-error')).toContainText('I don’t know yet');
+  await page.getByRole('radio',{name:"I don't know yet",exact:true}).check();
+  await page.locator('#question-next').click();await page.locator('#question-prev').click();
+  await expect(page.getByRole('radio',{name:"I don't know yet",exact:true})).toBeChecked();
+  await page.locator('#session-close').click();await page.reload();
+  await page.getByRole('button',{name:'Resume diagnostic',exact:true}).click();
+  await expect(page.getByRole('radio',{name:"I don't know yet",exact:true})).toBeChecked();
+  for(const q of a.questions){
+    await page.getByRole('radio',{name:"I don't know yet",exact:true}).check();
+    await page.locator('#question-next').click();
+  }
+  await page.locator('#submit-evidence').click();await expect(page.locator('#session-body h2')).toContainText('0%');
+  await expect(page.locator('.assessment-feedback')).toContainText('Not learned yet.');
+  const result=await(await request.get(`/api/competence/${email}/attempts/${a.id}`)).json();
+  expect(result.result.feedback.every(r=>r.unknown&&!r.correct)).toBeTruthy();
+  const learn=page.getByRole('link',{name:'Learn concept'}).first();const skill=await learn.getAttribute('data-review-skill');
+  await learn.click();await expect(page.locator('#competence-session')).not.toBeVisible();
+  await expect(page.locator('#skill-'+skill)).toHaveAttribute('open','');
+});

@@ -116,6 +116,10 @@ Assisted attempts are useful practice but are excluded from independent evidence
 Assistance itself is self-reported. The application is open source and is not a
 proctored, tamper-proof examination system.
 
+Every quiz question includes **I don't know yet**, including resumed attempts.
+It records a knowledge gap, scores zero for that question, and recommends the
+linked concept to learn. It does not mark the attempt as assisted.
+
 Knowledge estimates use an explicit Bayesian knowledge tracing update with authored
 prior/guess/slip/learning parameters (0.2 / 0.25 / 0.1 / 0.08). Only the first
 independent answer to an item on each UTC day updates the model. These parameters
