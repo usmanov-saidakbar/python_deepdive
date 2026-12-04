@@ -33,7 +33,8 @@ function buildCompetenceRoutine(){
   if(!action||['maintenance','wait'].includes(action.kind))return PrepEngine.dailyPlan(catalog,plan.problems,goal.progress,todayIso());
   const checkMinutes=Math.min(budget,action.minutes);const available=budget-checkMinutes;
   if(available<10)return {budget,tasks:[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}],used:checkMinutes};
-  const base=PrepEngine.dailyPlan(catalog,plan.problems,{...goal.progress,profile:{...goal.progress.profile,minutes:available}},todayIso());
+  // Plan exactly the minutes left after the check (the profile budget has a 15-minute floor).
+  const base=PrepEngine.dailyPlan(catalog,plan.problems,goal.progress,todayIso(),{budget:available});
   let remaining=available;const tasks=[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}];
   for(const t of base.tasks){if(remaining<5)break;const minutes=Math.min(t.minutes,remaining);tasks.push({...t,minutes});remaining-=minutes;}
   return {budget,tasks,used:budget-remaining};

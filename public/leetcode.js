@@ -210,10 +210,12 @@ function isDue(st, today = todayIso()) {
 
 function logWithRating(id, result) {
   const today = todayIso();
-  const log = [...(progress.log[id] || [])];
   // A second click on the same day changes that day's answer instead of adding a solve.
-  if (log.length && log[log.length - 1][0] === today) log[log.length - 1] = [today, result];
-  else log.push([today, result]);
+  const log = (progress.log[id] || []).filter(e => e[0] !== today);
+  // Keep the review date this attempt answered (index 3), so a later change of the
+  // scheduling rules still counts an on-time re-solve as on time.
+  const shown = PrepEngine.state(log, byId.get(id)?.difficulty, today).due;
+  log.push(shown ? [today, result, null, shown] : [today, result]);
   return log;
 }
 
@@ -257,7 +259,7 @@ function applyRecent(recent) {
     if (date < progress.startDate || date > todayIso()) continue;
     const st = stateOf(problem.id);
     if (st.started && (date <= st.last[0] || st.due === null || date < st.due)) continue;
-    progress.log[problem.id] = [...st.log, [date, "ok", "lc"]];
+    progress.log[problem.id] = [...st.log, st.due ? [date, "ok", "lc", st.due] : [date, "ok", "lc"]];
     added.push(problem);
   }
   return added;
@@ -269,11 +271,16 @@ function problemUrl(p) {
   return p.url || `https://leetcode.com/problems/${p.slug}/`;
 }
 
+function reviewText(st) {
+  return st.retired ? 'No more automatic reviews' : st.due ? 'Review on '+shortDate(st.due) : 'Not scheduled';
+}
+
 function statusText(st) {
   const today = todayIso();
   if (!st.started) return "";
   const [date, result, src] = st.last;
   const from = src === "lc" ? " (from LeetCode)" : "";
+  if(st.retired)return `${date===today?RESULTS[result]+' today · ':''}No more automatic reviews · Easy on two spaced attempts. Practise anytime; Hard or Needed help restarts reviews.`;
   const next = `${st.mastered ? " · ★ strong" : ""} · re-solve on ${shortDate(st.due)}`;
   if (date === today) return `${RESULTS[result]} today${from}${next}`;
   if (isDue(st, today)) {
@@ -289,7 +296,7 @@ function renderProblem(p, { showTrack = false, showRatings = true } = {}) {
   const st = stateOf(p.id);
   const today = todayIso();
   const ratedToday = st.started && st.last[0] === today;
-  const actionable = !st.started || isDue(st, today) || ratedToday;
+  const actionable = !st.started || isDue(st, today) || ratedToday || st.retired;
   const li = document.createElement("li");
   li.className = "item lc-row" + (st.mastered ? " mastered" : st.started && !isDue(st, today) ? " solved" : "") + (isDue(st, today) && !ratedToday ? " due" : "");
 
@@ -531,7 +538,7 @@ function renderReviews() {
   card.className = "part day-card lc-reviews";
   card.innerHTML = `
     <h3 class="part-heading">Re-solve today <span class="muted">${due.length ? `${due.length} due` : ""}${doneToday.length ? `${due.length ? " · " : ""}${doneToday.length} done` : ""}</span></h3>
-    <p class="activity-note">Try again without your old answer. Ratings adapt the interval using difficulty, elapsed time and earlier mistakes. Needed help returns tomorrow; strong skills still receive maintenance reviews. The queue prioritises estimated forgetting risk and mixes topics. Recall percentages are estimates from a heuristic.</p>
+    <p class="activity-note">Try again without your old answer. Easy questions get longer gaps and leave automatic reviews after two “Easy for me” attempts on scheduled review days. Medium and Hard questions keep recurring. Needed help returns tomorrow; a Hard rating brings an earlier review. Retired questions stay in the library for optional practice. Recall percentages are estimates from a heuristic.</p>
   `;
   const ul = document.createElement("ul");
   ul.className = "list";

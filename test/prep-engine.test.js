@@ -29,8 +29,10 @@ test('same-day edits, invalid dates and future records cannot inflate mastery', 
   assert.equal(st.log.length,1); assert.equal(st.last[1],'help'); assert.equal(st.streak,0);
 });
 test('practice before the due date does not extend the due date or count as spaced retrieval', () => {
+  const first=engine.state([['2026-12-01','ok']],'Medium',today);
   const st=engine.state([['2026-12-01','ok'],['2026-12-02','ok']],'Medium',today);
-  assert.equal(st.due,'2026-12-04'); assert.equal(st.streak,1);
+  assert.ok(first.due>'2026-12-02');
+  assert.equal(st.due,first.due); assert.equal(st.streak,1);
 });
 test('short daily exercises wait for their review date and are not assigned twice when due',()=>{
   const p=progress();p.profile.onboarding={version:1};

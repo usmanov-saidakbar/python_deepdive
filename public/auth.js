@@ -28,7 +28,7 @@
     }
     if(method==='PUT'){
       const after=JSON.parse(init.body);const before=snapshots.get(key)||{};
-      const prior=read(outbox(key),null);const changes=[...(prior?.changes||[]),...ProgressPatch.diff(before,after)];
+      const prior=read(outbox(key),null);const changes=ProgressPatch.compact([...(prior?.changes||[]),...ProgressPatch.diff(before,after)]);
       const entry={id:Date.now()+':'+Math.random(),changes};write(outbox(key),entry);snapshots.set(key,after);
       const run=(chains.get(key)||Promise.resolve()).catch(()=>{}).then(()=>sendChanges(key,entry));chains.set(key,run);return run;
     }

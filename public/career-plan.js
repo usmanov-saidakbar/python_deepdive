@@ -35,15 +35,25 @@
     const onboarding=progress.profile?.onboarding;
     const elapsed=onboarding?.date?engine.dayNumber(today)-engine.dayNumber(onboarding.date):0;
     const window=Math.min(14,Math.max(0,elapsed));let completedMinutes=0;
+    // Scored checks finished on a date ("check:<domain>", "lab:<lab>"), by local calendar day.
+    const checks=new Map();
+    for(const a of state?.activity||[]){
+      const d=new Date(a.completedAt),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+      const id=a.kind==='lab'?'lab:'+a.labId:a.domainId?'check:'+a.domainId:'diagnostic';
+      if(!checks.has(date))checks.set(date,new Set());checks.get(date).add(id);
+    }
     if(window>=7)for(const [date,routine]of Object.entries(progress.routines||{})){
       const age=engine.dayNumber(today)-engine.dayNumber(date);if(age<1||age>window)continue;
       let daily=0;
       for(const t of routine.tasks||[]){
         const key=`routine:${date}:${t.type}:${t.action?.id||t.lessonId||t.skillId||t.problemId}`;
-        const checked=progress.checked?.[key]||t.lessonId&&progress.lessons?.[t.lessonId]?.status==='done'&&progress.lessons[t.lessonId].date===date||t.problemId&&(progress.log?.[t.problemId]||[]).some(e=>e[0]===date&&e[1]!=='help');
+        // Any rating completes a problem (as on Today), including "Needed help": the time was spent.
+        const checked=progress.checked?.[key]||t.lessonId&&progress.lessons?.[t.lessonId]?.status==='done'&&progress.lessons[t.lessonId].date===date||t.problemId&&(progress.log?.[t.problemId]||[]).some(e=>e[0]===date)
+          ||t.action&&checks.get(date)?.has(t.action.id);
         if(checked)daily+=Math.max(0,Number(t.minutes)||0);
       }
-      completedMinutes+=Math.min(minutes,daily);
+      // A day can count at most the budget it was planned with.
+      completedMinutes+=Math.min(Number(routine.budget)>0?Number(routine.budget):minutes,daily);
     }
     const recent=window>=7?completedMinutes/window:null;
     const familiar=new Set(baselineSkills(onboarding));

@@ -96,6 +96,9 @@ function routineToday() {
   const stamp=JSON.stringify([progress.profile.target,progress.profile.minutes,progress.profile.focus,progress.profile.levelGoal]);
   let stored=progress.routines[todayIso()];
   let changed=false;
+  // The stamp records the settings the checklist was planned with. A change from
+  // any path (another device, the current-role menu) replans; ticks are kept by key.
+  if(stored&&stored.stamp!==undefined&&stored.stamp!==stamp)stored=null;
   if(!stored){
     const daily=buildCompetenceRoutine();
     stored={stamp,budget:daily.budget,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonId:t.lesson?.id,problemId:t.problem?.id,action:t.action,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
@@ -114,7 +117,13 @@ function routineToday() {
     if(!byId.has(problem.id)){byId.set(problem.id,problem);plan.problems.push(problem);}
   }
   if(changed)persistSoon();
-  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action)};
+  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action).filter(t=>{
+    if(!t.problem)return true;
+    const st=stateOf(t.problem.id);
+    // Keep today's completed work visible, but do not revive retired problems
+    // from an older saved checklist after the scheduling rules change.
+    return !st.retired||st.last?.[0]===todayIso();
+  })};
 }
 function routineDone(task) {
   if(task.action&&task.action.kind!=='project')return competenceActionDone(task.action);
@@ -134,15 +143,18 @@ function finishBlock(task){
 function openPracticeFeedback(problem) {
   const dialog=document.getElementById('practice-feedback');
   document.getElementById('practice-feedback-problem').textContent=problem.title;
+  document.getElementById('practice-feedback-hint').textContent=problem.difficulty==='Easy'
+    ? 'Easy question · Two “Easy for me” attempts, spaced to the scheduled review date, end automatic reviews.'
+    : `${problem.difficulty} question · Your rating and previous attempts decide the next review. Successful reviews gradually move further apart.`;
   const options=document.getElementById('practice-feedback-options');options.innerHTML='';
   const today=todayIso(),current=stateOf(problem.id);
   for(const result of ['help','hard','ok','easy']){
-    const due=PrepEngine.state(logWithRating(problem.id,result),problem.difficulty,today).due;
+    const nextState=PrepEngine.state(logWithRating(problem.id,result),problem.difficulty,today);
     const button=document.createElement('button');button.type='button';button.className='practice-feedback-option';
     button.dataset.rating=result;
     button.setAttribute('aria-pressed',String(current.last?.[0]===today&&current.last[1]===result));
     const label=document.createElement('strong');label.textContent=RESULTS[result];
-    const next=document.createElement('span');next.textContent='Review on '+shortDate(due);
+    const next=document.createElement('span');next.textContent=reviewText(nextState);
     button.append(label,next);
     button.addEventListener('click',()=>{
       dialog.close();rate(problem.id,result);
@@ -193,7 +205,7 @@ function renderRoutineDashboard() {
         const st=stateOf(task.problem.id),ratedToday=st.last?.[0]===todayIso();
         const feedback=document.createElement('div');feedback.className='daily-practice-feedback';
         const status=document.createElement('span');status.setAttribute('role','status');
-        status.textContent=ratedToday?`${RESULTS[st.last[1]]} · Review on ${shortDate(st.due)}`:'After your attempt, tell us how it went.';
+        status.textContent=ratedToday?`${RESULTS[st.last[1]]} · ${reviewText(st)}`:'After your attempt, tell us how it went.';
         const rateButton=document.createElement('button');rateButton.type='button';rateButton.className='link-btn';
         rateButton.textContent=ratedToday?'Change rating':'How was it?';rateButton.addEventListener('click',()=>openPracticeFeedback(task.problem));
         feedback.append(status,rateButton);body.appendChild(feedback);

@@ -56,5 +56,6 @@ test('a beginner daily exercise is rated and returns with its instructions on th
   const review=page.locator('#daily-plan [data-problem-id]').filter({has:page.getByText(instructions,{exact:true})});
   await expect(review).toHaveCount(1);await expect(review.getByRole('checkbox')).not.toBeChecked();
   await review.getByRole('checkbox').click();await page.locator('#practice-feedback [data-rating="hard"]').click();
-  await expect.poll(async()=>(await(await request.get(url)).json()).log[id]).toEqual([[today,'help'],['2026-12-05','hard']]);
+  // A rated review remembers the review date it answered (index 3).
+  await expect.poll(async()=>(await(await request.get(url)).json()).log[id]).toEqual([[today,'help'],['2026-12-05','hard',null,'2026-12-05']]);
 });
