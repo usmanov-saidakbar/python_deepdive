@@ -32,7 +32,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
+  return { startDate: "", username: "", log: {}, exercises: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
 }
 
 function isPlainObject(value) {
@@ -41,7 +41,7 @@ function isPlainObject(value) {
 
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
-  for (const key of ["log", "activity", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
+  for (const key of ["log", "exercises", "activity", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   if(result.profile.levelGoal==='data-engineering:senior')result.profile.levelGoal='data-engineering:strong-middle';
   if(result.profile.careerGoal==='senior')result.profile.careerGoal='strong-middle';
@@ -208,21 +208,36 @@ function isDue(st, today = todayIso()) {
   return st.started && st.due !== null && st.due <= today;
 }
 
-function rate(id, result) {
+function logWithRating(id, result) {
   const today = todayIso();
   const log = [...(progress.log[id] || [])];
   // A second click on the same day changes that day's answer instead of adding a solve.
   if (log.length && log[log.length - 1][0] === today) log[log.length - 1] = [today, result];
   else log.push([today, result]);
-  progress.log[id] = log;
+  return log;
+}
+
+function rate(id, result) {
+  progress.log[id] = logWithRating(id, result);
+  clearDailyProblemChecks(id);
   persistProgress();
   refresh();
 }
 
+function clearDailyProblemChecks(id) {
+  for (const type of ['practice','review']) delete progress.checked[`routine:${todayIso()}:${type}:${id}`];
+  for (const task of progress.routines[todayIso()]?.tasks||[]) if(task.problemId===id){
+    delete progress.checked[routineTaskKey(task)];
+    if(task.type==='apply')delete progress.activity[todayIso()]?.['block:'+task.skillId];
+  }
+}
+
 function undo(id) {
   const log = [...(progress.log[id] || [])];
-  if (!log.length || log[log.length - 1][0] !== todayIso()) return;
-  log.pop();
+  if (log.at(-1)?.[0] === todayIso()) log.pop();
+  // Older daily checkboxes could mark a problem complete without a rating.
+  // Undo clears both forms of completion while keeping previous-day attempts.
+  clearDailyProblemChecks(id);
   if (log.length) progress.log[id] = log;
   else delete progress.log[id];
   persistProgress();
@@ -270,7 +285,7 @@ function statusText(st) {
   return `${RESULTS[result]} on ${shortDate(date)}${from}${times} · re-solve on ${shortDate(st.due)}`;
 }
 
-function renderProblem(p, { showTrack = false } = {}) {
+function renderProblem(p, { showTrack = false, showRatings = true } = {}) {
   const st = stateOf(p.id);
   const today = todayIso();
   const ratedToday = st.started && st.last[0] === today;
@@ -290,7 +305,7 @@ function renderProblem(p, { showTrack = false } = {}) {
   li.appendChild(main);
   appendPreparationContext(main, p);
 
-  if (actionable) {
+  if (actionable && showRatings) {
     const buttons = document.createElement("div");
     buttons.className = "lc-rate";
     for (const result of ["help", "hard", "ok", "easy"]) {
@@ -835,6 +850,7 @@ async function main() {
     plan.problems = [
       ...plan.problems.map(p => ({ ...p, platform: "LeetCode", skills: catalog.topicSkills[p.topic] || [] })),
       ...catalog.problems,
+      ...Object.values(progress.exercises),
       ...interviewSets.flatMap(set => set.questions.map(q => ({ ...q, id: `real:${set.id}:${q.id}`, sourceId: set.id, track: set.track || "sql", topic: q.skills?.[0] || "sql-basics", platform: set.id === "northbank-stage1" ? "Real assessment" : "Telegram exercises", difficulty: q.difficulty || "Medium", skills: q.skills || ["sql-basics"], url: `#source-${set.id}`, minutes: q.difficulty === "Hard" ? 45 : 20 }))),
     ];
     byId = new Map(plan.problems.map((p) => [p.id, p]));

@@ -21,7 +21,7 @@ test('missed days and actual completed blocks change the observed pace',()=>{
 });
 test('beginners get a lesson and small application before external problems and advanced checks',()=>{
  const p=learner(),e=Career.effectiveProgress(p),today='2026-12-04';const daily=engine.dailyPlan(catalog,catalog.problems,e,today);
- assert.ok(daily.tasks.some(t=>t.type==='learn'));assert.ok(daily.tasks.some(t=>t.type==='apply'));assert.ok(!daily.tasks.some(t=>t.problem));
+ assert.ok(daily.tasks.some(t=>t.type==='learn'));assert.ok(daily.tasks.some(t=>t.type==='apply'));assert.ok(!daily.tasks.some(t=>t.problem&&t.problem.platform!=='Daily exercise'));
  assert.equal(Career.readyForCheck({kind:'check',skills:['python-core','python-parameters']},catalog,p,[],today),false);
  p.skills={'python-core':{level:1},'python-parameters':{level:1}};
  assert.equal(Career.readyForCheck({kind:'check',skills:['python-core','python-parameters']},catalog,p,[],today),true);

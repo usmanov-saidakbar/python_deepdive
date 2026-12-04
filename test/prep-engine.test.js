@@ -32,6 +32,17 @@ test('practice before the due date does not extend the due date or count as spac
   const st=engine.state([['2026-12-01','ok'],['2026-12-02','ok']],'Medium',today);
   assert.equal(st.due,'2026-12-04'); assert.equal(st.streak,1);
 });
+test('short daily exercises wait for their review date and are not assigned twice when due',()=>{
+  const p=progress();p.profile.onboarding={version:1};
+  const first=engine.dailyPlan(catalog,catalog.problems,p,today).tasks.find(t=>t.type==='apply').problem;
+  p.log[first.id]=[[today,'easy']];const problems=[...catalog.problems,first];
+  const next=engine.dailyPlan(catalog,problems,p,engine.addDays(today,1));
+  assert.ok(!next.tasks.some(t=>t.problem?.id===first.id));
+  const due=engine.state(p.log[first.id],first.difficulty,today).due;
+  const repeat=engine.dailyPlan(catalog,problems,p,due);
+  const tasks=repeat.tasks.filter(t=>t.problem?.id===first.id);
+  assert.equal(tasks.length,1);assert.equal(tasks[0].type,'review');assert.equal(tasks[0].problem.body,first.body);
+});
 test('review priority tracks forgetting risk rather than just the oldest due date', () => {
   const p=progress();p.log={stable:[['2026-11-01','easy'],['2026-11-08','easy']],weak:[['2026-11-30','help']]};
   const queue=engine.reviewQueue([{id:'stable',difficulty:'Easy',topic:'a'},{id:'weak',difficulty:'Hard',topic:'b'}],p,today);

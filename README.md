@@ -194,6 +194,10 @@ returns tomorrow; hard answers return in roughly 1–3 days; successful spaced
 answers grow the interval, with easy answers growing faster, capped at 180 days.
 Early repeat clicks cannot inflate mastery. Due questions return in Today and
 Practise, and the next review date appears beside each question.
+Checking off a daily problem, including a short “Try it” exercise, opens “How was it?” with the four ratings and their
+next review dates. Choosing a rating completes the problem and saves its review
+schedule; cancelling keeps it unfinished. Today shows the saved rating and next
+review date, with a Change rating action. Unchecking removes today's attempt only.
 
 ## Daily growth coaching
 

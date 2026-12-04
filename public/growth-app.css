@@ -26,3 +26,15 @@
 .auth-card{max-width:460px;margin:40px auto}.auth-card input{background:var(--bg);color:var(--text);padding:12px;border:1px solid var(--border);border-radius:6px}.auth-card #auth-error{color:#c87867}.activity-calendar{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px;overflow-x:auto;padding:5px 0 12px}.activity-calendar button{border:0;padding:0;border-radius:2px;min-width:11px;height:11px}.activity-legend{display:flex;align-items:center;justify-content:end;gap:4px;font-size:10px;color:var(--muted)}.activity-legend i{width:10px;height:10px;border-radius:2px}.activity-calendar [data-level="0"],.activity-legend [data-level="0"]{background:var(--border)}.activity-calendar [data-level="1"],.activity-legend [data-level="1"]{background:#1c5834}.activity-calendar [data-level="2"],.activity-legend [data-level="2"]{background:#288345}.activity-calendar [data-level="3"],.activity-legend [data-level="3"]{background:#3bb65a}.activity-calendar [data-level="4"],.activity-legend [data-level="4"]{background:#85dd88}#activity-day{overflow-wrap:anywhere}#learning-activity .level-heading span{font-size:11px}
 
 .activity-scroll{overflow-x:auto}.activity-calendar{overflow:visible;width:max-content}.activity-months{display:grid;grid-template-columns:repeat(53,11px);gap:3px;width:max-content;font-size:9px;color:var(--muted);padding-top:6px}.activity-months span{white-space:nowrap}.activity-calendar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#practice-feedback{width:420px;max-width:calc(100vw - 28px);max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:24px;background:var(--card);color:var(--text)}
+#practice-feedback::backdrop{background:#020a08bb}
+#practice-feedback h2{margin:0 0 8px;font-size:22px}
+#practice-feedback-problem{font-weight:600;overflow-wrap:anywhere}
+#practice-feedback-hint{font-size:12px;color:var(--muted)}
+#practice-feedback-options{display:grid;gap:8px;margin:20px 0}
+.practice-feedback-option{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;text-align:left;padding:13px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--text)}
+.practice-feedback-option span{font-size:12px;color:var(--muted)}
+.practice-feedback-option:hover,.practice-feedback-option[aria-pressed="true"]{border-color:var(--accent)}
+.daily-practice-feedback{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:11px;color:var(--muted)}
+.daily-practice-feedback button{font-size:11px;color:var(--accent)}

@@ -123,6 +123,11 @@
     }).filter(x => !x.missing.length && (x.level < 3 || x.help > 0 || x.score > 6))
       .sort((a,b) => b.score-a.score || skills.indexOf(a.skill)-skills.indexOf(b.skill));
   }
+  function applicationProblem(skill,lesson,exercise) {
+    return {id:`daily:${skill.id}:${lesson?.id||'work'}`,title:'Try it: '+(lesson?.title||skill.title),platform:'Daily exercise',
+      track:({'Python':'py','Advanced Python':'py','SQL':'sql','PySpark':'spark'})[skill.area]||'work',
+      topic:skill.id,skills:[skill.id],difficulty:'Easy',minutes:15,body:exercise,url:'#skill-'+skill.id};
+  }
   function dailyPlan(catalog, problems, progress, today) {
     const budget = clamp(Number(progress.profile?.minutes) || 60, 15, 180);
     const target = clamp(Number(progress.profile?.target) || 2, 1, 3);
@@ -179,7 +184,10 @@
       const minutes=Math.min(15,remaining);
       const lesson=tasks.find(t=>t.type==='learn')?.lesson;
       const exercise=lesson?`Use the concept from “${lesson.title}” in a 5–10-line example. Predict its output, run it, then change one input and explain the difference.`:learn.skill.exercise;
-      tasks.push({type:'apply',skill:learn.skill,minutes,exercise,reason:'After the lesson, practise the concept in a small example before interview questions.'});remaining-=minutes;
+      const problem=applicationProblem(learn.skill,lesson,exercise),st=state(progress.log?.[problem.id],problem.difficulty,today);
+      if(!tasks.some(t=>t.problem?.id===problem.id)&&(!st.started||st.due<=today&&st.last[0]!==today)){
+        tasks.push({type:'apply',skill:learn.skill,problem,minutes,exercise,reason:'After the lesson, practise the concept in a small example before interview questions.'});remaining-=minutes;
+      }
     }
     if (!tasks.some(t => t.type === 'practice') && remaining >= 10) {
       const second = needs.find(x => x !== learn && x.skill.area !== learn?.skill.area);
@@ -192,5 +200,5 @@
     }
     return { tasks, budget, used: budget - remaining, dueCount: due.length, needs };
   }
-  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, dailyPlan };
+  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, applicationProblem, dailyPlan };
 });

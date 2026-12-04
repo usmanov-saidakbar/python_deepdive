@@ -43,6 +43,13 @@
   </div>
   <nav class="mobile-navigation" aria-label="Mobile workspace"><a href="#today" data-view="today">◷<span>Today</span></a><a href="#learning" data-view="learning">▤<span>Learn</span></a><a href="#practice" data-view="practice">⌘<span>Practice</span></a><a href="#competence" data-view="competence">✓<span>Evidence</span></a><a href="#progress" data-view="progress">↗<span>Progress</span></a><a href="#settings" data-view="settings">⚙<span>Profile</span></a></nav>
   <dialog id="onboarding" aria-label="Personal learning baseline"><div id="onboarding-body"></div></dialog>
+  <dialog id="practice-feedback" aria-labelledby="practice-feedback-title" aria-describedby="practice-feedback-problem practice-feedback-hint">
+    <h2 id="practice-feedback-title">How was it?</h2>
+    <p id="practice-feedback-problem"></p>
+    <p id="practice-feedback-hint">Choose how this attempt felt to finish the problem and schedule your next review.</p>
+    <div id="practice-feedback-options"></div>
+    <button type="button" class="button-quiet" id="practice-feedback-cancel">Cancel</button>
+  </dialog>
   <dialog id="lesson-reader"><div class="reader-top"><span class="app-eyebrow">YOUR COURSE · PART 1</span><button type="button" id="close-reader" class="button-quiet" aria-label="Close lesson">✕</button></div><h2 id="reader-title"></h2><div id="reader-links"></div><div id="reader-content" tabindex="0"></div><div class="reader-bottom"><span>Read, watch, then try it in your own code.</span><button type="button" id="reader-complete" class="button-primary">Mark lesson complete ✓</button></div></dialog>
   <dialog id="competence-session"><div class="reader-top"><span class="mini-label" id="session-label">Skill check</span><button type="button" class="button-quiet" id="session-close" aria-label="Close assessment">✕</button></div><div id="session-body"></div><p id="session-error" role="status"></p></dialog>
   <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="learning-levels.js"></script><script src="activity.js"></script><script src="career-plan.js"></script><script src="onboarding.js"></script><script src="leetcode.js"></script>
