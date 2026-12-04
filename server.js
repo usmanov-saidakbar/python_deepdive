@@ -5,6 +5,8 @@ const path = require("path");
 const cron = require("node-cron");
 const { createStorage } = require("./lib/storage");
 const { createService } = require("./lib/competence");
+const { installAuth, identity: accountIdentity } = require('./lib/auth');
+const ProgressPatch = require('./public/progress-patch');
 const { sync } = require("./sync");
 
 const app = express();
@@ -18,10 +20,7 @@ const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
 const LEETCODE_PLAN_FILE = path.join(__dirname, "data", "leetcode-plan.json");
 const INTERVIEW_FILE = path.join(__dirname, "data", "interview-questions.json");
 
-// Progress storage: keyed by whatever email the visitor typed in, with no
-// password check. This is a convenience identifier, not authentication —
-// anyone who knows (or guesses) an email can see and edit that progress.
-// Compose uses PostgreSQL. Existing Upstash installations still work.
+// Persistent account-scoped progress; legacy email records remain archived.
 const storage = createStorage();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,7 +34,8 @@ app.get("/", (req, res) => res.redirect(302, "/preparation.html"));
 app.get("/leetcode.html", (req, res) => res.redirect(301, "/preparation.html"));
 app.use(express.static(path.join(__dirname, "public")));
 // Roadmap progress includes free-text daily logs, so allow more than the 100kb default.
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
+installAuth(app,storage);
 
 app.get("/api/health", async (req, res) => {
   try {
@@ -57,8 +57,8 @@ app.get('/api/competence/catalog', (req,res) => res.json(competence.catalog()));
 function competenceRoute(handler) {
   return async (req,res) => {
     if(!storage)return res.status(503).json({error:'Assessment storage is unavailable.'});
-    const identity=normalizeEmail(req.params.identity);
-    if(!identity)return res.status(400).json({error:'Invalid profile identifier.'});
+    const identity=accountIdentity(req,res,req.params.identity);
+    if(!identity)return;
     try{res.json(await handler(identity,req));}
     catch(error){res.status(error.status||500).json({error:error.status?error.message:'Could not save assessment evidence. Please retry.'});}
   };
@@ -230,8 +230,8 @@ app.get("/api/leetcode/:username", async (req, res) => {
 function progressRoutes(route, keyPrefix) {
   app.get(`${route}/:email`, async (req, res) => {
     if (!storage) return res.status(503).json({ error: "progress storage not configured" });
-    const email = normalizeEmail(req.params.email);
-    if (!email) return res.status(400).json({ error: "invalid email" });
+    const email = accountIdentity(req,res,req.params.email);
+    if (!email) return;
     try {
       const data = await storage.get(`${keyPrefix}:${email}`);
       res.json(data || {});
@@ -242,14 +242,15 @@ function progressRoutes(route, keyPrefix) {
 
   app.put(`${route}/:email`, async (req, res) => {
     if (!storage) return res.status(503).json({ error: "progress storage not configured" });
-    const email = normalizeEmail(req.params.email);
-    if (!email) return res.status(400).json({ error: "invalid email" });
+    const email = accountIdentity(req,res,req.params.email);
+    if (!email) return;
     if (typeof req.body !== "object" || req.body === null || Array.isArray(req.body)) {
       return res.status(400).json({ error: "body must be a status map" });
     }
     try {
-      await storage.set(`${keyPrefix}:${email}`, req.body);
-      res.json({ ok: true });
+      const key=`${keyPrefix}:${email}`;
+      const data=await storage.update(key,current=>req.get('x-lms-patch')==='1'?ProgressPatch.apply(current,req.body.changes):req.body);
+      res.json(data);
     } catch (err) {
       res.status(500).json({ error: err.message });
     }

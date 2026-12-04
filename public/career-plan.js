@@ -3,13 +3,24 @@
     {id:'python',prompt:'Python: what does sum([2, 3, 4]) return?',choices:['9','234','3',"I don’t know yet"],answer:0,skill:'python-core'},
     {id:'sql',prompt:'SQL: which clause filters individual rows before grouping?',choices:['ORDER BY','WHERE','HAVING',"I don’t know yet"],answer:1,skill:'sql-basics'},
     {id:'quality',prompt:'A source sends the same order twice. What should a daily revenue pipeline do?',choices:['Count both rows','Keep the larger amount','Use an order identifier to avoid double counting',"I don’t know yet"],answer:2,skill:'data-quality'},
+    {id:'python-mutable',prompt:'Python: b = a copies a list reference. What happens when b.append(4) runs?',choices:['a changes too','Only b changes','Both lists become empty',"I don’t know yet"],answer:0,skill:'python-memory'},
+    {id:'python-generator',prompt:'Which approach keeps memory bounded for a large text file?',choices:['Read all lines into one list','Process one line at a time','Make a second copy first',"I don’t know yet"],answer:1,skill:'python-iterators'},
+    {id:'python-default',prompt:'Why can a default list argument keep values from earlier calls?',choices:['Python recreates all defaults per call','Lists cannot be passed to functions','The default object is created when the function is defined',"I don’t know yet"],answer:2,skill:'python-parameters'},
+    {id:'sql-null',prompt:'Which SQL condition finds a missing value?',choices:['value = NULL','value IS NULL','value = 0',"I don’t know yet"],answer:1,skill:'sql-basics'},
+    {id:'sql-join',prompt:'One customer has three orders. A join from that customer to their orders normally produces how many rows?',choices:['1','2','3',"I don’t know yet"],answer:2,skill:'sql-basics'},
+    {id:'sql-window',prompt:'Which SQL feature can number rows within each customer without collapsing the rows?',choices:['ROW_NUMBER with PARTITION BY','GROUP BY alone','SELECT DISTINCT alone',"I don’t know yet"],answer:0,skill:'sql-windows'},
+    {id:'spark-lazy',prompt:'In Spark, when is a chain of lazy transformations normally executed?',choices:['When each line is typed','When an action requests a result','Only when the driver stops',"I don’t know yet"],answer:1,skill:'spark-dataframes'},
+    {id:'pipeline-retry',prompt:'A daily pipeline is retried. What should an idempotent load do?',choices:['Append the same rows again','Delete all past data','Produce the same intended target state',"I don’t know yet"],answer:2,skill:'orchestration'},
+    {id:'testing',prompt:'Which small test set is useful for a data transform?',choices:['Only one normal row','Normal rows, empty input, duplicates and nulls','Only the biggest available file',"I don’t know yet"],answer:1,skill:'python-testing'},
   ];
   const topics={python:['python-core','python-parameters'],sql:['sql-basics','sql-windows'],spark:['spark-dataframes']};
   function baselineSkills(b){
     const result=[];
-    for(const q of questions)if(b?.answers?.[q.id]===q.answer&&Number(b?.[q.id==='quality'?'delivery':q.id])>=1)result.push(q.skill);
-    // Familiarity is a starting recommendation, never an earned level.
-    for(const [key,skills]of Object.entries(topics))if(Number(b?.[key])===2)result.push(...skills);
+    const groups=new Map();
+    for(const q of questions){if(!Number.isInteger(b?.answers?.[q.id]))continue;const g=groups.get(q.skill)||{total:0,correct:0};g.total++;if(b.answers[q.id]===q.answer)g.correct++;groups.set(q.skill,g);}
+    for(const [skill,g]of groups)if(g.correct/g.total>=0.75)result.push(skill);
+    // Old surveys may contain only three answers; use untested self-reports provisionally.
+    for(const [key,skills]of Object.entries(topics))if(Number(b?.[key])===2)for(const skill of skills)if(!groups.has(skill))result.push(skill);
     return [...new Set(result)];
   }
   function phase(state){return state?.levels?.tracks.find(t=>t.id==='data-engineering')?.levels.find(l=>!l.earned)?.id||'strong-middle';}

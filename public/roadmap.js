@@ -1,6 +1,6 @@
 const EMAIL_KEY = "course-tracker-email";
-const LOCAL_KEY = "spark-roadmap-progress";
-const DAY_KEY = "spark-roadmap-day";
+let LOCAL_KEY = "spark-roadmap-progress";
+let DAY_KEY = "spark-roadmap-day";
 
 // Each day has one part (Theory, Videos or Practice), and each part
 // has its own notes box. Keys carry a "v2-" prefix so notes written for the old
@@ -41,8 +41,7 @@ const SECTIONS = {
   7: "Delta Lake",
 };
 
-// Same email-keyed storage as the course page, under a separate server key.
-// Without an email, progress is kept in this browser only.
+// Account-scoped storage, with a separate cache and server key for this page.
 // progress = { checked: { [itemId]: true }, notes: { "v2-<day>-<part>": "..." }, startDate: "YYYY-MM-DD" }
 let email = "";
 let progress = emptyProgress();
@@ -107,8 +106,7 @@ async function loadProgress() {
   }
 }
 
-// One PUT in flight at a time, in order, each sending the live `progress`
-// (see the matching comment in app.js for why).
+// auth.js journals changes immediately and serializes their network requests.
 let persistChain = Promise.resolve();
 
 function persistProgress() {
@@ -119,13 +117,11 @@ function persistProgress() {
   }
   if (!email) return persistChain;
   const targetEmail = email;
-  persistChain = persistChain.then(() =>
-    fetch(`/api/roadmap-progress/${encodeURIComponent(targetEmail)}`, {
+  persistChain = fetch(`/api/roadmap-progress/${encodeURIComponent(targetEmail)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(progress),
-    }).catch(() => {})
-  );
+    }).catch(() => {});
   return persistChain;
 }
 
@@ -133,8 +129,16 @@ function persistProgress() {
 let noteTimer = null;
 function persistSoon() {
   clearTimeout(noteTimer);
-  noteTimer = setTimeout(persistProgress, 600);
+  noteTimer = setTimeout(() => { noteTimer = null; persistProgress(); }, 600);
 }
+
+function flushSave() {
+  if (!noteTimer) return;
+  clearTimeout(noteTimer);
+  noteTimer = null;
+  persistProgress();
+}
+window.addEventListener('pagehide', flushSave);
 
 function dayItems(day) {
   return day.parts.flatMap(partItems);
@@ -629,53 +633,7 @@ function renderDay() {
   container.appendChild(dayEl);
 }
 
-function renderAccount() {
-  const el = document.getElementById("account");
-  el.innerHTML = "";
-
-  if (email) {
-    el.innerHTML = `
-      <span>Tracking progress as <strong>${escapeHtml(email)}</strong></span>
-      <button type="button" id="switch-email" class="link-btn">switch</button>
-    `;
-    document.getElementById("switch-email").addEventListener("click", async () => {
-      email = "";
-      localStorage.removeItem(EMAIL_KEY);
-      await loadProgress();
-      renderAccount();
-      refresh();
-    });
-    return;
-  }
-
-  el.innerHTML = `
-    <input type="email" id="email-input" placeholder="you@example.com" autocomplete="email" />
-    <button type="button" id="email-submit">Sync across devices</button>
-    <div class="account-hint">
-      Without an email, your checklist is saved in this browser only. Same email
-      as the course page; no password, so use one only you'd think to type here.
-    </div>
-  `;
-  document.getElementById("email-submit").addEventListener("click", async () => {
-    const value = document.getElementById("email-input").value.trim().toLowerCase();
-    if (!EMAIL_RE.test(value)) {
-      alert("Enter a valid email address.");
-      return;
-    }
-    const local = progress;
-    email = value;
-    localStorage.setItem(EMAIL_KEY, email);
-    await loadProgress();
-    // First time syncing this email: carry over what was ticked in this browser.
-    if (!progressError && Object.keys(progress.checked).length === 0 && Object.keys(local.checked).length > 0) {
-      progress = local;
-      persistProgress();
-    }
-    renderAccount();
-    refresh();
-    if (progressError) alert(progressError);
-  });
-}
+function renderAccount(){LMSAuth.render(document.getElementById('account'));}
 
 function refresh() {
   const scrollY = window.scrollY;
@@ -689,7 +647,10 @@ function refresh() {
 
 async function main() {
   const statusEl = document.getElementById("status");
-  email = localStorage.getItem(EMAIL_KEY) || "";
+  const account=await LMSAuth.init();if(!account)return;
+  email=account.email;
+  DAY_KEY=LMSAuth.key("spark-roadmap-day");
+  LOCAL_KEY=LMSAuth.key("spark-roadmap-progress");
   renderAccount();
 
   try {

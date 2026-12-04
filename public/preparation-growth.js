@@ -73,7 +73,7 @@ function renderGrowth() {
   const el = document.getElementById('growth');
   el.innerHTML = `<h2>Your data engineering growth path</h2><p class="activity-note">Start by assessing what you already know. “Understood” unlocks related practice. For “Applied” and “Can explain”, save an example, code link or explanation as evidence. These are personal learning milestones, not a job-level certification.</p>`;
   const controls = document.createElement('div'); controls.className = 'prep-controls';
-  const update = (key, value) => { progress.profile[key] = value; persistProgress(); refresh(); };
+  const update = (key, value) => { progress.profile[key] = value; invalidateRoutine(); persistProgress(); refresh(); };
   controls.append(
     makeSelect('prep-current', 'Current role', [[1,'Junior'],[2,'Middle'],[3,'Strong Middle']], progress.profile.current, v => {
       progress.profile.current = Number(v);

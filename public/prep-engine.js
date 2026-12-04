@@ -6,7 +6,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
   const DAY = 86400000;
-  const outcomes = new Set(['help', 'ok', 'easy']);
+  const outcomes = new Set(['help', 'hard', 'ok', 'easy']);
   function dayNumber(iso) {
     if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return NaN;
     const ts = Date.parse(iso + 'T00:00:00Z');
@@ -30,6 +30,8 @@
       if (result === 'help') {
         lapses++; streak = 0; ease = clamp(ease - 0.2, 1.3, 3);
         stability = stability ? clamp(stability * 0.35, 1, 3) : 1;
+      } else if(result==='hard') {
+        streak=0;ease=clamp(ease-0.15,1.3,3);stability=stability?clamp(stability*0.5,1,3):2;
       } else {
         // Extra practice before the scheduled date cannot manufacture mastery.
         const spaced = !lastDate || elapsed >= Math.max(1, Math.round(stability * 0.75));
@@ -46,7 +48,7 @@
       stability = clamp(stability, 1, 180);
       const interval = result === 'help' ? 1 : Math.round(stability);
       // Early successful practice doesn't move the existing due date further out.
-      if (!due || result === 'help' || date >= due) due = addDays(date, interval);
+      if (!due || result === 'help' || result === 'hard' || date >= due) due = addDays(date, interval);
       lastDate = date;
     }
     const last = log.at(-1) || null;
@@ -85,7 +87,7 @@
         for (const [date, rating] of cleanLog(progress.log?.[problem.id], today)) {
           const age = dayNumber(today) - dayNumber(date);
           if (age > 60) continue;
-          if (rating === 'help') help += Math.max(0, 1 - age / 60);
+          if (rating === 'help'||rating==='hard') help += Math.max(0, 1 - age / 60);
           else { clean++; cleanDays.add(date); }
         }
       }

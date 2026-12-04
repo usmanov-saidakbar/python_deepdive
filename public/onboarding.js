@@ -9,9 +9,11 @@ function openOnboarding(edit=false){
   renderOnboarding();if(!onboardingDialog.open)onboardingDialog.showModal();
 }
 onboardingDialog.addEventListener('cancel',e=>{if(needsOnboarding())e.preventDefault();});
+const baselinePages=Math.ceil(CareerPlan.questions.length/3);
+const finalOnboardingStep=baselinePages+1;
 function renderOnboarding(){
   const body=document.getElementById('onboarding-body');
-  body.innerHTML=`<p class="mini-label">GET YOUR PERSONAL PLAN · ${onboardingStep+1} / 3</p><h2>${['Where are you starting?','A few fundamentals','Make room for growth'][onboardingStep]}</h2><p class="activity-note">${['Tell us what you have used. Your answers set a starting point; they don’t award a level.','These short questions help place your first lessons. “I don’t know yet” is fine.','Your schedule sets the estimated pace. You can change it later.'][onboardingStep]}</p>`;
+  body.innerHTML=`<p class="mini-label">GET YOUR PERSONAL PLAN · ${onboardingStep+1} / ${finalOnboardingStep+1}</p><h2>${onboardingStep===0?'Where are you starting?':onboardingStep===finalOnboardingStep?'Make room for growth':'A few fundamentals'}</h2><p class="activity-note">${['Tell us what you have used. Your answers set a starting point; they don’t award a level.','These short questions help place your first lessons. “I don’t know yet” is fine.','Your schedule sets the estimated pace. You can change it later.'][onboardingStep===0?0:onboardingStep===finalOnboardingStep?2:1]}</p>`;
   const form=document.createElement('form');form.id='onboarding-form';
   function field(key,title,options){
     const label=document.createElement('label');label.className='onboarding-field';label.textContent=title;
@@ -24,8 +26,8 @@ function renderOnboarding(){
     field('experience','Your experience',[['','Choose one'],['new','New to programming / data'],['student','Courses or personal projects'],['junior','Working as a junior developer / analyst / engineer'],['middle','Delivering data pipelines independently']]);
     for(const [key,title]of [['python','Python'],['sql','SQL'],['spark','PySpark']])field(key,`How do you use ${title}?`,[['','Choose one'],[0,'New to it'],[1,'Basic exercises with help'],[2,'Build with it independently']]);
     field('delivery','Have you delivered a data pipeline?',[['','Choose one'],[0,'Not yet'],[1,'A tutorial or personal project'],[2,'A tested pipeline used by other people']]);
-  }else if(onboardingStep===1){
-    for(const q of CareerPlan.questions){
+  }else if(onboardingStep<finalOnboardingStep){
+    for(const q of CareerPlan.questions.slice((onboardingStep-1)*3,onboardingStep*3)){
       const fs=document.createElement('fieldset');fs.className='assessment-question';
       fs.innerHTML=`<legend>${escapeHtml(q.prompt)}</legend>`;
       q.choices.forEach((text,index)=>{const label=document.createElement('label'),radio=document.createElement('input');radio.type='radio';radio.name=q.id;radio.value=index;radio.required=true;radio.checked=onboardingDraft.answers[q.id]===index;radio.onchange=()=>onboardingDraft.answers[q.id]=index;label.append(radio,document.createTextNode(text));fs.appendChild(label);});form.appendChild(fs);
@@ -38,8 +40,8 @@ function renderOnboarding(){
   }
   const nav=document.createElement('div');nav.className='assessment-navigation';
   const back=document.createElement('button');back.type='button';back.className='button-quiet';back.textContent=onboardingStep?'Back':'Cancel';back.hidden=!onboardingStep&&!onboardingEditing;back.onclick=()=>{if(onboardingStep){onboardingStep--;renderOnboarding();}else onboardingDialog.close();};
-  const next=document.createElement('button');next.className='button-primary';next.type='submit';next.textContent=onboardingStep===2?'Build my plan':'Continue';nav.append(back,next);form.appendChild(nav);
-  form.onsubmit=e=>{e.preventDefault();if(onboardingStep<2){onboardingStep++;renderOnboarding();return;}
+  const next=document.createElement('button');next.className='button-primary';next.type='submit';next.textContent=onboardingStep===finalOnboardingStep?'Build my plan':'Continue';nav.append(back,next);form.appendChild(nav);
+  form.onsubmit=e=>{e.preventDefault();if(onboardingStep<finalOnboardingStep){onboardingStep++;renderOnboarding();return;}
     const b={...onboardingDraft,version:1,date:progress.profile.onboarding?.date||todayIso()};
     for(const key of ['python','sql','spark','delivery','minutes','daysPerWeek'])b[key]=Number(b[key]);
     progress.profile={...progress.profile,onboarding:b,minutes:b.minutes,daysPerWeek:b.daysPerWeek,careerGoal:b.goal,levelGoal:`data-engineering:${b.goal}`,focus:'all'};

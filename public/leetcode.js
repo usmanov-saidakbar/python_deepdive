@@ -1,20 +1,20 @@
 const EMAIL_KEY = "course-tracker-email";
-const LOCAL_KEY = "leetcode-progress";
-const DAY_KEY = "leetcode-day";
+let LOCAL_KEY = "leetcode-progress";
+let DAY_KEY = "leetcode-day";
 const NOTES_KEY = "log";
 const REVIEW_LIMIT = 8;
 const SQL_LANGS = new Set(["mysql", "mssql", "oraclesql", "postgresql"]);
 const TRACKS = { sql: "SQL", pd: "Pandas", sh: "Shell", py: "Python", spark: "PySpark", bi: "BI / DAX", work: "Work exercise" };
-const RESULTS = { help: "Needed help", ok: "Solved", easy: "Easy for me" };
+const RESULTS = { help: "Needed help", hard: "Hard", ok: "Solved", easy: "Easy for me" };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// Same email-keyed storage as the other pages, under its own server key (leetcode:<email>).
+// The backend stores this progress under the authenticated account's id.
 // progress = {
 //   startDate: "YYYY-MM-DD", username: "<LeetCode username>",
 //   log: { "sql:combine-two-tables": [["2026-12-01", "ok"], ["2026-12-04", "help"], …] },
 //   checked: { "w1-mock": true }, notes: { log: "…" },
 // }
-// Each problem's log lists every solve with how it went: "help", "ok" or "easy" (a third field "lc"
+// Each problem's log lists how it went: "help", "hard", "ok" or "easy" (a third field "lc"
 // means it was taken from your LeetCode submissions). When to re-solve is worked out from the log.
 let email = "";
 let progress = emptyProgress();
@@ -32,7 +32,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
+  return { startDate: "", username: "", log: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
 }
 
 function isPlainObject(value) {
@@ -41,7 +41,7 @@ function isPlainObject(value) {
 
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
-  for (const key of ["log", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
+  for (const key of ["log", "activity", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   if(result.profile.levelGoal==='data-engineering:senior')result.profile.levelGoal='data-engineering:strong-middle';
   if(result.profile.careerGoal==='senior')result.profile.careerGoal='strong-middle';
@@ -114,7 +114,7 @@ function saveLocal() {
   }
 }
 
-// One PUT in flight at a time, in order, each sending the live `progress` (see app.js).
+// auth.js journals changes immediately and serializes their network requests.
 let persistChain = Promise.resolve();
 
 function persistProgress() {
@@ -122,13 +122,13 @@ function persistProgress() {
   if (!email) return persistChain;
   const targetEmail = email;
   const body = JSON.stringify(progress);
-  persistChain = persistChain.then(async () => {
-    const res = await fetch(`/api/leetcode-progress/${encodeURIComponent(targetEmail)}`, {
+  // Queue and journal immediately, so a reload cannot discard a waiting save.
+  persistChain = fetch(`/api/leetcode-progress/${encodeURIComponent(targetEmail)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body,
       keepalive: new TextEncoder().encode(body).length < 60000,
-    });
+    }).then(res=>{
     if (!res.ok) throw new Error(`status ${res.status}`);
     progressError = "";
   }).catch(() => {
@@ -293,7 +293,7 @@ function renderProblem(p, { showTrack = false } = {}) {
   if (actionable) {
     const buttons = document.createElement("div");
     buttons.className = "lc-rate";
-    for (const result of ["help", "ok", "easy"]) {
+    for (const result of ["help", "hard", "ok", "easy"]) {
       const btn = document.createElement("button");
       btn.type = "button";
       const chosen = ratedToday && st.last[1] === result;
@@ -795,60 +795,12 @@ function renderStatus() {
   el.textContent = [progressError, syncNote].filter(Boolean).join(" ");
 }
 
-function renderAccount() {
-  const el = document.getElementById("account");
-  el.innerHTML = "";
-  if (email) {
-    el.innerHTML = `
-      <span>Tracking progress as <strong>${escapeHtml(email)}</strong></span>
-      <button type="button" id="switch-email" class="link-btn">switch</button>
-    `;
-    document.getElementById("switch-email").addEventListener("click", async () => {
-      flushSave();
-      email = "";
-      localStorage.removeItem(EMAIL_KEY);
-      await loadProgress();
-      invalidateRoutine();
-      renderAccount();
-      refresh();
-      loadHeat();
-    });
-    return;
-  }
-  el.innerHTML = `
-    <input type="email" id="email-input" placeholder="you@example.com" autocomplete="email" />
-    <button type="button" id="email-submit">Sync across devices</button>
-    <div class="account-hint">
-      Without an email, your progress is saved in this browser only. Same email
-      as the other pages; no password, so use one only you'd think to type here.
-    </div>
-  `;
-  document.getElementById("email-submit").addEventListener("click", async () => {
-    const value = document.getElementById("email-input").value.trim().toLowerCase();
-    if (!EMAIL_RE.test(value)) {
-      alert("Enter a valid email address.");
-      return;
-    }
-    const local = progress;
-    email = value;
-    localStorage.setItem(EMAIL_KEY, email);
-    await loadProgress();
-      invalidateRoutine();
-    // First time syncing this email: carry over what was solved in this browser.
-    if (!progressError && !hasProgress(progress) && hasProgress(local)) {
-      progress = local;
-      persistProgress();
-    }
-    renderAccount();
-    refresh();
-    loadHeat();
-    if (progressError) alert(progressError);
-  });
-}
+function renderAccount(){LMSAuth.render(document.getElementById('account'));}
 
 function refresh() {
   const scrollY = window.scrollY;
   renderHeat();
+  renderLearningActivity();
   renderOverallProgress();
   renderStartDate();
   renderStatus();
@@ -869,7 +821,10 @@ function refresh() {
 }
 
 async function main() {
-  email = localStorage.getItem(EMAIL_KEY) || "";
+  const account=await LMSAuth.init();if(!account)return;
+  email=account.email;
+  DAY_KEY=LMSAuth.key("leetcode-day");
+  LOCAL_KEY=LMSAuth.key("leetcode-progress");
   renderAccount();
   try {
     const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); };

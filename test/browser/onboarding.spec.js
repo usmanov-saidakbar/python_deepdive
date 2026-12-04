@@ -1,10 +1,10 @@
-const {test,expect}=require('@playwright/test');
+const {test,expect,currentEmail,signedContext,password}=require('./account-fixture');
 async function survey(page,{python=0,sql=0,minutes=60,goal='strong-middle'}={}){
   await expect(page.locator('#onboarding')).toBeVisible();
   for(const [name,value]of Object.entries({experience:'new',python,sql,spark:0,delivery:0}))await page.locator(`#onboarding [name="${name}"]`).selectOption(String(value));
   await page.locator('#onboarding').getByRole('button',{name:'Continue'}).click();
-  for(const name of ['python','sql','quality'])await page.locator(`#onboarding input[name="${name}"][value="3"]`).check();
-  await page.locator('#onboarding').getByRole('button',{name:'Continue'}).click();
+  const questions=require('../../public/career-plan').questions;
+  for(let start=0;start<questions.length;start+=3){for(const q of questions.slice(start,start+3))await page.locator(`#onboarding input[name="${q.id}"][value="${python===2?q.answer:3}"]`).check();await page.locator('#onboarding').getByRole('button',{name:'Continue'}).click();}
   await page.locator('#onboarding [name="goal"]').selectOption(goal);
   await page.locator('#onboarding [name="minutes"]').selectOption(String(minutes));
   await page.locator('#onboarding').getByRole('button',{name:'Build my plan'}).click();
@@ -34,9 +34,8 @@ test('first visit establishes a baseline before learning, with a capped career p
 test('experienced baseline changes learning placement without awarding levels and syncs across devices',async({page,browser,request})=>{
   await page.goto('/');await survey(page,{python:2,sql:2,goal:'middle'});
   await expect(page.locator('#daily-plan')).not.toContainText('Conditionals');
-  const email=`codex-onboarding-${Date.now()}@example.test`;
-  await page.goto('/preparation.html#settings');await page.locator('#email-input').fill(email);await page.locator('#email-submit').click();
+  const email=await currentEmail(request);
   await expect.poll(async()=>(await(await request.get(`/api/leetcode-progress/${email}`)).json()).profile?.onboarding?.version).toBe(1);
-  const c=await browser.newContext();try{const p=await c.newPage();await p.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);await p.goto('/');await expect(p.locator('#onboarding')).not.toBeVisible();await expect(p.locator('#level-goal')).toHaveValue('data-engineering:middle');}finally{await c.close();}
+  const c=await signedContext(browser,email);try{const p=await c.newPage();await p.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);await p.goto('/');await expect(p.locator('#onboarding')).not.toBeVisible();await expect(p.locator('#level-goal')).toHaveValue('data-engineering:middle');}finally{await c.close();}
   const state=await(await request.get(`/api/competence/${email}`)).json();expect(state.levels.tracks.every(t=>!t.current)).toBeTruthy();
 });

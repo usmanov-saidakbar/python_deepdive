@@ -1,5 +1,5 @@
 const EMAIL_KEY = "course-tracker-email";
-const LOCAL_KEY = "interview-progress";
+let LOCAL_KEY = "interview-progress";
 const NOTES_KEY = "log";
 
 // Same email-keyed storage as the other pages, under its own server key (interview:<email>).
@@ -160,22 +160,20 @@ function saveLocal() {
   }
 }
 
-// One PUT in flight at a time, in order, each sending the live `progress` (see app.js).
+// auth.js journals changes immediately and serializes their network requests.
 let persistChain = Promise.resolve();
 
 function persistProgress() {
   saveLocal();
   if (!email) return persistChain;
   const targetEmail = email;
-  persistChain = persistChain.then(() => {
-    const body = JSON.stringify(progress);
-    return fetch(`/api/interview-progress/${encodeURIComponent(targetEmail)}`, {
+  const body = JSON.stringify(progress);
+  persistChain = fetch(`/api/interview-progress/${encodeURIComponent(targetEmail)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body,
       keepalive: new TextEncoder().encode(body).length < 60000,
     }).catch(() => {});
-  });
   return persistChain;
 }
 
@@ -306,52 +304,7 @@ function renderStatus() {
   document.getElementById("status").textContent = progressError;
 }
 
-function renderAccount() {
-  const el = document.getElementById("account");
-  el.innerHTML = "";
-  if (email) {
-    el.innerHTML = `
-      <span>Tracking progress as <strong>${escapeHtml(email)}</strong></span>
-      <button type="button" id="switch-email" class="link-btn">switch</button>
-    `;
-    document.getElementById("switch-email").addEventListener("click", async () => {
-      flushSave();
-      email = "";
-      localStorage.removeItem(EMAIL_KEY);
-      await loadProgress();
-      renderAccount();
-      refresh();
-    });
-    return;
-  }
-  el.innerHTML = `
-    <input type="email" id="email-input" placeholder="you@example.com" autocomplete="email" />
-    <button type="button" id="email-submit">Sync across devices</button>
-    <div class="account-hint">
-      Without an email, your progress is saved in this browser only. Same email
-      as the other pages; no password, so use one only you'd think to type here.
-    </div>
-  `;
-  document.getElementById("email-submit").addEventListener("click", async () => {
-    const value = document.getElementById("email-input").value.trim().toLowerCase();
-    if (!EMAIL_RE.test(value)) {
-      alert("Enter a valid email address.");
-      return;
-    }
-    const local = progress;
-    email = value;
-    localStorage.setItem(EMAIL_KEY, email);
-    await loadProgress();
-    // First time syncing this email: carry over what was ticked in this browser.
-    if (!progressError && !hasProgress(progress) && hasProgress(local)) {
-      progress = local;
-      persistProgress();
-    }
-    renderAccount();
-    refresh();
-    if (progressError) alert(progressError);
-  });
-}
+function renderAccount(){LMSAuth.render(document.getElementById('account'));}
 
 function refresh() {
   const scrollY = window.scrollY;
@@ -363,7 +316,9 @@ function refresh() {
 }
 
 async function main() {
-  email = localStorage.getItem(EMAIL_KEY) || "";
+  const account=await LMSAuth.init();if(!account)return;
+  email=account.email;
+  LOCAL_KEY=LMSAuth.key("interview-progress");
   renderAccount();
   try {
     const [data] = await Promise.all([fetch("/api/interview-questions").then((r) => r.json()), loadProgress()]);

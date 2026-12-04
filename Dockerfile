@@ -7,6 +7,7 @@ RUN apk add --no-cache --virtual .build-deps python3 make g++ \
     && apk del .build-deps
 COPY server.js sync.js ./
 COPY lib ./lib
+COPY scripts/claim-legacy.js ./scripts/claim-legacy.js
 COPY data ./data
 COPY public ./public
 COPY docker/restore-course-assets.sh /usr/local/bin/restore-course-assets

@@ -9,7 +9,7 @@ test('estimates increase across the capped path and respond to schedule without 
  p.profile.daysPerWeek=2;r=Career.estimates(catalog,p,s,today);assert.ok(r.milestones[1].planned.low>days);
 });
 test('baseline changes placement but never overwrites progress or creates applied competence',()=>{
- const p=learner();p.profile.onboarding.python=2;const e=Career.effectiveProgress(p);
+ const p=learner();p.profile.onboarding.python=2;p.profile.onboarding.answers.python=0;const e=Career.effectiveProgress(p);
  assert.ok(e.baselineFamiliarity.includes('python-core'));assert.deepEqual(p.skills,{});
  const knowledge=engine.knowledge(catalog.skills,[],e,'2026-12-04');assert.equal(knowledge.get('python-core').level,1);
  assert.ok(summary(p).levels.tracks.every(t=>!t.current));

@@ -29,12 +29,14 @@ docker compose up --build -d     # rebuilds code; keeps existing progress
 PostgreSQL stores all pages' progress as JSONB in `tracker.progress` in the named
 `courses_postgres_data` volume. It survives container replacement and rebuilds.
 Do not use `docker compose down -v` unless you intend to erase all saved data.
-Browser-only progress still works without an email. Email-based sync retains the
-existing convenience identifier behavior, with no password authentication.
+Create an email/password account to save progress. Every progress and assessment
+route requires its owner’s session; knowing an email no longer grants access.
 The web port is published on all host interfaces; PostgreSQL remains bound to localhost.
 On a server, allow TCP port 8080 in its firewall and the provider's firewall, then open
 `http://<server-ip-or-domain>:8080` (for example, `http://linkdata.uz:8080`).
-This port serves HTTP directly; HTTPS requires a TLS reverse proxy.
+This port serves HTTP directly. Use your HTTPS reverse proxy for internet-facing
+password login. Forward `Host` and `X-Forwarded-Proto: https`; HTTPS sessions receive
+Secure cookies. Local HTTP remains supported.
 
 Optional settings in `.env` (or shell environment): `WEB_PORT=8080`, `DB_PORT=5433`,
 `POSTGRES_PASSWORD=courses_local`. No `.env` secrets are copied into either image,
@@ -51,9 +53,16 @@ DATABASE_URL=postgresql://courses:courses_local@localhost:5433/courses npm run m
 
 That command reads the Upstash credentials from your private `.env`, copies all
 eight progress namespaces for the supplied email, and skips destination records that
-already exist. It does not delete or modify Upstash data. Existing browser-only
-LeetCode history keeps the same localStorage key; existing server history keeps
-its `leetcode:<email>` key and problem ids. The old `/leetcode.html` URL redirects
+already exist. It does not delete or modify Upstash data. Legacy browser and server records are preserved. Registration offers an explicit
+import of this browser’s old learning history. To move old email-based server
+progress, first create the password account, then the server owner runs:
+
+```bash
+docker compose exec -T backend node scripts/claim-legacy.js you@example.com
+```
+
+The command merges recorded progress into the account and preserves source records.
+Old server progress is never assigned merely because a stranger registers its email. The old `/leetcode.html` URL redirects
 to `/preparation.html`. Existing Question Library checkmarks remain on `/interview.html`.
 
 ## Strong-middle learning pathway
@@ -65,8 +74,8 @@ competence requirement. Existing course and practice progress is retained.
 
 Today also shows **Your next level**. Choose a target without a fixed deadline:
 
-First visits open a three-step baseline: experience and tool familiarity, three
-original fundamentals questions, then the career destination and study schedule.
+First visits open a baseline survey: experience and tool familiarity, 12
+original fundamentals questions across Python, SQL, PySpark, testing and reliable loading, then the career destination and study schedule.
 Imported Telegram/NorthBank interview questions are used for preparation after
 learning, never as the welcome assessment. Existing lessons, notes and practice
 history are preserved. The survey syncs with the learning profile and can be
@@ -160,14 +169,31 @@ learning history rather than evidence of independent delivery.
 Assessment state is stored under `competence:<profile>` by dedicated backend routes.
 Generic course-progress PUT routes cannot edit it. Submission ids are idempotent,
 server clocks enforce expiry/retention, and active attempts can be resumed/discarded.
-Anonymous checks use a random browser profile; use the connected email before
-starting for cross-device access. This retains the app's convenience identity model,
-not password authentication. There is no paid API or new service dependency.
+Assessments use the authenticated account across devices. Passwords use salted
+scrypt hashes; random session tokens are hashed in storage and expire after 30 days.
+Cookies are HttpOnly and SameSite=Lax; logout revokes the session. Mutations require
+a same-origin request header; registration and login are rate limited. Implementation
+references: [Node crypto](https://nodejs.org/api/crypto.html#cryptoscryptpassword-salt-keylen-options-callback)
+and [OWASP sessions](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html).
+No email provider or paid API is required. This version has no email verification
+or email-based password-reset flow.
 
 ```bash
 npm test                 # scheduler, course links, grading and gate invariants
 npm run test:e2e          # checklist, learning, grading, persistence and mobile flows
 ```
+
+## Activity and review scheduling
+
+Activity opens a 365-day contribution calendar with daily details, total activities,
+current streak and longest streak. Lessons, exercises, working blocks and skill
+checks count; repeated ratings of one problem on the same day count once.
+
+Rate practice as **Needed help**, **Hard**, **Solved**, or **Easy for me**. Help
+returns tomorrow; hard answers return in roughly 1–3 days; successful spaced
+answers grow the interval, with easy answers growing faster, capped at 180 days.
+Early repeat clicks cannot inflate mastery. Due questions return in Today and
+Practise, and the next review date appears beside each question.
 
 ## Daily growth coaching
 
@@ -181,10 +207,11 @@ pages. The first visit follows the system theme; an explicit choice is saved in
 this browser and applied before the page is painted.
 
 Your routine uses actual course completion, unfinished lessons, recent practice
-results, skill assessments, tool focus, target and daily study time. Use the same
-email as your course tracker to load its existing completion map automatically.
-The dashboard has no invented sample progress. Without an email, lesson completion
-and practice history stay in this browser.
+results, skill assessments, tool focus, target and daily study time. Your account connects course completion, practice and daily checklists across
+devices. Pending changes are journaled locally per account and retried after reload
+or reconnect. Field-level updates preserve unrelated edits from another device.
+Today’s saved tasks stay fixed across refreshes; explicitly adjusting the plan
+or beginning a new day creates another checklist.
 
 - 158 lessons from the supplied `telegram-course/part-1-functional` folder are
   indexed by transcript, section and exact Telegram video id. The supplied
@@ -646,13 +673,13 @@ box for the error log. Set a start date and the page opens on today's day.
   publisher's preview for now), then the Kelly B1–B2 list, plus data-engineering
   terms, with spaced repetition and word tests. Each day's Words task links to
   it. To move the app, change `APP` in `scripts/build_russian_plan.py`.
-- The word app syncs through this server: `GET`/`PUT /api/anki/:email`, stored
-  in Upstash under `anki:<email>`. These routes answer cross-origin requests
-  from `*.onrender.com`, `usmanov-saidakbar.github.io` and localhost (see
-  `WORD_APP_ORIGINS` in `server.js`).
-- Progress is saved under its own key: `russian:<email>` in Upstash via
-  `GET`/`PUT /api/russian-progress/:email`, or this browser's localStorage
-  without an email. It holds ticks, the notes box and the start date. The word
+- The word app previously synced through `GET`/`PUT /api/anki/:email`.
+  These routes now require the matching account session and same-origin
+  mutation headers, like the other progress routes. The external word app
+  needs an authentication integration before it can sync again.
+- Progress is saved under `russian:account:<id>` in the configured database via
+  authenticated `GET`/`PUT /api/russian-progress/:email`, with an account-scoped
+  browser cache. It holds ticks, the notes box and the start date. The word
   fields left over from the old on-page trainer (`cards`, `myWords`, `wordLog`)
   are dropped when progress loads.
 
@@ -697,9 +724,9 @@ patterns that SQL and Python screens ask.
   `python3 scripts/build_leetcode_plan.py`. Problem ids are
   `<track>:<slug>` (`sql`, `pd`, `sh`, `py`), so the same problem in SQL and in
   pandas is tracked separately; keep them stable so saved progress lines up.
-- Progress is saved under `leetcode:<email>` in Upstash via
-  `GET`/`PUT /api/leetcode-progress/:email`, or this browser's localStorage
-  without an email: the start date, the LeetCode username, every solve with
+- Progress is saved under `leetcode:account:<id>` in the configured database via
+  authenticated `GET`/`PUT /api/leetcode-progress/:email`, with an account-scoped
+  browser cache: the start date, the LeetCode username, every solve with
   its date and answer, the day-7 ticks and the notes box.
 
 ## Interview Questions tab
@@ -712,9 +739,9 @@ advanced SQL tasks on a PostgreSQL database of a digital bank.
 - **Page.** Every question is a card you open to read; tick it when it's solved.
   Above the cards, a "Tables, schema and Ledger Rulebook" box holds what every
   question depends on (the rulebook R1–R12, the schema, the answer format). One
-  notes box at the bottom. Progress is saved under `interview:<email>` in
-  Upstash via `GET`/`PUT /api/interview-progress/:email`, or this browser's
-  localStorage without an email.
+  notes box at the bottom. Progress is saved under `interview:account:<id>` in
+  the configured database via authenticated `GET`/`PUT /api/interview-progress/:email`,
+  with an account-scoped browser cache.
 - **Content.** `data/interview-questions.json` is built by
   `scripts/build_interview_questions.py`, which copies the text from the set's own
   `TASKS.md`, `DATASET.md` and `sql/00_schema.sql` (nothing is retyped) and the page

@@ -1,5 +1,5 @@
 const {existingLearner}=require('./profile-fixture');
-const { test, expect } = require('@playwright/test');
+const { test, expect, currentEmail, signedContext, password } = require('./account-fixture');
 test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
@@ -25,7 +25,7 @@ test('Today opens the supplied lesson, records completion and keeps a stable dai
 });
 
 test('existing course progress resumes an advanced lesson and syncs back without losing other statuses',async({page,browser,request})=>{
-  const email=`codex-coach-${Date.now()}@example.test`;
+  const email=await currentEmail(request);
   const course={62:'done',65:'done',74:'done',104:'done',243:'done',249:'in_progress',9999:'in_progress'};
   expect((await request.put(`/api/progress/${email}`,{data:course})).ok()).toBeTruthy();
   await seedEmail(page,email);await page.goto('/preparation.html');
@@ -37,7 +37,7 @@ test('existing course progress resumes an advanced lesson and syncs back without
   await expect.poll(async()=> (await (await request.get(`/api/progress/${email}`)).json())['249']).toBe('done');
   expect((await (await request.get(`/api/progress/${email}`)).json())['9999']).toBe('in_progress');
   await expect.poll(async()=> (await (await request.get(`/api/leetcode-progress/${email}`)).json()).lessons?.['p1-250']?.status).toBe('done');
-  const context=await browser.newContext();await context.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
+  const context=await signedContext(browser,email);
   const fresh=await context.newPage();await fresh.goto('/preparation.html');await expect(fresh.locator('.routine-card').filter({has:fresh.getByRole('heading',{name:'Unpacking Iterables - Lecture',exact:true})})).toHaveClass(/done/);await context.close();
 });
 
@@ -60,11 +60,11 @@ test('learning assessments, practice filters, classification and hidden solution
 });
 
 test('all progress namespaces persist through the frontend proxy and validate input',async({request})=>{
-  const email=`codex-compose-${Date.now()}@example.test`;
+  const email=await currentEmail(request);
   for(const route of ['progress','databricks-progress','roadmap-progress','russian-progress','leetcode-progress','interview-progress','anki']){
     const url=`/api/${route}/${email}`;expect((await request.put(url,{data:{test:true}})).ok()).toBeTruthy();expect(await (await request.get(url)).json()).toEqual({test:true});
   }
-  expect((await request.put('/api/leetcode-progress/not-an-email',{data:{}})).status()).toBe(400);
+  expect((await request.put('/api/leetcode-progress/not-an-email',{data:{}})).status()).toBe(403);
   expect(await(await request.get('/api/health')).json()).toMatchObject({ok:true,storage:'postgres'});
 });
 
@@ -94,7 +94,7 @@ test('the named Today dashboard is home and existing course pages share the work
 });
 
 test('a simple checklist opens a real scored diagnostic without awarding a job level',async({page,request})=>{
-  const {items}=require('../../lib/competence');const email=`codex-pathway-${Date.now()}@example.test`;
+  const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
   await expect(page.locator('.app-sidebar')).not.toBeVisible();
   await expect(page.locator('.checklist-group > h2')).toHaveText(['Python','SQL']);
@@ -114,7 +114,7 @@ test('a simple checklist opens a real scored diagnostic without awarding a job l
 });
 
 test('practical checks grade outputs and exclude assisted work from independent evidence',async({page,request})=>{
-  const {expected}=require('../../lib/competence');const email=`codex-lab-${Date.now()}@example.test`;
+  const {expected}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/preparation.html#competence');
   await page.locator('.evidence-section').filter({has:page.locator('summary').filter({hasText:'Practical output checks'})}).locator('summary').first().click();
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
@@ -127,14 +127,14 @@ test('practical checks grade outputs and exclude assisted work from independent 
 });
 
 test('editable course progress cannot forge server-managed evidence',async({request})=>{
-  const email=`codex-gate-${Date.now()}@example.test`;
+  const email=await currentEmail(request);
   await request.put(`/api/leetcode-progress/${email}`,{data:{benchmarkComplete:true,competence:{passed:true},skills:Object.fromEntries(catalog.skills.map(s=>[s.id,{level:3,evidence:'claimed'}]))}});
   const status=await(await request.get(`/api/competence/${email}`)).json();expect(status.benchmarkComplete).toBeFalsy();expect(status.domains.every(d=>d.distinct===0)).toBeTruthy();
   expect((await request.put(`/api/competence/${email}`,{data:{benchmarkComplete:true}})).status()).toBe(404);
 });
 
 test('I do not know persists through navigation and resume, submits, and links to learning',async({page,request})=>{
-  const email=`codex-unknown-${Date.now()}@example.test`;
+  const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.goto('/preparation.html#competence');await page.locator('#baseline-start').click();

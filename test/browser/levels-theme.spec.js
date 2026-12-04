@@ -1,5 +1,5 @@
 const {existingLearner}=require('./profile-fixture');
-const { test, expect } = require('@playwright/test');
+const { test, expect, currentEmail, signedContext, password } = require('./account-fixture');
 test.beforeEach(async({page})=>existingLearner(page));
 const { items } = require('../../lib/competence');
 
@@ -20,7 +20,7 @@ test('choosing a tool level guides Today, persists, and keeps a short plan usabl
 });
 
 test('scored evidence updates visible tool levels without awarding a career title',async({page,request})=>{
-  const email=`codex-level-${Date.now()}@example.test`;
+  const email=await currentEmail(request);
   const a=await(await request.post(`/api/competence/${email}/attempts`,{data:{kind:'diagnostic'}})).json();
   const answers=Object.fromEntries(a.questions.map(q=>[q.id,q.options.find(o=>o.text===items.find(i=>i.id===q.id).choices[0]).id]));
   expect((await request.post(`/api/competence/${email}/attempts/${a.id}`,{data:{answers,assisted:false}})).ok()).toBeTruthy();
@@ -58,16 +58,8 @@ test('dark mode follows the system and a saved choice survives reloads and cours
   expect(errors).toEqual([]);
 });
 
-test('a chosen level syncs to a new email even before the first lesson or question',async({page,browser,request})=>{
-  const email=`codex-level-sync-${Date.now()}@example.test`;
-  await page.goto('/preparation.html');await page.locator('#level-goal').selectOption('python:advanced');
-  await page.goto('/preparation.html#settings');
-  await page.locator('#email-input').fill(email);await page.locator('#email-submit').click();
-  await expect.poll(async()=>(await(await request.get(`/api/leetcode-progress/${email}`)).json()).profile?.levelGoal).toBe('python:advanced');
-  const context=await browser.newContext();
-  try{
-    await context.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
-    const other=await context.newPage();await other.goto('/preparation.html');
-    await expect(other.locator('#level-goal')).toHaveValue('python:advanced');
-  }finally{await context.close();}
+test('a chosen level syncs through the account before the first lesson',async({page,browser,request})=>{
+ const email=await currentEmail(request);await page.goto('/preparation.html');await page.locator('#level-goal').selectOption('python:advanced');
+ await expect.poll(async()=>(await(await request.get(`/api/leetcode-progress/${email}`)).json()).profile?.levelGoal).toBe('python:advanced');
+ const c=await signedContext(browser,email);try{const p=await c.newPage();await p.goto('/preparation.html');await expect(p.locator('#level-goal')).toHaveValue('python:advanced');}finally{await c.close();}
 });

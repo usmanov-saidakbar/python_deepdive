@@ -19,9 +19,8 @@ const STATUSES = [
   { value: "done", label: "Done" },
 ];
 
-// Progress lives on the server, keyed by whatever email the visitor typed in
-// (no password) — this is what makes it follow you across devices. `email`
-// and `statuses` are populated by loadProgress() before anything renders.
+// Progress belongs to the authenticated account. The server verifies the email
+// in each route against the session before selecting the account storage key.
 let email = "";
 let statuses = {};
 let progressError = "";
@@ -50,26 +49,19 @@ async function loadProgress() {
   }
 }
 
-// Each dropdown change fires a PUT of the *entire* status map. If these ran
-// concurrently, out-of-order network completions could let an older, smaller
-// snapshot overwrite a newer one server-side and silently drop recent
-// changes. Chaining them ensures only one PUT is ever in flight, executed in
-// the order they were made, each one reading the live `statuses` at send
-// time so it carries every edit made up to that point.
+// auth.js journals changes immediately and serializes their network requests.
 let persistChain = Promise.resolve();
 
 function persistProgress() {
   if (!email) return persistChain;
   const targetEmail = email;
-  persistChain = persistChain.then(() =>
-    fetch(`${PROGRESS_API}/${encodeURIComponent(targetEmail)}`, {
+  persistChain = fetch(`${PROGRESS_API}/${encodeURIComponent(targetEmail)}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(statuses),
     }).catch(() => {
       // Best-effort — the dropdown still reflects the change locally either way.
-    })
-  );
+    });
   return persistChain;
 }
 
@@ -215,48 +207,7 @@ function renderOverallProgress() {
   if (total > 0) holder.appendChild(renderProgressBar(done, total));
 }
 
-function renderAccount() {
-  const el = document.getElementById("account");
-  el.innerHTML = "";
-
-  if (email) {
-    el.innerHTML = `
-      <span>Tracking progress as <strong>${escapeHtml(email)}</strong></span>
-      <button type="button" id="switch-email" class="link-btn">switch</button>
-    `;
-    document.getElementById("switch-email").addEventListener("click", () => {
-      email = "";
-      localStorage.removeItem(EMAIL_KEY);
-      statuses = {};
-      renderAccount();
-      refresh();
-    });
-    return;
-  }
-
-  el.innerHTML = `
-    <input type="email" id="email-input" placeholder="you@example.com" autocomplete="email" />
-    <button type="button" id="email-submit">Track my progress</button>
-    <div class="account-hint">
-      No password — this just remembers your progress by email so it follows you
-      to other devices. Anyone who knows the email could see or change that
-      progress, so use one only you'd think to type here.
-    </div>
-  `;
-  document.getElementById("email-submit").addEventListener("click", async () => {
-    const value = document.getElementById("email-input").value.trim().toLowerCase();
-    if (!EMAIL_RE.test(value)) {
-      alert("Enter a valid email address.");
-      return;
-    }
-    email = value;
-    localStorage.setItem(EMAIL_KEY, email);
-    await loadProgress();
-    renderAccount();
-    refresh();
-    if (progressError) alert(progressError);
-  });
-}
+function renderAccount(){LMSAuth.render(document.getElementById('account'));}
 
 function filterParts(parts, query) {
   if (!query) return parts;
@@ -301,7 +252,8 @@ function refresh() {
 
 async function main() {
   const statusEl = document.getElementById("status");
-  email = localStorage.getItem(EMAIL_KEY) || "";
+  const account=await LMSAuth.init();if(!account)return;
+  email=account.email;
   renderAccount();
 
   try {
