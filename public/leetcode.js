@@ -43,9 +43,11 @@ function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
   for (const key of ["log", "exercises", "activity", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
-  if(result.profile.levelGoal==='data-engineering:senior')result.profile.levelGoal='data-engineering:strong-middle';
-  if(result.profile.careerGoal==='senior')result.profile.careerGoal='strong-middle';
-  if(result.profile.onboarding?.goal==='senior')result.profile.onboarding.goal='strong-middle';
+  // The roadmap has one destination, Strong Middle. Older profiles could choose
+  // Junior, Middle, a single-language track or "senior".
+  if(result.profile.levelGoal)result.profile.levelGoal='data-engineering:strong-middle';
+  if(result.profile.careerGoal)result.profile.careerGoal='strong-middle';
+  if(result.profile.onboarding?.goal)result.profile.onboarding={...result.profile.onboarding,goal:'strong-middle'};
   for (const [id, entries] of Object.entries(result.log)) {
     const clean = PrepEngine.cleanLog(entries);
     if (clean.length) result.log[id] = clean;

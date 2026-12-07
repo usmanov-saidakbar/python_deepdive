@@ -1,5 +1,6 @@
 require("dotenv").config();
 const express = require("express");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const cron = require("node-cron");
@@ -236,7 +237,9 @@ function progressRoutes(route, keyPrefix) {
       const data = await storage.get(`${keyPrefix}:${email}`);
       res.json(data || {});
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      // Database errors stay in the server log; they can contain hosts and table names.
+      console.error(`Progress load failed (${route}):`, err.message);
+      res.status(500).json({ error: "Could not load progress. Please retry." });
     }
   });
 
@@ -249,10 +252,18 @@ function progressRoutes(route, keyPrefix) {
     }
     try {
       const key=`${keyPrefix}:${email}`;
-      const data=await storage.update(key,current=>req.get('x-lms-patch')==='1'?ProgressPatch.apply(current,req.body.changes):req.body);
+      const data=await storage.update(key,current=>{
+        if(req.get('x-lms-patch')!=='1')return req.body;
+        // A malformed patch is the client's error (400), not a server failure;
+        // the transaction rolls back and the stored progress is unchanged.
+        try{return ProgressPatch.apply(current,req.body.changes);}
+        catch(error){throw Object.assign(error,{status:400});}
+      });
       res.json(data);
     } catch (err) {
-      res.status(500).json({ error: err.message });
+      if (err.status === 400) return res.status(400).json({ error: err.message });
+      console.error(`Progress save failed (${route}):`, err.message);
+      res.status(500).json({ error: "Could not save progress. Please retry." });
     }
   });
 }
@@ -287,8 +298,18 @@ progressRoutes("/api/leetcode-progress", "leetcode");
 progressRoutes("/api/interview-progress", "interview");
 progressRoutes("/api/anki", "anki");
 
+// The admin key comes in a header, never the URL: URLs end up in proxy and
+// access logs. Hashing both sides gives equal-length buffers, so the compare
+// takes the same time whatever the guess.
+function adminKeyMatches(req) {
+  const given = String(req.get("authorization") || "").match(/^Bearer\s+(\S+)$/i)?.[1];
+  if (!ADMIN_KEY || !given) return false;
+  const digest = (value) => crypto.createHash("sha256").update(value).digest();
+  return crypto.timingSafeEqual(digest(given), digest(ADMIN_KEY));
+}
+
 app.post("/api/sync", async (req, res) => {
-  if (!ADMIN_KEY || req.query.key !== ADMIN_KEY) {
+  if (!adminKeyMatches(req)) {
     return res.status(403).json({ error: "forbidden" });
   }
   try {

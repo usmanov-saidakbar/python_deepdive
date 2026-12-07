@@ -65,6 +65,12 @@ test('all progress namespaces persist through the frontend proxy and validate in
     const url=`/api/${route}/${email}`;expect((await request.put(url,{data:{test:true}})).ok()).toBeTruthy();expect(await (await request.get(url)).json()).toEqual({test:true});
   }
   expect((await request.put('/api/leetcode-progress/not-an-email',{data:{}})).status()).toBe(403);
+  // A malformed patch is a client error and leaves the stored progress unchanged.
+  const leetcode=`/api/leetcode-progress/${email}`;
+  expect((await request.put(leetcode,{headers:{'X-LMS-Patch':'1'},data:{changes:[{path:['log','p'],day:'2026-12-05',value:['2026-12-04','ok']}]}})).status()).toBe(400);
+  expect(await (await request.get(leetcode)).json()).toEqual({test:true});
+  // The admin key is accepted only from the Authorization header, never the URL.
+  expect((await request.post('/api/sync?key=anything')).status()).toBe(403);
   expect(await(await request.get('/api/health')).json()).toMatchObject({ok:true,storage:'postgres'});
 });
 

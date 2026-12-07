@@ -72,27 +72,38 @@ work. Check off a lesson or working block; open **Evidence** only when taking a
 checkpoint or recording a project review. A completed daily block is not a passed
 competence requirement. Existing course and practice progress is retained.
 
-Today also shows **Your next level**. Choose a target without a fixed deadline:
+The roadmap has one destination: **Strong Middle data engineer**. Junior and Middle
+are the levels on the way, and Today works on the first one not yet earned. There
+is no goal selector; older profiles that chose another goal are moved to Strong Middle.
 
 First visits open a baseline survey: experience and tool familiarity, 12
-original fundamentals questions across Python, SQL, PySpark, testing and reliable loading, then the career destination and study schedule.
+original fundamentals questions across Python, SQL, PySpark, testing and reliable loading, then the study schedule.
 Imported Telegram/NorthBank interview questions are used for preparation after
 learning, never as the welcome assessment. Existing lessons, notes and practice
 history are preserved. The survey syncs with the learning profile and can be
-updated from **Your career path**. Self-reported familiarity helps placement; it
+updated from **Your path to Strong Middle**. Self-reported familiarity helps placement; it
 does not award a level or overwrite recorded work.
 
-The career path is capped at **Junior → Middle → Strong Middle**. It displays
-remaining calendar-day ranges using topic effort budgets (12/22/32 hours by
-curriculum stage), project budgets (35/60/60/80 hours), a 60% review/retry allowance,
-and minutes per day × study days per week. These are authored planning assumptions,
-not calibrated career predictions. Completed lessons and independent checks reduce
-remaining effort. After seven elapsed days, a second estimate uses completed
-checklist minutes over up to 14 previous days, including missed days. The plan cannot
-guarantee an employer's level or a completion date; reviews and demonstrated delivery
-are required. There is no senior target.
+**Your path to Strong Middle** shows, for Junior, Middle and Strong Middle, the days
+left (and the date) if you finish each day's checklist, plus the topics to learn and
+problems to solve. `CareerPlan.forecast` (`public/career-plan.js`) finds them by
+replaying Today's own planner (`CareerPlan.dayPlan`) forward, one study day at a time,
+with your minutes per day and days per week. It assumes every task is done: each
+topic's lessons, then Understood, Applied and Can explain; every problem of the level
+once, plus every review the scheduler brings back; checks, labs and project reviews
+passing first time. The server's level rules run unchanged (`public/level-rules.js`,
+shared with `lib/learning-levels.js`): a second knowledge check 7+ days after the
+first, evidence older than 90 days re-checked, two lab variants, projects in order
+(authored 35/60/60/80 hours). A level is reached when its requirements are met and all
+its topics and problems are done. The replay runs in a Web Worker
+(`public/forecast-worker.js`) and is recomputed only when its inputs change. After
+seven elapsed days, a second number replays the same plan at the study time you
+actually completed over up to 14 previous days. More study time never gives more days
+(tested over every offered schedule). The plan cannot guarantee an employer's level or
+a completion date; reviews and demonstrated delivery are required. There is no senior
+target.
 
-Daily work follows the first unmet milestone up to the chosen destination. Beginners
+Daily work follows the first unmet milestone up to Strong Middle. Beginners
 learn and try a small exercise before external problems. Checkpoints enter Today
 when their topics are familiar; the mixed 20-question quiz is optional in Evidence.
 Its completion is no longer a prerequisite for earning a level.
@@ -103,21 +114,15 @@ Its completion is no longer a prerequisite for earning a level.
   remaining engineering concepts, two variants of each lab, and reviewed PySpark
   delivery. Strong Middle is the complete benchmark below, including retained
   knowledge, streaming and the NorthBank defense.
-- **Python, SQL and PySpark:** Foundations → Intermediate → Advanced. Foundations
-  needs at least two correct independent concepts with 70%
-  accuracy. Intermediate needs all six domain concepts, the knowledge thresholds
-  below and one independently passed practical variant. Advanced adds retained
-  knowledge, a related engineering domain, a second lab variant and reviewed work.
+- The backend still computes Python, SQL and PySpark tool levels (Foundations →
+  Intermediate → Advanced) for compatibility; the app no longer shows or targets them.
 
 Requirements are cumulative and computed by the backend from existing assessment
 evidence. The percentage counts requirements met, not a predicted probability of
 being hired. Course checkboxes and self ratings prepare the learner but cannot
 award a level. Expired knowledge evidence can lower the current level until refreshed.
-Expand **My levels & requirements** for exact criteria and current tool levels.
-Selecting a target saves it with the learning profile and immediately replans Today;
-ordinary completion keeps the rest of today's checklist stable. Tool targets guide
-learning and practice toward that tool and its prerequisites. Available practical
-work continues during the seven-day delay before a knowledge recheck.
+**Evidence** shows each requirement's status. Available practical work continues
+during the seven-day delay before a knowledge recheck.
 
 The separate **strong-middle benchmark** requires all 17 requirements below. It is
 an authored learning target, not a validated job-level certification or a guarantee
@@ -242,6 +247,12 @@ or beginning a new day creates another checklist.
 - Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
   work labs and imported assessments. “Applied” and “Can explain” assessments need
   your own evidence. Learning stages are personal milestones, not job certification.
+- No task is skipped forever. Reviews take at most half of a day; days under 30
+  minutes alternate review days and learning days. On a day without a learning
+  block, lower-priority reviews wait so the next problem fits; a problem longer
+  than the whole day starts and continues next session. A topic at Can explain
+  leaves the plan unless it is a month unchecked (goal topics), struggled with or
+  mid-lesson. A project checkpoint also gets the minutes nothing else needs.
 - Review intervals adapt to difficulty, elapsed time and mistakes. Strong skills
   continue maintenance reviews. Recall percentages are heuristic estimates.
   External platforms use manual ratings; only LeetCode imports submissions.
@@ -352,6 +363,8 @@ npm run test:e2e              # running Compose stack; uses installed Google Chr
 
 The engine tests cover interval adaptation, lapses, date boundaries, prerequisites,
 weakness-driven recommendations, platform rotation, budgets and import integrity.
+`test/algorithm-invariants.test.js` checks the scheduler, planner and forecast
+guarantees on thousands of seeded random cases.
 Browser tests exercise the actual learning/rating/persistence flow. To use a bundled
 browser instead of Chrome, run `npx playwright install chromium` and set
 `PLAYWRIGHT_CHROMIUM=1` when running the browser tests.
@@ -521,8 +534,9 @@ walkthrough for either.
 - Only messages containing a video are listed; the first line of the
   caption is used as the title (falls back to "Video #<id>" if there's no
   caption).
-- `POST /api/sync?key=<ADMIN_KEY>` lets you trigger a manual re-sync without
-  waiting for the cron schedule.
+- `POST /api/sync` lets you trigger a manual re-sync without waiting for the
+  cron schedule. Send the key in a header, not the URL:
+  `curl -X POST -H "Authorization: Bearer $ADMIN_KEY" -H "X-LMS-Request: 1" <site>/api/sync`.
 - Progress endpoints: `GET /api/progress/:email` and
   `PUT /api/progress/:email` (body: the full status map). Both return 503 when neither PostgreSQL nor Upstash is configured.
 

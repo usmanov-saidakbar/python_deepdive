@@ -278,3 +278,112 @@ test('pace: problems rated Needed help and finished skill checks count as study 
   p.routines['2026-01-10'].tasks.push({ type: 'learn', skillId: 'sql-basics', minutes: 40 }); p.checked['routine:2026-01-10:learn:sql-basics'] = true;
   assert.equal(Career.estimates(catalog, p, state, '2026-01-15').recentMinutes, 60 / 14);
 });
+
+test('scheduler: cleanLog keeps the last valid entry per day, in date order (fast path equals the definition)', () => {
+  const reference = (entries, today) => {
+    const days = new Map();
+    for (const e of Array.isArray(entries) ? entries : []) if (Array.isArray(e) && Number.isFinite(day(e[0])) && RATINGS.includes(e[1]) && (!today || e[0] <= today)) days.set(e[0], e);
+    return [...days.values()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  };
+  const g = generator(41);
+  for (let i = 0; i < 20000; i++) {
+    const log = [];
+    for (let j = 0, n = g.int(8); j < n; j++) {
+      const kind = g.int(10), date = kind === 0 ? '2026-02-30' : engine.addDays('2026-03-01', g.int(12));
+      log.push(kind === 1 ? 'x' : kind === 2 ? [date, 'meh'] : [date, g.pick(RATINGS)]);
+    }
+    if (g.chance(0.5)) log.sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const today = g.chance(0.7) ? engine.addDays('2026-03-01', g.int(14)) : undefined;
+    assert.deepEqual(engine.cleanLog(log, today), reference(log, today), JSON.stringify({ log, today }));
+  }
+});
+
+// Completes a day's plan the way the forecast does: every task rated "Solved".
+function completeDay(progress, tasks, date, partial = new Map()) {
+  for (const t of tasks) {
+    if (!t.problem) continue;
+    if (t.partial) { const spent = (partial.get(t.problem.id) || 0) + t.minutes; partial.set(t.problem.id, spent); if (spent < (t.problem.minutes || 20)) continue; }
+    const log = (progress.log[t.problem.id] || []).filter(e => e[0] !== date);
+    progress.log[t.problem.id] = [...log, [date, 'ok']];
+  }
+}
+
+test('daily plan: no problem is skipped forever, whatever its length or the daily budget', () => {
+  const g = generator(43);
+  const learned = Object.fromEntries(catalog.skills.map(s => [s.id, { level: 3, date: '2026-01-01' }]));
+  for (let c = 0; c < 24; c++) {
+    const budget = g.pick([15, 20, 30, 45, 60, 90, 120, 180]);
+    const problems = catalog.problems.filter(() => g.chance(0.35)).map(p => ({ ...p, minutes: g.pick([8, 15, 20, 30, 35, 45, 60, 90]) }));
+    const progress = { profile: { minutes: budget, target: 3, focus: 'all' }, skills: learned, lessons: {}, log: {} };
+    const partial = new Map();
+    let date = '2026-01-01';
+    for (let d = 0; d < 400 && problems.some(p => !progress.log[p.id]); d++, date = engine.addDays(date, 1)) {
+      const plan = engine.dailyPlan(catalog, problems, progress, date);
+      assert.ok(plan.used <= budget);
+      completeDay(progress, plan.tasks, date, partial);
+    }
+    const left = problems.filter(p => !progress.log[p.id]).map(p => `${p.id} (${p.minutes} min)`);
+    assert.deepEqual(left, [], `budget ${budget}`);
+  }
+});
+
+test('skill needs: a goal topic at Can explain leaves the plan unless stale, struggling or mid-lesson', () => {
+  const today = '2026-03-01', skill = catalog.skills.find(s => !(s.requires || []).length && (s.lessonIds || []).length >= 2);
+  const progress = extra => ({ profile: { prioritySkills: [skill.id], target: 3 }, lessons: {}, log: {}, ...extra });
+  const needs = p => engine.skillNeeds(catalog.skills, p, catalog.problems, today, 3).map(x => x.skill.id);
+  assert.ok(!needs(progress({ skills: { [skill.id]: { level: 3, date: '2026-02-20' } } })).includes(skill.id), 'mastered and recently checked');
+  assert.ok(needs(progress({ skills: { [skill.id]: { level: 3, date: '2026-01-15' } } })).includes(skill.id), 'a month without a check');
+  assert.ok(needs(progress({ skills: { [skill.id]: { level: 3, date: '2026-02-20' } }, lessons: { [skill.lessonIds[0]]: { status: 'in_progress', dirty: true } } })).includes(skill.id), 'a lesson in progress');
+  const problem = catalog.problems.find(p => p.skills.length === 1 && !(catalog.skills.find(s => s.id === p.skills[0]).requires || []).length);
+  assert.ok(needs({ profile: { target: 3 }, lessons: {}, skills: { [problem.skills[0]]: { level: 3, date: '2026-02-20' } }, log: { [problem.id]: [['2026-02-28', 'help']] } }).includes(problem.skills[0]), 'a recent struggle');
+});
+
+test('daily plan: on days under 30 minutes, reviews never fill two days in a row', () => {
+  const g = generator(47);
+  for (let c = 0; c < 30; c++) {
+    const budget = g.pick([15, 20, 25, 29]);
+    // Many problems due today, and topics still to learn.
+    const log = Object.fromEntries(catalog.problems.slice(0, 30).map(p => [p.id, [['2026-02-27', 'help']]]));
+    const progress = { profile: { minutes: budget, target: 3, focus: 'all' }, skills: {}, lessons: {}, log };
+    let date = engine.addDays('2026-02-28', g.int(5)), previousReviewOnly = false;
+    for (let d = 0; d < 6; d++, date = engine.addDays(date, 1)) {
+      const plan = engine.dailyPlan(catalog, catalog.problems, progress, date);
+      const reviewOnly = plan.tasks.length > 0 && plan.tasks.every(t => t.type === 'review');
+      assert.ok(!(reviewOnly && previousReviewOnly), `budget ${budget}, ${date}`);
+      previousReviewOnly = reviewOnly;
+    }
+  }
+});
+
+test('routine: a project block uses the minutes nothing else needs; checks keep their length', () => {
+  const g = generator(53);
+  const skills = Object.fromEntries(catalog.skills.map(s => [s.id, { level: 3, date: '2026-03-01' }]));
+  for (let c = 0; c < 60; c++) {
+    const minutes = g.pick([15, 30, 45, 60, 90, 120, 180]);
+    const progress = { profile: { minutes, target: 3, focus: 'all' }, skills, lessons: {}, log: {} };
+    const project = { id: 'project:warehouse', kind: 'project', projectId: 'warehouse', minutes: 30, skills: ['data-modeling'] };
+    const day = Career.dayPlan(catalog, catalog.problems, progress, project, '2026-03-02');
+    assert.equal(day.tasks[0].type, 'checkpoint');
+    assert.equal(day.tasks.reduce((n, t) => n + t.minutes, 0), minutes, 'the whole budget is planned');
+    const check = Career.dayPlan(catalog, catalog.problems, progress, { ...project, id: 'check:sql', kind: 'check', domainId: 'sql', minutes: 12 }, '2026-03-02');
+    assert.equal(check.tasks[0].minutes, Math.min(12, minutes));
+    assert.ok(check.used <= minutes);
+  }
+});
+
+test('forecast: every level is reachable, levels come in order, and more study time never means more days', () => {
+  const state = summary({}, Date.parse('2026-03-01T09:00:00Z'));
+  const learner = (minutes, daysPerWeek) => ({ profile: { minutes, daysPerWeek, focus: 'all', onboarding: { version: 1, date: '2026-03-01', answers: {} } }, skills: {}, lessons: {}, log: {}, routines: {}, checked: {} });
+  const days = {};
+  for (const [m, d] of [[30, 5], [60, 5], [60, 7], [120, 5]]) {
+    const r = Career.forecast(catalog, catalog.problems, learner(m, d), state, '2026-03-01');
+    const [junior, middle, strong] = r.levels.map(l => l.days);
+    assert.ok(junior > 0 && junior <= middle && middle <= strong && strong <= r.horizon, `${m}x${d}: ${junior}/${middle}/${strong}`);
+    assert.ok(r.levels.every(l => l.topics > 0 && l.problems > 0));
+    days[`${m}x${d}`] = r.levels.map(l => l.days);
+  }
+  for (let i = 0; i < 3; i++) {
+    assert.ok(days['60x5'][i] <= days['30x5'][i] && days['120x5'][i] <= days['60x5'][i], 'more minutes per day');
+    assert.ok(days['60x7'][i] <= days['60x5'][i], 'more days per week');
+  }
+});

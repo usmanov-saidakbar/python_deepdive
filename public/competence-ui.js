@@ -28,16 +28,11 @@ async function loadCompetence(){
   catch(error){competenceState=null;progress.assessmentSignals=[];progress.checkpointFamiliarity=[];competenceError='Evidence is unavailable. Learning still works; no benchmark status can be awarded until checks load.';}
 }
 function competenceActionDone(action){if(!competenceState)return false;if(action.kind==='diagnostic')return competenceState.diagnosticCompleted;if(action.kind==='check'){const d=competenceState.domains.find(d=>d.id===action.domainId);return action.retention?d?.passed:d?.passes>0;}if(action.kind==='lab')return (competenceState.labs.find(l=>l.id===action.labId)?.passes||0)>=(action.requiredPasses||2);if(action.kind==='project')return competenceState.projects.find(p=>p.id===action.projectId)?.passed;return false;}
+// Today's checklist: the next checkpoint for the goal plus the learning plan for
+// the minutes left (shared with the career estimates in CareerPlan.dayPlan).
 function buildCompetenceRoutine(){
-  const goal=learningGoalPlan();const budget=Math.max(15,Math.min(180,Number(progress.profile.minutes)||60));const proposed=goal.action;const action=CareerPlan.readyForCheck(proposed,catalog,goal.progress,plan.problems,todayIso())?proposed:null;
-  if(!action||['maintenance','wait'].includes(action.kind))return PrepEngine.dailyPlan(catalog,plan.problems,goal.progress,todayIso());
-  const checkMinutes=Math.min(budget,action.minutes);const available=budget-checkMinutes;
-  if(available<10)return {budget,tasks:[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}],used:checkMinutes};
-  // Plan exactly the minutes left after the check (the profile budget has a 15-minute floor).
-  const base=PrepEngine.dailyPlan(catalog,plan.problems,goal.progress,todayIso(),{budget:available});
-  let remaining=available;const tasks=[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}];
-  for(const t of base.tasks){if(remaining<5)break;const minutes=Math.min(t.minutes,remaining);tasks.push({...t,minutes});remaining-=minutes;}
-  return {budget,tasks,used:budget-remaining};
+  const goal=learningGoalPlan();
+  return CareerPlan.dayPlan(catalog,plan.problems,goal.progress,goal.action,todayIso());
 }
 function openCompetenceAction(action){showView('competence');if(action.kind==='diagnostic')startEvidence({kind:'diagnostic'});else if(action.kind==='check')startEvidence({kind:'check',domainId:action.domainId});else if(action.kind==='lab')startEvidence({kind:'lab',labId:action.labId});else{openProjects.add(action.projectId);renderCompetence();document.getElementById('project-'+action.projectId)?.scrollIntoView();}}
 function renderCompetence(){

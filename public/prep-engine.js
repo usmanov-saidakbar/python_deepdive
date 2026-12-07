@@ -31,15 +31,37 @@
     }
     return n;
   }
-  const addDays = (iso, n) => new Date((dayNumber(iso) + n) * DAY).toISOString().slice(0, 10);
+  // Day number -> ISO date, memoized: building a Date for every due date dominated
+  // forward plans. An invalid input still throws, exactly as before.
+  const isoCache = new Map();
+  function isoOfDay(n) {
+    let iso = isoCache.get(n);
+    if (iso === undefined) {
+      iso = new Date(n * DAY).toISOString().slice(0, 10);
+      if (isoCache.size >= 50000) isoCache.clear();
+      isoCache.set(n, iso);
+    }
+    return iso;
+  }
+  const addDays = (iso, n) => isoOfDay(dayNumber(iso) + n);
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
   // Valid ISO dates have one fixed ASCII shape, so code-point order is date order.
   const byDate = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  // Valid entries up to today, one per day (the last one written wins), in date
+  // order. Stored logs are almost always already sorted with one entry per day,
+  // so that case is a single pass; anything else takes the general path.
   function cleanLog(entries, today) {
-    const days = new Map();
-    for (const e of Array.isArray(entries) ? entries : []) {
-      if (Array.isArray(e) && Number.isFinite(dayNumber(e[0])) && outcomes.has(e[1]) && (!today || e[0] <= today)) days.set(e[0], e);
+    const list = Array.isArray(entries) ? entries : [];
+    const valid = e => Array.isArray(e) && Number.isFinite(dayNumber(e[0])) && outcomes.has(e[1]) && (!today || e[0] <= today);
+    const fast = [];
+    for (const e of list) {
+      if (!valid(e)) continue;
+      if (fast.length && e[0] <= fast[fast.length - 1][0]) { fast.length = 0; break; }
+      fast.push(e);
     }
+    if (fast.length || !list.some(valid)) return fast;
+    const days = new Map();
+    for (const e of list) if (valid(e)) days.set(e[0], e);
     return [...days.values()].sort(byDate);
   }
 
@@ -231,8 +253,12 @@
         : e.level === 0 ? 'Build this prerequisite before related questions.'
         : e.level < 2 ? 'Move from understanding to an independent working example.' : 'Practise explaining the tradeoffs in your implementation.';
       const goalPriority=(progress.profile?.prioritySkills||[]).includes(skill.id)?12:0;
-      return { skill, ...e, missing, reason, score:(3-e.level)*8 + e.help*18 + goalPriority + (e.resume?20:partial?10:0) + (stale?6:0) - Math.min(10,e.clean*2) - skill.level*2 };
-    }).filter(x => !x.missing.length && (x.level < 3 || x.help > 0 || x.score > 6))
+      return { skill, ...e, missing, reason, stale: !!stale, priority: goalPriority, score:(3-e.level)*8 + e.help*18 + goalPriority + (e.resume?20:partial?10:0) + (stale?6:0) - Math.min(10,e.clean*2) - skill.level*2 };
+    // A topic at "Can explain" stays only with a reason to act: recent struggles,
+    // an unfinished lesson, or (for a goal topic) a month without a check. Being a
+    // goal topic alone used to keep mastered topics in the plan every day, taking
+    // the learning block from unlearned topics.
+    }).filter(x => !x.missing.length && (x.level < 3 || x.help > 0 || x.score - (x.stale ? 0 : x.priority) > 6))
       .sort((a,b) => b.score-a.score || order.get(a.skill)-order.get(b.skill));
   }
   function applicationProblem(skill,lesson,exercise) {
@@ -265,10 +291,15 @@
     let remaining = budget;
     const tasks = [];
     const due = reviewQueue(problems, progress, today, stateOf).filter(x => applicable(x.p));
-    // Keep learning time available even when the review backlog is large.
+    // Keep learning time available even when the review backlog is large: reviews
+    // take at most half the budget. A day under 30 minutes cannot hold one review
+    // in half of it, so such days alternate: reviews may fill every other day, and
+    // the days between keep time for learning (before, a due review every day
+    // blocked all new work at 15 minutes).
+    const reviewCap = budget < 30 && dayNumber(today) % 2 === 0 ? budget : budget * 0.5;
     for (const item of due) {
       const minutes = Math.min(item.p.minutes || 20, 20, budget);
-      if (!(minutes > 0) || minutes > remaining || budget - remaining + minutes > (budget < 30 ? budget : budget * 0.5)) continue;
+      if (!(minutes > 0) || minutes > remaining || budget - remaining + minutes > reviewCap) continue;
       tasks.push({ type: 'review', problem: item.p, minutes, reason: `${Math.round(item.st.recall * 100)}% estimated recall; ${item.st.lapses} attempt(s) needed help.` });
       remaining -= minutes;
     }
@@ -296,6 +327,21 @@
       const minutes = p.minutes || 20;
       if (!(minutes > 0) || minutes > remaining || practiceCount >= 2) continue;
       tasks.push({ type: 'practice', problem: p, minutes, reason: 'Prerequisites learned. Apply them to a fresh problem.' }); remaining -= minutes; practiceCount++;
+    }
+    // A problem longer than the time left beside the reviews (e.g. 45 minutes in a
+    // 60-minute day with 30 minutes of reviews) would be skipped every day, forever.
+    // On a day without a learning block, defer the lowest-priority reviews until
+    // the next problem in line fits; deferred reviews stay due. A problem longer
+    // than the whole budget gets the whole day and continues next session.
+    const lead = fresh.find(p => (p.minutes || 20) > 0);
+    if (!practiceCount && lead && !tasks.some(t => t.type === 'learn')) {
+      const full = lead.minutes || 20;
+      while (remaining < Math.min(full, budget) && tasks.length && tasks[tasks.length - 1].type === 'review') remaining += tasks.pop().minutes;
+      const minutes = Math.min(full, remaining);
+      if (minutes > 0) {
+        tasks.push({ type: 'practice', problem: lead, minutes, partial: minutes < full, reason: minutes < full ? `This problem needs about ${full} minutes. Start it today and continue in your next session.` : 'Prerequisites learned. Apply them to a fresh problem.' });
+        remaining -= minutes; practiceCount++;
+      }
     }
     if (!practiceCount && learn && remaining >= 10 && progress.profile?.onboarding?.version===1) {
       const minutes=Math.min(15,remaining);

@@ -1,4 +1,4 @@
-(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'));else root.CareerPlan=factory(root.PrepEngine);})(globalThis,function(engine){
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'),require('./level-rules'));else root.CareerPlan=factory(root.PrepEngine,root.LevelRules);})(globalThis,function(engine,rules){
   const questions=[
     {id:'python',prompt:'Python: what does sum([2, 3, 4]) return?',choices:['9','234','3',"I don’t know yet"],answer:0,skill:'python-core'},
     {id:'sql',prompt:'SQL: which clause filters individual rows before grouping?',choices:['ORDER BY','WHERE','HAVING',"I don’t know yet"],answer:1,skill:'sql-basics'},
@@ -28,10 +28,136 @@
     const b=progress.profile?.onboarding;
     return {...progress,baselineFamiliarity:b?.version===1?baselineSkills(b):[]};
   }
-  function estimates(catalog,progress,state,today){
-    const minutes=Math.max(15,Math.min(180,Number(progress.profile?.minutes)||60));
-    const days=Math.max(1,Math.min(7,Number(progress.profile?.daysPerWeek)||5));
-    const configured=minutes*days/7;
+  const DAY_MS=86400000;
+  const between=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback));
+  // Authored build effort per reviewed project, in hours.
+  const PROJECT_HOURS={warehouse:35,batch:60,events:60,'northbank-defense':80};
+  const solved=log=>(log||[]).some(e=>e?.[1]==='ok'||e?.[1]==='easy');
+
+  // Planning profile for a level goal: topics of unmet requirements (plus any
+  // extra topics) get priority, and the target never hides an advanced topic
+  // that a check requires.
+  function goalProgress(progress,level,areas,levelOf,extraSkills=[]){
+    const prepared=effectiveProgress(progress);
+    const skills=[...new Set([...level.requirements.filter(r=>!r.passed).flatMap(r=>r.skills||[]),...extraSkills])];
+    const target=Math.max(Number(progress.profile?.target)||2,level.stage,...skills.map(id=>levelOf(id)||1));
+    return {...prepared,profile:{...prepared.profile,target,focusAreas:areas,prioritySkills:skills,requiredSkills:skills}};
+  }
+
+  // One day's checklist: the level's next checkpoint (once its topics are
+  // familiar) plus the learning plan for the minutes left. Today's checklist and
+  // the forecast both use this, so the forecast follows the plan you see.
+  function dayPlan(catalog,problems,planning,proposed,today){
+    const budget=between(planning.profile?.minutes,15,180,60);
+    const action=readyForCheck(proposed,catalog,planning,problems,today)?proposed:null;
+    if(!action)return engine.dailyPlan(catalog,problems,planning,today);
+    const checkMinutes=Math.min(budget,action.minutes);
+    const tasks=[{type:'checkpoint',action,minutes:checkMinutes,reason:action.reason}];
+    let remaining=budget-checkMinutes;
+    if(remaining>=10){
+      const base=engine.dailyPlan(catalog,problems,planning,today,{budget:remaining});
+      for(const t of base.tasks){if(remaining<5)break;const minutes=Math.min(t.minutes,remaining);tasks.push({...t,minutes});remaining-=minutes;}
+    }
+    // Project work is open-ended: it also gets the minutes nothing else uses,
+    // instead of a fixed 30-minute block while the rest of the day stays empty.
+    if(action.kind==='project'&&remaining>0){tasks[0]={...tasks[0],minutes:tasks[0].minutes+remaining};remaining=0;}
+    return {budget,tasks,used:budget-remaining};
+  }
+
+  // A data engineering level's content: its topics (catalog level up to the
+  // level's stage, plus every topic its checks and projects use) and every
+  // problem built only on those topics.
+  function levelScope(catalog,problems,level){
+    const required=new Set(level.requirements.flatMap(r=>r.skills||[]));
+    const topics=catalog.skills.filter(s=>s.level<=level.stage||required.has(s.id)).map(s=>s.id);
+    const inScope=new Set(topics);
+    return {topics,problems:problems.filter(p=>p.skills?.length&&p.skills.every(id=>inScope.has(id))&&(!p.careerStage||p.careerStage<=level.stage))};
+  }
+
+  // Days until each data engineering level is reached, found by following the
+  // daily plan forward and completing every task on every study day:
+  //  - every topic of the level is learned: its lessons, then "Understood",
+  //    "Applied" and "Can explain" (one learning block each);
+  //  - every problem of the level is solved once, and every review the
+  //    scheduler brings back is done (rated "Solved");
+  //  - checks, labs and project reviews pass first time, with the server's
+  //    rules: a second check 7+ days after the first, evidence older than 90
+  //    days re-checked, labs on distinct variants, projects in order.
+  // Returns per level the calendar days from today (null: not within the
+  // horizon) and today's remaining topics and problems.
+  function forecast(catalog,problems,progress,state,today,options={}){
+    const track=state?.levels?.tracks?.find(t=>t.id==='data-engineering');
+    if(!track||!state.policy)return null;
+    const minutes=between(options.minutes??progress.profile?.minutes,15,180,60);
+    const perWeek=Math.min(7,between(options.daysPerWeek??progress.profile?.daysPerWeek,0.05,7,5));
+    const horizon=options.horizon||1826;
+    const policy=state.policy,fresh=policy.freshDays*DAY_MS,gap=policy.retentionDays*DAY_MS;
+    const levelOf=new Map(catalog.skills.map(s=>[s.id,s.level]));
+    const pool=[...problems];
+    const prog={...progress,profile:{...progress.profile,minutes},log:{...progress.log},lessons:{...progress.lessons},skills:{...progress.skills}};
+    const sim={serverTime:state.serverTime,policy,domains:state.domains.map(d=>({...d})),labs:state.labs.map(l=>({...l})),projects:state.projects.map(p=>({...p}))};
+    // Domain evidence: real passed checks (3/3, unassisted) from recent attempts,
+    // then simulated ones. Untouched domains keep their real status until it ages out.
+    const real=new Map(state.domains.map(d=>[d.id,{...d}])),passes=new Map(),realUntil=new Map(),touched=new Set();
+    for(const d of state.domains){
+      const own=(state.attempts||[]).filter(a=>a.kind==='quiz'&&a.domainId===d.id);
+      const days=own.filter(a=>a.passed&&!a.assisted).map(a=>a.completedAt).sort((a,b)=>a-b);
+      while(days.length<(d.passes||0))days.push(state.serverTime);
+      passes.set(d.id,days);
+      realUntil.set(d.id,Math.max(state.serverTime,...own.map(a=>a.completedAt))+fresh);
+    }
+    function updateEvidence(now){
+      for(const d of sim.domains){
+        if(!touched.has(d.id)&&now<=realUntil.get(d.id)){Object.assign(d,real.get(d.id));continue;}
+        const ps=passes.get(d.id).filter(t=>t<=now&&now-t<=fresh),n=ps.length;
+        const retention=n>=2&&ps[n-1]-ps[0]>=gap;
+        Object.assign(d,{correct:Math.min(6,3*n),distinct:Math.min(6,3*n),accuracy:n?1:0,knowledgePass:n>=2,retention,fresh:n>0,passes:n,wrongSkills:[],nextCheckAt:n&&!retention?ps[0]+gap:null});
+        d.passed=d.knowledgePass&&retention;
+      }
+      for(const p of sim.projects){p.unlocked=p.requires.every(id=>sim.projects.find(x=>x.id===id)?.passed);if(!p.unlocked)p.passed=false;}
+    }
+    const scopes=new Map(track.levels.map(l=>[l.id,levelScope(catalog,problems,l)]));
+    const reached=new Map(),start=new Map(),projectLeft=new Map(),lessonSpent=new Map(),partial=new Map();
+    let lastOffset=0;
+    for(let k=0;;k++){
+      const offset=Math.floor(k*7/perWeek);
+      const date=engine.addDays(today,offset),now=k?(engine.dayNumber(date)+0.5)*DAY_MS:state.serverTime;
+      sim.serverTime=now;updateEvidence(now);
+      const levels=rules.learningLevels(sim).tracks.find(t=>t.id==='data-engineering').levels;
+      const evidence=engine.knowledge(catalog.skills,pool,effectiveProgress(prog),date);
+      const left=id=>{const s=scopes.get(id);return {topics:s.topics.filter(t=>(evidence.get(t)?.level||0)<3),problems:s.problems.filter(p=>!solved(prog.log[p.id]))};};
+      if(!k)for(const l of levels){const r=left(l.id);start.set(l.id,{topics:r.topics.length,problems:r.problems.length});}
+      for(const l of levels){if(reached.has(l.id))continue;const r=left(l.id);if(l.earned&&!r.topics.length&&!r.problems.length)reached.set(l.id,k?lastOffset:0);else break;}
+      if(reached.size===levels.length||offset>horizon)break;
+      const goal=levels.find(l=>!reached.has(l.id)),r=left(goal.id);
+      // Plan toward the whole level: its unfinished topics and problems stay in scope.
+      const planning=goalProgress(prog,goal,track.areas,id=>levelOf.get(id),[...r.topics,...r.problems.flatMap(p=>p.skills)]);
+      const plan=dayPlan(catalog,pool,planning,goal.nextAction,date);
+      for(const t of plan.tasks){
+        if(t.type==='checkpoint'){
+          const a=t.action;
+          if(a.kind==='check'){passes.get(a.domainId).push(now);touched.add(a.domainId);}
+          else if(a.kind==='lab'){const l=sim.labs.find(l=>l.id===a.labId);l.passes++;l.passed=l.passes>=policy.labPasses;}
+          else if(a.kind==='project'){const rest=(projectLeft.get(a.projectId)??(PROJECT_HOURS[a.projectId]||40)*60)-t.minutes;projectLeft.set(a.projectId,rest);if(rest<=0)sim.projects.find(p=>p.id===a.projectId).passed=true;}
+        }else if(t.type==='learn'){
+          if(t.lesson&&!t.revisit){const spent=(lessonSpent.get(t.lesson.id)||0)+t.minutes;lessonSpent.set(t.lesson.id,spent);prog.lessons[t.lesson.id]={status:spent>=(t.lesson.minutes||20)?'done':'in_progress',date,dirty:true};}
+          else if(!t.lesson)prog.skills[t.skill.id]={level:Math.min(3,(evidence.get(t.skill.id)?.level||0)+1),date};
+        }else if(t.problem){
+          const id=t.problem.id,full=t.problem.minutes||20;
+          if(t.partial){const spent=(partial.get(id)||0)+t.minutes;partial.set(id,spent);if(spent<full)continue;}
+          const log=(prog.log[id]||[]).filter(e=>e[0]!==date),shown=engine.state(log,t.problem.difficulty,date).due;
+          log.push(shown?[date,'ok',null,shown]:[date,'ok']);prog.log[id]=log;
+          if(t.type==='apply'&&!pool.some(p=>p.id===id))pool.push(t.problem);
+        }
+      }
+      lastOffset=offset;
+    }
+    return {levels:track.levels.map(l=>({id:l.id,days:reached.has(l.id)?reached.get(l.id):null,...start.get(l.id)})),minutes,daysPerWeek:perWeek,horizon};
+  }
+
+  function estimates(catalog,progress,state,today,problems=catalog.problems){
+    const minutes=between(progress.profile?.minutes,15,180,60);
+    const days=Math.round(between(progress.profile?.daysPerWeek,1,7,5));
     const onboarding=progress.profile?.onboarding;
     const elapsed=onboarding?.date?engine.dayNumber(today)-engine.dayNumber(onboarding.date):0;
     const window=Math.min(14,Math.max(0,elapsed));let completedMinutes=0;
@@ -56,31 +182,19 @@
       completedMinutes+=Math.min(Number(routine.budget)>0?Number(routine.budget):minutes,daily);
     }
     const recent=window>=7?completedMinutes/window:null;
-    const familiar=new Set(baselineSkills(onboarding));
-    const knowledge=engine.knowledge(catalog.skills,[],effectiveProgress(progress),today);
+    const planned=forecast(catalog,problems,progress,state,today,{minutes,daysPerWeek:days});
+    // Recent pace keeps the same daily plan and changes how often it happens; a
+    // pace above the planned daily minutes means longer days instead.
+    let pace=null;
+    if(recent>0){const perWeek=Math.min(7,7*recent/minutes);pace=forecast(catalog,problems,progress,state,today,{minutes:perWeek<7?minutes:between(recent,15,180,minutes),daysPerWeek:perWeek});}
     const tracks=state?.levels?.tracks.find(t=>t.id==='data-engineering');
-    const projects=[['warehouse',35],['batch',60],['events',60],['northbank-defense',80]];
-    const milestones=[{id:'junior',title:'Junior',stage:1,projects:1},{id:'middle',title:'Middle',stage:2,projects:2},{id:'strong-middle',title:'Strong Middle',stage:3,projects:4}].map(m=>{
+    const milestones=[{id:'junior',title:'Junior'},{id:'middle',title:'Middle'},{id:'strong-middle',title:'Strong Middle'}].map(m=>{
       const level=tracks?.levels.find(l=>l.id===m.id);
-      const required=new Set(level?.requirements.flatMap(r=>r.skills||[])||[]);
-      const skills=catalog.skills.filter(s=>s.level<=m.stage||required.has(s.id));
-      let hours=0;
-      for(const s of skills){
-        const k=knowledge.get(s.id);const effort=({1:12,2:22,3:32})[s.level]||22;
-        let credit=familiar.has(s.id)?0.15:0;
-        if(k.total)credit=Math.max(credit,Math.min(0.4,k.watched.length/k.total*0.4));
-        if(k.level>=1)credit=Math.max(credit,0.2);
-        const domain=state?.domains.find(d=>d.skills.includes(s.id));
-        if(domain?.knowledgePass)credit=Math.max(credit,0.6);
-        if(domain?.passed)credit=0.8;
-        hours+=effort*(1-credit);
-      }
-      for(const [id,effort]of projects.slice(0,m.projects))if(!state?.projects.find(p=>p.id===id)?.passed)hours+=effort;
-      const earned=!!level?.earned;if(earned)hours=0;
-      const range=rate=>rate>0?{low:earned?0:Math.ceil(hours*60/rate),high:earned?0:Math.ceil(hours*1.6*60/rate)}:null;
-      return {...m,earned,hours:Math.ceil(hours),planned:range(configured),recent:recent===null?null:range(recent),next:phase(state)===m.id};
+      const p=planned?.levels.find(l=>l.id===m.id),r=pace?.levels.find(l=>l.id===m.id);
+      return {...m,earned:!!level?.earned,days:p?p.days:null,date:p&&p.days!==null?engine.addDays(today,p.days):null,topicsLeft:p?.topics??null,problemsLeft:p?.problems??null,
+        recentDays:r?r.days:null,next:phase(state)===m.id};
     });
-    return {minutes,days,window,recentMinutes:recent,milestones};
+    return {minutes,days,window,recentMinutes:recent,horizon:planned?.horizon??null,milestones};
   }
   function readyForCheck(action,catalog,progress,problems,today){
     if(!action||action.kind==='wait'||action.kind==='maintenance')return false;
@@ -88,5 +202,5 @@
     const skills=action.skills||[];
     return skills.length>0&&skills.every(id=>evidence.get(id)?.level>=1);
   }
-  return {questions,baselineSkills,effectiveProgress,phase,estimates,readyForCheck};
+  return {questions,baselineSkills,effectiveProgress,phase,goalProgress,dayPlan,levelScope,forecast,estimates,readyForCheck};
 });
