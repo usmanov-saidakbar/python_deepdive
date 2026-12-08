@@ -245,7 +245,7 @@ or beginning a new day creates another checklist.
   profile generates a new routine. Changing a skill assessment or explicitly
   refreshing course progress also replans it.
 - Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
-  work labs and imported assessments. “Applied” and “Can explain” assessments need
+  StrataScratch, DataDriven, work labs and imported assessments. “Applied” and “Can explain” assessments need
   your own evidence. Learning stages are personal milestones, not job certification.
 - No task is skipped forever. Reviews take at most half of a day; days under 30
   minutes alternate review days and learning days. On a day without a learning
@@ -742,6 +742,14 @@ patterns that SQL and Python screens ask.
   `python3 scripts/build_leetcode_plan.py`. Problem ids are
   `<track>:<slug>` (`sql`, `pd`, `sh`, `py`), so the same problem in SQL and in
   pandas is tracked separately; keep them stable so saved progress lines up.
+- `data/external-problems.json` holds the StrataScratch and DataDriven problems:
+  every free StrataScratch question for the Data Engineer role, and DataDriven's
+  curated SQL, Python, data modeling, pipeline and PySpark lists. Titles, links,
+  difficulty, minutes, companies and the sites' topic tags come from the sites;
+  `python3 scripts/fetch_external_problems.py` refreshes the file (about 4
+  minutes) and stops if a page changed shape. Then run
+  `python3 scripts/build_preparation_catalog.py`, which picks each problem's skill
+  from those tags. Ids are `stratascratch:<number>` and `datadriven:<slug>`.
 - Progress is saved under `leetcode:account:<id>` in the configured database via
   authenticated `GET`/`PUT /api/leetcode-progress/:email`, with an account-scoped
   browser cache: the start date, the LeetCode username, every solve with

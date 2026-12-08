@@ -1,0 +1,42 @@
+{
+  "source": "interview/northbank-stage1/dataset (archive sha256 4ec47123c86efe7398da91a97291ac9ae4a9f6585246118b1f48ea8fd6d771db)",
+  "built_by": "scripts/build_northbank_sample.py",
+  "rule": "customers with customer_id % 20 = 0, plus the customers listed under forced; all their rows, verbatim",
+  "rows": {
+    "customers": 2571,
+    "accounts": 3694,
+    "merchants": 2000,
+    "fx_rates": 933,
+    "balance_snapshots": 19992,
+    "aml_alerts": 5,
+    "transactions": 145980
+  },
+  "forced_customers": {
+    "IDEMPOTENCY_CONFLICT": 12,
+    "ORPHAN_REVERSAL": 4,
+    "POSTED_AFTER_ACCOUNT_CLOSED": 7,
+    "REVERSAL_AMOUNT_MISMATCH": 11,
+    "aml_chains": 28,
+    "reconciliation_breaks": 13
+  },
+  "t1_issue_rows_in_sample": {
+    "DUPLICATE_RETRY": 775,
+    "IDEMPOTENCY_CONFLICT": 73,
+    "ORPHAN_REVERSAL": 4,
+    "POSTED_AFTER_ACCOUNT_CLOSED": 68,
+    "POSTED_BEFORE_CREATED": 131,
+    "REVERSAL_AMOUNT_MISMATCH": 42
+  },
+  "t4_breaks_in_sample": 13,
+  "t4_breaks_in_full_data": 13,
+  "files": {
+    "customers.csv.gz": "62b8cb6828acb1cc6596fa6e91b320cc8e431af73e301151bf9003afd41cfa8e",
+    "accounts.csv.gz": "58b9ea400771db4e5330ca0f5579a14b9ce4050b5c98ed68b26cedcd3e89c70f",
+    "merchants.csv.gz": "2453b98e862fc209c52d08d80f4c01ac624c9a246600c4f8ea44a993b0bb4012",
+    "fx_rates.csv.gz": "b298d7adbe73f87ab76c120cc0e21c08870319fad84a1a2e69fe411e216b08a8",
+    "balance_snapshots.csv.gz": "eddabf61983b27edee143890803998383108607d6e7d5729b2538f19cb68f339",
+    "aml_alerts.csv.gz": "ac99a4535dbf9441bfff42f74a51f3903ebffd258bb30e29dcb203178ebc40df",
+    "transactions.csv.gz": "bf41730794a22959cbb239d4092691d5e7c82e3b1099b971df902f041d6d49b7"
+  },
+  "caveat": "Transfers between a sampled and an unsampled customer keep only the sampled side, so they are not completed transfers under R11. AML chains are complete."
+}

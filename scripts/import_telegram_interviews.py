@@ -60,10 +60,10 @@ for day, (title, body) in enumerate(sql_prompts, 1):
     script = (SOURCE / script_name).read_text().strip()
     solution = (SOURCE / solution_name).read_text().strip()
     image = asset(f'Day-{day}-expected_output.png')
-    links = [asset(script_name), asset(solution_name), image]
+    asset(script_name); asset(solution_name)  # kept as originals; the question shows both and runs online
     seed.append(script)
-    sql_questions.append({'id': f'D{day}', 'title': title, 'body': body + '\n\n```sql\n' + script + '\n```', 'solution': solution, 'image': image['url'], 'skills': ['sql-basics' if day < 4 else 'sql-windows'], 'difficulty': 'Easy' if day < 3 else 'Medium', 'downloads': links})
-sets.append({'id': 'telegram-sql', 'title': 'SQL interview exercises: four supplied datasets', 'track': 'sql', 'intro': 'Prompts reconstructed from the supplied SQL scripts, solutions and expected-output screenshots. The source files did not include written question statements; tie and counting rules are stated explicitly here.', 'data': 'Already loaded into PostgreSQL in schema interview_sql. Start queries with SET search_path = interview_sql, public;', 'reference': [], 'questions': sql_questions})
+    sql_questions.append({'id': f'D{day}', 'title': title, 'body': body + '\n\n```sql\n' + script + '\n```', 'solution': solution, 'image': image['url'], 'skills': ['sql-basics' if day < 4 else 'sql-windows'], 'difficulty': 'Easy' if day < 3 else 'Medium'})
+sets.append({'id': 'telegram-sql', 'title': 'SQL interview exercises: four supplied datasets', 'track': 'sql', 'intro': 'Prompts reconstructed from the supplied SQL scripts, solutions and expected-output screenshots. The source files did not include written question statements; tie and counting rules are stated explicitly here.', 'data': 'Runs online: each question opens PostgreSQL in your browser with its tables in schema interview_sql, and can check your result against the supplied solution.', 'reference': [], 'questions': sql_questions})
 
 for archive, question_file, key, title in [
     ('assignment_solution.zip', 'assignment_question.ipynb', 'python-basics', 'Python foundations: 20 exercises'),
@@ -76,12 +76,15 @@ for archive, question_file, key, title in [
         for c in clean_nb['cells']:
             if c['cell_type'] == 'code': c['outputs'] = []; c['execution_count'] = None
         (ASSETS / question_file).write_text(json.dumps(clean_nb, ensure_ascii=False, indent=1))
-    link = asset(archive)
+        solution_file = archive.replace('.zip', '.ipynb')  # opened online by /workspace.html
+        (ASSETS / solution_file).write_text(json.dumps(json.loads(z.read(solution_file)), ensure_ascii=False, indent=1))
+    asset(archive)
+    link = {'title': 'Solutions notebook', 'url': '/interview-assets/telegram/' + solution_file}
     for q in questions: q.update(skills=['python-core'], difficulty='Easy')
-    sets.append({'id': 'telegram-' + key, 'title': title, 'track': 'py', 'intro': 'Original questions extracted from the supplied course assignment notebook. Foundation practice; the files do not establish that these were asked in a hiring round.', 'data': 'Use Python locally or in a notebook. Download the question notebook; the separate solution archive is optional.', 'downloads': [{'title': 'Question notebook', 'url': '/interview-assets/telegram/' + question_file}, link], 'reference': [], 'questions': questions})
+    sets.append({'id': 'telegram-' + key, 'title': title, 'track': 'py', 'intro': 'Original questions extracted from the supplied course assignment notebook. Foundation practice; the files do not establish that these were asked in a hiring round.', 'data': 'Runs online: solve each question in Python in your browser, or open the question notebook online. The solutions notebook opens online too.', 'downloads': [{'title': 'Question notebook', 'url': '/interview-assets/telegram/' + question_file}, link], 'reference': [], 'questions': questions})
 control = notebook_questions(json.loads((SOURCE / 'assignments .ipynb').read_text()))
 for q in control: q.update(skills=['python-core'], difficulty='Easy')
-sets.append({'id': 'telegram-control-flow', 'title': 'Python control flow: 15 exercises', 'track': 'py', 'intro': 'Original assignment prompts from the supplied notebook, deduplicated against assignment_solutions.ipynb.', 'data': 'Use Python locally. The solutions are a separate download.', 'downloads': [asset('assignments .ipynb'), asset('assignment_solutions.ipynb')], 'reference': [], 'questions': control})
+sets.append({'id': 'telegram-control-flow', 'title': 'Python control flow: 15 exercises', 'track': 'py', 'intro': 'Original assignment prompts from the supplied notebook, deduplicated against assignment_solutions.ipynb.', 'data': 'Runs online: solve each question in Python in your browser (type input() values in the input box), or open the notebook online. The solutions notebook opens online too.', 'downloads': [dict(asset('assignments .ipynb'), title='Question notebook'), dict(asset('assignment_solutions.ipynb'), title='Solutions notebook')], 'reference': [], 'questions': control})
 
 ns = {'s': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 with zipfile.ZipFile(SOURCE / 'Technical Task.xlsx') as z:
@@ -130,7 +133,7 @@ with zipfile.ZipFile(SOURCE / 'Technical Task.xlsx') as z:
         seed += [f'CREATE TABLE {name} (' + ', '.join(f'"{h}" {t}' for h,t in zip(headers, types)) + ');', f"COPY {name} FROM '/seed/telegram/{name}.csv' WITH (FORMAT csv, HEADER true);"]
         references.append({'title': name, 'body': f'{len(rows)-1} source rows. Columns: ' + ', '.join('`' + h + '`' for h in headers) + '. Original Excel serial dates converted to ISO dates/timestamps; source inconsistencies preserved for the cleaning task.'})
         shutil.copyfile(csv_path, ASSETS / csv_path.name)
-    sets.append({'id': 'telegram-banking-bi', 'title': 'Banking BI / Power Query / DAX assessment', 'track': 'bi', 'intro': 'Original assessment text from Technical Task.xlsx, including the freeform report and eight BI tasks. No inferred answers are supplied.', 'data': 'Download the original workbook for Power BI. The same raw datasets are also loaded in PostgreSQL under interview_bi for SQL exploration. Power BI Desktop itself runs outside this Compose stack.', 'downloads': [asset('Technical Task.xlsx')] + [{'title': n + '.csv', 'url': '/interview-assets/telegram/' + n + '.csv'} for _, n, *_ in specs], 'reference': references, 'questions': questions})
+    sets.append({'id': 'telegram-banking-bi', 'title': 'Banking BI / Power Query / DAX assessment', 'track': 'bi', 'intro': 'Original assessment text from Technical Task.xlsx, including the freeform report and eight BI tasks. No inferred answers are supplied.', 'data': 'Runs online: the five datasets are loaded in PostgreSQL in your browser (schema interview_bi) and as CSV files for pandas. Power BI Desktop runs only on Windows; practise DAX at dax.do. The original workbook stays available below.', 'downloads': [asset('Technical Task.xlsx')] + [{'title': n + '.csv', 'url': '/interview-assets/telegram/' + n + '.csv'} for _, n, *_ in specs], 'reference': references, 'questions': questions})
 
 for question_set in sets:
     for question in question_set['questions']:
@@ -160,6 +163,8 @@ if northbank_archive.exists():
         'verification':'All seven CSV filenames, byte sizes and SHA-256 hashes match the supplied Telegram archive. Gzip/tar packaging metadata may differ; the existing split archive is retained to avoid duplicate dataset history.'
     },indent=2)+'\n')
 (OUT / 'seed.sql').write_text('\n\n'.join(seed) + '\n')
+(ROOT / 'public/datasets/telegram').mkdir(parents=True, exist_ok=True)
+(ROOT / 'public/datasets/telegram/seed.sql').write_text('\n\n'.join(seed) + '\n')  # the online SQL workspace loads it
 (OUT / 'sets.json').write_text(json.dumps(sets, ensure_ascii=False, indent=2) + '\n')
 (OUT / 'manifest.json').write_text(json.dumps({'source': 'User-supplied Telegram Desktop files', 'files': manifest}, indent=2) + '\n')
 print(f'Imported {len(sets)} sets, {sum(len(s["questions"]) for s in sets)} questions and {len(manifest)} source files.')

@@ -68,6 +68,62 @@ async function startEvidence(body){
 function sessionDraft(){try{return JSON.parse(localStorage.getItem('evidence-draft:'+assessmentSession.id))||{answers:{},assisted:false};}catch{return {answers:{},assisted:false};}}
 function saveSessionDraft(value){localStorage.setItem('evidence-draft:'+assessmentSession.id,JSON.stringify(value));}
 function downloadEvidence(name,value){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+// Practical checks run in the browser: Python in Pyodide, SQL in PGlite (online-runtime.js).
+const labRuntime={python:null,sql:null};
+function labPythonStarter(a){return `# ${a.lab.title}
+# ${a.lab.instructions}
+# Runs in Python inside your browser: stdin holds the input JSON, print {"outputs": [...]}.
+import json
+import sys
+
+def solve_case(case):
+    # Implement the transformation yourself.
+    raise NotImplementedError('Implement this transformation')
+
+data = json.load(sys.stdin)
+print(json.dumps({'outputs': [solve_case(case) for case in data['cases']]}))
+`;}
+function labSqlStarter(a){return `-- ${a.lab.title}
+-- Runs in PostgreSQL inside your browser. Before your query runs, the input is loaded into
+-- lab_cases(case_index int, value jsonb). End with a SELECT that returns one JSON value:
+-- {"outputs": [rows_for_case_1, ...]}, with [] for a case without rows.
+WITH orders AS (
+  SELECT c.case_index, r.*
+  FROM lab_cases c
+  CROSS JOIN LATERAL jsonb_to_recordset(c.value -> 'orders')
+    AS r(order_id integer, customer_id text, date date, status text)
+), answer AS (
+  -- TODO: one row per case_index and date with new_customers and returning_customers.
+  SELECT case_index, date, 0 AS new_customers, 0 AS returning_customers FROM orders WHERE false
+)
+SELECT jsonb_build_object('outputs', jsonb_agg(coalesce(a.rows, '[]'::jsonb) ORDER BY c.case_index)) AS output
+FROM lab_cases c
+LEFT JOIN (
+  SELECT case_index, jsonb_agg(jsonb_build_object('date', date, 'new_customers', new_customers,
+    'returning_customers', returning_customers) ORDER BY date) AS rows
+  FROM answer GROUP BY case_index
+) a ON a.case_index = c.case_index;
+`;}
+async function runLabPython(a,code,show){
+  labRuntime.python||=OnlineRuntime.python();
+  let stdout='';
+  const result=await labRuntime.python.call('run',{code,stdin:JSON.stringify({cases:a.cases})},event=>{if(event.stream==='stdout')stdout+=event.text;else if(event.stream==='stderr')show(event.text,true);});
+  const lines=stdout.trim().split('\n');
+  if(lines.length>1)show(lines.slice(0,-1).join('\n')+'\n');
+  return result.ok?lines[lines.length-1]:null;
+}
+async function runLabSql(a,code){
+  labRuntime.sql||=OnlineRuntime.sql();
+  await labRuntime.sql.call('open',{datasets:['scratch']});
+  const input=JSON.stringify(a.cases).split('$lab$').join('');
+  const load=await labRuntime.sql.call('query',{sql:'DROP TABLE IF EXISTS lab_cases; CREATE TABLE lab_cases AS SELECT (ordinality - 1)::int AS case_index, value FROM jsonb_array_elements($lab$'+input+'$lab$::jsonb) WITH ORDINALITY;'});
+  if(load.error)throw new Error(load.error.message);
+  const run=await labRuntime.sql.call('query',{sql:code});
+  if(run.error){const before=code.slice(0,Math.max(0,(run.error.position||1)-1));throw new Error(`ERROR: ${run.error.message}${run.error.position?` (line ${before.split('\n').length})`:''}`);}
+  const last=[...run.results].reverse().find(r=>r.fields.length);
+  if(!last||last.rowCount!==1||last.fields.length!==1)throw new Error(`Your last SELECT returned ${last?`${last.rowCount} rows × ${last.fields.length} columns`:'nothing'}; it must return one JSON value.`);
+  return last.rows[0][0];
+}
 function renderSession(){
   const a=assessmentSession;const body=document.getElementById('session-body');const draft=sessionDraft();document.getElementById('session-error').textContent='';document.getElementById('session-label').textContent=a.kind==='lab'?'Practical output check':'Scored knowledge check';
   if(a.result){body.innerHTML=`<h2>${Math.round(a.result.score)}% · ${a.result.assisted?'assisted practice':a.result.passed?'check passed':'review needed'}</h2><p>${a.result.assisted?'Useful practice, excluded from independent mastery evidence.':'Results are stored separately from your course checkmarks.'}</p><ul class="assessment-feedback">${a.result.feedback.map(f=>`<li>${f.correct?'✓':'○'} ${f.unknown?'Not learned yet. ':''}${escapeHtml(f.explanation||f.message)}${f.skill?`<a href="#skill-${f.skill}" data-review-skill="${f.skill}">${f.unknown?'Learn concept':'Review concept'} →</a>`:''}</li>`).join('')}</ul><button type="button" class="button-primary" id="result-close">Back to checklist</button>`;body.querySelectorAll('[data-review-skill]').forEach(link=>link.onclick=()=>{document.getElementById('competence-session').close();});document.getElementById('result-close').onclick=()=>{document.getElementById('competence-session').close();showView('today');};return;}
@@ -76,47 +132,31 @@ function renderSession(){
     body.querySelectorAll('input[name="answer"]').forEach(r=>r.onchange=()=>{const data=sessionDraft();data.answers[q.id]=r.value;saveSessionDraft(data);});
     document.getElementById('question-prev').onclick=()=>{questionIndex--;renderSession();};document.getElementById('question-next').onclick=()=>{if(!sessionDraft().answers[q.id]){document.getElementById('session-error').textContent='Choose an answer or “I don’t know yet” before continuing.';return;}if(questionIndex<a.questions.length-1){questionIndex++;renderSession();}else renderSubmit();};
   }else{
-    body.innerHTML=`<h2>${escapeHtml(a.lab.title)}</h2><p>${escapeHtml(a.lab.instructions)}</p><p class="evidence-note">Run your implementation in your own Python, PostgreSQL or PySpark environment. The LMS does not execute uploaded code.</p><div class="checklist-actions"><button type="button" id="input-download">Download input.json</button><button type="button" id="starter-download">Download starter.py</button></div><details><summary>Input preview and output schema</summary><pre class="md-code">${escapeHtml(JSON.stringify({firstCase:a.cases[0],outputRowSchema:a.lab.schema},null,2))}</pre></details><label class="lab-output-label">Paste output JSON<textarea id="lab-output" rows="9" placeholder='{"outputs": [[], ...]}'></textarea></label><button type="button" class="button-primary" id="lab-next">Review & submit</button>`;
-    document.getElementById('lab-output').value=draft.output||'';document.getElementById('lab-output').oninput=e=>{const data=sessionDraft();data.output=e.target.value;saveSessionDraft(data);};
-    document.getElementById('input-download').onclick=()=>downloadEvidence('input.json',{cases:a.cases});
-    const starter=document.getElementById('starter-download');
-    if(a.labId==='sql-cohort'){
-      starter.textContent='Download starter.sql';
-      starter.onclick=()=>downloadEvidence('starter.sql',`-- PostgreSQL input scaffold. Run locally with psql -f starter.sql
--- Replace the final SELECT with your solution producing one JSON object
--- {"outputs": [rows_for_case_1, ...]}. Include [] for empty input cases.
-WITH cases AS (
-  SELECT ordinality - 1 AS case_index, value
-  FROM jsonb_array_elements('${JSON.stringify({cases:a.cases}).replace(/'/g,"''")}'::jsonb -> 'cases') WITH ORDINALITY
-), orders AS (
-  SELECT c.case_index, r.* FROM cases c
-  CROSS JOIN LATERAL jsonb_to_recordset(c.value -> 'orders')
-    AS r(order_id integer, customer_id text, date date, status text)
-)
--- TODO: implement your cohort query and JSON output.
-SELECT * FROM orders;
-`);
+    const spark=a.labId==='spark-latest',sql=a.labId==='sql-cohort';
+    const where=spark?'PySpark needs Java, so this check runs in Google Colab: copy the input, open the notebook, paste it, run it, then paste the printed JSON below.':`Write your solution below and press Run: it runs on all ${a.cases.length} input cases in ${sql?'PostgreSQL':'Python'} inside your browser, and its output fills the answer box. The LMS checks only the output.`;
+    body.innerHTML=`<h2>${escapeHtml(a.lab.title)}</h2><p>${escapeHtml(a.lab.instructions)}</p><p class="evidence-note">${where}</p>${spark?`<div class="checklist-actions"><button type="button" id="lab-copy-input">Copy input JSON</button><a href="${escapeHtml(OnlineRuntime.colabUrl('/spark-lab/notebooks/lms_cdc_lab.ipynb'))}" target="_blank" rel="noopener">Open the Colab notebook ↗</a></div>`:`<div class="lab-runner"><textarea id="lab-code" class="ws-editor" spellcheck="false" aria-label="${sql?'SQL':'Python'} solution"></textarea><div class="checklist-actions"><button type="button" id="lab-run">Run on all cases ▶</button><button type="button" id="lab-stop">Stop</button></div><pre id="lab-console" class="ws-console" hidden></pre></div>`}<details><summary>Input preview and output schema</summary><pre class="md-code">${escapeHtml(JSON.stringify({firstCase:a.cases[0],outputRowSchema:a.lab.schema},null,2))}</pre></details><label class="lab-output-label">Output JSON${spark?' (paste from Colab)':' (filled by Run, or paste)'}<textarea id="lab-output" rows="6" placeholder='{"outputs": [[], ...]}'></textarea></label><button type="button" class="button-primary" id="lab-next">Review & submit</button>`;
+    const output=document.getElementById('lab-output');
+    const setOutput=value=>{output.value=value;const data=sessionDraft();data.output=value;saveSessionDraft(data);};
+    output.value=draft.output||'';output.oninput=e=>setOutput(e.target.value);
+    if(spark){
+      document.getElementById('lab-copy-input').onclick=async event=>{try{await navigator.clipboard.writeText(JSON.stringify({cases:a.cases}));event.target.textContent='Copied ✓';}catch{downloadEvidence('input.json',{cases:a.cases});}};
     }else{
-      const spark=a.labId==='spark-latest';starter.textContent=spark?'Download PySpark starter':'Download starter.py';
-      starter.onclick=()=>downloadEvidence(spark?'starter_pyspark.py':'starter.py',`# ${a.lab.title}
-# ${a.lab.instructions}
-# Run: python ${spark?'starter_pyspark.py':'starter.py'} < input.json > output.json
-import json
-import sys
-${spark?`from pyspark.sql import SparkSession, functions as F
-from pyspark.sql.window import Window
-spark = SparkSession.builder.master('local[2]').appName('LMS practice').getOrCreate()
-`:''}
-def solve_case(case):
-    # Implement the transformation yourself. ${spark?'Use an explicit schema for empty and null-containing input, and a DataFrame window.':''}
-    raise NotImplementedError('Implement this transformation')
-
-data = json.load(sys.stdin)
-try:
-    print(json.dumps({'outputs': [solve_case(case) for case in data['cases']]}))
-finally:
-    ${spark?'spark.stop()':'pass'}
-`);
+      const code=document.getElementById('lab-code'),consoleBox=document.getElementById('lab-console'),runButton=document.getElementById('lab-run');
+      code.value=draft.code||(sql?labSqlStarter(a):labPythonStarter(a));
+      code.oninput=()=>{const data=sessionDraft();data.code=code.value;saveSessionDraft(data);};
+      code.onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();runButton.click();}};
+      const show=(text,error)=>{consoleBox.hidden=false;const span=document.createElement('span');span.className=error?'ws-stderr':'';span.textContent=text;consoleBox.appendChild(span);};
+      document.getElementById('lab-stop').onclick=()=>{(sql?labRuntime.sql:labRuntime.python)?.stop();runButton.disabled=false;};
+      runButton.onclick=async()=>{
+        runButton.disabled=true;consoleBox.textContent='';show(sql?'Running in PostgreSQL…\n':'Running in Python…\n');
+        try{
+          const text=sql?await runLabSql(a,code.value):await runLabPython(a,code.value,show);
+          const found=text&&JSON.parse(text);
+          if(!found||!Array.isArray(found.outputs))throw new Error(sql?'End with a SELECT that returns one JSON value like {"outputs": [...]}.':'Print one line of JSON like {"outputs": [...]} as the last output.');
+          setOutput(JSON.stringify(found));show(`✓ ${found.outputs.length} case outputs copied into the answer box. Review them, then submit.\n`);
+        }catch(error){if(!error.stopped)show((error.message||String(error))+'\n',true);}
+        finally{runButton.disabled=false;}
+      };
     }
     document.getElementById('lab-next').onclick=()=>{try{const data=JSON.parse(sessionDraft().output||'');if(!Array.isArray(data.outputs)||data.outputs.length!==a.cases.length)throw new Error();renderSubmit();}catch{document.getElementById('session-error').textContent='Provide JSON with an outputs array containing one array per input case.';}};
   }

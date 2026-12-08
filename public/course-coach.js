@@ -198,6 +198,8 @@ function renderRoutineDashboard() {
       open.textContent=task.action?'Open check →':task.lesson?'Read lesson →':task.problem?.platform==='Daily exercise'?'Review concept →':task.problem?'Open exercise →':'Learn / build →';
       if(open.tagName==='BUTTON')open.addEventListener('click',()=>task.action?openCompetenceAction(task.action):task.lesson?openLesson(task.lesson.id):task.skill?focusSkill(task.skill.id):task.problem?.platform==='Daily exercise'?focusSkill(task.problem.skills[0]):showView('practice'));
       actions.appendChild(open);
+      const online=task.problem&&OnlineRuntime.practice(task.problem,skillById(task.problem.topic)?.area);
+      if(online){const solve=document.createElement('a');solve.href=online.url;solve.target='_blank';solve.rel='noopener';solve.textContent=online.label+(online.external?'':' ↗');actions.appendChild(solve);}
       if(task.lesson){const video=document.createElement('a');video.href=task.lesson.videoUrl;video.target='_blank';video.rel='noopener';video.textContent='Watch video ↗';actions.appendChild(video);}
       body.appendChild(actions);
       if(task.problem){

@@ -1258,7 +1258,7 @@
                 "items": [
                   {
                     "title": "Notebook: zillacode_prep_day12.ipynb",
-                    "text": "8 lessons (how Zillacode runs and checks an answer; columns and types; filters; `when`/`otherwise`; nulls; text functions; regular expressions; duplicates, sorting and unions), each explained in depth with examples you run, then 20 quick exercises and 3 mixed problems in Zillacode's `etl()` format. Download it and open it with `jupyter lab`; the answers are collapsed at the end.",
+                    "text": "8 lessons (how Zillacode runs and checks an answer; columns and types; filters; `when`/`otherwise`; nulls; text functions; regular expressions; duplicates, sorting and unions), each explained in depth with examples you run, then 20 quick exercises and 3 mixed problems in Zillacode's `etl()` format. The link opens it in Google Colab, where the first cell installs Java and PySpark, so nothing is downloaded; it also runs in `jupyter lab` on your machine. The answers are collapsed at the end.",
                     "id": "v3-d12-practice",
                     "url": "/spark-lab/notebooks/zillacode_prep_day12.ipynb"
                   }
@@ -1294,7 +1294,7 @@
                 "items": [
                   {
                     "title": "Notebook: zillacode_prep_day13.ipynb",
-                    "text": "8 lessons: 🔬 reading a query plan (`explain()`, stages, tasks, the Spark UI and a `measure()` helper); 🔬 what Catalyst pushes into the file scan, and what stops it; dates; `groupBy`/`agg`; 🔬 how a `groupBy` runs (partial aggregation, shuffles, distinct counts, AQE's coalescing); the fan-out trap; pivot; arrays. Then 12 `etl` exercises in Zillacode's format, 5 🔍 read-the-plan questions and 3 ⚡ make-it-faster problems. Download it and open it with `jupyter lab`; the answers are collapsed at the end.",
+                    "text": "8 lessons: 🔬 reading a query plan (`explain()`, stages, tasks, the Spark UI and a `measure()` helper); 🔬 what Catalyst pushes into the file scan, and what stops it; dates; `groupBy`/`agg`; 🔬 how a `groupBy` runs (partial aggregation, shuffles, distinct counts, AQE's coalescing); the fan-out trap; pivot; arrays. Then 12 `etl` exercises in Zillacode's format, 5 🔍 read-the-plan questions and 3 ⚡ make-it-faster problems. The link opens it in Google Colab, where the first cell installs Java and PySpark, so nothing is downloaded; it also runs in `jupyter lab` on your machine. The answers are collapsed at the end.",
                     "id": "v3-d13-practice",
                     "url": "/spark-lab/notebooks/zillacode_prep_day13.ipynb"
                   }
@@ -1330,7 +1330,7 @@
                 "items": [
                   {
                     "title": "Notebook: zillacode_prep_day14_15.ipynb (Lessons 1–8)",
-                    "text": "Lessons 1–8 of the notebook that covers Days 14 and 15 (tomorrow you open the same file again for Lessons 9–14; the answers of both days are collapsed at its end): join types; 🔬 the five join algorithms, how Spark picks one, hints and AQE's switch at run time; same column names, two roles and self-joins; range and cross joins; 🔬 skew (AQE's skew join, salting); window functions and how they run; ranking and top N; `lag`/`lead`, running totals and the frame trap. Then 10 `etl` exercises, 2 🔍 and 3 ⚡ problems, measured on 10 million generated sales (the notebook writes about 160 MB to `data/big/` once). Download it and open it with `jupyter lab`.",
+                    "text": "Lessons 1–8 of the notebook that covers Days 14 and 15 (tomorrow you open the same file again for Lessons 9–14; the answers of both days are collapsed at its end): join types; 🔬 the five join algorithms, how Spark picks one, hints and AQE's switch at run time; same column names, two roles and self-joins; range and cross joins; 🔬 skew (AQE's skew join, salting); window functions and how they run; ranking and top N; `lag`/`lead`, running totals and the frame trap. Then 10 `etl` exercises, 2 🔍 and 3 ⚡ problems, measured on 10 million generated sales (the notebook writes about 160 MB to `data/big/` once). The link opens it in Google Colab, where the first cell installs Java and PySpark, so nothing is downloaded; it also runs in `jupyter lab` on your machine.",
                     "id": "v3-d14-practice",
                     "url": "/spark-lab/notebooks/zillacode_prep_day14_15.ipynb"
                   }

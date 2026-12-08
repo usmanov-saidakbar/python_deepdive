@@ -34,13 +34,23 @@ function skillLinks(ids) {
   }).filter(Boolean).join(' → ');
 }
 function downloads(links) {
-  return (links || []).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.title)}</a>`).join(' · ');
+  return (links || []).map(link => {
+    const online = OnlineRuntime.resourceUrl(link.url);
+    const title = online ? link.title.replace(/\.ipynb$/, '') + (OnlineRuntime.isSparkNotebook(link.url) ? ' (Colab)' : ' (online)') : link.title;
+    return `<a href="${escapeHtml(online || link.url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>`;
+  }).join(' · ');
+}
+// "Solve online" for questions and labs that used to need local files, data or tools.
+function onlineLink(p) {
+  const online = OnlineRuntime.practice(p, skillById(p.topic)?.area);
+  return online ? `<a class="prep-online" href="${escapeHtml(online.url)}" target="_blank" rel="noopener">${escapeHtml(online.label)}${online.external ? '' : ' ↗'}</a>` : '';
 }
 function appendPreparationContext(main, p) {
   const context = document.createElement('div');
   context.className = 'prep-context';
   const missing = (p.skills || []).filter(id => PrepEngine.competency(progress, id) < 1);
-  context.innerHTML = `<div class="prep-prereq">${missing.length ? '<strong>Learn first:</strong> ' : 'Prerequisites learned: '}${skillLinks(missing.length ? missing : p.skills)}</div>`;
+  context.innerHTML = `<div class="prep-prereq">${missing.length ? '<strong>Learn first:</strong> ' : 'Prerequisites learned: '}${skillLinks(missing.length ? missing : p.skills)}</div>${onlineLink(p)}`
+    + (p.note ? `<p class="prep-source">${p.companies?.length ? `<strong>Asked at ${escapeHtml(p.companies.join(', '))}.</strong> ` : ''}${escapeHtml(p.note)}</p>` : '');
   if (p.classification) {
     context.insertAdjacentHTML('beforeend', `<details class="prep-classification"><summary>Why ${escapeHtml(p.difficulty)} · ${practiceStage(p) === 1 ? 'foundation' : practiceStage(p) === 2 ? 'independent delivery' : 'advanced reasoning'}?</summary><p>${escapeHtml(p.classification.reason)}</p><p class="muted">Assessed from the task content, independently of its original hiring label. Exercise difficulty and career stage are separate.</p></details>`);
   }
@@ -184,11 +194,11 @@ function renderLibraryResults() {
   }
 }
 function renderSources() {
-  const el=document.getElementById('sources'); el.innerHTML='<h2>Real assessments and supplied exercises</h2><p class="activity-note">Shared datasets, rules and original files. Find and rate their questions in the practice library. SQL datasets load automatically with Compose; use database courses at localhost:5433, user courses. Power BI and notebook execution use your own tools.</p>';
+  const el=document.getElementById('sources'); el.innerHTML='<h2>Real assessments and supplied exercises</h2><p class="activity-note">Shared datasets, rules and original files. Everything runs online: SQL in PostgreSQL inside your browser, Python and notebooks in Python inside your browser, PySpark in Google Colab. Find and rate the questions in the practice library.</p>';
   for(const set of interviewSets) {
     const details=document.createElement('details'); details.className='prep-source'; details.id='source-'+set.id; details.open=openSources.has(set.id);
     details.addEventListener('toggle',()=>{if(details.open) openSources.add(set.id);else openSources.delete(set.id);});
-    details.innerHTML=`<summary>${escapeHtml(set.title)} <span class="muted">${set.questions.length} questions</span></summary><p>${escapeHtml(set.intro)}</p><p>${escapeHtml(set.data)}</p><p class="prep-downloads">${downloads(set.downloads)}${set.dataUrl ? downloads([{title:'Original repository folder',url:set.dataUrl}]) : ''}</p>${(set.reference||[]).map(r=>`<details class="prep-reference"><summary>${escapeHtml(r.title)}</summary><div class="md">${InterviewMarkdown.render(r.body)}</div></details>`).join('')}<button type="button" class="secondary-btn">Practise these questions</button>`;
+    details.innerHTML=`<summary>${escapeHtml(set.title)} <span class="muted">${set.questions.length} questions</span></summary><p>${escapeHtml(set.intro)}</p><p>${escapeHtml(set.data)}</p>${OnlineRuntime.setUrl(set) ? `<p><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open online workspace ↗</a></p>` : ''}<p class="prep-downloads">${downloads(set.downloads)}${set.dataUrl ? downloads([{title:'Original repository folder',url:set.dataUrl}]) : ''}</p>${(set.reference||[]).map(r=>`<details class="prep-reference"><summary>${escapeHtml(r.title)}</summary><div class="md">${InterviewMarkdown.render(r.body)}</div></details>`).join('')}<button type="button" class="secondary-btn">Practise these questions</button>`;
     details.querySelector('button').addEventListener('click',()=>{libraryFilter={platform:'all',area:'all',status:'all',difficulty:'all',stage:'all',search:set.id,limit:12};renderPracticeLibrary();document.getElementById('practice-library').scrollIntoView({behavior:'smooth'});}); el.appendChild(details);
   }
 }

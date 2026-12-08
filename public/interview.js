@@ -250,7 +250,8 @@ function renderQuestion(set, q) {
     else openQuestions.delete(key);
   });
   details.innerHTML = `<summary><span class="badge iq-id">${escapeHtml(q.id)}</span>${escapeHtml(q.title)}</summary>
-    <div class="md">${renderMarkdown(q.body)}</div>`;
+    <div class="md">${renderMarkdown(q.body)}</div>
+    <p><a href="/workspace.html?q=${encodeURIComponent(`real:${set.id}:${q.id}`)}" target="_blank" rel="noopener">Solve online ↗</a></p>`;
   card.appendChild(details);
   return card;
 }
@@ -266,7 +267,11 @@ function renderSets() {
         <span class="muted" data-set-count="${escapeHtml(set.id)}"></span></h3>
       <p class="iq-intro">${inline(set.intro)}</p>
       <p class="iq-intro">${inline(set.data)} ${set.dataUrl ? `<a href="${escapeHtml(set.dataUrl)}" target="_blank" rel="noopener">Original folder</a>` : ""}</p>
-      <p class="iq-intro">${(set.downloads || []).map(link => `<a href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.title)}</a>`).join(" · ")}</p>
+      ${OnlineRuntime.setUrl(set) ? `<p class="iq-intro"><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open online workspace ↗</a></p>` : ""}
+      <p class="iq-intro">${(set.downloads || []).map(link => {
+        const online = OnlineRuntime.resourceUrl(link.url);
+        return `<a href="${escapeHtml(online || link.url)}" target="_blank" rel="noopener">${escapeHtml(online ? link.title.replace(/\.ipynb$/, "") + " (online)" : link.title)}</a>`;
+      }).join(" · ")}</p>
       <p class="iq-intro"><a href="/preparation.html#practice-library">Practise with prerequisite guidance and adaptive reviews in Interview Preparation</a></p>`;
 
     const reference = document.createElement("details");

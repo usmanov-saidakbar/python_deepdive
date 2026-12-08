@@ -1,0 +1,2881 @@
+{
+ "fetched": "2026-12-08",
+ "sources": {
+  "StrataScratch": "https://platform.stratascratch.com/coding?code_type=1&job_positions=1&access=free",
+  "DataDriven": [
+   "https://datadriven.io/sql-interview-questions",
+   "https://datadriven.io/python-interview-questions",
+   "https://datadriven.io/data-modeling-interview-questions",
+   "https://datadriven.io/data-pipeline-interview-questions",
+   "https://datadriven.io/pyspark-practice-problems"
+  ]
+ },
+ "problems": [
+  {
+   "id": "stratascratch:10087",
+   "platform": "StrataScratch",
+   "title": "Find all posts which were reacted to with a heart",
+   "url": "https://platform.stratascratch.com/coding/10087-find-all-posts-which-were-reacted-to-with-a-heart",
+   "difficulty": "Easy",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Data Basics"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2054",
+   "platform": "StrataScratch",
+   "title": "Consecutive Days",
+   "url": "https://platform.stratascratch.com/coding/2054-consecutive-days",
+   "difficulty": "Hard",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Netflix",
+    "Salesforce"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10172",
+   "platform": "StrataScratch",
+   "title": "Best Selling Item",
+   "url": "https://platform.stratascratch.com/coding/10172-best-selling-item",
+   "difficulty": "Hard",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Best Buy",
+    "Amazon",
+    "eBay"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2007",
+   "platform": "StrataScratch",
+   "title": "Rank Variance Per Country",
+   "url": "https://platform.stratascratch.com/coding/2007-rank-variance-per-country",
+   "difficulty": "Hard",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Date & Time"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10352",
+   "platform": "StrataScratch",
+   "title": "Users By Average Session Time",
+   "url": "https://platform.stratascratch.com/coding/10352-users-by-avg-session-time",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Date & Time"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10285",
+   "platform": "StrataScratch",
+   "title": "Acceptance Rate By Date",
+   "url": "https://platform.stratascratch.com/coding/10285-acceptance-rate-by-date",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10322",
+   "platform": "StrataScratch",
+   "title": "Finding User Purchases",
+   "url": "https://platform.stratascratch.com/coding/10322-finding-user-purchases",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Date & Time"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10183",
+   "platform": "StrataScratch",
+   "title": "Total Cost Of Orders",
+   "url": "https://platform.stratascratch.com/coding/10183-total-cost-of-orders",
+   "difficulty": "Easy",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Etsy",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10353",
+   "platform": "StrataScratch",
+   "title": "Workers With The Highest Salaries",
+   "url": "https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries",
+   "difficulty": "Easy",
+   "topics": [
+    "Joins & Sets",
+    "Data Basics"
+   ],
+   "companies": [
+    "Amazon",
+    "DoorDash"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10319",
+   "platform": "StrataScratch",
+   "title": "Monthly Percentage Difference",
+   "url": "https://platform.stratascratch.com/coding/10319-monthly-percentage-difference",
+   "difficulty": "Hard",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9917",
+   "platform": "StrataScratch",
+   "title": "Average Salaries",
+   "url": "https://platform.stratascratch.com/coding/9917-average-salaries",
+   "difficulty": "Easy",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Aggregations"
+   ],
+   "companies": [
+    "Glassdoor",
+    "Salesforce"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10304",
+   "platform": "StrataScratch",
+   "title": "Risky Projects",
+   "url": "https://platform.stratascratch.com/coding/10304-risky-projects",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Date & Time"
+   ],
+   "companies": [
+    "LinkedIn"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10583",
+   "platform": "StrataScratch",
+   "title": "AI Feature Adoption Funnel",
+   "url": "https://platform.stratascratch.com/coding/10583-ai-feature-adoption-funnel",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Data Basics"
+   ],
+   "companies": [
+    "Cohere",
+    "Anthropic"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10553",
+   "platform": "StrataScratch",
+   "title": "Finding Purchases",
+   "url": "https://platform.stratascratch.com/coding/10553-finding-purchases",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10159",
+   "platform": "StrataScratch",
+   "title": "Ranking Most Active Guests",
+   "url": "https://platform.stratascratch.com/coding/10159-ranking-most-active-guests",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Airbnb"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10156",
+   "platform": "StrataScratch",
+   "title": "Number Of Units Per Nationality",
+   "url": "https://platform.stratascratch.com/coding/10156-number-of-units-per-nationality",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Airbnb"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10130",
+   "platform": "StrataScratch",
+   "title": "Find the number of inspections for each risk category by inspection type",
+   "url": "https://platform.stratascratch.com/coding/10130-find-the-number-of-inspections-for-each-risk-category-by-inspection-type",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Yelp"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10090",
+   "platform": "StrataScratch",
+   "title": "Find the percentage of shippable orders",
+   "url": "https://platform.stratascratch.com/coding/10090-find-the-percentage-of-shipable-orders",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Google",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10085",
+   "platform": "StrataScratch",
+   "title": "Meta/Facebook Matching Users Pairs",
+   "url": "https://platform.stratascratch.com/coding/10085-facebook-matching-users-pairs",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Data Basics"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10078",
+   "platform": "StrataScratch",
+   "title": "Matching Similar Hosts and Guests",
+   "url": "https://platform.stratascratch.com/coding/10078-find-matching-hosts-and-guests-in-a-way-that-they-are-both-of-the-same-gender-and-nationality",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Airbnb"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10077",
+   "platform": "StrataScratch",
+   "title": "Income By Title and Gender",
+   "url": "https://platform.stratascratch.com/coding/10077-income-by-title-and-gender",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Aggregations"
+   ],
+   "companies": [
+    "LinkedIn"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10060",
+   "platform": "StrataScratch",
+   "title": "Top Cool Votes",
+   "url": "https://platform.stratascratch.com/coding/10060-top-cool-votes",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Filtering"
+   ],
+   "companies": [
+    "Yelp"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10049",
+   "platform": "StrataScratch",
+   "title": "Reviews of Categories",
+   "url": "https://platform.stratascratch.com/coding/10049-reviews-of-categories",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Aggregations"
+   ],
+   "companies": [
+    "Yelp"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10048",
+   "platform": "StrataScratch",
+   "title": "Top Businesses With Most Reviews",
+   "url": "https://platform.stratascratch.com/coding/10048-top-businesses-with-most-reviews",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Yelp"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:10025",
+   "platform": "StrataScratch",
+   "title": "Find all possible varieties which occur in either of the winemag datasets",
+   "url": "https://platform.stratascratch.com/coding/10025-find-all-possible-varieties-which-occur-in-either-of-the-winemag-datasets",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Data Basics"
+   ],
+   "companies": [
+    "Wine Magazine"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9913",
+   "platform": "StrataScratch",
+   "title": "Order Details",
+   "url": "https://platform.stratascratch.com/coding/9913-order-details",
+   "difficulty": "Easy",
+   "topics": [
+    "Joins & Sets",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Shopify",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9905",
+   "platform": "StrataScratch",
+   "title": "Highest Target Under Manager",
+   "url": "https://platform.stratascratch.com/coding/9905-highest-target-under-manager",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Filtering"
+   ],
+   "companies": [
+    "Salesforce"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9897",
+   "platform": "StrataScratch",
+   "title": "Highest Salary In Department",
+   "url": "https://platform.stratascratch.com/coding/9897-highest-salary-in-department",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Aggregations"
+   ],
+   "companies": [
+    "Asana",
+    "Twitter"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9894",
+   "platform": "StrataScratch",
+   "title": "Employee and Manager Salaries",
+   "url": "https://platform.stratascratch.com/coding/9894-employee-and-manager-salaries",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Walmart",
+    "Best Buy",
+    "Dropbox"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9892",
+   "platform": "StrataScratch",
+   "title": "Second Highest Salary",
+   "url": "https://platform.stratascratch.com/coding/9892-second-highest-salary",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Aggregations",
+    "Data Basics"
+   ],
+   "companies": [
+    "Dropbox",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9881",
+   "platform": "StrataScratch",
+   "title": "Titanic Survivors and Non-Survivors",
+   "url": "https://platform.stratascratch.com/coding/9881-make-a-report-showing-the-number-of-survivors-and-non-survivors-by-passenger-class",
+   "difficulty": "Medium",
+   "topics": [
+    "Aggregations",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9858",
+   "platform": "StrataScratch",
+   "title": "Duplicate HR Department Employees",
+   "url": "https://platform.stratascratch.com/coding/9858-find-employees-in-the-hr-department-and-output-the-result-with-one-duplicate",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9856",
+   "platform": "StrataScratch",
+   "title": "Employees With the Same Salary",
+   "url": "https://platform.stratascratch.com/coding/9856-find-employees-with-the-same-salary",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Aggregations"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9845",
+   "platform": "StrataScratch",
+   "title": "April Admin Employees",
+   "url": "https://platform.stratascratch.com/coding/9845-find-the-number-of-employees-working-in-the-admin-department",
+   "difficulty": "Easy",
+   "topics": [
+    "Date & Time",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Microsoft",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9817",
+   "platform": "StrataScratch",
+   "title": "Count Occurrences Of Words In Drafts",
+   "url": "https://platform.stratascratch.com/coding/9817-find-the-number-of-times-each-word-appears-in-drafts",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9814",
+   "platform": "StrataScratch",
+   "title": "Counting Instances in Text",
+   "url": "https://platform.stratascratch.com/coding/9814-counting-instances-in-text",
+   "difficulty": "Hard",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9813",
+   "platform": "StrataScratch",
+   "title": "Make the friends network symmetric",
+   "url": "https://platform.stratascratch.com/coding/9813-make-the-friends-network-symmetric",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Data Basics"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9781",
+   "platform": "StrataScratch",
+   "title": "Processed Ticket Rate By Type",
+   "url": "https://platform.stratascratch.com/coding/9781-find-the-rate-of-processed-tickets-for-each-type",
+   "difficulty": "Medium",
+   "topics": [
+    "Window Functions",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9728",
+   "platform": "StrataScratch",
+   "title": "Number of violations",
+   "url": "https://platform.stratascratch.com/coding/9728-inspections-that-resulted-in-violations",
+   "difficulty": "Easy",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Yelp"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:9663",
+   "platform": "StrataScratch",
+   "title": "Most Profitable Financial Company",
+   "url": "https://platform.stratascratch.com/coding/9663-find-the-most-profitable-company-in-the-financial-sector-of-the-entire-world-along-with-its-continent",
+   "difficulty": "Easy",
+   "topics": [
+    "Window Functions",
+    "Joins & Sets",
+    "Filtering"
+   ],
+   "companies": [
+    "Forbes"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2172",
+   "platform": "StrataScratch",
+   "title": "Customers with Large Orders",
+   "url": "https://platform.stratascratch.com/coding/2172-customers-with-large-orders",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Data Basics"
+   ],
+   "companies": [
+    "Netflix",
+    "Uber",
+    "DoorDash"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2169",
+   "platform": "StrataScratch",
+   "title": "Contact Information Completeness",
+   "url": "https://platform.stratascratch.com/coding/2169-contact-information-completeness",
+   "difficulty": "Easy",
+   "topics": [
+    "Aggregations",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Salesforce",
+    "Amazon",
+    "Shopify"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2168",
+   "platform": "StrataScratch",
+   "title": "Users Missing Phone Numbers",
+   "url": "https://platform.stratascratch.com/coding/2168-users-missing-phone-numbers",
+   "difficulty": "Easy",
+   "topics": [
+    "Data Basics"
+   ],
+   "companies": [
+    "Meta",
+    "Airbnb",
+    "LinkedIn"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2110",
+   "platform": "StrataScratch",
+   "title": "Salary Less Than Twice The Average",
+   "url": "https://platform.stratascratch.com/coding/2110-salary-less-than-twice-the-average",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Aggregations",
+    "Filtering"
+   ],
+   "companies": [
+    "Walmart",
+    "Best Buy",
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2102",
+   "platform": "StrataScratch",
+   "title": "Flags per Video",
+   "url": "https://platform.stratascratch.com/coding/2102-flags-per-video",
+   "difficulty": "Medium",
+   "topics": [
+    "Aggregations",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Netflix",
+    "Google"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2101",
+   "platform": "StrataScratch",
+   "title": "Maximum of Two Numbers",
+   "url": "https://platform.stratascratch.com/coding/2101-maximum-of-two-numbers",
+   "difficulty": "Medium",
+   "topics": [
+    "Joins & Sets",
+    "Filtering",
+    "Data Basics"
+   ],
+   "companies": [
+    "Deloitte"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2056",
+   "platform": "StrataScratch",
+   "title": "Number of Shipments Per Month",
+   "url": "https://platform.stratascratch.com/coding/2056-number-of-shipments-per-month",
+   "difficulty": "Easy",
+   "topics": [
+    "Window Functions",
+    "Date & Time",
+    "Aggregations"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "stratascratch:2024",
+   "platform": "StrataScratch",
+   "title": "Unique Users Per Client Per Month",
+   "url": "https://platform.stratascratch.com/coding/2024-unique-users-per-client-per-month",
+   "difficulty": "Easy",
+   "topics": [
+    "Date & Time",
+    "Aggregations",
+    "Data Basics"
+   ],
+   "companies": [
+    "Apple",
+    "Dell",
+    "Microsoft"
+   ],
+   "list": "Free Data Engineer questions"
+  },
+  {
+   "id": "datadriven:latest_version_per_service",
+   "platform": "DataDriven",
+   "title": "Latest Version Per Service",
+   "url": "https://datadriven.io/problems/latest_version_per_service",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 5,
+   "concepts": [
+    "sqlLimit",
+    "sqlPartitionBy",
+    "sqlRowNumber",
+    "sqlSelectFrom",
+    "sqlWhere",
+    "sqlWindowDedup"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:never_ordered_products",
+   "platform": "DataDriven",
+   "title": "Never-Ordered Products",
+   "url": "https://datadriven.io/problems/never_ordered_products",
+   "difficulty": "Easy",
+   "domain": "sql",
+   "minutes": 5,
+   "concepts": [
+    "sqlIsNull",
+    "sqlLeftJoin",
+    "sqlSelectFrom",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:the_heaviest_hitters",
+   "platform": "DataDriven",
+   "title": "The Heaviest Hitters",
+   "url": "https://datadriven.io/problems/the_heaviest_hitters",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 5,
+   "concepts": [
+    "sqlLimit",
+    "sqlOrderBy",
+    "sqlSelectFrom"
+   ],
+   "companies": [
+    "Apple"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:error_severity_buckets",
+   "platform": "DataDriven",
+   "title": "Error Severity Buckets",
+   "url": "https://datadriven.io/problems/error_severity_buckets",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 5,
+   "concepts": [
+    "sqlBetween",
+    "sqlCaseWhen",
+    "sqlIsNull",
+    "sqlSelectFrom",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Airbnb"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:every_door_they_opened",
+   "platform": "DataDriven",
+   "title": "Every Door They Opened",
+   "url": "https://datadriven.io/problems/every_door_they_opened",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 15,
+   "concepts": [
+    "sqlCoalesce",
+    "sqlCount",
+    "sqlCountDistinct",
+    "sqlDistinct",
+    "sqlGroupBy",
+    "sqlIsNull",
+    "sqlLeftJoin",
+    "sqlMultipleJoins",
+    "sqlSelectFrom",
+    "sqlSelfJoin",
+    "sqlSumAvg",
+    "sqlUnion",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Spotify"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:present_and_accounted_for",
+   "platform": "DataDriven",
+   "title": "Present and Accounted For",
+   "url": "https://datadriven.io/problems/present_and_accounted_for",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlCaseWhen",
+    "sqlCoalesce",
+    "sqlConditionalAgg",
+    "sqlGroupBy",
+    "sqlLeftJoin",
+    "sqlSelectFrom",
+    "sqlSumAvg"
+   ],
+   "companies": [
+    "DoorDash"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:the_cloud_bill",
+   "platform": "DataDriven",
+   "title": "The Cloud Bill",
+   "url": "https://datadriven.io/problems/the_cloud_bill",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 20,
+   "concepts": [
+    "sqlCaseWhen",
+    "sqlConditionalAgg",
+    "sqlDateFormat",
+    "sqlDateTrunc",
+    "sqlExtract",
+    "sqlGroupBy",
+    "sqlLowerUpper",
+    "sqlSelectFrom",
+    "sqlSumAvg"
+   ],
+   "companies": [
+    "Microsoft"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:still_breathing",
+   "platform": "DataDriven",
+   "title": "Still Breathing",
+   "url": "https://datadriven.io/problems/still_breathing",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlDistinct",
+    "sqlIsNull",
+    "sqlOperatorPrecedence",
+    "sqlOrderBy",
+    "sqlSelectFrom",
+    "sqlWhere"
+   ],
+   "companies": [
+    "LinkedIn"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:job_status_duration",
+   "platform": "DataDriven",
+   "title": "Job Status Duration",
+   "url": "https://datadriven.io/problems/job_status_duration",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 32,
+   "concepts": [
+    "sqlCaseWhen",
+    "sqlConditionalAgg",
+    "sqlCte",
+    "sqlDateDiff",
+    "sqlGroupBy",
+    "sqlIsNull",
+    "sqlLagLead",
+    "sqlPartitionBy",
+    "sqlSelectFrom",
+    "sqlSumAvg"
+   ],
+   "companies": [
+    "Tesla"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:left_on",
+   "platform": "DataDriven",
+   "title": "Left On",
+   "url": "https://datadriven.io/problems/left_on",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 16,
+   "concepts": [
+    "sqlBasicTypes",
+    "sqlCaseWhen",
+    "sqlCast",
+    "sqlDateDiff",
+    "sqlIsNull",
+    "sqlSelectFrom",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Salesforce"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:the_steady_few",
+   "platform": "DataDriven",
+   "title": "The Steady Few",
+   "url": "https://datadriven.io/problems/the_steady_few",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 30,
+   "concepts": [
+    "sqlCoalesce",
+    "sqlCte",
+    "sqlGroupBy",
+    "sqlLimit",
+    "sqlRankDenseRank",
+    "sqlSelectFrom",
+    "sqlSumAvg",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Capital One"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:the_subscription_ghost",
+   "platform": "DataDriven",
+   "title": "The Subscription Ghost",
+   "url": "https://datadriven.io/problems/the_subscription_ghost",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlCte",
+    "sqlDateDiff",
+    "sqlLagLead",
+    "sqlMultipleWindows",
+    "sqlPartitionBy",
+    "sqlSelectFrom",
+    "sqlWhere"
+   ],
+   "companies": [
+    "PayPal"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:7_check_rolling_average",
+   "platform": "DataDriven",
+   "title": "7-Check Rolling Average",
+   "url": "https://datadriven.io/problems/7_check_rolling_average",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlAggregateOver",
+    "sqlOrderBy",
+    "sqlPartitionBy",
+    "sqlSelectFrom",
+    "sqlSumAvg",
+    "sqlWindowFrame"
+   ],
+   "companies": [
+    "Goldman Sachs"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:ebb_and_flow",
+   "platform": "DataDriven",
+   "title": "Ebb and Flow",
+   "url": "https://datadriven.io/problems/ebb_and_flow",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 36,
+   "concepts": [
+    "sqlCaseWhen",
+    "sqlCte",
+    "sqlDateFormat",
+    "sqlDateTrunc",
+    "sqlExtract",
+    "sqlGroupBy",
+    "sqlIsNull",
+    "sqlLagLead",
+    "sqlSelectFrom",
+    "sqlSumAvg"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:first_interaction_credit",
+   "platform": "DataDriven",
+   "title": "First Interaction Credit",
+   "url": "https://datadriven.io/problems/first_interaction_credit",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlCte",
+    "sqlExists",
+    "sqlLimit",
+    "sqlPartitionBy",
+    "sqlRowNumber",
+    "sqlSelectFrom",
+    "sqlSubqueryCorrelated",
+    "sqlWhere",
+    "sqlWindowDedup"
+   ],
+   "companies": [
+    "Netflix"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:yesterday_s_weather",
+   "platform": "DataDriven",
+   "title": "Yesterday's Weather",
+   "url": "https://datadriven.io/problems/yesterday_s_weather",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 46,
+   "concepts": [
+    "sqlCaseWhen",
+    "sqlCte",
+    "sqlDateFormat",
+    "sqlDateTrunc",
+    "sqlExtract",
+    "sqlGroupBy",
+    "sqlIsNull",
+    "sqlLagLead",
+    "sqlSelectFrom",
+    "sqlSumAvg",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Uber"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:minimum_parallel_workers",
+   "platform": "DataDriven",
+   "title": "Minimum Parallel Workers",
+   "url": "https://datadriven.io/problems/minimum_parallel_workers",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 36,
+   "concepts": [
+    "sqlAggregateOver",
+    "sqlCte",
+    "sqlDistinct",
+    "sqlIsNull",
+    "sqlMinMax",
+    "sqlSelectFrom",
+    "sqlSelfJoin",
+    "sqlSumAvg",
+    "sqlUnion",
+    "sqlWhere"
+   ],
+   "companies": [
+    "NVIDIA"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:total_hours_between_consecutive_events",
+   "platform": "DataDriven",
+   "title": "Total Hours Between Consecutive Events",
+   "url": "https://datadriven.io/problems/total_hours_between_consecutive_events",
+   "difficulty": "Hard",
+   "domain": "sql",
+   "minutes": 32,
+   "concepts": [
+    "sqlDateDiff",
+    "sqlGroupBy",
+    "sqlIsNull",
+    "sqlLagLead",
+    "sqlPartitionBy",
+    "sqlSelectFrom",
+    "sqlSumAvg",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Shopify"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:consecutive_cost_growth_periods",
+   "platform": "DataDriven",
+   "title": "Consecutive Cost Growth Periods",
+   "url": "https://datadriven.io/problems/consecutive_cost_growth_periods",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 34,
+   "concepts": [
+    "sqlCount",
+    "sqlCte",
+    "sqlGroupBy",
+    "sqlHaving",
+    "sqlIsNull",
+    "sqlLagLead",
+    "sqlLimit",
+    "sqlMinMax",
+    "sqlMultipleWindows",
+    "sqlOrderBy",
+    "sqlRowNumber",
+    "sqlSelectFrom",
+    "sqlSumAvg",
+    "sqlWhere",
+    "sqlWindowDedup"
+   ],
+   "companies": [
+    "Visa"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:the_path_not_taken",
+   "platform": "DataDriven",
+   "title": "The Path Not Taken",
+   "url": "https://datadriven.io/problems/the_path_not_taken",
+   "difficulty": "Medium",
+   "domain": "sql",
+   "minutes": 10,
+   "concepts": [
+    "sqlCte",
+    "sqlExists",
+    "sqlGroupBy",
+    "sqlMinMax",
+    "sqlSelectFrom",
+    "sqlSelfJoin",
+    "sqlSubqueryCorrelated",
+    "sqlWhere"
+   ],
+   "companies": [
+    "Lyft"
+   ],
+   "list": "SQL interview questions"
+  },
+  {
+   "id": "datadriven:single_file",
+   "platform": "DataDriven",
+   "title": "Single File",
+   "url": "https://datadriven.io/problems/single_file",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 10,
+   "concepts": [
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyRecursion",
+    "pyVariables"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:quantile_calculator",
+   "platform": "DataDriven",
+   "title": "Quantile Calculator",
+   "url": "https://datadriven.io/problems/quantile_calculator",
+   "difficulty": "Hard",
+   "domain": "python",
+   "minutes": 10,
+   "concepts": [
+    "pyArithmetic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListSort"
+   ],
+   "companies": [
+    "Netflix"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_list_merger",
+   "platform": "DataDriven",
+   "title": "The List Merger",
+   "url": "https://datadriven.io/problems/the_list_merger",
+   "difficulty": "Easy",
+   "domain": "python",
+   "minutes": 10,
+   "concepts": [
+    "pyArithmetic",
+    "pyBooleanOps",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyTwoPointer",
+    "pyVariables",
+    "pyWhileLoops"
+   ],
+   "companies": [
+    "Goldman Sachs"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_first_encounter",
+   "platform": "DataDriven",
+   "title": "The First Encounter",
+   "url": "https://datadriven.io/problems/the_first_encounter",
+   "difficulty": "Easy",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDictCreate",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyStringIndex",
+    "pyTypeHints",
+    "pyVariables"
+   ],
+   "companies": [
+    "Nintendo"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:twice_on_the_wire",
+   "platform": "DataDriven",
+   "title": "Twice on the Wire",
+   "url": "https://datadriven.io/problems/twice_on_the_wire",
+   "difficulty": "Easy",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyFuncDef",
+    "pyItertools",
+    "pyListComprehension",
+    "pyListCreate",
+    "pyModules",
+    "pyTuples"
+   ],
+   "companies": [
+    "Visa"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_word_census",
+   "platform": "DataDriven",
+   "title": "The Word Census",
+   "url": "https://datadriven.io/problems/the_word_census",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDataTypes",
+    "pyDictCreate",
+    "pyForBasic",
+    "pyFrequencyCount",
+    "pyFuncDef",
+    "pyStringMethods",
+    "pyStringSplitJoin",
+    "pyTypeHints"
+   ],
+   "companies": [
+    "Notion"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_month_by_month_snapshot",
+   "platform": "DataDriven",
+   "title": "The Month-by-Month Snapshot",
+   "url": "https://datadriven.io/problems/the_month_by_month_snapshot",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDictCreate",
+    "pyDictMethods",
+    "pyDictNested",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyListCreate",
+    "pyListModify",
+    "pyListSort",
+    "pySlicing",
+    "pyStringBasic",
+    "pyStringMethods",
+    "pyTuples",
+    "pyTypeHints",
+    "pyVariables"
+   ],
+   "companies": [
+    "JPMorgan Chase"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_top_words",
+   "platform": "DataDriven",
+   "title": "The Top Words",
+   "url": "https://datadriven.io/problems/the_top_words",
+   "difficulty": "Hard",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDictCreate",
+    "pyDictMethods",
+    "pyForBasic",
+    "pyFrequencyCount",
+    "pyFuncDef",
+    "pyLambda",
+    "pyListCreate",
+    "pyListSort",
+    "pyStringMethods",
+    "pyStringSplitJoin",
+    "pyTuples",
+    "pyTypeHints",
+    "pyVariables"
+   ],
+   "companies": [
+    "LinkedIn"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:no_days_off",
+   "platform": "DataDriven",
+   "title": "No Days Off",
+   "url": "https://datadriven.io/problems/no_days_off",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDataTypes",
+    "pyDictCreate",
+    "pyDictIterate",
+    "pyDictMethods",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyFuncDefault",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyListSort",
+    "pyModules",
+    "pyNestedLoops",
+    "pySets",
+    "pyStringBasic",
+    "pyTuples",
+    "pyTypeHints",
+    "pyUnpacking",
+    "pyVariables"
+   ],
+   "companies": [
+    "Salesforce"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_eviction_policy",
+   "platform": "DataDriven",
+   "title": "The Eviction Policy",
+   "url": "https://datadriven.io/problems/the_eviction_policy",
+   "difficulty": "Easy",
+   "domain": "python",
+   "minutes": 10,
+   "concepts": [
+    "pyClassBasic",
+    "pyCollections",
+    "pyDictCreate",
+    "pyDictMethods",
+    "pyDunderMethods",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyGuardClauses",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyModules",
+    "pyStringBasic",
+    "pyTypeHints",
+    "pyVariables"
+   ],
+   "companies": [
+    "Coinbase"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_trip_aggregator",
+   "platform": "DataDriven",
+   "title": "The Trip Aggregator",
+   "url": "https://datadriven.io/problems/the_trip_aggregator",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 20,
+   "concepts": [
+    "pyArithmetic",
+    "pyDataTypes",
+    "pyDictCreate",
+    "pyDictIterate",
+    "pyDictMethods",
+    "pyDictNested",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyListCreate",
+    "pyListModify",
+    "pyListSort",
+    "pySets",
+    "pyStringBasic",
+    "pyTypeHints",
+    "pyVariables"
+   ],
+   "companies": [
+    "Booking.com"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:precision_and_recall",
+   "platform": "DataDriven",
+   "title": "Precision and Recall",
+   "url": "https://datadriven.io/problems/precision_and_recall",
+   "difficulty": "Easy",
+   "domain": "python",
+   "minutes": 10,
+   "concepts": [
+    "pyArithmetic",
+    "pyDictCreate",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse"
+   ],
+   "companies": [
+    "Palantir"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_disputed_fare",
+   "platform": "DataDriven",
+   "title": "The Disputed Fare",
+   "url": "https://datadriven.io/problems/the_disputed_fare",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 15,
+   "concepts": [
+    "pyArithmetic",
+    "pyDictCreate",
+    "pyEnumerate",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyGuardClauses",
+    "pyIfElse",
+    "pyListCreate",
+    "pyTuples",
+    "pyUnpacking",
+    "pyVariables"
+   ],
+   "companies": [
+    "Lyft"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_table_thief",
+   "platform": "DataDriven",
+   "title": "The Table Thief",
+   "url": "https://datadriven.io/problems/the_table_thief",
+   "difficulty": "Hard",
+   "domain": "python",
+   "minutes": 12,
+   "concepts": [
+    "pyDataTypes",
+    "pyFuncDef",
+    "pyListSort",
+    "pyModules",
+    "pyRegex",
+    "pySets",
+    "pyStringBasic",
+    "pyTypeConversion",
+    "pyVariables"
+   ],
+   "companies": [
+    "DoorDash"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_event_window",
+   "platform": "DataDriven",
+   "title": "The Event Window",
+   "url": "https://datadriven.io/problems/the_event_window",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 20,
+   "concepts": [
+    "pyArithmetic",
+    "pyBooleanOps",
+    "pyClassBasic",
+    "pyCollections",
+    "pyDunderMethods",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyModules",
+    "pyStackQueue",
+    "pyStringBasic",
+    "pyTuples",
+    "pyTypeHints",
+    "pyUnpacking",
+    "pyVariables",
+    "pyWhileLoops",
+    "pyZip"
+   ],
+   "companies": [
+    "Citadel"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:what_the_night_changed",
+   "platform": "DataDriven",
+   "title": "What the Night Changed",
+   "url": "https://datadriven.io/problems/what_the_night_changed",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 20,
+   "concepts": [
+    "pyArithmetic",
+    "pyDataTypes",
+    "pyDictCreate",
+    "pyDictIterate",
+    "pyDictMethods",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyListSort",
+    "pySetOperations",
+    "pySets",
+    "pyStringBasic",
+    "pyTypeConversion",
+    "pyVariables"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_stream_joiner",
+   "platform": "DataDriven",
+   "title": "The Stream Joiner",
+   "url": "https://datadriven.io/problems/the_stream_joiner",
+   "difficulty": "Hard",
+   "domain": "python",
+   "minutes": 25,
+   "concepts": [
+    "pyArithmetic",
+    "pyBooleanOps",
+    "pyBreakContinue",
+    "pyDataTypes",
+    "pyDictCreate",
+    "pyDictNested",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyGuardClauses",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyMathOps",
+    "pySlidingWindow",
+    "pyStringBasic",
+    "pyTypeConversion",
+    "pyTypeHints",
+    "pyVariables",
+    "pyWhileLoops"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:no_vacancy",
+   "platform": "DataDriven",
+   "title": "No Vacancy",
+   "url": "https://datadriven.io/problems/no_vacancy",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": 20,
+   "concepts": [
+    "pyArithmetic",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyIfElse",
+    "pyListCreate",
+    "pyListModify",
+    "pyListSort",
+    "pyTuples",
+    "pyUnpacking",
+    "pyVariables"
+   ],
+   "companies": [
+    "Uber"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:where_the_buck_stops",
+   "platform": "DataDriven",
+   "title": "Where the Buck Stops",
+   "url": "https://datadriven.io/problems/where_the_buck_stops",
+   "difficulty": "Medium",
+   "domain": "python",
+   "minutes": null,
+   "concepts": [
+    "pyBooleanOps",
+    "pyDataTypes",
+    "pyDictComprehension",
+    "pyDictCreate",
+    "pyDictMethods",
+    "pyForBasic",
+    "pyFuncDef",
+    "pyGuardClauses",
+    "pyIfElse",
+    "pyListComprehension",
+    "pyListCreate",
+    "pyListModify",
+    "pyRecursion",
+    "pySets",
+    "pyTuples",
+    "pyTypeHints",
+    "pyUnpacking",
+    "pyVariables"
+   ],
+   "companies": [
+    "Airbnb"
+   ],
+   "list": "Python interview questions"
+  },
+  {
+   "id": "datadriven:the_person_they_were_then",
+   "platform": "DataDriven",
+   "title": "The Person They Were Then",
+   "url": "https://datadriven.io/problems/the_person_they_were_then",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 20,
+   "concepts": [
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmScdStrategy",
+    "dmScdType2",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Snap"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_shape_of_a_run",
+   "platform": "DataDriven",
+   "title": "The Shape of a Run",
+   "url": "https://datadriven.io/problems/the_shape_of_a_run",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": null,
+   "concepts": [
+    "dmCompositeKeys",
+    "dmConstraints",
+    "dmDataTypes",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmEventSourcing",
+    "dmFactTables",
+    "dmFirstNormalForm",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmImmutableLogs",
+    "dmKeyGeneration",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmSecondNormalForm",
+    "dmStarSchema",
+    "dmSurrogateKeys",
+    "dmThirdNormalForm"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:crossing_over",
+   "platform": "DataDriven",
+   "title": "Crossing Over",
+   "url": "https://datadriven.io/problems/crossing_over",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 25,
+   "concepts": [
+    "dmConstraints",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmJunctionTables",
+    "dmManyToMany",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmScdStrategy",
+    "dmScdType2",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "AstraZeneca"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:open_threads",
+   "platform": "DataDriven",
+   "title": "Open Threads",
+   "url": "https://datadriven.io/problems/open_threads",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": 25,
+   "concepts": [
+    "dmCardinalityRequired",
+    "dmDataTypes",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmEventSourcing",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmImmutableLogs",
+    "dmLateArriving",
+    "dmManyToMany",
+    "dmOneToMany",
+    "dmPreAggregation",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Microsoft"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:every_line_remembered",
+   "platform": "DataDriven",
+   "title": "Every Line Remembered",
+   "url": "https://datadriven.io/problems/every_line_remembered",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": null,
+   "concepts": [
+    "dmAttributes",
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Nintendo"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:who_comes_back",
+   "platform": "DataDriven",
+   "title": "Who Comes Back",
+   "url": "https://datadriven.io/problems/who_comes_back",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 25,
+   "concepts": [
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPreAggregation",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "TikTok"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:where_they_used_to_live",
+   "platform": "DataDriven",
+   "title": "Where They Used to Live",
+   "url": "https://datadriven.io/problems/where_they_used_to_live",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": 20,
+   "concepts": [
+    "dmConstraints",
+    "dmEntities",
+    "dmForeignKeys",
+    "dmJunctionTables",
+    "dmManyToMany",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmScdType2",
+    "dmSurrogateKeys",
+    "dmThirdNormalForm"
+   ],
+   "companies": [
+    "Walmart"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:approval_and_after",
+   "platform": "DataDriven",
+   "title": "Approval and After",
+   "url": "https://datadriven.io/problems/approval_and_after",
+   "difficulty": "Hard",
+   "domain": "data_modeling",
+   "minutes": 20,
+   "concepts": [
+    "dmConstraints",
+    "dmDataTypes",
+    "dmDenormalization",
+    "dmEntities",
+    "dmFirstNormalForm",
+    "dmForeignKeys",
+    "dmOneToMany",
+    "dmOneToOne",
+    "dmPrimaryKeys",
+    "dmSecondNormalForm",
+    "dmSurrogateKeys",
+    "dmThirdNormalForm"
+   ],
+   "companies": [
+    "Block"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_rate_that_was",
+   "platform": "DataDriven",
+   "title": "The Rate That Was",
+   "url": "https://datadriven.io/problems/the_rate_that_was",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": 25,
+   "concepts": [
+    "dmAttributes",
+    "dmConstraints",
+    "dmDataTypes",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmJunctionTables",
+    "dmManyToMany",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmScdStrategy",
+    "dmScdType2",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "PwC"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:marketplace_sales_warehouse",
+   "platform": "DataDriven",
+   "title": "Marketplace Sales Warehouse",
+   "url": "https://datadriven.io/problems/marketplace_sales_warehouse",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 40,
+   "concepts": [
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmSnowflakeSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_churner_who_came_back",
+   "platform": "DataDriven",
+   "title": "The Churner Who Came Back",
+   "url": "https://datadriven.io/problems/the_churner_who_came_back",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 30,
+   "concepts": [
+    "dmAttributes",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmKeyGeneration",
+    "dmManyToMany",
+    "dmMetricAdditivity",
+    "dmOlapCubes",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmScdType2",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Netflix"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_slow_yes",
+   "platform": "DataDriven",
+   "title": "The Slow Yes",
+   "url": "https://datadriven.io/problems/the_slow_yes",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 30,
+   "concepts": [
+    "dmCardinalityRequired",
+    "dmColumnarStorage",
+    "dmConstraints",
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmImmutableLogs",
+    "dmIndexing",
+    "dmLateArriving",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Google"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_other_seat",
+   "platform": "DataDriven",
+   "title": "The Other Seat",
+   "url": "https://datadriven.io/problems/the_other_seat",
+   "difficulty": "Hard",
+   "domain": "data_modeling",
+   "minutes": 25,
+   "concepts": [
+    "dmAttributes",
+    "dmConstraints",
+    "dmDataTypes",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmFirstNormalForm",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmKeyGeneration",
+    "dmMetricAdditivity",
+    "dmOlapCubes",
+    "dmOneToMany",
+    "dmOneToOne",
+    "dmPrimaryKeys",
+    "dmSecondNormalForm",
+    "dmStarSchema",
+    "dmSurrogateKeys",
+    "dmThirdNormalForm"
+   ],
+   "companies": [
+    "Lyft"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:content_engagement_data_model",
+   "platform": "DataDriven",
+   "title": "Content Engagement Data Model",
+   "url": "https://datadriven.io/problems/content_engagement_data_model",
+   "difficulty": "Hard",
+   "domain": "data_modeling",
+   "minutes": 40,
+   "concepts": [
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPreAggregation",
+    "dmPrimaryKeys",
+    "dmStarSchema"
+   ],
+   "companies": [
+    "Meta"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_credits_roll",
+   "platform": "DataDriven",
+   "title": "The Credits Roll",
+   "url": "https://datadriven.io/problems/the_credits_roll",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 40,
+   "concepts": [
+    "dmAttributes",
+    "dmConstraints",
+    "dmDataTypes",
+    "dmEntities",
+    "dmFirstNormalForm",
+    "dmForeignKeys",
+    "dmJunctionTables",
+    "dmManyToMany",
+    "dmPrimaryKeys",
+    "dmSecondNormalForm",
+    "dmSurrogateKeys",
+    "dmThirdNormalForm"
+   ],
+   "companies": [
+    "Wayfair"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_schema_that_could_not_answer_back",
+   "platform": "DataDriven",
+   "title": "The Schema That Could Not Answer Back",
+   "url": "https://datadriven.io/problems/the_schema_that_could_not_answer_back",
+   "difficulty": "Easy",
+   "domain": "data_modeling",
+   "minutes": 35,
+   "concepts": [
+    "dmAttributes",
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmFirstNormalForm",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Stitch Fix"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_league_with_too_many_loyalties",
+   "platform": "DataDriven",
+   "title": "The League With Too Many Loyalties",
+   "url": "https://datadriven.io/problems/the_league_with_too_many_loyalties",
+   "difficulty": "Hard",
+   "domain": "data_modeling",
+   "minutes": 40,
+   "concepts": [
+    "dmAttributes",
+    "dmCompositeKeys",
+    "dmConstraints",
+    "dmDimensionTables",
+    "dmEntities",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmJunctionTables",
+    "dmManyToMany",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPreAggregation",
+    "dmPrimaryKeys",
+    "dmScdStrategy",
+    "dmScdType2",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Flipkart"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:the_territory_that_keeps_moving",
+   "platform": "DataDriven",
+   "title": "The Territory That Keeps Moving",
+   "url": "https://datadriven.io/problems/the_territory_that_keeps_moving",
+   "difficulty": "Medium",
+   "domain": "data_modeling",
+   "minutes": 30,
+   "concepts": [
+    "dmAttributes",
+    "dmDenormalization",
+    "dmDimensionTables",
+    "dmFactTables",
+    "dmForeignKeys",
+    "dmGrainDefinition",
+    "dmKeyGeneration",
+    "dmMetricAdditivity",
+    "dmOneToMany",
+    "dmPreAggregation",
+    "dmPrimaryKeys",
+    "dmStarSchema",
+    "dmSurrogateKeys"
+   ],
+   "companies": [
+    "Bayer"
+   ],
+   "list": "Data modeling interview questions"
+  },
+  {
+   "id": "datadriven:seconds_to_trend",
+   "platform": "DataDriven",
+   "title": "Seconds to Trend",
+   "url": "https://datadriven.io/problems/seconds_to_trend",
+   "difficulty": "Hard",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paDagOrchestration",
+    "paDeduplication",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paIdempotency",
+    "paLambdaArch",
+    "paLateData",
+    "paPartitioning",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "TikTok"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_revenue_that_was_wrong_for_two_weeks",
+   "platform": "DataDriven",
+   "title": "The Revenue That Was Wrong for Two Weeks",
+   "url": "https://datadriven.io/problems/the_revenue_that_was_wrong_for_two_weeks",
+   "difficulty": "Easy",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDependencyMgmt",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paMedallion",
+    "paMonitoring"
+   ],
+   "companies": [
+    "Shopify"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:two_hundred_million_redirects",
+   "platform": "DataDriven",
+   "title": "Two Hundred Million Redirects",
+   "url": "https://datadriven.io/problems/two_hundred_million_redirects",
+   "difficulty": "Easy",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paDataLake",
+    "paDeduplication",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLambdaArch",
+    "paLateData",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "HubSpot"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:seconds_and_months",
+   "platform": "DataDriven",
+   "title": "Seconds and Months",
+   "url": "https://datadriven.io/problems/seconds_and_months",
+   "difficulty": "Medium",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paApiIngestion",
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paCompression",
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLambdaArch",
+    "paLateData",
+    "paMicroBatchVsTrue",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paSmallFiles",
+    "paStreamProcessing",
+    "paTableFormats"
+   ],
+   "companies": [
+    "Autodesk"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:every_device_has_its_own_dialect",
+   "platform": "DataDriven",
+   "title": "Every Device Has Its Own Dialect",
+   "url": "https://datadriven.io/problems/every_device_has_its_own_dialect",
+   "difficulty": "Medium",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paApiIngestion",
+    "paBatchVsStreaming",
+    "paDataQuality",
+    "paDeadLetterQueue",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paIdempotency",
+    "paLateData",
+    "paMedallion",
+    "paRetryHandling",
+    "paSchemaEvolution",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "Peloton"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_provider_that_sometimes_sleeps",
+   "platform": "DataDriven",
+   "title": "The Provider That Sometimes Sleeps",
+   "url": "https://datadriven.io/problems/the_provider_that_sometimes_sleeps",
+   "difficulty": "Easy",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paApiIngestion",
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDeadLetterQueue",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paFileIngestion",
+    "paIdempotency",
+    "paLateData",
+    "paMonitoring",
+    "paRetryHandling"
+   ],
+   "companies": [
+    "Jump Trading"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:4_500_stores_before_sunrise",
+   "platform": "DataDriven",
+   "title": "4,500 Stores Before Sunrise",
+   "url": "https://datadriven.io/problems/4_500_stores_before_sunrise",
+   "difficulty": "Medium",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paBackfill",
+    "paBatchProcessing",
+    "paDataLake",
+    "paDataQuality",
+    "paDeadLetterQueue",
+    "paDeduplication",
+    "paFileIngestion",
+    "paIdempotency",
+    "paLateData",
+    "paMedallion",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paSmallFiles",
+    "paTableFormats"
+   ],
+   "companies": [
+    "Walmart"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:six_hours_to_miss_a_deadline",
+   "platform": "DataDriven",
+   "title": "Six Hours to Miss a Deadline",
+   "url": "https://datadriven.io/problems/six_hours_to_miss_a_deadline",
+   "difficulty": "Easy",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paBackfill",
+    "paBatchProcessing",
+    "paCdc",
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDeduplication",
+    "paDependencyMgmt",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLateData",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paScdPipeline",
+    "paSchemaEvolution"
+   ],
+   "companies": [
+    "S&P Global"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_ledger_and_the_live_wire",
+   "platform": "DataDriven",
+   "title": "The Ledger and the Live Wire",
+   "url": "https://datadriven.io/problems/the_ledger_and_the_live_wire",
+   "difficulty": "Hard",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paColumnarVsRow",
+    "paCompression",
+    "paDataLake",
+    "paDataQuality",
+    "paDeduplication",
+    "paEventPlatforms",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLambdaArch",
+    "paLateData",
+    "paMedallion",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "Amazon"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_what_if_machine",
+   "platform": "DataDriven",
+   "title": "The What-If Machine",
+   "url": "https://datadriven.io/problems/the_what_if_machine",
+   "difficulty": "Medium",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paBatchProcessing",
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDeadLetterQueue",
+    "paDependencyMgmt",
+    "paIdempotency",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling"
+   ],
+   "companies": [
+    "Netflix"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:three_regions_one_report",
+   "platform": "DataDriven",
+   "title": "Three Regions, One Report",
+   "url": "https://datadriven.io/problems/three_regions_one_report",
+   "difficulty": "Medium",
+   "domain": "pipeline_architecture",
+   "minutes": 25,
+   "concepts": [
+    "paBatchProcessing",
+    "paDagOrchestration",
+    "paDataLake",
+    "paDataQuality",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paFileIngestion",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLateData",
+    "paMedallion",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paSchemaEvolution",
+    "paSmallFiles",
+    "paTableFormats"
+   ],
+   "companies": [
+    "PayPal"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_boutique_that_sold_in_six_currencies",
+   "platform": "DataDriven",
+   "title": "The Boutique That Sold in Six Currencies",
+   "url": "https://datadriven.io/problems/the_boutique_that_sold_in_six_currencies",
+   "difficulty": "Hard",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paApiIngestion",
+    "paBatchVsStreaming",
+    "paColumnarVsRow",
+    "paCompression",
+    "paDagOrchestration",
+    "paDataQuality",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paIdempotency",
+    "paLateData",
+    "paMedallion",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paSchemaEvolution",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "Farfetch"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_same_stream_twice",
+   "platform": "DataDriven",
+   "title": "The Same Stream Twice",
+   "url": "https://datadriven.io/problems/the_same_stream_twice",
+   "difficulty": "Hard",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paBatchProcessing",
+    "paBatchVsStreaming",
+    "paDataQuality",
+    "paDeadLetterQueue",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paEventPlatforms",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paKappaArch",
+    "paLateData",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paStreamProcessing"
+   ],
+   "companies": [
+    "The Walt Disney Company"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:the_migration_that_cannot_break_morning",
+   "platform": "DataDriven",
+   "title": "The Migration That Cannot Break Morning",
+   "url": "https://datadriven.io/problems/the_migration_that_cannot_break_morning",
+   "difficulty": "Easy",
+   "domain": "pipeline_architecture",
+   "minutes": 30,
+   "concepts": [
+    "paBackfill",
+    "paBatchProcessing",
+    "paCiCd",
+    "paCompression",
+    "paDagOrchestration",
+    "paDataLake",
+    "paDataQuality",
+    "paDependencyMgmt",
+    "paEnvironmentMgmt",
+    "paFileIngestion",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paSchemaEvolution",
+    "paSmallFiles"
+   ],
+   "companies": [
+    "dbt Labs"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:two_million_boxes_by_monday_morning",
+   "platform": "DataDriven",
+   "title": "Two Million Boxes by Monday Morning",
+   "url": "https://datadriven.io/problems/two_million_boxes_by_monday_morning",
+   "difficulty": "Hard",
+   "domain": "pipeline_architecture",
+   "minutes": 35,
+   "concepts": [
+    "paApiIngestion",
+    "paBatchProcessing",
+    "paColumnarVsRow",
+    "paCompression",
+    "paDagOrchestration",
+    "paDataLake",
+    "paDataQuality",
+    "paDeduplication",
+    "paEltVsEtl",
+    "paEventDriven",
+    "paFileIngestion",
+    "paFullVsIncremental",
+    "paIdempotency",
+    "paLateData",
+    "paMedallion",
+    "paMonitoring",
+    "paPartitioning",
+    "paRetryHandling",
+    "paScdPipeline",
+    "paSchemaEvolution"
+   ],
+   "companies": [
+    "HelloFresh"
+   ],
+   "list": "Data pipeline interview questions"
+  },
+  {
+   "id": "datadriven:let_aqe_handle_it",
+   "platform": "DataDriven",
+   "title": "Let AQE Handle It",
+   "url": "https://datadriven.io/problems/let_aqe_handle_it",
+   "difficulty": "Easy",
+   "domain": "spark",
+   "minutes": 20,
+   "concepts": [
+    "paAdaptiveQueryExec",
+    "paCatalystOptimizer",
+    "paDataSkew"
+   ],
+   "companies": [
+    "Databricks"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:salt_the_hot_merchant",
+   "platform": "DataDriven",
+   "title": "Salt the Hot Merchant",
+   "url": "https://datadriven.io/problems/salt_the_hot_merchant",
+   "difficulty": "Hard",
+   "domain": "spark",
+   "minutes": 30,
+   "concepts": [
+    "paDataSkew",
+    "paSaltingStrategy"
+   ],
+   "companies": [
+    "Uber"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:fix_skewed_viewing_events_pipeline",
+   "platform": "DataDriven",
+   "title": "Fix Skewed Viewing Events Pipeline",
+   "url": "https://datadriven.io/problems/fix_skewed_viewing_events_pipeline",
+   "difficulty": "Medium",
+   "domain": "spark",
+   "minutes": 25,
+   "concepts": [
+    "paBroadcastJoin",
+    "paDataSkew",
+    "paSparkUiDiagnosis"
+   ],
+   "companies": [
+    "Databricks"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:deduplicate_the_stream",
+   "platform": "DataDriven",
+   "title": "Deduplicate the Stream",
+   "url": "https://datadriven.io/problems/deduplicate_the_stream",
+   "difficulty": "Easy",
+   "domain": "spark",
+   "minutes": 30,
+   "concepts": [
+    "paSparkExecutionModel"
+   ],
+   "companies": [
+    "Databricks"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:size_the_executors",
+   "platform": "DataDriven",
+   "title": "Size the Executors",
+   "url": "https://datadriven.io/problems/size_the_executors",
+   "difficulty": "Hard",
+   "domain": "spark",
+   "minutes": 25,
+   "concepts": [
+    "paDistributedPrimitives",
+    "paMemoryManagement",
+    "paSparkExecutionModel"
+   ],
+   "companies": [
+    "Microsoft"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:the_cache_that_ate_the_cluster",
+   "platform": "DataDriven",
+   "title": "The Cache That Ate the Cluster",
+   "url": "https://datadriven.io/problems/the_cache_that_ate_the_cluster",
+   "difficulty": "Medium",
+   "domain": "spark",
+   "minutes": 25,
+   "concepts": [
+    "paMemoryManagement",
+    "paSparkCaching",
+    "paSparkExecutionModel"
+   ],
+   "companies": [
+    "Microsoft"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:kill_the_udf",
+   "platform": "DataDriven",
+   "title": "Kill the UDF",
+   "url": "https://datadriven.io/problems/kill_the_udf",
+   "difficulty": "Hard",
+   "domain": "spark",
+   "minutes": 30,
+   "concepts": [
+    "paMemoryManagement",
+    "paSparkExecutionModel",
+    "paSparkSerialization"
+   ],
+   "companies": [
+    "Databricks"
+   ],
+   "list": "PySpark practice problems"
+  },
+  {
+   "id": "datadriven:three_hours_for_yesterday_s_numbers",
+   "platform": "DataDriven",
+   "title": "Three Hours for Yesterday's Numbers",
+   "url": "https://datadriven.io/problems/three_hours_for_yesterday_s_numbers",
+   "difficulty": "Hard",
+   "domain": "spark",
+   "minutes": 20,
+   "concepts": [
+    "paPredicatePushdown",
+    "paSparkExecutionModel"
+   ],
+   "companies": [
+    "Walmart"
+   ],
+   "list": "PySpark practice problems"
+  }
+ ]
+}

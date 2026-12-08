@@ -3852,6 +3852,2350 @@
       "body": ""
     },
     {
+      "id": "stratascratch:10087",
+      "title": "Find all posts which were reacted to with a heart",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10087-find-all-posts-which-were-reacted-to-with-a-heart",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Data Basics."
+    },
+    {
+      "id": "stratascratch:2054",
+      "title": "Consecutive Days",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2054-consecutive-days",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Netflix",
+        "Salesforce"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:10172",
+      "title": "Best Selling Item",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10172-best-selling-item",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Best Buy",
+        "Amazon",
+        "eBay"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:2007",
+      "title": "Rank Variance Per Country",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2007-rank-variance-per-country",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Date & Time."
+    },
+    {
+      "id": "stratascratch:10352",
+      "title": "Users By Average Session Time",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10352-users-by-avg-session-time",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Date & Time."
+    },
+    {
+      "id": "stratascratch:10285",
+      "title": "Acceptance Rate By Date",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10285-acceptance-rate-by-date",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10322",
+      "title": "Finding User Purchases",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10322-finding-user-purchases",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Date & Time."
+    },
+    {
+      "id": "stratascratch:10183",
+      "title": "Total Cost Of Orders",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10183-total-cost-of-orders",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Etsy",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10353",
+      "title": "Workers With The Highest Salaries",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Amazon",
+        "DoorDash"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Data Basics."
+    },
+    {
+      "id": "stratascratch:10319",
+      "title": "Monthly Percentage Difference",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10319-monthly-percentage-difference",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:9917",
+      "title": "Average Salaries",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9917-average-salaries",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Glassdoor",
+        "Salesforce"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Aggregations."
+    },
+    {
+      "id": "stratascratch:10304",
+      "title": "Risky Projects",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10304-risky-projects",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "LinkedIn"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Date & Time."
+    },
+    {
+      "id": "stratascratch:10583",
+      "title": "AI Feature Adoption Funnel",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10583-ai-feature-adoption-funnel",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Cohere",
+        "Anthropic"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Data Basics."
+    },
+    {
+      "id": "stratascratch:10553",
+      "title": "Finding Purchases",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10553-finding-purchases",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:10159",
+      "title": "Ranking Most Active Guests",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10159-ranking-most-active-guests",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Airbnb"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10156",
+      "title": "Number Of Units Per Nationality",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10156-number-of-units-per-nationality",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Airbnb"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10130",
+      "title": "Find the number of inspections for each risk category by inspection type",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10130-find-the-number-of-inspections-for-each-risk-category-by-inspection-type",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Yelp"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10090",
+      "title": "Find the percentage of shippable orders",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10090-find-the-percentage-of-shipable-orders",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Google",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10085",
+      "title": "Meta/Facebook Matching Users Pairs",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10085-facebook-matching-users-pairs",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Data Basics."
+    },
+    {
+      "id": "stratascratch:10078",
+      "title": "Matching Similar Hosts and Guests",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10078-find-matching-hosts-and-guests-in-a-way-that-they-are-both-of-the-same-gender-and-nationality",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Airbnb"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10077",
+      "title": "Income By Title and Gender",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10077-income-by-title-and-gender",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "LinkedIn"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Aggregations."
+    },
+    {
+      "id": "stratascratch:10060",
+      "title": "Top Cool Votes",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10060-top-cool-votes",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Yelp"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Filtering."
+    },
+    {
+      "id": "stratascratch:10049",
+      "title": "Reviews of Categories",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10049-reviews-of-categories",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Yelp"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Aggregations."
+    },
+    {
+      "id": "stratascratch:10048",
+      "title": "Top Businesses With Most Reviews",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10048-top-businesses-with-most-reviews",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Yelp"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:10025",
+      "title": "Find all possible varieties which occur in either of the winemag datasets",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/10025-find-all-possible-varieties-which-occur-in-either-of-the-winemag-datasets",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Wine Magazine"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Data Basics."
+    },
+    {
+      "id": "stratascratch:9913",
+      "title": "Order Details",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9913-order-details",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Shopify",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:9905",
+      "title": "Highest Target Under Manager",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9905-highest-target-under-manager",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Salesforce"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Filtering."
+    },
+    {
+      "id": "stratascratch:9897",
+      "title": "Highest Salary In Department",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9897-highest-salary-in-department",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Asana",
+        "Twitter"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Aggregations."
+    },
+    {
+      "id": "stratascratch:9894",
+      "title": "Employee and Manager Salaries",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9894-employee-and-manager-salaries",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Walmart",
+        "Best Buy",
+        "Dropbox"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:9892",
+      "title": "Second Highest Salary",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9892-second-highest-salary",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Dropbox",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Aggregations, Data Basics."
+    },
+    {
+      "id": "stratascratch:9881",
+      "title": "Titanic Survivors and Non-Survivors",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9881-make-a-report-showing-the-number-of-survivors-and-non-survivors-by-passenger-class",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Aggregations, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:9858",
+      "title": "Duplicate HR Department Employees",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9858-find-employees-in-the-hr-department-and-output-the-result-with-one-duplicate",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:9856",
+      "title": "Employees With the Same Salary",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9856-find-employees-with-the-same-salary",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Aggregations."
+    },
+    {
+      "id": "stratascratch:9845",
+      "title": "April Admin Employees",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9845-find-the-number-of-employees-working-in-the-admin-department",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Microsoft",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Date & Time, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:9817",
+      "title": "Count Occurrences Of Words In Drafts",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9817-find-the-number-of-times-each-word-appears-in-drafts",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:9814",
+      "title": "Counting Instances in Text",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9814-counting-instances-in-text",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:9813",
+      "title": "Make the friends network symmetric",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9813-make-the-friends-network-symmetric",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Data Basics."
+    },
+    {
+      "id": "stratascratch:9781",
+      "title": "Processed Ticket Rate By Type",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9781-find-the-rate-of-processed-tickets-for-each-type",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:9728",
+      "title": "Number of violations",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9728-inspections-that-resulted-in-violations",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Yelp"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:9663",
+      "title": "Most Profitable Financial Company",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/9663-find-the-most-profitable-company-in-the-financial-sector-of-the-entire-world-along-with-its-continent",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Forbes"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Joins & Sets, Filtering."
+    },
+    {
+      "id": "stratascratch:2172",
+      "title": "Customers with Large Orders",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2172-customers-with-large-orders",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Netflix",
+        "Uber",
+        "DoorDash"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Data Basics."
+    },
+    {
+      "id": "stratascratch:2169",
+      "title": "Contact Information Completeness",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2169-contact-information-completeness",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Salesforce",
+        "Amazon",
+        "Shopify"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Aggregations, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:2168",
+      "title": "Users Missing Phone Numbers",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2168-users-missing-phone-numbers",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Meta",
+        "Airbnb",
+        "LinkedIn"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Data Basics."
+    },
+    {
+      "id": "stratascratch:2110",
+      "title": "Salary Less Than Twice The Average",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2110-salary-less-than-twice-the-average",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Walmart",
+        "Best Buy",
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Aggregations, Filtering."
+    },
+    {
+      "id": "stratascratch:2102",
+      "title": "Flags per Video",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2102-flags-per-video",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Netflix",
+        "Google"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Aggregations, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:2101",
+      "title": "Maximum of Two Numbers",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2101-maximum-of-two-numbers",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Deloitte"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Joins & Sets, Filtering, Data Basics."
+    },
+    {
+      "id": "stratascratch:2056",
+      "title": "Number of Shipments Per Month",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2056-number-of-shipments-per-month",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Window Functions, Date & Time, Aggregations."
+    },
+    {
+      "id": "stratascratch:2024",
+      "title": "Unique Users Per Client Per Month",
+      "platform": "StrataScratch",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://platform.stratascratch.com/coding/2024-unique-users-per-client-per-month",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Apple",
+        "Dell",
+        "Microsoft"
+      ],
+      "note": "Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: Date & Time, Aggregations, Data Basics."
+    },
+    {
+      "id": "datadriven:latest_version_per_service",
+      "title": "Latest Version Per Service",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/latest_version_per_service",
+      "minutes": 5,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Limit, Partition By, Row Number, Select From, Where, Window Dedup."
+    },
+    {
+      "id": "datadriven:never_ordered_products",
+      "title": "Never-Ordered Products",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/never_ordered_products",
+      "minutes": 5,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Is Null, Left Join, Select From, Where."
+    },
+    {
+      "id": "datadriven:the_heaviest_hitters",
+      "title": "The Heaviest Hitters",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/the_heaviest_hitters",
+      "minutes": 5,
+      "body": "",
+      "companies": [
+        "Apple"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Limit, Order By, Select From."
+    },
+    {
+      "id": "datadriven:error_severity_buckets",
+      "title": "Error Severity Buckets",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/error_severity_buckets",
+      "minutes": 5,
+      "body": "",
+      "companies": [
+        "Airbnb"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Between, Case When, Is Null, Select From, Where."
+    },
+    {
+      "id": "datadriven:every_door_they_opened",
+      "title": "Every Door They Opened",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/every_door_they_opened",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Spotify"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Coalesce, Count, Count Distinct, Distinct, Group By, Is Null, Left Join, Multiple Joins, Select From, Self Join, Sum Avg, Union, Where."
+    },
+    {
+      "id": "datadriven:present_and_accounted_for",
+      "title": "Present and Accounted For",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/present_and_accounted_for",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "DoorDash"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Case When, Coalesce, Conditional Agg, Group By, Left Join, Select From, Sum Avg."
+    },
+    {
+      "id": "datadriven:the_cloud_bill",
+      "title": "The Cloud Bill",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/the_cloud_bill",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Microsoft"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Case When, Conditional Agg, Date Format, Date Trunc, Extract, Group By, Lower Upper, Select From, Sum Avg."
+    },
+    {
+      "id": "datadriven:still_breathing",
+      "title": "Still Breathing",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/still_breathing",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "LinkedIn"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Distinct, Is Null, Operator Precedence, Order By, Select From, Where."
+    },
+    {
+      "id": "datadriven:job_status_duration",
+      "title": "Job Status Duration",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/job_status_duration",
+      "minutes": 32,
+      "body": "",
+      "companies": [
+        "Tesla"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Case When, Conditional Agg, Cte, Date Diff, Group By, Is Null, Lag Lead, Partition By, Select From, Sum Avg."
+    },
+    {
+      "id": "datadriven:left_on",
+      "title": "Left On",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/left_on",
+      "minutes": 16,
+      "body": "",
+      "companies": [
+        "Salesforce"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Basic Types, Case When, Cast, Date Diff, Is Null, Select From, Where."
+    },
+    {
+      "id": "datadriven:the_steady_few",
+      "title": "The Steady Few",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/the_steady_few",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Capital One"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Coalesce, Cte, Group By, Limit, Rank Dense Rank, Select From, Sum Avg, Where."
+    },
+    {
+      "id": "datadriven:the_subscription_ghost",
+      "title": "The Subscription Ghost",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/the_subscription_ghost",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "PayPal"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Cte, Date Diff, Lag Lead, Multiple Windows, Partition By, Select From, Where."
+    },
+    {
+      "id": "datadriven:7_check_rolling_average",
+      "title": "7-Check Rolling Average",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/7_check_rolling_average",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Goldman Sachs"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Aggregate Over, Order By, Partition By, Select From, Sum Avg, Window Frame."
+    },
+    {
+      "id": "datadriven:ebb_and_flow",
+      "title": "Ebb and Flow",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/ebb_and_flow",
+      "minutes": 36,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Case When, Cte, Date Format, Date Trunc, Extract, Group By, Is Null, Lag Lead, Select From, Sum Avg."
+    },
+    {
+      "id": "datadriven:first_interaction_credit",
+      "title": "First Interaction Credit",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/first_interaction_credit",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Netflix"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Cte, Exists, Limit, Partition By, Row Number, Select From, Subquery Correlated, Where, Window Dedup."
+    },
+    {
+      "id": "datadriven:yesterday_s_weather",
+      "title": "Yesterday's Weather",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/yesterday_s_weather",
+      "minutes": 46,
+      "body": "",
+      "companies": [
+        "Uber"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Case When, Cte, Date Format, Date Trunc, Extract, Group By, Is Null, Lag Lead, Select From, Sum Avg, Where."
+    },
+    {
+      "id": "datadriven:minimum_parallel_workers",
+      "title": "Minimum Parallel Workers",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/minimum_parallel_workers",
+      "minutes": 36,
+      "body": "",
+      "companies": [
+        "NVIDIA"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Aggregate Over, Cte, Distinct, Is Null, Min Max, Select From, Self Join, Sum Avg, Union, Where."
+    },
+    {
+      "id": "datadriven:total_hours_between_consecutive_events",
+      "title": "Total Hours Between Consecutive Events",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/total_hours_between_consecutive_events",
+      "minutes": 32,
+      "body": "",
+      "companies": [
+        "Shopify"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Date Diff, Group By, Is Null, Lag Lead, Partition By, Select From, Sum Avg, Where."
+    },
+    {
+      "id": "datadriven:consecutive_cost_growth_periods",
+      "title": "Consecutive Cost Growth Periods",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://datadriven.io/problems/consecutive_cost_growth_periods",
+      "minutes": 34,
+      "body": "",
+      "companies": [
+        "Visa"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Count, Cte, Group By, Having, Is Null, Lag Lead, Limit, Min Max, Multiple Windows, Order By, Row Number, Select From, Sum Avg, Where, Window Dedup."
+    },
+    {
+      "id": "datadriven:the_path_not_taken",
+      "title": "The Path Not Taken",
+      "platform": "DataDriven",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://datadriven.io/problems/the_path_not_taken",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Lyft"
+      ],
+      "note": "From DataDriven’s list “SQL interview questions”. Solve it in their online editor. Tests: Cte, Exists, Group By, Min Max, Select From, Self Join, Subquery Correlated, Where."
+    },
+    {
+      "id": "datadriven:single_file",
+      "title": "Single File",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-core",
+      "difficulty": "Medium",
+      "skills": [
+        "python-core"
+      ],
+      "url": "https://datadriven.io/problems/single_file",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: For Basic, Func Def, If Else, List Create, List Modify, Recursion, Variables."
+    },
+    {
+      "id": "datadriven:quantile_calculator",
+      "title": "Quantile Calculator",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-window",
+      "difficulty": "Hard",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "https://datadriven.io/problems/quantile_calculator",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Netflix"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Func Def, If Else, List Sort."
+    },
+    {
+      "id": "datadriven:the_list_merger",
+      "title": "The List Merger",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-window",
+      "difficulty": "Easy",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "https://datadriven.io/problems/the_list_merger",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Goldman Sachs"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Boolean Ops, Func Def, If Else, List Create, List Modify, Two Pointer, Variables, While Loops."
+    },
+    {
+      "id": "datadriven:the_first_encounter",
+      "title": "The First Encounter",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-core",
+      "difficulty": "Easy",
+      "skills": [
+        "python-core"
+      ],
+      "url": "https://datadriven.io/problems/the_first_encounter",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Nintendo"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Dict Create, For Basic, Func Def, If Else, String Index, Type Hints, Variables."
+    },
+    {
+      "id": "datadriven:twice_on_the_wire",
+      "title": "Twice on the Wire",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-iterators",
+      "difficulty": "Easy",
+      "skills": [
+        "python-iterators"
+      ],
+      "url": "https://datadriven.io/problems/twice_on_the_wire",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Visa"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Func Def, Itertools, List Comprehension, List Create, Modules, Tuples."
+    },
+    {
+      "id": "datadriven:the_word_census",
+      "title": "The Word Census",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/the_word_census",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Notion"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Data Types, Dict Create, For Basic, Frequency Count, Func Def, String Methods, String Split Join, Type Hints."
+    },
+    {
+      "id": "datadriven:the_month_by_month_snapshot",
+      "title": "The Month-by-Month Snapshot",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/the_month_by_month_snapshot",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "JPMorgan Chase"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Dict Create, Dict Methods, Dict Nested, For Basic, Func Def, List Create, List Modify, List Sort, Slicing, String Basic, String Methods, Tuples, Type Hints, Variables."
+    },
+    {
+      "id": "datadriven:the_top_words",
+      "title": "The Top Words",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Hard",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/the_top_words",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "LinkedIn"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Dict Create, Dict Methods, For Basic, Frequency Count, Func Def, Lambda, List Create, List Sort, String Methods, String Split Join, Tuples, Type Hints, Variables."
+    },
+    {
+      "id": "datadriven:no_days_off",
+      "title": "No Days Off",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/no_days_off",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Salesforce"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Data Types, Dict Create, Dict Iterate, Dict Methods, For Basic, Func Def, Func Default, If Else, List Create, List Modify, List Sort, Modules, Nested Loops, Sets, String Basic, Tuples, Type Hints, Unpacking, Variables."
+    },
+    {
+      "id": "datadriven:the_eviction_policy",
+      "title": "The Eviction Policy",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Easy",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/the_eviction_policy",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Coinbase"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Class Basic, Collections, Dict Create, Dict Methods, Dunder Methods, For Basic, Func Def, Guard Clauses, If Else, List Create, List Modify, Modules, String Basic, Type Hints, Variables."
+    },
+    {
+      "id": "datadriven:the_trip_aggregator",
+      "title": "The Trip Aggregator",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/the_trip_aggregator",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Booking.com"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Data Types, Dict Create, Dict Iterate, Dict Methods, Dict Nested, For Basic, Func Def, List Create, List Modify, List Sort, Sets, String Basic, Type Hints, Variables."
+    },
+    {
+      "id": "datadriven:precision_and_recall",
+      "title": "Precision and Recall",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-core",
+      "difficulty": "Easy",
+      "skills": [
+        "python-core"
+      ],
+      "url": "https://datadriven.io/problems/precision_and_recall",
+      "minutes": 10,
+      "body": "",
+      "companies": [
+        "Palantir"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Dict Create, For Basic, Func Def, If Else."
+    },
+    {
+      "id": "datadriven:the_disputed_fare",
+      "title": "The Disputed Fare",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-core",
+      "difficulty": "Medium",
+      "skills": [
+        "python-core"
+      ],
+      "url": "https://datadriven.io/problems/the_disputed_fare",
+      "minutes": 15,
+      "body": "",
+      "companies": [
+        "Lyft"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Dict Create, Enumerate, For Basic, Func Def, Guard Clauses, If Else, List Create, Tuples, Unpacking, Variables."
+    },
+    {
+      "id": "datadriven:the_table_thief",
+      "title": "The Table Thief",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "python-core",
+      "difficulty": "Hard",
+      "skills": [
+        "python-core"
+      ],
+      "url": "https://datadriven.io/problems/the_table_thief",
+      "minutes": 12,
+      "body": "",
+      "companies": [
+        "DoorDash"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Data Types, Func Def, List Sort, Modules, Regex, Sets, String Basic, Type Conversion, Variables."
+    },
+    {
+      "id": "datadriven:the_event_window",
+      "title": "The Event Window",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-window",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "https://datadriven.io/problems/the_event_window",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Citadel"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Boolean Ops, Class Basic, Collections, Dunder Methods, For Basic, Func Def, If Else, List Create, List Modify, Modules, Stack Queue, String Basic, Tuples, Type Hints, Unpacking, Variables, While Loops, Zip."
+    },
+    {
+      "id": "datadriven:what_the_night_changed",
+      "title": "What the Night Changed",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-hash",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-hash"
+      ],
+      "url": "https://datadriven.io/problems/what_the_night_changed",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Data Types, Dict Create, Dict Iterate, Dict Methods, For Basic, Func Def, If Else, List Create, List Modify, List Sort, Set Operations, Sets, String Basic, Type Conversion, Variables."
+    },
+    {
+      "id": "datadriven:the_stream_joiner",
+      "title": "The Stream Joiner",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-window",
+      "difficulty": "Hard",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "https://datadriven.io/problems/the_stream_joiner",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, Boolean Ops, Break Continue, Data Types, Dict Create, Dict Nested, For Basic, Func Def, Guard Clauses, If Else, List Create, List Modify, Math Ops, Sliding Window, String Basic, Type Conversion, Type Hints, Variables, While Loops."
+    },
+    {
+      "id": "datadriven:no_vacancy",
+      "title": "No Vacancy",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-window",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-window"
+      ],
+      "url": "https://datadriven.io/problems/no_vacancy",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Uber"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Arithmetic, For Basic, Func Def, If Else, List Create, List Modify, List Sort, Tuples, Unpacking, Variables."
+    },
+    {
+      "id": "datadriven:where_the_buck_stops",
+      "title": "Where the Buck Stops",
+      "platform": "DataDriven",
+      "track": "py",
+      "topic": "alg-graphs",
+      "difficulty": "Medium",
+      "skills": [
+        "alg-graphs"
+      ],
+      "url": "https://datadriven.io/problems/where_the_buck_stops",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Airbnb"
+      ],
+      "note": "From DataDriven’s list “Python interview questions”. Solve it in their online editor. Tests: Boolean Ops, Data Types, Dict Comprehension, Dict Create, Dict Methods, For Basic, Func Def, Guard Clauses, If Else, List Comprehension, List Create, List Modify, Recursion, Sets, Tuples, Type Hints, Unpacking, Variables."
+    },
+    {
+      "id": "datadriven:the_person_they_were_then",
+      "title": "The Person They Were Then",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_person_they_were_then",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Snap"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Denormalization, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Primary Keys, Scd Strategy, Scd Type2, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_shape_of_a_run",
+      "title": "The Shape of a Run",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_shape_of_a_run",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Composite Keys, Constraints, Data Types, Dimension Tables, Entities, Event Sourcing, Fact Tables, First Normal Form, Foreign Keys, Grain Definition, Immutable Logs, Key Generation, One To Many, Primary Keys, Second Normal Form, Star Schema, Surrogate Keys, Third Normal Form."
+    },
+    {
+      "id": "datadriven:crossing_over",
+      "title": "Crossing Over",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/crossing_over",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "AstraZeneca"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Constraints, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Junction Tables, Many To Many, One To Many, Primary Keys, Scd Strategy, Scd Type2, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:open_threads",
+      "title": "Open Threads",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/open_threads",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Microsoft"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Cardinality Required, Data Types, Dimension Tables, Entities, Event Sourcing, Fact Tables, Foreign Keys, Grain Definition, Immutable Logs, Late Arriving, Many To Many, One To Many, Pre Aggregation, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:every_line_remembered",
+      "title": "Every Line Remembered",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/every_line_remembered",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Nintendo"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Denormalization, Dimension Tables, Entities, Fact Tables, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:who_comes_back",
+      "title": "Who Comes Back",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/who_comes_back",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "TikTok"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Pre Aggregation, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:where_they_used_to_live",
+      "title": "Where They Used to Live",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/where_they_used_to_live",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Walmart"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Constraints, Entities, Foreign Keys, Junction Tables, Many To Many, One To Many, Primary Keys, Scd Type2, Surrogate Keys, Third Normal Form."
+    },
+    {
+      "id": "datadriven:approval_and_after",
+      "title": "Approval and After",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Hard",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/approval_and_after",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Block"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Constraints, Data Types, Denormalization, Entities, First Normal Form, Foreign Keys, One To Many, One To One, Primary Keys, Second Normal Form, Surrogate Keys, Third Normal Form."
+    },
+    {
+      "id": "datadriven:the_rate_that_was",
+      "title": "The Rate That Was",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_rate_that_was",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "PwC"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Constraints, Data Types, Dimension Tables, Entities, Fact Tables, Foreign Keys, Grain Definition, Junction Tables, Many To Many, One To Many, Primary Keys, Scd Strategy, Scd Type2, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:marketplace_sales_warehouse",
+      "title": "Marketplace Sales Warehouse",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/marketplace_sales_warehouse",
+      "minutes": 40,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Denormalization, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Primary Keys, Snowflake Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_churner_who_came_back",
+      "title": "The Churner Who Came Back",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_churner_who_came_back",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Netflix"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Dimension Tables, Entities, Fact Tables, Foreign Keys, Grain Definition, Key Generation, Many To Many, Metric Additivity, Olap Cubes, One To Many, Primary Keys, Scd Type2, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_slow_yes",
+      "title": "The Slow Yes",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_slow_yes",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Google"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Cardinality Required, Columnar Storage, Constraints, Denormalization, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Immutable Logs, Indexing, Late Arriving, Metric Additivity, One To Many, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_other_seat",
+      "title": "The Other Seat",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Hard",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_other_seat",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Lyft"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Constraints, Data Types, Dimension Tables, Entities, Fact Tables, First Normal Form, Foreign Keys, Grain Definition, Key Generation, Metric Additivity, Olap Cubes, One To Many, One To One, Primary Keys, Second Normal Form, Star Schema, Surrogate Keys, Third Normal Form."
+    },
+    {
+      "id": "datadriven:content_engagement_data_model",
+      "title": "Content Engagement Data Model",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Hard",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/content_engagement_data_model",
+      "minutes": 40,
+      "body": "",
+      "companies": [
+        "Meta"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Denormalization, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Pre Aggregation, Primary Keys, Star Schema."
+    },
+    {
+      "id": "datadriven:the_credits_roll",
+      "title": "The Credits Roll",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_credits_roll",
+      "minutes": 40,
+      "body": "",
+      "companies": [
+        "Wayfair"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Constraints, Data Types, Entities, First Normal Form, Foreign Keys, Junction Tables, Many To Many, Primary Keys, Second Normal Form, Surrogate Keys, Third Normal Form."
+    },
+    {
+      "id": "datadriven:the_schema_that_could_not_answer_back",
+      "title": "The Schema That Could Not Answer Back",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Easy",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_schema_that_could_not_answer_back",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "Stitch Fix"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Denormalization, Dimension Tables, Entities, Fact Tables, First Normal Form, Foreign Keys, Grain Definition, Metric Additivity, One To Many, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_league_with_too_many_loyalties",
+      "title": "The League With Too Many Loyalties",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Hard",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_league_with_too_many_loyalties",
+      "minutes": 40,
+      "body": "",
+      "companies": [
+        "Flipkart"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Composite Keys, Constraints, Dimension Tables, Entities, Fact Tables, Foreign Keys, Grain Definition, Junction Tables, Many To Many, Metric Additivity, One To Many, Pre Aggregation, Primary Keys, Scd Strategy, Scd Type2, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:the_territory_that_keeps_moving",
+      "title": "The Territory That Keeps Moving",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "data-modeling",
+      "difficulty": "Medium",
+      "skills": [
+        "data-modeling"
+      ],
+      "url": "https://datadriven.io/problems/the_territory_that_keeps_moving",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Bayer"
+      ],
+      "note": "From DataDriven’s list “Data modeling interview questions”. Solve it in their online editor. Tests: Attributes, Denormalization, Dimension Tables, Fact Tables, Foreign Keys, Grain Definition, Key Generation, Metric Additivity, One To Many, Pre Aggregation, Primary Keys, Star Schema, Surrogate Keys."
+    },
+    {
+      "id": "datadriven:seconds_to_trend",
+      "title": "Seconds to Trend",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/seconds_to_trend",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "TikTok"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Batch Vs Streaming, Dag Orchestration, Deduplication, Event Driven, Event Platforms, Idempotency, Lambda Arch, Late Data, Partitioning, Stream Processing."
+    },
+    {
+      "id": "datadriven:the_revenue_that_was_wrong_for_two_weeks",
+      "title": "The Revenue That Was Wrong for Two Weeks",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Easy",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/the_revenue_that_was_wrong_for_two_weeks",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Shopify"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Dag Orchestration, Data Quality, Dependency Mgmt, Full Vs Incremental, Idempotency, Medallion, Monitoring."
+    },
+    {
+      "id": "datadriven:two_hundred_million_redirects",
+      "title": "Two Hundred Million Redirects",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Easy",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/two_hundred_million_redirects",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "HubSpot"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Batch Vs Streaming, Data Lake, Deduplication, Event Driven, Event Platforms, Full Vs Incremental, Idempotency, Lambda Arch, Late Data, Monitoring, Partitioning, Retry Handling, Stream Processing."
+    },
+    {
+      "id": "datadriven:seconds_and_months",
+      "title": "Seconds and Months",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Medium",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/seconds_and_months",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Autodesk"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Api Ingestion, Batch Processing, Batch Vs Streaming, Compression, Dag Orchestration, Data Quality, Deduplication, Elt Vs Etl, Event Driven, Event Platforms, Full Vs Incremental, Idempotency, Lambda Arch, Late Data, Micro Batch Vs True, Monitoring, Partitioning, Retry Handling, Small Files, Stream Processing, Table Formats."
+    },
+    {
+      "id": "datadriven:every_device_has_its_own_dialect",
+      "title": "Every Device Has Its Own Dialect",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Medium",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/every_device_has_its_own_dialect",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Peloton"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Api Ingestion, Batch Vs Streaming, Data Quality, Dead Letter Queue, Deduplication, Elt Vs Etl, Event Driven, Event Platforms, Idempotency, Late Data, Medallion, Retry Handling, Schema Evolution, Stream Processing."
+    },
+    {
+      "id": "datadriven:the_provider_that_sometimes_sleeps",
+      "title": "The Provider That Sometimes Sleeps",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Easy",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/the_provider_that_sometimes_sleeps",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Jump Trading"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Api Ingestion, Batch Processing, Batch Vs Streaming, Dag Orchestration, Data Quality, Dead Letter Queue, Elt Vs Etl, Event Driven, File Ingestion, Idempotency, Late Data, Monitoring, Retry Handling."
+    },
+    {
+      "id": "datadriven:4_500_stores_before_sunrise",
+      "title": "4,500 Stores Before Sunrise",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Medium",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/4_500_stores_before_sunrise",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Walmart"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Backfill, Batch Processing, Data Lake, Data Quality, Dead Letter Queue, Deduplication, File Ingestion, Idempotency, Late Data, Medallion, Monitoring, Partitioning, Retry Handling, Small Files, Table Formats."
+    },
+    {
+      "id": "datadriven:six_hours_to_miss_a_deadline",
+      "title": "Six Hours to Miss a Deadline",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Easy",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/six_hours_to_miss_a_deadline",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "S&P Global"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Backfill, Batch Processing, Cdc, Dag Orchestration, Data Quality, Deduplication, Dependency Mgmt, Full Vs Incremental, Idempotency, Late Data, Monitoring, Partitioning, Retry Handling, Scd Pipeline, Schema Evolution."
+    },
+    {
+      "id": "datadriven:the_ledger_and_the_live_wire",
+      "title": "The Ledger and the Live Wire",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/the_ledger_and_the_live_wire",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Amazon"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Batch Vs Streaming, Columnar Vs Row, Compression, Data Lake, Data Quality, Deduplication, Event Platforms, Full Vs Incremental, Idempotency, Lambda Arch, Late Data, Medallion, Monitoring, Partitioning, Retry Handling, Stream Processing."
+    },
+    {
+      "id": "datadriven:the_what_if_machine",
+      "title": "The What-If Machine",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Medium",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/the_what_if_machine",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Netflix"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Dag Orchestration, Data Quality, Dead Letter Queue, Dependency Mgmt, Idempotency, Monitoring, Partitioning, Retry Handling."
+    },
+    {
+      "id": "datadriven:three_regions_one_report",
+      "title": "Three Regions, One Report",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Medium",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/three_regions_one_report",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "PayPal"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Dag Orchestration, Data Lake, Data Quality, Deduplication, Elt Vs Etl, File Ingestion, Full Vs Incremental, Idempotency, Late Data, Medallion, Monitoring, Partitioning, Retry Handling, Schema Evolution, Small Files, Table Formats."
+    },
+    {
+      "id": "datadriven:the_boutique_that_sold_in_six_currencies",
+      "title": "The Boutique That Sold in Six Currencies",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/the_boutique_that_sold_in_six_currencies",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Farfetch"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Api Ingestion, Batch Vs Streaming, Columnar Vs Row, Compression, Dag Orchestration, Data Quality, Deduplication, Elt Vs Etl, Event Driven, Event Platforms, Idempotency, Late Data, Medallion, Monitoring, Partitioning, Retry Handling, Schema Evolution, Stream Processing."
+    },
+    {
+      "id": "datadriven:the_same_stream_twice",
+      "title": "The Same Stream Twice",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design",
+        "streaming"
+      ],
+      "url": "https://datadriven.io/problems/the_same_stream_twice",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "The Walt Disney Company"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Batch Processing, Batch Vs Streaming, Data Quality, Dead Letter Queue, Deduplication, Elt Vs Etl, Event Driven, Event Platforms, Full Vs Incremental, Idempotency, Kappa Arch, Late Data, Monitoring, Partitioning, Retry Handling, Stream Processing."
+    },
+    {
+      "id": "datadriven:the_migration_that_cannot_break_morning",
+      "title": "The Migration That Cannot Break Morning",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Easy",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/the_migration_that_cannot_break_morning",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "dbt Labs"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Backfill, Batch Processing, Ci Cd, Compression, Dag Orchestration, Data Lake, Data Quality, Dependency Mgmt, Environment Mgmt, File Ingestion, Full Vs Incremental, Idempotency, Monitoring, Partitioning, Retry Handling, Schema Evolution, Small Files."
+    },
+    {
+      "id": "datadriven:two_million_boxes_by_monday_morning",
+      "title": "Two Million Boxes by Monday Morning",
+      "platform": "DataDriven",
+      "track": "work",
+      "topic": "system-design",
+      "difficulty": "Hard",
+      "skills": [
+        "system-design",
+        "orchestration"
+      ],
+      "url": "https://datadriven.io/problems/two_million_boxes_by_monday_morning",
+      "minutes": 35,
+      "body": "",
+      "companies": [
+        "HelloFresh"
+      ],
+      "note": "From DataDriven’s list “Data pipeline interview questions”. Solve it in their online editor. Tests: Api Ingestion, Batch Processing, Columnar Vs Row, Compression, Dag Orchestration, Data Lake, Data Quality, Deduplication, Elt Vs Etl, Event Driven, File Ingestion, Full Vs Incremental, Idempotency, Late Data, Medallion, Monitoring, Partitioning, Retry Handling, Scd Pipeline, Schema Evolution."
+    },
+    {
+      "id": "datadriven:let_aqe_handle_it",
+      "title": "Let AQE Handle It",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-joins",
+      "difficulty": "Easy",
+      "skills": [
+        "spark-joins"
+      ],
+      "url": "https://datadriven.io/problems/let_aqe_handle_it",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Databricks"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Adaptive Query Exec, Catalyst Optimizer, Data Skew."
+    },
+    {
+      "id": "datadriven:salt_the_hot_merchant",
+      "title": "Salt the Hot Merchant",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-joins",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-joins"
+      ],
+      "url": "https://datadriven.io/problems/salt_the_hot_merchant",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Uber"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Data Skew, Salting Strategy."
+    },
+    {
+      "id": "datadriven:fix_skewed_viewing_events_pipeline",
+      "title": "Fix Skewed Viewing Events Pipeline",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-joins",
+      "difficulty": "Medium",
+      "skills": [
+        "spark-joins"
+      ],
+      "url": "https://datadriven.io/problems/fix_skewed_viewing_events_pipeline",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Databricks"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Broadcast Join, Data Skew, Spark Ui Diagnosis."
+    },
+    {
+      "id": "datadriven:deduplicate_the_stream",
+      "title": "Deduplicate the Stream",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-streaming",
+      "difficulty": "Easy",
+      "skills": [
+        "spark-streaming"
+      ],
+      "url": "https://datadriven.io/problems/deduplicate_the_stream",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Databricks"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Spark Execution Model."
+    },
+    {
+      "id": "datadriven:size_the_executors",
+      "title": "Size the Executors",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-performance",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-performance"
+      ],
+      "url": "https://datadriven.io/problems/size_the_executors",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Microsoft"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Distributed Primitives, Memory Management, Spark Execution Model."
+    },
+    {
+      "id": "datadriven:the_cache_that_ate_the_cluster",
+      "title": "The Cache That Ate the Cluster",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-performance",
+      "difficulty": "Medium",
+      "skills": [
+        "spark-performance"
+      ],
+      "url": "https://datadriven.io/problems/the_cache_that_ate_the_cluster",
+      "minutes": 25,
+      "body": "",
+      "companies": [
+        "Microsoft"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Memory Management, Spark Caching, Spark Execution Model."
+    },
+    {
+      "id": "datadriven:kill_the_udf",
+      "title": "Kill the UDF",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-performance",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-performance"
+      ],
+      "url": "https://datadriven.io/problems/kill_the_udf",
+      "minutes": 30,
+      "body": "",
+      "companies": [
+        "Databricks"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Memory Management, Spark Execution Model, Spark Serialization."
+    },
+    {
+      "id": "datadriven:three_hours_for_yesterday_s_numbers",
+      "title": "Three Hours for Yesterday's Numbers",
+      "platform": "DataDriven",
+      "track": "spark",
+      "topic": "spark-performance",
+      "difficulty": "Hard",
+      "skills": [
+        "spark-performance"
+      ],
+      "url": "https://datadriven.io/problems/three_hours_for_yesterday_s_numbers",
+      "minutes": 20,
+      "body": "",
+      "companies": [
+        "Walmart"
+      ],
+      "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Predicate Pushdown, Spark Execution Model."
+    },
+    {
       "id": "lab:python-iterators",
       "title": "Iterators, generators and bounded-memory processing — work exercise",
       "platform": "Work lab",

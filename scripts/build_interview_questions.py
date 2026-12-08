@@ -135,12 +135,12 @@ def build_set(cfg):
 def main():
     sets = [build_set(cfg) for cfg in SETS]
     sets[0]["track"] = "sql"
-    sets[0]["data"] = "Loaded automatically by the root Docker Compose stack in schema nb. Use database courses on localhost:5433 (user courses). Put your answers in schema work."
+    sets[0]["data"] = "Runs online: the NorthBank workspace loads a sample of the dataset into PostgreSQL in your browser (schema nb), with one editor per task file. The full dataset also loads automatically in the Docker stack."
     for q in sets[0]["questions"]:
         classify("northbank-stage1", q)
     original_tasks = "NorthBank_Stage1_Tasks.zip"
     if os.path.exists(os.path.join(ROOT, "public", "interview-assets", "telegram", original_tasks)):
-        sets[0]["downloads"] = [{"title": "Original NorthBank task archive", "url": "/interview-assets/telegram/" + original_tasks}]
+        sets[0]["downloads"] = [{"title": "Original task archive (.zip)", "url": "/interview-assets/telegram/" + original_tasks}]
     imported = os.path.join(ROOT, "interview", "telegram", "sets.json")
     if os.path.exists(imported):
         with open(imported, encoding="utf-8") as f:

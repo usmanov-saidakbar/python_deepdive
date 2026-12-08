@@ -4,7 +4,7 @@
     "title": "SQL interview exercises: four supplied datasets",
     "track": "sql",
     "intro": "Prompts reconstructed from the supplied SQL scripts, solutions and expected-output screenshots. The source files did not include written question statements; tie and counting rules are stated explicitly here.",
-    "data": "Already loaded into PostgreSQL in schema interview_sql. Start queries with SET search_path = interview_sql, public;",
+    "data": "Runs online: each question opens PostgreSQL in your browser with its tables in schema interview_sql, and can check your result against the supplied solution.",
     "reference": [],
     "questions": [
       {
@@ -17,20 +17,6 @@
           "sql-basics"
         ],
         "difficulty": "Medium",
-        "downloads": [
-          {
-            "title": "Day+1-+Scripts+.txt",
-            "url": "/interview-assets/telegram/Day-1--Scripts-.txt"
-          },
-          {
-            "title": "Day+1-+Solution.txt",
-            "url": "/interview-assets/telegram/Day-1--Solution.txt"
-          },
-          {
-            "title": "Day-1-expected_output.png",
-            "url": "/interview-assets/telegram/Day-1-expected_output.png"
-          }
-        ],
         "careerStage": 1,
         "classification": {
           "version": 1,
@@ -48,20 +34,6 @@
           "sql-basics"
         ],
         "difficulty": "Easy",
-        "downloads": [
-          {
-            "title": "Day+2-+Scripts.txt",
-            "url": "/interview-assets/telegram/Day-2--Scripts.txt"
-          },
-          {
-            "title": "Day+2-+Solution.txt",
-            "url": "/interview-assets/telegram/Day-2--Solution.txt"
-          },
-          {
-            "title": "Day-2-expected_output.png",
-            "url": "/interview-assets/telegram/Day-2-expected_output.png"
-          }
-        ],
         "careerStage": 1,
         "classification": {
           "version": 1,
@@ -79,20 +51,6 @@
           "sql-windows"
         ],
         "difficulty": "Medium",
-        "downloads": [
-          {
-            "title": "Day+3-+Scripts.txt",
-            "url": "/interview-assets/telegram/Day-3--Scripts.txt"
-          },
-          {
-            "title": "Day+3-+Solution.txt",
-            "url": "/interview-assets/telegram/Day-3--Solution.txt"
-          },
-          {
-            "title": "Day-3-expected_output.png",
-            "url": "/interview-assets/telegram/Day-3-expected_output.png"
-          }
-        ],
         "careerStage": 2,
         "classification": {
           "version": 1,
@@ -110,20 +68,6 @@
           "sql-windows"
         ],
         "difficulty": "Medium",
-        "downloads": [
-          {
-            "title": "Day+4-+Scripts.txt",
-            "url": "/interview-assets/telegram/Day-4--Scripts.txt"
-          },
-          {
-            "title": "Day+4-+Solution.txt",
-            "url": "/interview-assets/telegram/Day-4--Solution.txt"
-          },
-          {
-            "title": "Day-4-expected_output.png",
-            "url": "/interview-assets/telegram/Day-4-expected_output.png"
-          }
-        ],
         "careerStage": 2,
         "classification": {
           "version": 1,
@@ -138,15 +82,15 @@
     "title": "Python foundations: 20 exercises",
     "track": "py",
     "intro": "Original questions extracted from the supplied course assignment notebook. Foundation practice; the files do not establish that these were asked in a hiring round.",
-    "data": "Use Python locally or in a notebook. Download the question notebook; the separate solution archive is optional.",
+    "data": "Runs online: solve each question in Python in your browser, or open the question notebook online. The solutions notebook opens online too.",
     "downloads": [
       {
         "title": "Question notebook",
         "url": "/interview-assets/telegram/assignment_question.ipynb"
       },
       {
-        "title": "assignment_solution.zip",
-        "url": "/interview-assets/telegram/assignment_solution.zip"
+        "title": "Solutions notebook",
+        "url": "/interview-assets/telegram/assignment_solution.ipynb"
       }
     ],
     "reference": [],
@@ -458,15 +402,15 @@
     "title": "Python lists: 15 exercises",
     "track": "py",
     "intro": "Original questions extracted from the supplied course assignment notebook. Foundation practice; the files do not establish that these were asked in a hiring round.",
-    "data": "Use Python locally or in a notebook. Download the question notebook; the separate solution archive is optional.",
+    "data": "Runs online: solve each question in Python in your browser, or open the question notebook online. The solutions notebook opens online too.",
     "downloads": [
       {
         "title": "Question notebook",
         "url": "/interview-assets/telegram/list_Assignment.ipynb"
       },
       {
-        "title": "list_assignment_solution.zip",
-        "url": "/interview-assets/telegram/list_assignment_solution.zip"
+        "title": "Solutions notebook",
+        "url": "/interview-assets/telegram/list_assignment_solution.ipynb"
       }
     ],
     "reference": [],
@@ -703,15 +647,15 @@
     "title": "Python tuples: 15 exercises",
     "track": "py",
     "intro": "Original questions extracted from the supplied course assignment notebook. Foundation practice; the files do not establish that these were asked in a hiring round.",
-    "data": "Use Python locally or in a notebook. Download the question notebook; the separate solution archive is optional.",
+    "data": "Runs online: solve each question in Python in your browser, or open the question notebook online. The solutions notebook opens online too.",
     "downloads": [
       {
         "title": "Question notebook",
         "url": "/interview-assets/telegram/tuple_assignment.ipynb"
       },
       {
-        "title": "tuple_assignment_solution.zip",
-        "url": "/interview-assets/telegram/tuple_assignment_solution.zip"
+        "title": "Solutions notebook",
+        "url": "/interview-assets/telegram/tuple_assignment_solution.ipynb"
       }
     ],
     "reference": [],
@@ -948,14 +892,14 @@
     "title": "Python control flow: 15 exercises",
     "track": "py",
     "intro": "Original assignment prompts from the supplied notebook, deduplicated against assignment_solutions.ipynb.",
-    "data": "Use Python locally. The solutions are a separate download.",
+    "data": "Runs online: solve each question in Python in your browser (type input() values in the input box), or open the notebook online. The solutions notebook opens online too.",
     "downloads": [
       {
-        "title": "assignments .ipynb",
+        "title": "Question notebook",
         "url": "/interview-assets/telegram/assignments-.ipynb"
       },
       {
-        "title": "assignment_solutions.ipynb",
+        "title": "Solutions notebook",
         "url": "/interview-assets/telegram/assignment_solutions.ipynb"
       }
     ],
@@ -1193,7 +1137,7 @@
     "title": "Banking BI / Power Query / DAX assessment",
     "track": "bi",
     "intro": "Original assessment text from Technical Task.xlsx, including the freeform report and eight BI tasks. No inferred answers are supplied.",
-    "data": "Download the original workbook for Power BI. The same raw datasets are also loaded in PostgreSQL under interview_bi for SQL exploration. Power BI Desktop itself runs outside this Compose stack.",
+    "data": "Runs online: the five datasets are loaded in PostgreSQL in your browser (schema interview_bi) and as CSV files for pandas. Power BI Desktop runs only on Windows; practise DAX at dax.do. The original workbook stays available below.",
     "downloads": [
       {
         "title": "Technical Task.xlsx",

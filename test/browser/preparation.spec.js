@@ -53,6 +53,12 @@ test('learning assessments, practice filters, classification and hidden solution
   await page.locator('#library-results .lc-rate-help').first().click();
   await expect(page.locator('#library-results .lc-status').filter({hasText:'Needed help today'})).toHaveCount(1);
   await page.locator('#library-platform').selectOption('HackerRank');await expect(page.locator('#library-results > ul > li')).toHaveCount(5);
+  const external=require('../../data/external-problems.json').problems,count=platform=>external.filter(p=>p.platform===platform).length;
+  await page.locator('#library-platform').selectOption('StrataScratch');await expect(page.locator('#library-results')).toContainText(`${count('StrataScratch')} matching questions`);
+  await expect(page.locator('#library-results .prep-source').first()).toContainText('PostgreSQL, pandas or PySpark');
+  await expect(page.locator('#library-results a[href^="https://platform.stratascratch.com/coding/"]').first()).toBeVisible();
+  await page.locator('#library-platform').selectOption('DataDriven');await expect(page.locator('#library-results')).toContainText(`${count('DataDriven')} matching questions`);
+  await expect(page.locator('#library-results a[href^="https://datadriven.io/problems/"]').first()).toBeVisible();
   await page.locator('#library-platform').selectOption('Telegram exercises');await page.locator('#library-search').fill('telegram-sql');
   await page.locator('#library-difficulty').selectOption('Easy');await expect(page.locator('#library-results > ul > li')).toHaveCount(1);
   await page.locator('.prep-classification > summary').click();await expect(page.locator('#library-results')).toContainText('One self-join');

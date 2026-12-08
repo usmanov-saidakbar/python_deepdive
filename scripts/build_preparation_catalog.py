@@ -2,6 +2,7 @@
 External problems are linked, not scraped; manual ratings work for every provider.
 """
 import json
+import re
 from pathlib import Path
 from course_skill_map import EXTRA_SKILLS, enrich
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,6 +133,43 @@ for slug, title, track, diff, skills in [
  ('collections-counter','collections.Counter()','py','Easy','alg-hash'),
  ('itertools-product','itertools.product()','py','Easy','python-iterators')]:
     problem('hackerrank:'+slug,title,'HackerRank',track,diff,skills,'https://www.hackerrank.com/challenges/'+slug+'/problem')
+
+# StrataScratch and DataDriven problems: titles, links, difficulty, minutes and the sites' own
+# topic/concept tags come from data/external-problems.json (scripts/fetch_external_problems.py).
+# The skill each problem trains is read from those tags by the rules below.
+SQL_WINDOW = {'sqlPartitionBy','sqlLagLead','sqlRowNumber','sqlWindowDedup','sqlMultipleWindows','sqlAggregateOver','sqlRankDenseRank','sqlWindowFrame'}
+PY_RULES = [({'pyRegex'},'python-core'), ({'pySlidingWindow','pyTwoPointer','pyStackQueue'},'alg-window'), ({'pyItertools'},'python-iterators'),
+            ({'pyFrequencyCount','pyCollections','pyDictMethods','pyDictNested','pySetOperations'},'alg-hash'), ({'pyListSort'},'alg-window')]
+SPARK_SKEW = {'paDataSkew','paSaltingStrategy','paBroadcastJoin','paAdaptiveQueryExec'}
+STREAM = {'paStreamProcessing','paEventPlatforms'}
+# Where the tags alone point to the wrong skill (editorial, from the problem statement):
+OVERRIDE = {'datadriven:where_the_buck_stops': 'alg-graphs',      # builds a reporting hierarchy (a tree)
+            'datadriven:deduplicate_the_stream': 'spark-streaming'}  # Kafka stream deduplication
+MINUTES = {'Easy': 10, 'Medium': 20, 'Hard': 35}
+def words(tag):  # sqlLagLead -> Lag Lead
+    return re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', re.sub(r'^(sql|py|dm|pa)', '', tag))
+def external_skills(p):
+    if p['id'] in OVERRIDE: return [OVERRIDE[p['id']]]
+    if p['platform'] == 'StrataScratch': return ['sql-windows' if 'Window Functions' in p['topics'] else 'sql-basics']
+    c, domain = set(p['concepts']), p['domain']
+    if domain == 'sql': return ['sql-windows' if c & SQL_WINDOW else 'sql-basics']
+    if domain == 'python': return [next((skill for tags, skill in PY_RULES if c & tags), 'python-core')]
+    if domain == 'data_modeling': return ['data-modeling']
+    if domain == 'spark': return ['spark-joins' if c & SPARK_SKEW else 'spark-performance']
+    if domain == 'pipeline_architecture': return ['system-design', 'streaming' if c & STREAM else 'orchestration']
+    raise SystemExit(f'no skill rule for {p["id"]} ({domain})')
+external_path = ROOT/'data/external-problems.json'
+for p in json.loads(external_path.read_text())['problems'] if external_path.exists() else []:
+    skills = external_skills(p)
+    if p['platform'] == 'StrataScratch':
+        track, minutes = 'sql', MINUTES[p['difficulty']]
+        note = f"Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: {', '.join(p['topics'])}."
+    else:
+        track = {'sql': 'sql', 'python': 'py', 'spark': 'spark'}.get(p['domain'], 'work')
+        minutes = p.get('minutes') or (30 if track == 'work' else MINUTES[p['difficulty']])
+        note = f"From DataDriven’s list “{p['list']}”. Solve it in their online editor. Tests: {', '.join(words(c) for c in p['concepts']) or 'see the problem'}."
+    problem(p['id'], p['title'], p['platform'], track, p['difficulty'], ' '.join(skills), p['url'], minutes)
+    P[-1].update(companies=p.get('companies', []), note=note)
 for s in S:
     if s['level'] >= 2:
         problem('lab:'+s['id'],s['title']+' — work exercise','Work lab','spark' if s['area']=='PySpark' else 'work','Hard' if s['level']==3 else 'Medium',s['id'], '#skill-'+s['id'],30,s['exercise'])
