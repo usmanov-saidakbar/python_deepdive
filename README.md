@@ -136,8 +136,11 @@ work still matter.
    accuracy and a 90% model estimate are required, plus independent passing checks
    at least seven real days apart. Knowledge evidence ages out after 90 days.
 2. **Three practical output checks:** canonical Python payment batches, SQL customer
-   cohorts and deterministic PySpark/CDC state. For each, the learner implements the
-   transformation locally, then submits JSON outputs for eight seeded input cases.
+   cohorts and deterministic PySpark/CDC state. For each, the learner writes the
+   transformation in the check's editor and runs it in the browser (Python on Pyodide,
+   SQL on PGlite, PySpark on SQLFrame over DuckDB), or runs it elsewhere (the PySpark
+   check links a Colab notebook for real Spark) and pastes the JSON outputs for eight
+   seeded input cases.
    All cases must match on two different variants. The server checks outputs; it
    does not execute uploaded code or prove which tool produced those outputs.
 3. **Four sequential projects:** restartable Python/SQL warehouse, orchestrated
@@ -290,8 +293,20 @@ Original downloads, expected-output screenshots and collapsed SQL solutions are
 available in the module. The workbook’s ambiguous loan-date instruction and
 missing age-50 bucket are explicitly called out. SQL data preserves source
 inconsistencies for the cleaning exercises. Excel dates are converted to ISO.
-Power BI Desktop and Python/PySpark notebook execution use your own tools; they
-are not bundled as browser execution services in this stack.
+Power BI Desktop still needs your own tools. SQL, Python and notebooks run in the
+online workspace (`/workspace.html`) inside the browser, so nothing is downloaded:
+PostgreSQL on PGlite, Python on Pyodide (both load from cdn.jsdelivr.net), and
+`.ipynb` notebooks as editable cells. PySpark notebooks and labs run the PySpark
+DataFrame API on SQLFrame 3.46.2 over DuckDB (`sqlframe.activate`); query plans,
+the Spark UI, timings and Spark-only functions need real Spark, so those pages also
+link the notebook in Google Colab.
+
+On a phone (`pointer: coarse`) every code editor gets a coding key bar above the
+on-screen keyboard (`public/code-keys.js`): symbol keys for PostgreSQL or Python,
+completions from keywords, functions, snippets, the open tables' columns and the
+names already in the code, plus indent/outdent, arrows, undo/redo, comment and Run.
+Enter keeps the indentation and indents after `:` or an open bracket. Setting
+`localStorage['code-keys']` to `on` or `off` forces the bar on or off on any device.
 
 Connect using your SQL client at `localhost:5433`, database/user `courses`, default
 password `courses_local`, or open psql inside the running database:

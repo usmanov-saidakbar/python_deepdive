@@ -1,5 +1,6 @@
 // Exercises that used to need downloads run online: PostgreSQL (PGlite) and Python (Pyodide)
-// load from cdn.jsdelivr.net inside the page; PySpark links open Google Colab.
+// load from cdn.jsdelivr.net inside the page; PySpark notebooks open there too (SQLFrame on DuckDB),
+// with Google Colab as the real-Spark option.
 const {existingLearner}=require('./profile-fixture');
 const { test, expect, currentEmail } = require('./account-fixture');
 const COLAB='https://colab.research.google.com/github/usmanov-saidakbar/python_deepdive/blob/main/public/spark-lab/notebooks/';
@@ -33,7 +34,8 @@ test('real questions, sources and notebooks link to online runtimes instead of d
   const row=page.locator('.lc-row').filter({hasText:'Tournament standings'}).first();
   await expect(row.getByRole('link',{name:'Solve online ↗'})).toHaveAttribute('href','/workspace.html?q=real%3Atelegram-sql%3AD1');
   await page.goto('/roadmap.html');
-  expect(await page.evaluate(()=>renderLink('Notebook','/spark-lab/notebooks/zillacode_prep_day12.ipynb').href)).toBe(COLAB+'zillacode_prep_day12.ipynb');
+  expect(await page.evaluate(()=>renderLink('Notebook','/spark-lab/notebooks/zillacode_prep_day12.ipynb').href)).toMatch(/\/workspace\.html\?notebook=%2Fspark-lab%2Fnotebooks%2Fzillacode_prep_day12\.ipynb$/);
+  expect(await page.evaluate(()=>OnlineRuntime.practice({id:'lab:spark-window'},'PySpark'))).toEqual({url:'/workspace.html?q=lab%3Aspark-window',label:'Solve online'});
   for(const file of ['zillacode_prep_day12','zillacode_prep_day13','zillacode_prep_day14_15']){
     const nb=await(await request.get(`/spark-lab/notebooks/${file}.ipynb`)).json();
     const setup=nb.cells.find(c=>c.cell_type==='code');
@@ -106,4 +108,13 @@ print(json.dumps({'outputs': [solve_case(c) for c in json.load(sys.stdin)['cases
   expect(JSON.parse(await page.locator('#lab-output').inputValue())).toEqual({outputs:attempt.cases.map(c=>expected('python-batch',c))});
   await page.locator('#lab-next').click();await page.locator('#submit-evidence').click();
   await expect(page.locator('#session-body')).toContainText('check passed');
+});
+
+test('a PySpark notebook opens as editable cells with a Colab option, without downloading',async({page})=>{
+  await existingLearner(page);
+  await page.goto('/workspace.html?notebook=%2Fspark-lab%2Fnotebooks%2Fzillacode_prep_day12.ipynb');
+  await expect(page.locator('textarea.ws-editor').first()).toBeEditable();
+  expect(await page.locator('textarea.ws-editor').count()).toBeGreaterThan(20);
+  await expect(page.getByRole('link',{name:/Google Colab/}).first()).toHaveAttribute('href',COLAB+'zillacode_prep_day12.ipynb');
+  await expect(page.getByRole('button',{name:/Run all/}).first()).toBeVisible();
 });

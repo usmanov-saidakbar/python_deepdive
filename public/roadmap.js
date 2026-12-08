@@ -327,7 +327,7 @@ function formatText(str) {
 // Links sit inside the checkbox label; clicking one opens it without ticking the box.
 function renderLink(label, url) {
   const a = document.createElement("a");
-  a.href = OnlineRuntime.resourceUrl(url) || url; // notebooks open in Google Colab instead of downloading
+  a.href = OnlineRuntime.resourceUrl(url) || url; // notebooks open in the online workspace instead of downloading
   a.textContent = label;
   a.target = "_blank";
   a.rel = "noopener";

@@ -1,6 +1,7 @@
 'use strict';
 // Online workspace: every exercise that used to need a local download runs here.
-// SQL runs in PostgreSQL compiled to WebAssembly, Python in Pyodide; PySpark goes to Google Colab.
+// SQL runs in PostgreSQL compiled to WebAssembly, Python in Pyodide, and PySpark DataFrame code on
+// SQLFrame (the PySpark API on DuckDB) inside Pyodide. Real Spark (plans, partitions, Spark UI) is in Colab.
 
 const params = new URLSearchParams(location.search);
 const root = document.getElementById('ws-root');
@@ -49,32 +50,21 @@ function markdown(text) {
   return html;
 }
 
-// A plain code editor: Tab indents (Esc then Tab leaves the editor), Ctrl/⌘+Enter runs.
-function codeEditor({ value, language, onRun, onChange, minRows = 8, label }) {
-  const area = el('textarea', { class: 'ws-editor', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off', 'aria-label': label || (language === 'sql' ? 'SQL editor' : 'Python editor') });
+// A code editor (public/code-keys.js): Tab indents, Enter keeps the indentation, Ctrl/⌘+Enter runs,
+// and on phones a bar of coding keys and suggestions sits above the keyboard.
+function codeEditor({ value, language, onRun, onChange, minRows = 8, label, words }) {
+  const area = el('textarea', { class: 'ws-editor', 'aria-label': label || (language === 'sql' ? 'SQL editor' : 'Python editor') });
   area.value = value;
-  let escaped = false;
   const fit = () => { area.style.height = 'auto'; area.style.height = Math.max(minRows * 20 + 24, area.scrollHeight + 2) + 'px'; };
-  area.addEventListener('keydown', event => {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') { event.preventDefault(); onRun && onRun(); return; }
-    if (event.key === 'Escape') { escaped = true; return; }
-    if (event.key === 'Tab' && !escaped && !event.altKey && !event.metaKey && !event.ctrlKey) {
-      event.preventDefault();
-      const indent = language === 'sql' ? '  ' : '    ';
-      const { selectionStart: start, selectionEnd: end } = area;
-      if (event.shiftKey) {
-        const lineStart = area.value.lastIndexOf('\n', start - 1) + 1;
-        const removable = area.value.slice(lineStart, lineStart + indent.length).match(/^ */)[0].length;
-        area.setRangeText('', lineStart, lineStart + removable, 'end');
-        area.setSelectionRange(Math.max(lineStart, start - removable), Math.max(lineStart, end - removable));
-      } else area.setRangeText(indent, start, end, 'end');
-      area.dispatchEvent(new Event('input'));
-    }
-    escaped = false;
-  });
   area.addEventListener('input', () => { fit(); onChange && onChange(area.value); });
+  CodeKeys.enhance(area, { language, onRun, words });
   requestAnimationFrame(fit);
   return area;
+}
+
+// Table and column names for SQL suggestions, from the running database.
+function schemaWords(session) {
+  return () => session.schema().then(tables => tables.flatMap(t => [t.table_name, ...String(t.columns || '').split(', ').map(c => c.split(' ')[0])]));
 }
 
 function toolbar(buttons, note) {
@@ -173,7 +163,7 @@ function sqlWorkspace({ key, datasets, setup, schemas, starter, question, soluti
     catch (error) { output.innerHTML = errorBox(error); }
     finally { runButton.disabled = false; }
   };
-  const area = codeEditor({ value: saved(key, starter), language: 'sql', onRun: run, onChange: v => save(key, v) });
+  const area = codeEditor({ value: saved(key, starter), language: 'sql', onRun: run, onChange: v => save(key, v), words: schemaWords(session) });
   const buttons = [
     { label: 'Run ▶', primary: true, onClick: run, title: 'Ctrl+Enter or ⌘+Enter', ref: b => { runButton = b; } },
     { label: 'Stop', onClick: () => { session.stop(); runButton.disabled = false; output.innerHTML = '<p class="ws-hint">Stopped. The database restarts with fresh data on the next run, so tables you created are gone.</p>'; } },
@@ -277,7 +267,7 @@ async function northbankWorkspace(set, focus) {
     const q = questionFor(name);
     panel.innerHTML = '';
     if (q) panel.appendChild(questionCard({ title: `${q.id} — ${q.title}`, body: q.body, open: false }));
-    panel.appendChild(codeEditor({ value: saved('northbank:' + name, taskTemplate(name)), language: 'sql', onRun: runFile, onChange: v => save('northbank:' + name, v), minRows: 14, label: name + '.sql' }));
+    panel.appendChild(codeEditor({ value: saved('northbank:' + name, taskTemplate(name)), language: 'sql', onRun: runFile, onChange: v => save('northbank:' + name, v), minRows: 14, label: name + '.sql', words: schemaWords(session) }));
     history.replaceState(null, '', '?q=' + encodeURIComponent('real:northbank-stage1:' + (q ? q.id : 'T1')));
   }
   for (const name of NORTHBANK_FILES) {
@@ -311,21 +301,23 @@ function renderStream(pre, event) {
   pre.appendChild(span);
 }
 
-function pythonSession() {
+// spark: true makes "from pyspark.sql import …" use SQLFrame (the PySpark API on DuckDB) in this session.
+function pythonSession({ spark = false } = {}) {
   const runtime = OnlineRuntime.python();
   runtime.onStatus(setStatus);
-  let mounted = null;
+  let mounted = null, prepared = null;
+  const prepare = () => spark ? (prepared ||= runtime.call('spark').catch(error => { prepared = null; throw error; })) : Promise.resolve();
   return {
-    run(code, stdin, onEvent) { return runtime.call('run', { code, stdin }, onEvent); },
+    async run(code, stdin, onEvent) { await prepare(); return runtime.call('run', { code, stdin }, onEvent); },
     mount(files) { return (mounted ||= runtime.call('files', { files }).catch(error => { mounted = null; throw error; })); },
     reset() { return runtime.call('reset'); },
-    stop() { runtime.stop(); mounted = null; },
+    stop() { runtime.stop(); mounted = null; prepared = null; },
     get busy() { return runtime.busy; },
   };
 }
 
-function pythonWorkspace({ key, starter, question, files, filesNote }) {
-  const session = pythonSession();
+function pythonWorkspace({ key, starter, question, files, filesNote, spark = false }) {
+  const session = pythonSession({ spark });
   if (question) root.appendChild(question);
   if (files) root.appendChild(el('p', { class: 'ws-hint' }, filesNote || `Files in the working folder: ${files.map(f => `<code>${escapeHtml(f.name)}</code>`).join(', ')}.`));
   const output = el('div', { class: 'ws-output ws-console', 'aria-live': 'polite' });
@@ -351,8 +343,21 @@ function pythonWorkspace({ key, starter, question, files, filesNote }) {
     { label: 'Run ▶', primary: true, onClick: run, title: 'Ctrl+Enter or ⌘+Enter', ref: b => { runButton = b; } },
     { label: 'Stop', onClick: () => { session.stop(); runButton.disabled = false; renderStream(output, { stream: 'stderr', text: '\nStopped. Python restarted.\n' }); } },
     { label: 'Clear variables', onClick: async () => { try { await session.reset(); output.textContent = 'Variables cleared.'; } catch (error) { output.textContent = error.message; } } },
-  ], 'Python 3.14 in your browser · pandas and numpy load when imported · Ctrl/⌘+Enter runs'));
+  ], spark ? 'PySpark API on SQLFrame (DuckDB) in your browser · Ctrl/⌘+Enter runs' : 'Python 3.14 in your browser · pandas and numpy load when imported · Ctrl/⌘+Enter runs'));
   root.append(area, stdinBox, output);
+}
+
+// ------------------------------------------------------------------ PySpark (SQLFrame)
+
+function sparkNote(colab) {
+  return el('div', { class: 'ws-card' }, `<p><strong>PySpark runs here on SQLFrame.</strong> Your DataFrame code (createDataFrame, select, filter, joins, groupBy, Window, the <code>F</code> functions) runs inside this page on DuckDB, so it works on a phone with nothing to install. It is not Spark: execution plans, partitions, shuffles, AQE, caching and the Spark UI are missing, and a few Spark rules (non-ANSI casts, date patterns) differ. For those cells, and to check a result on real Spark, use Google Colab.</p><p><a class="button-quiet" href="${escapeHtml(colab)}" target="_blank" rel="noopener">Open in Google Colab ↗</a></p>`);
+}
+// A cell that needs Spark itself (sparkContext, a function SQLFrame lacks, Spark's own cast and
+// date rules) says where it can run.
+function sparkHint(output, colab) {
+  if (!/sparkContext|DuckDBSession|sqlframe|not supported|has no attribute|UnsupportedOperation|ConversionException|InvalidInputException|IOException/i.test(output.textContent)) return;
+  output.hidden = false;
+  output.appendChild(el('p', { class: 'ws-hint ws-spark-hint' }, `This cell relies on Spark itself (a Spark-only feature, or a rule where Spark and DuckDB differ), so SQLFrame can't run it in the browser. Run it in <a href="${escapeHtml(colab)}" target="_blank" rel="noopener">Google Colab ↗</a>.`));
 }
 
 // ------------------------------------------------------------------ Notebooks
@@ -362,15 +367,14 @@ async function notebookWorkspace(path) {
   const nb = await getJson(path);
   const name = decodeURIComponent(path.split('/').pop());
   const firstHeading = nb.cells.map(c => [].concat(c.source).join('')).join('\n').match(/^#{1,3}\s+(.+)$/m);
-  setHeading(firstHeading ? firstHeading[1].replace(/[*_`]/g, '') : name, `${name} · cells run in Python inside this page, sharing one session like a Jupyter kernel.`);
   const spark = OnlineRuntime.isSparkNotebook(path) || nb.cells.some(c => c.cell_type === 'code' && /\bpyspark\b/.test([].concat(c.source).join('')));
-  if (spark) {
-    root.appendChild(el('div', { class: 'ws-card' }, `<p><strong>This notebook uses PySpark, which needs Java, so it can't run in a browser tab.</strong> Open it in Google Colab: the first cell installs Java 17 and PySpark there, then everything runs online.</p><p><a class="button-primary" href="${escapeHtml(OnlineRuntime.colabUrl(path))}" target="_blank" rel="noopener">Open in Google Colab ↗</a></p>`));
-  }
+  setHeading(firstHeading ? firstHeading[1].replace(/[*_`]/g, '') : name, `${name} · ${spark ? 'PySpark cells run inside this page on SQLFrame (the PySpark API on DuckDB)' : 'cells run in Python inside this page'}, sharing one session like a Jupyter kernel.`);
+  const colab = OnlineRuntime.colabUrl(path);
+  if (spark) root.appendChild(sparkNote(colab));
   const storeKey = 'nb:' + path;
   let edits = {};
   try { edits = JSON.parse(saved(storeKey, '{}')); } catch { edits = {}; }
-  const session = spark ? null : pythonSession();
+  const session = pythonSession({ spark });
   const runners = [];
   let counter = 0;
 
@@ -382,10 +386,6 @@ async function notebookWorkspace(path) {
     const box = el('div', { class: 'ws-cell ws-code-cell' });
     const prompt = el('span', { class: 'ws-prompt' }, '[ ]');
     const output = el('div', { class: 'ws-output ws-console', hidden: true });
-    if (spark) {
-      box.append(prompt, el('pre', { class: 'md-code' }, `<code>${escapeHtml(source)}</code>`));
-      cellsBox.appendChild(box); return;
-    }
     let button;
     const run = async () => {
       button.disabled = true; output.hidden = false; output.textContent = ''; prompt.textContent = '[*]';
@@ -393,12 +393,14 @@ async function notebookWorkspace(path) {
         const result = await session.run(area.value, stdin ? stdin.value : '', event => renderStream(output, event));
         prompt.textContent = `[${++counter}]`;
         if (!output.textContent) output.hidden = true;
+        if (spark && !result.ok) sparkHint(output, colab);
         return result.ok;
       } catch (error) { renderStream(output, { stream: 'stderr', text: error.message }); prompt.textContent = '[!]'; return false; }
       finally { button.disabled = false; }
     };
     const area = codeEditor({ value: edits[index] ?? source, language: 'python', minRows: Math.min(8, source.split('\n').length || 1), onRun: run,
-      onChange: v => { if (v === source) delete edits[index]; else edits[index] = v; save(storeKey, JSON.stringify(edits)); } });
+      onChange: v => { if (v === source) delete edits[index]; else edits[index] = v; save(storeKey, JSON.stringify(edits)); },
+      words: () => runners.flatMap(r => r.area.value.match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []) }); // names from every cell
     button = el('button', { type: 'button', class: 'button-quiet ws-run-cell', title: 'Run this cell (Ctrl/⌘+Enter)' }, '▶ Run');
     button.addEventListener('click', run);
     const head = el('div', { class: 'ws-cell-head' });
@@ -410,7 +412,7 @@ async function notebookWorkspace(path) {
     cellsBox.appendChild(box);
   });
 
-  if (!spark) {
+  {
     root.appendChild(toolbar([
       { label: 'Run all ▶', primary: true, onClick: async () => { for (const r of runners) if (!(await r.run())) break; } },
       { label: 'Restart Python', onClick: async () => { session.stop(); counter = 0; cellsBox.querySelectorAll('.ws-prompt').forEach(p => { p.textContent = '[ ]'; }); } },
@@ -442,8 +444,8 @@ function landing() {
       <li><a href="?python">Empty Python editor</a></li>
       <li><a href="?python&files=bi">Python with the banking CSV files</a></li>
       ${python.map(([title, q, s]) => `<li>${title}: <a href="${nbLink(q)}">questions</a> · <a href="${nbLink(s)}">solutions</a></li>`).join('')}</ul></section>
-    <section class="ws-card"><h2>PySpark in Google Colab</h2><p>Spark needs Java, so these open in Colab (free, needs a Google account). The first cell installs Java 17 and PySpark 4.2.</p><ul>
-      ${spark.map(([title, file]) => `<li><a href="${OnlineRuntime.colabUrl('/spark-lab/notebooks/' + file)}" target="_blank" rel="noopener">${title} ↗</a></li>`).join('')}</ul></section>
+    <section class="ws-card"><h2>PySpark</h2><p>The PySpark DataFrame API runs in this page on SQLFrame (DuckDB). Plans, partitions and the Spark UI need real Spark: each notebook also opens in Google Colab, where the first cell installs Java 17 and PySpark 4.2.</p><ul>
+      ${spark.map(([title, file]) => `<li><a href="/workspace.html?notebook=${encodeURIComponent('/spark-lab/notebooks/' + file)}">${title}</a> · <a href="${OnlineRuntime.colabUrl('/spark-lab/notebooks/' + file)}" target="_blank" rel="noopener">Colab ↗</a></li>`).join('')}</ul></section>
     <section class="ws-card"><h2>DAX</h2><p>Power BI Desktop runs only on Windows. Practise DAX queries online at <a href="https://dax.do/" target="_blank" rel="noopener">dax.do ↗</a>, and explore the banking data with SQL or pandas here.</p></section>
   </div>`;
 }
@@ -451,6 +453,7 @@ function landing() {
 const LAB_STARTERS = {
   sql: topic => `-- Work exercise: ${topic}\n-- This database is yours: create the tables you need, add test rows, then write the query.\n-- Practice data is loaded too: interview_sql (customer_orders, emp, …) and interview_bi (card_transactions, loans, …).\n\nCREATE TABLE orders (order_id int, customer_id int, order_date date, amount numeric(10,2));\nINSERT INTO orders VALUES (1, 1, '2025-01-01', 10.00), (2, 1, '2025-01-01', 5.00), (3, 2, '2025-01-02', 7.50);\n\nSELECT * FROM orders;\n`,
   python: topic => `# Work exercise: ${topic}\n# Write the implementation and a few tests here. Files you write live in this browser session.\n\n`,
+  spark: topic => `# Work exercise: ${topic}\n# The PySpark DataFrame API, running in your browser on SQLFrame (DuckDB).\nfrom pyspark.sql import SparkSession, functions as F, Window as W\n\nspark = SparkSession.builder.getOrCreate()\nevents = spark.createDataFrame([\n    {"user_id": 1, "event": "view", "amount": 0.0},\n    {"user_id": 1, "event": "buy", "amount": 25.5},\n    {"user_id": 2, "event": "view", "amount": 0.0},\n])\nevents.groupBy("user_id").agg(F.sum("amount").alias("spent")).show()\n`,
 };
 
 async function realQuestion(id) {
@@ -486,8 +489,8 @@ async function labQuestion(id) {
   setHeading(problem.title, `${skill.area} · work exercise`);
   const question = questionCard({ title: 'Exercise', body: problem.body, links: (skill.resources || []).filter(r => /^https?:/.test(r.url)).map(r => ({ title: r.title + ' ↗', url: r.url, external: true })) });
   if (OnlineRuntime.SPARK_AREAS.has(skill.area)) {
-    root.append(question, el('div', { class: 'ws-card' }, `<p>PySpark needs Java, so this exercise runs in Google Colab.</p><p><a class="button-primary" href="${escapeHtml(OnlineRuntime.colabUrl('/spark-lab/notebooks/pyspark_sandbox.ipynb'))}" target="_blank" rel="noopener">Open PySpark in Colab ↗</a></p>`));
-    return;
+    root.appendChild(sparkNote(OnlineRuntime.colabUrl('/spark-lab/notebooks/pyspark_sandbox.ipynb')));
+    return pythonWorkspace({ key: id, starter: LAB_STARTERS.spark(skill.title), question, spark: true });
   }
   if (OnlineRuntime.SQL_AREAS.has(skill.area)) {
     return sqlWorkspace({ key: id, datasets: ['telegram', 'scratch'], setup: 'SET search_path = public, interview_sql, interview_bi;', schemas: ['public', 'interview_sql', 'interview_bi'], starter: LAB_STARTERS.sql(skill.title), question });

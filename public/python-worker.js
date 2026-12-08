@@ -31,6 +31,20 @@ async def __lms_run(source, namespace, show_html):
     return 'ok'
 `;
 
+// PySpark code in the browser: SQLFrame runs the PySpark DataFrame API on DuckDB, and activate()
+// makes "from pyspark.sql import …" use it. It is not Spark: no JVM, plans, partitions or Spark UI.
+const SQLFRAME = 'sqlframe==3.46.2';
+const SPARK_SHIM = `
+import duckdb
+from importlib.metadata import version as _version
+from sqlframe import activate
+activate("duckdb")
+from sqlframe.duckdb import DuckDBSession
+if not hasattr(DuckDBSession, "version"):
+    DuckDBSession.version = f"SQLFrame {_version('sqlframe')} on DuckDB {duckdb.__version__} (the PySpark API, not Spark)"
+`;
+let sparkReady = null;
+
 let python = null;
 let namespace = null;
 let current = null;
@@ -90,6 +104,17 @@ const OPS = {
     }
     status('');
     return { cwd: python.FS.cwd() };
+  },
+  async spark() {
+    sparkReady ||= (async () => {
+      status('Loading the PySpark API (SQLFrame on DuckDB; first time about 20 MB)…');
+      await python.loadPackage(['micropip', 'duckdb', 'pytz'], { messageCallback: () => {}, errorCallback: () => {} });
+      await python.pyimport('micropip').install(SQLFRAME);
+      await python.runPythonAsync(SPARK_SHIM);
+      status('');
+    })().catch(error => { sparkReady = null; throw error; });
+    await sparkReady;
+    return {};
   },
   async reset() {
     namespace.destroy();

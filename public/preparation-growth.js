@@ -36,7 +36,7 @@ function skillLinks(ids) {
 function downloads(links) {
   return (links || []).map(link => {
     const online = OnlineRuntime.resourceUrl(link.url);
-    const title = online ? link.title.replace(/\.ipynb$/, '') + (OnlineRuntime.isSparkNotebook(link.url) ? ' (Colab)' : ' (online)') : link.title;
+    const title = online ? link.title.replace(/\.ipynb$/, '') + ' (online)' : link.title;
     return `<a href="${escapeHtml(online || link.url)}" target="_blank" rel="noopener">${escapeHtml(title)}</a>`;
   }).join(' · ');
 }
@@ -194,7 +194,7 @@ function renderLibraryResults() {
   }
 }
 function renderSources() {
-  const el=document.getElementById('sources'); el.innerHTML='<h2>Real assessments and supplied exercises</h2><p class="activity-note">Shared datasets, rules and original files. Everything runs online: SQL in PostgreSQL inside your browser, Python and notebooks in Python inside your browser, PySpark in Google Colab. Find and rate the questions in the practice library.</p>';
+  const el=document.getElementById('sources'); el.innerHTML='<h2>Real assessments and supplied exercises</h2><p class="activity-note">Shared datasets, rules and original files. Everything runs online: SQL in PostgreSQL inside your browser, Python and notebooks in Python inside your browser, PySpark notebooks on the PySpark API inside your browser (Google Colab for real Spark). Find and rate the questions in the practice library.</p>';
   for(const set of interviewSets) {
     const details=document.createElement('details'); details.className='prep-source'; details.id='source-'+set.id; details.open=openSources.has(set.id);
     details.addEventListener('toggle',()=>{if(details.open) openSources.add(set.id);else openSources.delete(set.id);});

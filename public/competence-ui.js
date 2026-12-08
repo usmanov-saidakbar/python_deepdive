@@ -69,7 +69,7 @@ function sessionDraft(){try{return JSON.parse(localStorage.getItem('evidence-dra
 function saveSessionDraft(value){localStorage.setItem('evidence-draft:'+assessmentSession.id,JSON.stringify(value));}
 function downloadEvidence(name,value){const blob=new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'text/plain'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // Practical checks run in the browser: Python in Pyodide, SQL in PGlite (online-runtime.js).
-const labRuntime={python:null,sql:null};
+const labRuntime={python:null,sql:null,spark:null};
 function labPythonStarter(a){return `# ${a.lab.title}
 # ${a.lab.instructions}
 # Runs in Python inside your browser: stdin holds the input JSON, print {"outputs": [...]}.
@@ -82,6 +82,31 @@ def solve_case(case):
 
 data = json.load(sys.stdin)
 print(json.dumps({'outputs': [solve_case(case) for case in data['cases']]}))
+`;}
+function labSparkStarter(a){return `# ${a.lab.title}
+# ${a.lab.instructions}
+# PySpark DataFrame API in your browser (SQLFrame on DuckDB): stdin holds the input JSON, print {"outputs": [...]}.
+import json
+import sys
+from pyspark.sql import SparkSession, functions as F, Window as W
+from pyspark.sql.types import StructType, StructField, StringType, LongType, BooleanType
+
+spark = SparkSession.builder.getOrCreate()
+SCHEMA = StructType([
+    StructField("entity_id", StringType()), StructField("version", LongType()),
+    StructField("ingestion_seq", LongType()), StructField("event_id", StringType()),
+    StructField("deleted", BooleanType()), StructField("value", LongType()),
+])
+
+def solve_case(case):
+    events = spark.createDataFrame(case["events"], SCHEMA)  # an explicit schema also works for empty input
+    # For each entity_id keep the event with the largest version, then ingestion_seq, then event_id.
+    # Drop entities whose winning event is deleted. Keep null values. Sort by entity_id.
+    # Return the rows as dicts: [row.asDict() for row in result.collect()]
+    raise NotImplementedError("Implement this with a DataFrame window")
+
+data = json.load(sys.stdin)
+print(json.dumps({"outputs": [solve_case(case) for case in data["cases"]]}))
 `;}
 function labSqlStarter(a){return `-- ${a.lab.title}
 -- Runs in PostgreSQL inside your browser. Before your query runs, the input is loaded into
@@ -104,10 +129,12 @@ LEFT JOIN (
   FROM answer GROUP BY case_index
 ) a ON a.case_index = c.case_index;
 `;}
-async function runLabPython(a,code,show){
-  labRuntime.python||=OnlineRuntime.python();
+// spark: the same Python runtime with the PySpark API (SQLFrame on DuckDB) switched on first.
+async function runLabPython(a,code,show,spark=false){
+  const runtime=spark?(labRuntime.spark||=OnlineRuntime.python()):(labRuntime.python||=OnlineRuntime.python());
+  if(spark)await runtime.call('spark');
   let stdout='';
-  const result=await labRuntime.python.call('run',{code,stdin:JSON.stringify({cases:a.cases})},event=>{if(event.stream==='stdout')stdout+=event.text;else if(event.stream==='stderr')show(event.text,true);});
+  const result=await runtime.call('run',{code,stdin:JSON.stringify({cases:a.cases})},event=>{if(event.stream==='stdout')stdout+=event.text;else if(event.stream==='stderr')show(event.text,true);});
   const lines=stdout.trim().split('\n');
   if(lines.length>1)show(lines.slice(0,-1).join('\n')+'\n');
   return result.ok?lines[lines.length-1]:null;
@@ -133,24 +160,23 @@ function renderSession(){
     document.getElementById('question-prev').onclick=()=>{questionIndex--;renderSession();};document.getElementById('question-next').onclick=()=>{if(!sessionDraft().answers[q.id]){document.getElementById('session-error').textContent='Choose an answer or “I don’t know yet” before continuing.';return;}if(questionIndex<a.questions.length-1){questionIndex++;renderSession();}else renderSubmit();};
   }else{
     const spark=a.labId==='spark-latest',sql=a.labId==='sql-cohort';
-    const where=spark?'PySpark needs Java, so this check runs in Google Colab: copy the input, open the notebook, paste it, run it, then paste the printed JSON below.':`Write your solution below and press Run: it runs on all ${a.cases.length} input cases in ${sql?'PostgreSQL':'Python'} inside your browser, and its output fills the answer box. The LMS checks only the output.`;
-    body.innerHTML=`<h2>${escapeHtml(a.lab.title)}</h2><p>${escapeHtml(a.lab.instructions)}</p><p class="evidence-note">${where}</p>${spark?`<div class="checklist-actions"><button type="button" id="lab-copy-input">Copy input JSON</button><a href="${escapeHtml(OnlineRuntime.colabUrl('/spark-lab/notebooks/lms_cdc_lab.ipynb'))}" target="_blank" rel="noopener">Open the Colab notebook ↗</a></div>`:`<div class="lab-runner"><textarea id="lab-code" class="ws-editor" spellcheck="false" aria-label="${sql?'SQL':'Python'} solution"></textarea><div class="checklist-actions"><button type="button" id="lab-run">Run on all cases ▶</button><button type="button" id="lab-stop">Stop</button></div><pre id="lab-console" class="ws-console" hidden></pre></div>`}<details><summary>Input preview and output schema</summary><pre class="md-code">${escapeHtml(JSON.stringify({firstCase:a.cases[0],outputRowSchema:a.lab.schema},null,2))}</pre></details><label class="lab-output-label">Output JSON${spark?' (paste from Colab)':' (filled by Run, or paste)'}<textarea id="lab-output" rows="6" placeholder='{"outputs": [[], ...]}'></textarea></label><button type="button" class="button-primary" id="lab-next">Review & submit</button>`;
+    const where=`Write your solution below and press Run: it runs on all ${a.cases.length} input cases in ${sql?'PostgreSQL':spark?'PySpark (the PySpark DataFrame API on SQLFrame and DuckDB)':'Python'} inside your browser, and its output fills the answer box. The LMS checks only the output.${spark?' To run it on real Spark instead, copy the input into the Colab notebook and paste its printed JSON below.':''}`;
+    body.innerHTML=`<h2>${escapeHtml(a.lab.title)}</h2><p>${escapeHtml(a.lab.instructions)}</p><p class="evidence-note">${where}</p><div class="lab-runner"><textarea id="lab-code" class="ws-editor" spellcheck="false" aria-label="${sql?'SQL':spark?'PySpark':'Python'} solution"></textarea><div class="checklist-actions"><button type="button" id="lab-run">Run on all cases ▶</button><button type="button" id="lab-stop">Stop</button></div><pre id="lab-console" class="ws-console" hidden></pre></div>${spark?`<details class="lab-colab"><summary>Run on real Spark in Google Colab instead</summary><div class="checklist-actions"><button type="button" id="lab-copy-input">Copy input JSON</button><a href="${escapeHtml(OnlineRuntime.colabUrl('/spark-lab/notebooks/lms_cdc_lab.ipynb'))}" target="_blank" rel="noopener">Open the Colab notebook ↗</a></div></details>`:''}<details><summary>Input preview and output schema</summary><pre class="md-code">${escapeHtml(JSON.stringify({firstCase:a.cases[0],outputRowSchema:a.lab.schema},null,2))}</pre></details><label class="lab-output-label">Output JSON (filled by Run, or paste)<textarea id="lab-output" rows="6" placeholder='{"outputs": [[], ...]}'></textarea></label><button type="button" class="button-primary" id="lab-next">Review & submit</button>`;
     const output=document.getElementById('lab-output');
     const setOutput=value=>{output.value=value;const data=sessionDraft();data.output=value;saveSessionDraft(data);};
     output.value=draft.output||'';output.oninput=e=>setOutput(e.target.value);
-    if(spark){
-      document.getElementById('lab-copy-input').onclick=async event=>{try{await navigator.clipboard.writeText(JSON.stringify({cases:a.cases}));event.target.textContent='Copied ✓';}catch{downloadEvidence('input.json',{cases:a.cases});}};
-    }else{
+    if(spark)document.getElementById('lab-copy-input').onclick=async event=>{try{await navigator.clipboard.writeText(JSON.stringify({cases:a.cases}));event.target.textContent='Copied ✓';}catch{downloadEvidence('input.json',{cases:a.cases});}};
+    {
       const code=document.getElementById('lab-code'),consoleBox=document.getElementById('lab-console'),runButton=document.getElementById('lab-run');
-      code.value=draft.code||(sql?labSqlStarter(a):labPythonStarter(a));
+      code.value=draft.code||(sql?labSqlStarter(a):spark?labSparkStarter(a):labPythonStarter(a));
       code.oninput=()=>{const data=sessionDraft();data.code=code.value;saveSessionDraft(data);};
-      code.onkeydown=event=>{if((event.metaKey||event.ctrlKey)&&event.key==='Enter'){event.preventDefault();runButton.click();}};
+      CodeKeys.enhance(code,{language:sql?'sql':'python',onRun:()=>runButton.click(),words:sql?['lab_cases','case_index','value']:spark?['events','entity_id','version','ingestion_seq','event_id','deleted','value','partitionBy','orderBy','row_number','withColumn','collect','asDict']:['cases']});
       const show=(text,error)=>{consoleBox.hidden=false;const span=document.createElement('span');span.className=error?'ws-stderr':'';span.textContent=text;consoleBox.appendChild(span);};
-      document.getElementById('lab-stop').onclick=()=>{(sql?labRuntime.sql:labRuntime.python)?.stop();runButton.disabled=false;};
+      document.getElementById('lab-stop').onclick=()=>{(sql?labRuntime.sql:spark?labRuntime.spark:labRuntime.python)?.stop();runButton.disabled=false;};
       runButton.onclick=async()=>{
-        runButton.disabled=true;consoleBox.textContent='';show(sql?'Running in PostgreSQL…\n':'Running in Python…\n');
+        runButton.disabled=true;consoleBox.textContent='';show(sql?'Running in PostgreSQL…\n':spark?'Running PySpark on SQLFrame (first run loads it: about 20 MB)…\n':'Running in Python…\n');
         try{
-          const text=sql?await runLabSql(a,code.value):await runLabPython(a,code.value,show);
+          const text=sql?await runLabSql(a,code.value):await runLabPython(a,code.value,show,spark);
           const found=text&&JSON.parse(text);
           if(!found||!Array.isArray(found.outputs))throw new Error(sql?'End with a SELECT that returns one JSON value like {"outputs": [...]}.':'Print one line of JSON like {"outputs": [...]} as the last output.');
           setOutput(JSON.stringify(found));show(`✓ ${found.outputs.length} case outputs copied into the answer box. Review them, then submit.\n`);

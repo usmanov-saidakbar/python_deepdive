@@ -1,5 +1,6 @@
-// Run exercises in the browser: PostgreSQL (sql-worker.js), Python (python-worker.js),
-// and Google Colab for PySpark, which needs a JVM. Shared by every page that links to practice.
+// Run exercises in the browser: PostgreSQL (sql-worker.js), Python and the PySpark DataFrame API
+// (python-worker.js; PySpark on SQLFrame). Real Spark needs a JVM, so Spark pages also offer Google Colab.
+// Shared by every page that links to practice.
 (function (root) {
   const REPO = 'usmanov-saidakbar/python_deepdive';
   const SQL_AREAS = new Set(['SQL', 'Data modeling', 'Data quality', 'BI / DAX']);
@@ -62,8 +63,8 @@
   const isNotebook = url => /^\/(interview-assets|spark-lab)\/[\w./-]+\.ipynb$/.test(url || '');
 
   // Where a downloadable resource opens online, or null when it is already a web page.
+  // Notebooks, PySpark ones included, open in the site's notebook editor (which links to Colab for Spark).
   function resourceUrl(url) {
-    if (isSparkNotebook(url)) return colabUrl(url);
     if (isNotebook(url)) return '/workspace.html?notebook=' + encodeURIComponent(url);
     return null;
   }
@@ -74,8 +75,7 @@
     if (!problem) return null;
     if (/^real:/.test(problem.id)) return { url: '/workspace.html?q=' + encodeURIComponent(problem.id), label: 'Solve online' };
     if (!/^lab:/.test(problem.id)) return null;
-    if (SPARK_AREAS.has(area)) return { url: colabUrl('/spark-lab/notebooks/pyspark_sandbox.ipynb'), label: 'Open PySpark in Colab ↗', external: true };
-    if (SQL_AREAS.has(area) || PYTHON_AREAS.has(area)) return { url: '/workspace.html?q=' + encodeURIComponent(problem.id), label: 'Solve online' };
+    if (SQL_AREAS.has(area) || PYTHON_AREAS.has(area) || SPARK_AREAS.has(area)) return { url: '/workspace.html?q=' + encodeURIComponent(problem.id), label: 'Solve online' };
     return null;
   }
 
