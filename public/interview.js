@@ -272,7 +272,7 @@ function renderSets() {
         const online = OnlineRuntime.resourceUrl(link.url);
         return `<a href="${escapeHtml(online || link.url)}" target="_blank" rel="noopener">${escapeHtml(online ? link.title.replace(/\.ipynb$/, "") + " (online)" : link.title)}</a>`;
       }).join(" · ")}</p>
-      <p class="iq-intro"><a href="/preparation.html#practice-library">Practise with prerequisite guidance and adaptive reviews in Interview Preparation</a></p>`;
+      <p class="iq-intro"><a href="/preparation.html#source-${encodeURIComponent(set.id)}">Rate these questions and get re-solve dates under Local exercises</a></p>`;
 
     const reference = document.createElement("details");
     reference.className = "lc-group iq-ref";

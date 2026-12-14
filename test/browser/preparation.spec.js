@@ -4,23 +4,33 @@ test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
+const plan=p=>p.locator('#daily-plan :is(.topic-card h3, .problem-title)').allTextContents();
+const step=(p,title)=>p.locator('#daily-plan .topic-steps li').filter({has:p.getByRole('button',{name:title,exact:true})});
+
 test('Today opens the supplied lesson, records completion and keeps a stable daily routine',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/preparation.html');
-  await expect(page.getByRole('heading',{name:'Today’s checklist'})).toBeVisible();
-  const lesson=page.locator('.routine-card').filter({has:page.getByRole('heading',{name:'Conditionals',exact:true})});
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve']);
+  const lesson=step(page,'Conditionals');
   await expect(lesson).toBeVisible();
-  await expect(lesson.getByRole('link',{name:'Watch video'})).toHaveAttribute('href','https://t.me/sm1523/62');
-  const blocks=await page.locator('.routine-card').count();
-  await lesson.getByRole('button',{name:'Read lesson'}).click();
+  await expect(lesson.getByRole('link',{name:'Watch Conditionals video'})).toHaveAttribute('href','https://t.me/sm1523/62');
+  const titles=await plan(page);expect(titles).toHaveLength(5);
+  await lesson.getByRole('button',{name:'Conditionals',exact:true}).click();
   await expect(page.locator('#lesson-reader')).toBeVisible();
   await expect.poll(async()=> (await page.locator('#reader-content').textContent()).length).toBeGreaterThan(1000);
   await expect(page.locator('#reader-links a').first()).toHaveAttribute('href','https://t.me/sm1523/62');
   await page.locator('#reader-complete').click();
+  await expect(page.locator('#lesson-reader')).not.toBeVisible();
   await expect(lesson).toHaveClass(/done/);
   await page.reload();
   await expect(lesson).toHaveClass(/done/);
-  await expect(page.locator('.routine-card')).toHaveCount(blocks);
+  expect(await plan(page)).toEqual(titles);
+  // Finishing the topic marks its lessons and the stage; Undo restores both.
+  const card=page.locator('#daily-plan .topic-card');
+  await card.getByRole('button',{name:'Mark as learned'}).click();
+  await expect(card).toHaveClass(/done/);await expect(step(page,'Functions')).toHaveClass(/done/);
+  await card.getByRole('button',{name:'Undo'}).click();
+  await expect(card).not.toHaveClass(/done/);await expect(step(page,'Functions')).not.toHaveClass(/done/);await expect(lesson).toHaveClass(/done/);
   expect(errors).toEqual([]);
 });
 
@@ -29,40 +39,60 @@ test('existing course progress resumes an advanced lesson and syncs back without
   const course={62:'done',65:'done',74:'done',104:'done',243:'done',249:'in_progress',9999:'in_progress'};
   expect((await request.put(`/api/progress/${email}`,{data:course})).ok()).toBeTruthy();
   await seedEmail(page,email);await page.goto('/preparation.html');
-  const lesson=page.locator('.routine-card').filter({has:page.getByRole('heading',{name:'Unpacking Iterables - Lecture',exact:true})});
+  const lesson=step(page,'Unpacking Iterables - Lecture');
   await expect(lesson).toBeVisible();
-  await expect(lesson).toContainText('already started');
-  await lesson.getByRole('button',{name:'Read lesson'}).click();
+  await expect(lesson).toContainText('Started');
+  await lesson.getByRole('button',{name:'Unpacking Iterables - Lecture',exact:true}).click();
   await page.locator('#reader-complete').click();
   await expect.poll(async()=> (await (await request.get(`/api/progress/${email}`)).json())['249']).toBe('done');
   expect((await (await request.get(`/api/progress/${email}`)).json())['9999']).toBe('in_progress');
   await expect.poll(async()=> (await (await request.get(`/api/leetcode-progress/${email}`)).json()).lessons?.['p1-250']?.status).toBe('done');
   const context=await signedContext(browser,email);
-  const fresh=await context.newPage();await fresh.goto('/preparation.html');await expect(fresh.locator('.routine-card').filter({has:fresh.getByRole('heading',{name:'Unpacking Iterables - Lecture',exact:true})})).toHaveClass(/done/);await context.close();
+  const fresh=await context.newPage();await fresh.goto('/preparation.html');await expect(step(fresh,'Unpacking Iterables - Lecture')).toHaveClass(/done/);await context.close();
 });
 
-test('learning assessments, practice filters, classification and hidden solutions remain available',async({page})=>{
-  await page.goto('/preparation.html#skill-sql-basics');
-  const skill=page.locator('#skill-sql-basics');await expect(skill).toHaveAttribute('open','');
-  await skill.getByRole('button',{name:'Understood',exact:true}).click();
-  await expect(skill.getByRole('button',{name:'Understood',exact:true})).toHaveAttribute('aria-pressed','true');
-  await skill.locator('textarea').fill('Built and tested daily metrics with duplicate orders.');
-  await skill.getByRole('button',{name:'Applied at work / in a lab'}).click();
-  await page.goto('/preparation.html#practice');
-  await page.locator('#library-platform').selectOption('DataLemur');await expect(page.locator('#library-results > ul > li')).toHaveCount(4);
-  await page.locator('#library-results .lc-rate-help').first().click();
-  await expect(page.locator('#library-results .lc-status').filter({hasText:'Needed help today'})).toHaveCount(1);
-  await page.locator('#library-platform').selectOption('HackerRank');await expect(page.locator('#library-results > ul > li')).toHaveCount(5);
-  const external=require('../../data/external-problems.json').problems,count=platform=>external.filter(p=>p.platform===platform).length;
-  await page.locator('#library-platform').selectOption('StrataScratch');await expect(page.locator('#library-results')).toContainText(`${count('StrataScratch')} matching questions`);
-  await expect(page.locator('#library-results .prep-source').first()).toContainText('PostgreSQL, pandas or PySpark');
-  await expect(page.locator('#library-results a[href^="https://platform.stratascratch.com/coding/"]').first()).toBeVisible();
-  await page.locator('#library-platform').selectOption('DataDriven');await expect(page.locator('#library-results')).toContainText(`${count('DataDriven')} matching questions`);
-  await expect(page.locator('#library-results a[href^="https://datadriven.io/problems/"]').first()).toBeVisible();
-  await page.locator('#library-platform').selectOption('Telegram exercises');await page.locator('#library-search').fill('telegram-sql');
-  await page.locator('#library-difficulty').selectOption('Easy');await expect(page.locator('#library-results > ul > li')).toHaveCount(1);
-  await page.locator('.prep-classification > summary').click();await expect(page.locator('#library-results')).toContainText('One self-join');
-  await page.locator('.prep-question > summary').click();const reveal=page.getByText('Reveal supplied solution',{exact:true});await expect(reveal).toBeVisible();await expect(reveal.locator('..')).not.toHaveAttribute('open','');
+test('local exercises: topic exercises rate and filter, interview tasks keep classification and hidden solutions',async({page,request})=>{
+  const email=await currentEmail(request);
+  await page.goto('/preparation.html#exercises');
+  const rows=page.locator('#topic-exercises .ex-row');await expect(rows).toHaveCount(catalog.skills.length);
+  // Only the course's own exercises: nothing links to a problem site.
+  await expect(page.locator('[data-panel="exercises"]').locator('a[href*="leetcode.com"], a[href*="stratascratch.com"], a[href*="datadriven.io"], a[href*="datalemur.com"], a[href*="hackerrank.com"]')).toHaveCount(0);
+  const row=page.locator('#skill-sql-basics');
+  await row.locator('.problem-check').click();await page.locator('#practice-feedback [data-rating="help"]').click();
+  await expect(row).toHaveClass(/done/);await expect(row.locator('.ex-status')).toContainText('Needed help today');
+  await expect.poll(async()=>(await(await request.get(`/api/leetcode-progress/${email}`)).json()).log?.['daily:sql-basics:work']?.[0]?.[1]).toBe('help');
+  expect((await(await request.get(`/api/leetcode-progress/${email}`)).json()).exercises['daily:sql-basics:work'].body).toBe(catalog.skills.find(s=>s.id==='sql-basics').exercise);
+  await page.getByRole('button',{name:/^Done/}).click();await expect(rows).toHaveCount(1);
+  await page.getByRole('button',{name:/^Not tried/}).click();await expect(rows).toHaveCount(catalog.skills.length-1);
+  await page.getByRole('button',{name:/^All/}).click();await expect(rows).toHaveCount(catalog.skills.length);
+  const set=page.locator('#source-telegram-sql');await set.locator(':scope > summary').click();
+  await expect(set.locator('.source-questions > li')).toHaveCount(4);
+  const easy=set.locator('.source-questions > li').filter({has:page.locator('.lc-easy')});await expect(easy).toHaveCount(1);
+  await easy.locator('.prep-classification > summary').click();await expect(easy).toContainText('One self-join');
+  await easy.locator('.prep-question > summary').click();const reveal=easy.getByText('Reveal supplied solution',{exact:true});await expect(reveal).toBeVisible();await expect(reveal.locator('..')).not.toHaveAttribute('open','');
+});
+
+test('study buttons open ChatGPT and Claude with a prompt on the topic that cites the official docs',async({page})=>{
+  await page.goto('/preparation.html');
+  const card=page.locator('#daily-plan .topic-card');
+  const gpt=card.getByRole('link',{name:'Learn with ChatGPT'}),claude=card.getByRole('link',{name:'Learn with Claude'});
+  const href=await gpt.getAttribute('href');expect(href).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
+  const prompt=new URL(href).searchParams.get('q');
+  for(const part of ['Python collections, mutability and functions','short but in depth','1. Conditionals','4. Object Mutability','runnable example','https://docs.python.org/3/tutorial/datastructures.html'])expect(prompt).toContain(part);
+  expect(await claude.getAttribute('href')).toMatch(/^https:\/\/claude\.ai\/new\?q=/);
+  expect(new URL(await claude.getAttribute('href')).searchParams.get('q')).toBe(prompt);
+  await expect(gpt).toHaveAttribute('target','_blank');
+  // The prompt is copied as well, in case a site ignores the pre-filled text.
+  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+  await page.context().route('https://chatgpt.com/**',r=>r.fulfill({contentType:'text/html',body:'<p>ok</p>'}));
+  const popup=page.waitForEvent('popup');await gpt.click();await (await popup).close();
+  await expect(card.locator('.ai-note')).toContainText('Prompt copied');
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(prompt);
+  // A topic exercise gets the same buttons for building it.
+  await page.goto('/preparation.html#skill-sql-windows');
+  const build=page.locator('#skill-sql-windows').getByRole('link',{name:'Build with Claude'});await expect(build).toBeVisible();
+  const q=new URL(await build.getAttribute('href')).searchParams.get('q');
+  expect(q).toContain(catalog.skills.find(s=>s.id==='sql-windows').exercise);expect(q).toContain('Don’t write the full solution'.replace('’',"'"));expect(q).toContain('https://www.postgresql.org/docs/16/tutorial-window.html');
 });
 
 test('all progress namespaces persist through the frontend proxy and validate input',async({request})=>{
@@ -82,8 +112,9 @@ test('all progress namespaces persist through the frontend proxy and validate in
 
 test('all mobile views fit the viewport, old URL redirects and packed slides are restored',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/leetcode.html');await expect(page).toHaveURL(/preparation\.html$/);
-  await expect(page.locator('.routine-card').first()).toBeVisible();
-  for(const view of ['learning','practice','competence','settings','today']){
+  await expect(page.locator('#daily-plan .topic-card').first()).toBeVisible();
+  await expect(page.locator('.mobile-navigation a')).toHaveText(['Today','Exercises','Settings']);
+  for(const view of ['exercises','settings','today']){
     await page.locator(`.mobile-navigation [data-view="${view}"]`).click();await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
@@ -108,11 +139,10 @@ test('the named Today dashboard is home and existing course pages share the work
 test('a simple checklist opens a real scored diagnostic without awarding a job level',async({page,request})=>{
   const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
-  await expect(page.locator('.app-sidebar')).not.toBeVisible();
-  await expect(page.locator('.checklist-group > h2')).toHaveText(['Python','SQL']);
-  await page.goto('/preparation.html#competence');
+  await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','Settings']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve']);
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
-  await page.goto('/preparation.html#competence');await page.locator('#baseline-start').click();
+  await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();
   const attempt=await(await pending).json();await expect(page.locator('#competence-session')).toBeVisible();
   for(const question of attempt.questions){
     const answer=items.find(i=>i.id===question.id).choices[0];
@@ -127,7 +157,7 @@ test('a simple checklist opens a real scored diagnostic without awarding a job l
 
 test('practical checks grade outputs and exclude assisted work from independent evidence',async({page,request})=>{
   const {expected}=require('../../lib/competence');const email=await currentEmail(request);
-  await seedEmail(page,email);await page.goto('/preparation.html#competence');
+  await seedEmail(page,email);await page.goto('/preparation.html#exercises');
   await page.locator('.evidence-section').filter({has:page.locator('summary').filter({hasText:'Practical output checks'})}).locator('summary').first().click();
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.locator('#practical-checks .evidence-domain').first().getByRole('button',{name:'Open new variant'}).click();
@@ -149,7 +179,7 @@ test('I do not know persists through navigation and resume, submits, and links t
   const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
-  await page.goto('/preparation.html#competence');await page.locator('#baseline-start').click();
+  await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();
   const a=await(await pending).json();
   await page.locator('#question-next').click();await expect(page.locator('#session-error')).toContainText('I don’t know yet');
   await page.getByRole('radio',{name:"I don't know yet",exact:true}).check();
@@ -168,5 +198,8 @@ test('I do not know persists through navigation and resume, submits, and links t
   expect(result.result.feedback.every(r=>r.unknown&&!r.correct)).toBeTruthy();
   const learn=page.getByRole('link',{name:'Learn concept'}).first();const skill=await learn.getAttribute('data-review-skill');
   await learn.click();await expect(page.locator('#competence-session')).not.toBeVisible();
-  await expect(page.locator('#skill-'+skill)).toHaveAttribute('open','');
+  // The concept's topic exercise opens on Local exercises, with its study buttons.
+  await expect(page.locator('[data-panel="exercises"]')).toBeVisible();
+  await expect(page.locator('#skill-'+skill)).toBeInViewport();
+  await expect(page.locator('#skill-'+skill).getByRole('link',{name:'Build with ChatGPT'})).toBeVisible();
 });

@@ -24,14 +24,13 @@ test('real questions, sources and notebooks link to online runtimes instead of d
   const questions=await(await request.get('/api/interview-questions')).json();
   const raw=questions.sets.flatMap(s=>[...(s.downloads||[]),...s.questions.flatMap(q=>q.downloads||[])]).map(d=>d.url);
   expect(raw.filter(u=>/\.(txt|py)$/.test(u))).toEqual([]);
-  await page.goto('/preparation.html#assessments');
+  await page.goto('/preparation.html#exercises');
   const source=page.locator('#source-telegram-python-lists');
-  await source.locator('summary').click();
+  await source.locator(':scope > summary').click();
   await expect(source.getByRole('link',{name:'Open online workspace ↗'})).toHaveAttribute('href','/workspace.html?notebook=%2Finterview-assets%2Ftelegram%2Flist_Assignment.ipynb');
   await expect(source.getByRole('link',{name:'Solutions notebook (online)'})).toHaveAttribute('href',/list_assignment_solution\.ipynb$/);
-  await page.goto('/preparation.html#practice');
-  await page.locator('#library-search').fill('telegram-sql');
-  const row=page.locator('.lc-row').filter({hasText:'Tournament standings'}).first();
+  await page.locator('#source-telegram-sql > summary').click();
+  const row=page.locator('#source-telegram-sql .lc-row').filter({hasText:'Tournament standings'}).first();
   await expect(row.getByRole('link',{name:'Solve online ↗'})).toHaveAttribute('href','/workspace.html?q=real%3Atelegram-sql%3AD1');
   await page.goto('/roadmap.html');
   expect(await page.evaluate(()=>renderLink('Notebook','/spark-lab/notebooks/zillacode_prep_day12.ipynb').href)).toMatch(/\/workspace\.html\?notebook=%2Fspark-lab%2Fnotebooks%2Fzillacode_prep_day12\.ipynb$/);
@@ -80,7 +79,7 @@ online('Python questions run in the browser with input() lines',async({cdnPage:p
 
 online('a practical check runs the learner\'s Python in the browser and fills the answer',async({cdnPage:page,request})=>{
   const {expected}=require('../../lib/competence');const email=await currentEmail(request);
-  await existingLearner(page);await seedEmail(page,email);await page.goto('/preparation.html#competence');
+  await existingLearner(page);await seedEmail(page,email);await page.goto('/preparation.html#exercises');
   await page.locator('.evidence-section').filter({has:page.locator('summary').filter({hasText:'Practical output checks'})}).locator('summary').first().click();
   const pending=page.waitForResponse(r=>r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.locator('#practical-checks .evidence-domain').first().getByRole('button',{name:'Open new variant'}).click();

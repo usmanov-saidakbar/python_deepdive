@@ -1,8 +1,6 @@
 const EMAIL_KEY = "course-tracker-email";
 let LOCAL_KEY = "leetcode-progress";
-let DAY_KEY = "leetcode-day";
 const NOTES_KEY = "log";
-const REVIEW_LIMIT = 8;
 const SQL_LANGS = new Set(["mysql", "mssql", "oraclesql", "postgresql"]);
 const TRACKS = { sql: "SQL", pd: "Pandas", sh: "Shell", py: "Python", spark: "PySpark", bi: "BI / DAX", work: "Work exercise" };
 const RESULTS = { help: "Needed help", hard: "Hard", ok: "Solved", easy: "Easy for me" };
@@ -21,9 +19,6 @@ let progress = emptyProgress();
 let progressError = "";
 let plan = { intervals: [1, 3, 7, 21], topics: [], problems: [], days: [], weeks: [] };
 let byId = new Map();
-let topicByKey = new Map();
-let activeDay = 1;
-let showAllReviews = false;
 let syncNote = "";
 // The heatmap: LeetCode's answer for the chosen year (null = the past year), or why there is none.
 let heat = { year: null, data: null, loading: false, error: "" };
@@ -32,7 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, exercises: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, minutes: 60, focus: "all" } };
+  return { startDate: "", username: "", log: {}, exercises: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, focus: "all", daysPerWeek: 5 } };
 }
 
 function isPlainObject(value) {
@@ -189,16 +184,6 @@ function longDate(iso) {
 }
 
 // Day 1 of the plan is the start date.
-function todayNumber() {
-  if (!progress.startDate) return null;
-  return dayNumber(todayIso()) - dayNumber(progress.startDate) + 1;
-}
-
-function todayInPlan() {
-  const n = todayNumber();
-  return n && n >= 1 && n <= plan.days.length ? n : null;
-}
-
 // ---------------------------------------------------------------- spaced repetition
 // Replay existing solve logs using the adaptive scheduler, retaining their stable ids.
 
@@ -505,269 +490,6 @@ function renderHeat() {
   });
 }
 
-// ---------------------------------------------------------------- re-solve list
-
-function reviewLists() {
-  const today = todayIso();
-  const doneToday = [];
-  for (const p of plan.problems) {
-    const st = stateOf(p.id);
-    if (!st.started) continue;
-    if (st.last[0] === today && st.log.length > 1) doneToday.push(p);
-  }
-  return { due: PrepEngine.reviewQueue(plan.problems, progress, today).map(x => x.p), doneToday };
-}
-
-function nextReview() {
-  let next = null;
-  let count = 0;
-  for (const p of plan.problems) {
-    const st = stateOf(p.id);
-    if (!st.started || st.due === null || st.due <= todayIso()) continue;
-    if (next === null || st.due < next) {
-      next = st.due;
-      count = 1;
-    } else if (st.due === next) count++;
-  }
-  return next ? { date: next, count } : null;
-}
-
-function renderReviews() {
-  const el = document.getElementById("reviews");
-  el.innerHTML = "";
-  const { due, doneToday } = reviewLists();
-  const card = document.createElement("section");
-  card.className = "part day-card lc-reviews";
-  card.innerHTML = `
-    <h3 class="part-heading">Re-solve today <span class="muted">${due.length ? `${due.length} due` : ""}${doneToday.length ? `${due.length ? " · " : ""}${doneToday.length} done` : ""}</span></h3>
-    <p class="activity-note">Try again without your old answer. Easy questions get longer gaps and leave automatic reviews after two “Easy for me” attempts on scheduled review days. Medium and Hard questions keep recurring. Needed help returns tomorrow; a Hard rating brings an earlier review. Retired questions stay in the library for optional practice. Recall percentages are estimates from a heuristic.</p>
-  `;
-  const ul = document.createElement("ul");
-  ul.className = "list";
-  const shown = showAllReviews ? due : due.slice(0, REVIEW_LIMIT);
-  shown.forEach((p) => ul.appendChild(renderProblem(p, { showTrack: true })));
-  doneToday.forEach((p) => ul.appendChild(renderProblem(p, { showTrack: true })));
-  if (ul.children.length) card.appendChild(ul);
-  if (due.length > REVIEW_LIMIT) {
-    const more = document.createElement("button");
-    more.type = "button";
-    more.className = "secondary-btn lc-more";
-    more.textContent = showAllReviews ? "Show fewer" : `Show all ${due.length} by review priority`;
-    more.addEventListener("click", () => {
-      showAllReviews = !showAllReviews;
-      refresh();
-    });
-    card.appendChild(more);
-  }
-  if (!due.length && !doneToday.length) {
-    const next = nextReview();
-    const p = document.createElement("p");
-    p.className = "muted";
-    p.textContent = next
-      ? `Nothing to re-solve today. Next: ${next.count} problem${next.count === 1 ? "" : "s"} on ${shortDate(next.date)}.`
-      : "Nothing to re-solve yet: problems show up here a few days after you first solve them.";
-    card.appendChild(p);
-  }
-  el.appendChild(card);
-}
-
-// ---------------------------------------------------------------- the day plan
-
-function dayDone(day) {
-  if (day.review) return { done: ["catchup", "mock"].filter((k) => progress.checked[`w${day.week}-${k}`]).length, total: 2 };
-  const done = day.problems.filter((id) => stateOf(id).started).length;
-  return { done, total: day.problems.length };
-}
-
-function selectDay(n) {
-  activeDay = Math.min(Math.max(n, 1), plan.days.length);
-  try {
-    localStorage.setItem(DAY_KEY, String(activeDay));
-  } catch {}
-}
-
-function goToDay(n) {
-  selectDay(n);
-  refresh();
-  document.getElementById("week-grid").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function renderWeekGrid() {
-  const el = document.getElementById("week-grid");
-  el.innerHTML = "";
-  const today = todayInPlan();
-  for (const week of plan.weeks) {
-    const row = document.createElement("div");
-    row.className = "lc-week";
-    const label = document.createElement("span");
-    label.className = "lc-week-label";
-    label.textContent = `W${week.n}`;
-    label.title = week.theme;
-    row.appendChild(label);
-    plan.days
-      .filter((d) => d.week === week.n)
-      .forEach((day) => {
-        const { done, total } = dayDone(day);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className =
-          "day-cell" +
-          (day.n === activeDay ? " active" : "") +
-          (total && done === total ? " done" : done > 0 ? " partial" : "") +
-          (day.n === today ? " today" : "") +
-          (day.review ? " review" : "");
-        btn.textContent = day.n;
-        btn.title = day.review ? `Day ${day.n}: catch-up and timed mock — ${done}/${total} done` : `Day ${day.n} — ${done}/${total} solved`;
-        btn.setAttribute("aria-label", btn.title);
-        btn.addEventListener("click", () => {
-          selectDay(day.n);
-          refresh();
-        });
-        row.appendChild(btn);
-      });
-    el.appendChild(row);
-  }
-}
-
-function renderCheckTask(id, kind, text, links) {
-  const on = Boolean(progress.checked[id]);
-  const li = document.createElement("li");
-  li.className = "item check-item day-task" + (on ? " done" : "");
-  const label = document.createElement("label");
-  const box = document.createElement("input");
-  box.type = "checkbox";
-  box.checked = on;
-  box.addEventListener("change", () => {
-    if (box.checked) progress.checked[id] = true;
-    else delete progress.checked[id];
-    persistProgress();
-    refresh();
-  });
-  const body = document.createElement("span");
-  body.className = "check-text";
-  body.innerHTML = `<span class="badge kind kind-${kind}">${kind === "test" ? "Mock" : "Catch-up"}</span>${formatText(text)}`;
-  label.append(box, body);
-  li.appendChild(label);
-  if (links.length) {
-    const list = document.createElement("ul");
-    list.className = "task-links";
-    for (const p of links) {
-      const row = document.createElement("li");
-      row.innerHTML = `<span class="tl-type">${TRACKS[p.track]}</span><a href="${problemUrl(p)}" target="_blank" rel="noopener">${p.n}. ${escapeHtml(p.title)}</a>`;
-      list.appendChild(row);
-    }
-    li.appendChild(list);
-  }
-  return li;
-}
-
-function renderDayPanel() {
-  const el = document.getElementById("day-panel");
-  el.innerHTML = "";
-  const day = plan.days[activeDay - 1];
-  if (!day) return;
-  const today = todayInPlan();
-  const week = plan.weeks[day.week - 1];
-  const dow = (day.n - 1) % 7 + 1;
-  const date = progress.startDate ? ` · ${longDate(addDays(progress.startDate, day.n - 1))}` : "";
-  const load = day.review ? "no new problems" : `about ${day.minutes} minutes of new problems, plus your re-solves`;
-
-  const card = document.createElement("section");
-  card.className = "part day-card";
-  card.innerHTML = `
-    <h3 class="part-heading">Day ${day.n}${day.n === today ? ' <span class="day-today">today</span>' : ""}</h3>
-    <div class="day-meta">Week ${day.week}, day ${dow}${escapeHtml(date)} · ${load}</div>
-    ${week && week.theme && !day.review ? `<p class="day-goal"><strong>This week:</strong> ${escapeHtml(week.theme)}</p>` : ""}
-  `;
-
-  if (day.review) {
-    const ul = document.createElement("ul");
-    ul.className = "list";
-    ul.appendChild(renderCheckTask(`w${day.week}-catchup`, "review", "Solve any problem from this week you skipped, then clear the re-solve list at the top of the page.", []));
-    ul.appendChild(
-      renderCheckTask(
-        `w${day.week}-mock`,
-        "test",
-        "Timed mock, like a real screen: solve these two again with a 20-minute timer each, no notes, explaining your approach out loud before you type.",
-        day.mock.map((id) => byId.get(id)).filter(Boolean)
-      )
-    );
-    card.appendChild(ul);
-  } else {
-    // Problems come grouped by topic, each topic with the one idea it trains.
-    let current = null;
-    let ul = null;
-    for (const id of day.problems) {
-      const p = byId.get(id);
-      if (!p) continue;
-      if (p.topic !== current) {
-        current = p.topic;
-        const topic = topicByKey.get(p.topic);
-        const head = document.createElement("div");
-        head.className = "lc-topic";
-        head.innerHTML = `<div><span class="badge lc-track lc-track-${p.track}">${TRACKS[p.track]}</span><strong>${escapeHtml(topic.title)}</strong></div>
-          <div class="lc-learn">${formatText(topic.learn)}</div>`;
-        card.appendChild(head);
-        ul = document.createElement("ul");
-        ul.className = "list";
-        card.appendChild(ul);
-      }
-      ul.appendChild(renderProblem(p));
-    }
-  }
-
-  const nav = document.createElement("div");
-  nav.className = "day-nav";
-  const addButton = (text, n, primary) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = primary ? "next-btn" : "secondary-btn";
-    btn.textContent = text;
-    btn.addEventListener("click", () => goToDay(n));
-    nav.appendChild(btn);
-  };
-  if (day.n > 1) addButton(`← Day ${day.n - 1}`, day.n - 1, false);
-  if (today && today !== day.n) addButton("Today", today, false);
-  if (day.n < plan.days.length) addButton(`Day ${day.n + 1} →`, day.n + 1, true);
-  card.appendChild(nav);
-  el.appendChild(card);
-}
-
-// ---------------------------------------------------------------- all problems by topic
-
-function renderTopics() {
-  const el = document.getElementById("topics");
-  el.innerHTML = '<h3 class="section-heading">All problems by topic</h3>';
-  for (const topic of plan.topics) {
-    const problems = plan.problems.filter((p) => p.topic === topic.key);
-    const solved = problems.filter((p) => stateOf(p.id).started).length;
-    const mastered = problems.filter((p) => stateOf(p.id).mastered).length;
-    const details = document.createElement("details");
-    details.className = "lc-group";
-    details.dataset.topic = topic.key;
-    if (openTopics.has(topic.key)) details.open = true;
-    details.addEventListener("toggle", () => {
-      if (details.open) openTopics.add(topic.key);
-      else openTopics.delete(topic.key);
-    });
-    const summary = document.createElement("summary");
-    summary.innerHTML = `<span class="badge lc-track lc-track-${topic.track}">${TRACKS[topic.track]}</span>${escapeHtml(topic.title)}
-      <span class="muted">${solved}/${problems.length} solved${mastered ? ` · ${mastered} strong` : ""}</span>`;
-    details.appendChild(summary);
-    const learn = document.createElement("div");
-    learn.className = "lc-learn";
-    learn.innerHTML = formatText(topic.learn);
-    details.appendChild(learn);
-    const ul = document.createElement("ul");
-    ul.className = "list";
-    problems.forEach((p) => ul.appendChild(renderProblem(p)));
-    details.appendChild(ul);
-    el.appendChild(details);
-  }
-}
-
-const openTopics = new Set();
-
 // ---------------------------------------------------------------- the rest of the page
 
 function renderOverallProgress() {
@@ -789,12 +511,9 @@ function renderOverallProgress() {
 
 function renderStartDate() {
   document.getElementById("start-date").value = progress.startDate || "";
-  const hint = document.getElementById("today-hint");
-  const n = todayNumber();
-  if (n === null) hint.textContent = "Set it to see which day of the plan today is.";
-  else if (n < 1) hint.textContent = `Starts in ${1 - n} day${1 - n === 1 ? "" : "s"}.`;
-  else if (n > plan.days.length) hint.textContent = `All ${plan.days.length} days are behind you: keep clearing your re-solves.`;
-  else hint.textContent = `Today is day ${n} of ${plan.days.length}.`;
+  document.getElementById("today-hint").textContent = progress.startDate
+    ? `Counting accepted submissions since ${shortDate(progress.startDate)}.`
+    : "No date set: LeetCode submissions are not imported.";
 }
 
 function renderNotes() {
@@ -828,26 +547,20 @@ function refresh() {
   renderOverallProgress();
   renderStartDate();
   renderStatus();
-  renderReviews();
-  renderWeekGrid();
-  renderDayPanel();
   renderGrowth();
   renderCareerPath();
   renderDailyPlan();
-  renderSkillPath();
-  renderPracticeLibrary();
+  renderLocalExercises();
   renderSources();
   renderNotes();
   renderCompetence();
   restoreViewTarget();
   window.scrollTo(0, scrollY);
-  if(needsOnboarding()&&!onboardingDialog.open)openOnboarding();
 }
 
 async function main() {
   const account=await LMSAuth.init();if(!account)return;
   email=account.email;
-  DAY_KEY=LMSAuth.key("leetcode-day");
   LOCAL_KEY=LMSAuth.key("leetcode-progress");
   renderAccount();
   try {
@@ -863,12 +576,6 @@ async function main() {
       ...interviewSets.flatMap(set => set.questions.map(q => ({ ...q, id: `real:${set.id}:${q.id}`, sourceId: set.id, track: set.track || "sql", topic: q.skills?.[0] || "sql-basics", platform: set.id === "northbank-stage1" ? "Real assessment" : "Telegram exercises", difficulty: q.difficulty || "Medium", skills: q.skills || ["sql-basics"], url: `#source-${set.id}`, minutes: q.difficulty === "Hard" ? 45 : 20 }))),
     ];
     byId = new Map(plan.problems.map((p) => [p.id, p]));
-    topicByKey = new Map(plan.topics.map((t) => [t.key, t]));
-    let saved = null;
-    try {
-      saved = Number(localStorage.getItem(DAY_KEY));
-    } catch {}
-    activeDay = todayInPlan() || (saved >= 1 && saved <= plan.days.length ? saved : 1);
     refresh();
   } catch {
     document.getElementById("status").textContent = "Could not load Interview Preparation. Reload to retry.";
@@ -879,7 +586,6 @@ async function main() {
   document.getElementById("start-date").addEventListener("change", (e) => {
     progress.startDate = e.target.value;
     persistProgress();
-    if (todayInPlan()) selectDay(todayInPlan());
     refresh();
     loadHeat(); // submissions from the new start date on can now be marked
   });

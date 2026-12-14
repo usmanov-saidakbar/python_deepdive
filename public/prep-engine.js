@@ -213,7 +213,6 @@
     const result = new Map();
     const practice = practiceEvidence(problems, progress, today);
     const checkpoint = new Set(progress.checkpointFamiliarity || []);
-    const baseline = new Set(progress.baselineFamiliarity || []);
     for (const skill of skills) {
       const ids = skill.lessonIds || [];
       const watched = ids.filter(id => lessonStatus(progress,{id,videoId:skill.lessonVideos?.[id]}) === 'done');
@@ -224,10 +223,9 @@
       const clean = e?.clean || 0, cleanDays = e?.cleanDays.size || 0;
       const explicit = progress.skills?.[skill.id];
       const checkpointReady=checkpoint.has(skill.id);
-      const baselineReady=baseline.has(skill.id);
-      const inferred = baselineReady || checkpointReady || ids.length && watched.length === ids.length || clean >= 2 && cleanDays >= 2 ? 1 : 0;
+      const inferred = checkpointReady || ids.length && watched.length === ids.length || clean >= 2 && cleanDays >= 2 ? 1 : 0;
       const level = explicit ? competency(progress, skill.id) : inferred;
-      result.set(skill.id, { level, watched, resume, help, clean, nextId:(checkpointReady||baselineReady)&&!help&&!explicit?null:resume || ids.find(id => !watched.includes(id)), checkpointReady, total:ids.length });
+      result.set(skill.id, { level, watched, resume, help, clean, nextId:checkpointReady&&!help&&!explicit?null:resume || ids.find(id => !watched.includes(id)), checkpointReady, total:ids.length });
     }
     return result;
   }
@@ -266,10 +264,33 @@
       track:({'Python':'py','Advanced Python':'py','SQL':'sql','PySpark':'spark'})[skill.area]||'work',
       topic:skill.id,skills:[skill.id],difficulty:'Easy',minutes:15,body:exercise,url:'#skill-'+skill.id};
   }
-  // options.budget plans an exact number of minutes (used when a checkpoint
-  // already takes part of the day); otherwise the profile budget is used.
-  function dailyPlan(catalog, problems, progress, today, options = {}) {
-    const budget = Number.isFinite(options.budget) ? clamp(Math.floor(options.budget), 0, 180) : clamp(Number(progress.profile?.minutes) || 60, 15, 180);
+  // The daily shape: one big topic or two small ones, and exactly four problems.
+  const PROBLEMS_PER_DAY = 4, MAX_REVIEWS = 2, BIG_TOPIC_MINUTES = 60;
+  const STAGE_NAMES = ['', 'Learn', 'Apply', 'Explain'];
+  // One study session of a topic. Stage 1 (Learn) covers the topic's unfinished
+  // course lessons plus its reading; stage 2 (Apply) builds its exercise; stage 3
+  // (Explain) answers its interview question. A topic the learner struggled with
+  // is studied again at its current stage ("revisit"). A session of 60 minutes or
+  // more is a big topic and fills the day's learning on its own.
+  function topicSession(need, catalog) {
+    const skill = need.skill;
+    const revisit = need.help > 0 && need.level >= 1;
+    const stage = revisit ? need.level : Math.min(3, need.level + 1);
+    const ids = skill.lessonIds || [];
+    let lessonIds = [];
+    if (revisit) lessonIds = need.nextId ? [need.nextId] : ids.slice(0, 1);
+    else if (stage === 1) lessonIds = [...(need.resume ? [need.resume] : []), ...ids.filter(id => id !== need.resume && !need.watched.includes(id))];
+    const lessons = lessonIds.map(id => (catalog.lessons || []).find(l => l.id === id)).filter(Boolean);
+    const lessonMinutes = lessons.reduce((n, l) => n + (Number(l.minutes) || 20), 0);
+    const reading = skill.level >= 3 ? 60 : Number(skill.minutes) || 25;
+    const minutes = stage === 1 && !revisit ? lessonMinutes + reading : revisit ? lessonMinutes + 15 : Number(skill.minutes) || 25;
+    return { type: 'learn', skill, stage, stageName: STAGE_NAMES[stage], revisit, lessons, minutes, size: minutes >= BIG_TOPIC_MINUTES ? 'big' : 'small', reason: need.reason };
+  }
+  // One day's checklist: topics first (one big or two small), then four problems.
+  // Due re-solves take at most two of the four slots while new problems remain;
+  // new problems need every prerequisite learned, or learned today. When there are
+  // not enough problems, the topics' own short exercises fill the remaining slots.
+  function dailyPlan(catalog, problems, progress, today) {
     const target = clamp(Number(progress.profile?.target) || 2, 1, 3);
     const focus = progress.profile?.focus || 'all';
     const focusAreas = progress.profile?.focusAreas;
@@ -287,81 +308,60 @@
     for(const signal of progress.assessmentSignals||[])if(signal.incorrect&&inFocus(skillById.get(signal.skill)?.area))allowedSkills.add(signal.skill);
     function includePrerequisites(id) { for(const dep of skillById.get(id)?.requires || []) if(!allowedSkills.has(dep)){allowedSkills.add(dep);includePrerequisites(dep);} }
     for(const id of [...allowedSkills]) includePrerequisites(id);
-    const applicable = p => (p.skills || []).some(id => inFocus(skillById.get(id)?.area) || requiredSkills.has(id));
-    let remaining = budget;
-    const tasks = [];
-    const due = reviewQueue(problems, progress, today, stateOf).filter(x => applicable(x.p));
-    // Keep learning time available even when the review backlog is large: reviews
-    // take at most half the budget. A day under 30 minutes cannot hold one review
-    // in half of it, so such days alternate: reviews may fill every other day, and
-    // the days between keep time for learning (before, a due review every day
-    // blocked all new work at 15 minutes).
-    const reviewCap = budget < 30 && dayNumber(today) % 2 === 0 ? budget : budget * 0.5;
-    for (const item of due) {
-      const minutes = Math.min(item.p.minutes || 20, 20, budget);
-      if (!(minutes > 0) || minutes > remaining || budget - remaining + minutes > reviewCap) continue;
-      tasks.push({ type: 'review', problem: item.p, minutes, reason: `${Math.round(item.st.recall * 100)}% estimated recall; ${item.st.lapses} attempt(s) needed help.` });
-      remaining -= minutes;
-    }
+    // A problem belongs to the plan when it uses a focus area, a goal topic or a
+    // topic studied today (a prerequisite from another area is practised too).
+    let todayTopics = new Set();
+    const applicable = p => (p.skills || []).some(id => inFocus(skillById.get(id)?.area) || requiredSkills.has(id) || todayTopics.has(id));
+
+    // Topics. A topic already studied today waits for another day.
     const needs = skillNeeds(catalog.skills, progress, problems, today, target, evidence).filter(x => allowedSkills.has(x.skill.id));
-    const learn = needs[0];
+    const topics = [];
+    for (const need of needs) {
+      if (progress.skills?.[need.skill.id]?.date === today) continue;
+      const session = topicSession(need, catalog);
+      if (!topics.length) { topics.push(session); if (session.size === 'big') break; }
+      else if (session.size === 'small') { topics.push(session); break; }
+    }
+    todayTopics = new Set(topics.map(t => t.skill.id));
+    const learningToday = new Set(topics.filter(t => t.stage === 1 && !t.revisit).map(t => t.skill.id));
+    const ready = id => (evidence.get(id)?.level || 0) >= 1 || learningToday.has(id);
+
+    // Problems.
+    const due = reviewQueue(problems, progress, today, stateOf).filter(x => applicable(x.p));
     const usedPlatforms = new Map();
     for (const p of problems) if ((progress.log?.[p.id] || []).length) usedPlatforms.set(p.platform, (usedPlatforms.get(p.platform) || 0) + 1);
     const fresh = problems.filter(p => !stateOf(p).started && applicable(p)
-      && (p.skills || []).every(id => (evidence.get(id)?.level || 0) >= 1)
+      && (p.skills || []).every(ready)
       && (p.skills || []).every(id => (skillById.get(id)?.level || 1) <= target)
       && (!p.careerStage || p.careerStage <= target));
-    // Rotate platforms as attempts accumulate; prioritise the skill being learned.
-    const freshScore = new Map(fresh.map(p => [p, (learn && p.skills?.includes(learn.skill.id) ? 10 : 0) - (usedPlatforms.get(p.platform) || 0) * 2 - ({Easy: 0, Medium: 2, Hard: 5}[p.difficulty] || 0)]));
+    // Today's topics first, then rotate platforms as attempts accumulate, easier first.
+    const freshScore = new Map(fresh.map(p => [p, ((p.skills || []).some(id => todayTopics.has(id)) ? 10 : 0) - (usedPlatforms.get(p.platform) || 0) * 2 - ({Easy: 0, Medium: 2, Hard: 5}[p.difficulty] || 0)]));
     fresh.sort((a, b) => freshScore.get(b) - freshScore.get(a) || a.id.localeCompare(b.id));
-    if (learn && remaining >= 10) {
-      const nextPractice = fresh.find(p => (p.minutes || 20) <= remaining - 10);
-      const reserve = nextPractice ? nextPractice.minutes || 20 : 0;
-      const minutes = Math.min(learn.skill.minutes || 25, remaining - reserve, 30);
-      const lessonId = learn.nextId || (learn.help > 0 ? learn.skill.lessonIds?.[0] : null);
-      const lesson = (catalog.lessons || []).find(l => l.id === lessonId);
-      tasks.push({ type: 'learn', skill: learn.skill, lesson, revisit:!!lesson && !learn.nextId, minutes, reason: learn.reason }); remaining -= minutes;
-    }
-    let practiceCount = 0;
+    const chosen = new Set(), practice = [], apply = [], reviews = [];
+    const reviewTask = item => ({ type: 'review', problem: item.p, minutes: item.p.minutes || 20, reason: `${Math.round(item.st.recall * 100)}% estimated recall; ${item.st.lapses} attempt(s) needed help.` });
+    const newSlots = PROBLEMS_PER_DAY - Math.min(MAX_REVIEWS, due.length);
     for (const p of fresh) {
-      const minutes = p.minutes || 20;
-      if (!(minutes > 0) || minutes > remaining || practiceCount >= 2) continue;
-      tasks.push({ type: 'practice', problem: p, minutes, reason: 'Prerequisites learned. Apply them to a fresh problem.' }); remaining -= minutes; practiceCount++;
+      if (practice.length >= newSlots) break;
+      practice.push({ type: 'practice', problem: p, minutes: p.minutes || 20, reason: todayTopics.has(p.topic) || (p.skills || []).some(id => todayTopics.has(id)) ? 'Uses a topic you study today.' : 'Prerequisites learned. Apply them to a fresh problem.' });
+      chosen.add(p.id);
     }
-    // A problem longer than the time left beside the reviews (e.g. 45 minutes in a
-    // 60-minute day with 30 minutes of reviews) would be skipped every day, forever.
-    // On a day without a learning block, defer the lowest-priority reviews until
-    // the next problem in line fits; deferred reviews stay due. A problem longer
-    // than the whole budget gets the whole day and continues next session.
-    const lead = fresh.find(p => (p.minutes || 20) > 0);
-    if (!practiceCount && lead && !tasks.some(t => t.type === 'learn')) {
-      const full = lead.minutes || 20;
-      while (remaining < Math.min(full, budget) && tasks.length && tasks[tasks.length - 1].type === 'review') remaining += tasks.pop().minutes;
-      const minutes = Math.min(full, remaining);
-      if (minutes > 0) {
-        tasks.push({ type: 'practice', problem: lead, minutes, partial: minutes < full, reason: minutes < full ? `This problem needs about ${full} minutes. Start it today and continue in your next session.` : 'Prerequisites learned. Apply them to a fresh problem.' });
-        remaining -= minutes; practiceCount++;
-      }
+    for (const item of due) {
+      if (practice.length + reviews.length >= PROBLEMS_PER_DAY) break;
+      if (chosen.has(item.p.id)) continue;
+      reviews.push(reviewTask(item)); chosen.add(item.p.id);
     }
-    if (!practiceCount && learn && remaining >= 10 && progress.profile?.onboarding?.version===1) {
-      const minutes=Math.min(15,remaining);
-      const lesson=tasks.find(t=>t.type==='learn')?.lesson;
-      const exercise=lesson?`Use the concept from “${lesson.title}” in a 5–10-line example. Predict its output, run it, then change one input and explain the difference.`:learn.skill.exercise;
-      const problem=applicationProblem(learn.skill,lesson,exercise),st=state(progress.log?.[problem.id],problem.difficulty,today);
-      if(!tasks.some(t=>t.problem?.id===problem.id)&&(!st.started||st.due!==null&&st.due<=today&&st.last[0]!==today)){
-        tasks.push({type:'apply',skill:learn.skill,problem,minutes,exercise,reason:'After the lesson, practise the concept in a small example before interview questions.'});remaining-=minutes;
-      }
+    // Not enough problems yet (a beginner, or a topic without external problems):
+    // the topics' own short exercises fill the slots, today's topics first.
+    const exerciseTopics = [...topics.map(t => t.skill), ...needs.map(x => x.skill).filter(s => (evidence.get(s.id)?.level || 0) >= 1)];
+    for (const skill of exerciseTopics) {
+      if (practice.length + reviews.length + apply.length >= PROBLEMS_PER_DAY) break;
+      const problem = applicationProblem(skill, null, skill.exercise), st = state(progress.log?.[problem.id], problem.difficulty, today);
+      if (chosen.has(problem.id) || st.started && !(st.due !== null && st.due <= today && st.last[0] !== today)) continue;
+      apply.push({ type: 'apply', skill, problem, minutes: problem.minutes, exercise: skill.exercise, reason: 'Practise the concept in a small working example.' });
+      chosen.add(problem.id);
     }
-    if (!practiceCount && remaining >= 10) {
-      const second = needs.find(x => x !== learn && x.skill.area !== learn?.skill.area);
-      if (second) {
-        const minutes = Math.min(second.skill.minutes || 25, remaining, 30);
-        const lesson = (catalog.lessons || []).find(l => l.id === second.nextId);
-        tasks.push({ type: 'learn', skill: second.skill, lesson, minutes, reason: second.reason });
-        remaining -= minutes;
-      }
-    }
-    return { tasks, budget, used: budget - remaining, dueCount: due.length, needs };
+    const tasks = [...topics, ...practice, ...apply, ...reviews];
+    return { tasks, minutes: tasks.reduce((n, t) => n + t.minutes, 0), dueCount: due.length, needs };
   }
-  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, applicationProblem, dailyPlan };
+  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, applicationProblem, topicSession, dailyPlan, PROBLEMS_PER_DAY, MAX_REVIEWS, BIG_TOPIC_MINUTES };
 });

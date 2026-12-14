@@ -1,29 +1,29 @@
 let currentView = 'today';
 let courseSyncError = '';
 let readerLessonId = '';
-let courseBrowserOpen = false;
 let courseSaveChain = Promise.resolve();
 let restoredTarget = '';
 function restoreViewTarget() {
   const id=location.hash.slice(1);
   if(id===restoredTarget || !(id.startsWith('skill-')||id.startsWith('source-')))return;
   const target=document.getElementById(id);if(!target)return;
-  restoredTarget=id;target.open=true;
-  if(id.startsWith('skill-'))openSkills.add(id.slice(6));
-  else openSources.add(id.slice(7));
+  restoredTarget=id;
+  if(id.startsWith('source-')){target.open=true;openSources.add(id.slice(7));}
   requestAnimationFrame(()=>target.scrollIntoView());
 }
-const VIEW_NAMES = { today:'Today', learning:'Learning path', practice:'Practice studio', assessments:'Real assessments', progress:'My progress', competence:'Evidence', settings:'Profile & preferences' };
+const VIEW_NAMES = { today:'Today', exercises:'Local exercises', settings:'Settings' };
 function routeView() {
   const hash = location.hash.slice(1);
-  const aliases = { 'practice-library':'practice', 'reviews':'practice', 'sources':'assessments', 'growth':'settings', 'skill-path':'learning', 'daily-plan':'today' };
-  const view = VIEW_NAMES[hash] ? hash : aliases[hash] || (hash.startsWith('skill-') ? 'learning' : hash.startsWith('source-') ? 'assessments' : 'today');
+  // Older links (bookmarks, other pages) to the removed views land on the closest one.
+  const aliases = { learning:'today', practice:'today', progress:'today', activity:'today', 'practice-library':'today', reviews:'today', 'daily-plan':'today', 'skill-path':'exercises', competence:'exercises', assessments:'exercises', sources:'exercises', growth:'settings' };
+  const view = VIEW_NAMES[hash] ? hash : aliases[hash] || (hash.startsWith('skill-')||hash.startsWith('source-') ? 'exercises' : 'today');
   currentView = view;
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden=p.dataset.panel!==view);
   document.querySelectorAll('[data-view]').forEach(a => { a.classList.toggle('active',a.dataset.view===view); if(a.dataset.view===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current'); });
   document.getElementById('view-label').textContent=VIEW_NAMES[view];
   document.title=VIEW_NAMES[view]+' · SaidakbaR * LMS';
   if(hash.startsWith('source-')||hash.startsWith('skill-'))restoreViewTarget();
+  else if(aliases[hash]&&document.getElementById(hash))requestAnimationFrame(()=>document.getElementById(hash).scrollIntoView());
   else window.scrollTo(0,0);
 }
 function showView(view) {
@@ -32,8 +32,8 @@ function showView(view) {
   document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==view);
 }
 window.addEventListener('hashchange',routeView);
+document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth',block:'start'})));
 routeView();
-document.getElementById('adjust-plan').addEventListener('click',()=>showView('settings'));
 
 async function loadCourseProgress() {
   courseSyncError='';
@@ -60,12 +60,16 @@ function saveCourseStatus(lesson,status) {
   }).catch(()=>{courseSyncError='Lesson saved here; course sync will retry when you update the lesson again.';renderCoachDetails();});
   return courseSaveChain;
 }
-function markLesson(id,status='done') {
+function setLessonStatus(id,status) {
   const lesson=lessonById(id);if(!lesson)return;
   progress.lessons[id]={status,date:todayIso(),dirty:!!email};
   const activity=progress.activity[todayIso()]||={};if(status==='done')activity['lesson:'+id]='Lesson · '+id;else delete activity['lesson:'+id];
   progress.courseProgress[lesson.videoId]=status;
-  persistProgress();saveCourseStatus(lesson,status);refresh();
+  saveCourseStatus(lesson,status);
+}
+function markLesson(id,status='done') {
+  if(!lessonById(id))return;
+  setLessonStatus(id,status);persistProgress();refresh();
 }
 async function openLesson(id) {
   const lesson=lessonById(id);if(!lesson)return;
@@ -85,39 +89,35 @@ async function openLesson(id) {
 }
 document.getElementById('close-reader').addEventListener('click',()=>document.getElementById('lesson-reader').close());
 document.getElementById('reader-complete').addEventListener('click',()=>{
-  markLesson(readerLessonId);
-  const routine=progress.routines[todayIso()];
-  for(const task of routine?.tasks||[])if(task.lessonId===readerLessonId)progress.checked[routineTaskKey(task)]=true;
-  persistProgress();document.getElementById('lesson-reader').close();refresh();
+  document.getElementById('lesson-reader').close();markLesson(readerLessonId);
 });
-function routineTaskKey(task){return `routine:${todayIso()}:${task.type}:${task.action?.id||task.lessonId||task.skillId||task.problemId}`;}
+function routineTaskKey(task){return CareerPlan.taskKey(todayIso(),task);}
 function invalidateRoutine(){delete progress.routines[todayIso()];}
+// Saved checklists record the plan version and settings they were made with; a
+// change from any path (another device, settings) replans. Ticks are kept by key.
+const ROUTINE_VERSION=2;
 function routineToday() {
-  const stamp=JSON.stringify([progress.profile.target,progress.profile.minutes,progress.profile.focus,progress.profile.levelGoal]);
+  const stamp=JSON.stringify([ROUTINE_VERSION,progress.profile.target,progress.profile.focus,progress.profile.levelGoal]);
   let stored=progress.routines[todayIso()];
   let changed=false;
-  // The stamp records the settings the checklist was planned with. A change from
-  // any path (another device, the current-role menu) replans; ticks are kept by key.
-  if(stored&&stored.stamp!==undefined&&stored.stamp!==stamp)stored=null;
+  if(stored&&stored.stamp!==stamp)stored=null;
   if(!stored){
     const daily=buildCompetenceRoutine();
-    stored={stamp,budget:daily.budget,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonId:t.lesson?.id,problemId:t.problem?.id,action:t.action,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
+    stored={stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
     progress.routines[todayIso()]=stored;
     for(const date of Object.keys(progress.routines).sort().slice(0,-90))delete progress.routines[date];
     changed=true;
   }
-  // Give short course exercises stable identities so they can be reviewed too.
-  // This also upgrades saved checklists without replacing their tasks or ticks.
+  // Give short topic exercises stable identities so they can be reviewed too.
   for(const task of stored.tasks.filter(t=>t.type==='apply')){
     const skill=skillById(task.skillId);if(!skill)continue;
-    const lesson=lessonById(stored.tasks.find(t=>t.type==='learn'&&t.skillId===task.skillId)?.lessonId);
-    const problem=progress.exercises[task.problemId]||PrepEngine.applicationProblem(skill,lesson,task.exercise||skill.exercise);
+    const problem=progress.exercises[task.problemId]||PrepEngine.applicationProblem(skill,null,task.exercise||skill.exercise);
     if(!progress.exercises[problem.id]){progress.exercises[problem.id]=problem;changed=true;}
     if(task.problemId!==problem.id){task.problemId=problem.id;changed=true;}
     if(!byId.has(problem.id)){byId.set(problem.id,problem);plan.problems.push(problem);}
   }
   if(changed)persistSoon();
-  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lesson:lessonById(t.lessonId),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action).filter(t=>{
+  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action).filter(t=>{
     if(!t.problem)return true;
     const st=stateOf(t.problem.id);
     // Keep today's completed work visible, but do not revive retired problems
@@ -129,136 +129,300 @@ function routineDone(task) {
   if(task.action&&task.action.kind!=='project')return competenceActionDone(task.action);
   if(progress.checked[routineTaskKey(task)])return true;
   if(task.problem)return stateOf(task.problem.id).last?.[0]===todayIso();
-  if(task.lesson&&!task.revisit)return getLessonStatus(task.lesson)==='done';
   return false;
 }
-function finishBlock(task){
-  if(task.problem){openPracticeFeedback(task.problem);return;}
-  progress.checked[routineTaskKey(task)]=true;
-  if(!task.lesson&&!task.problem){const activity=progress.activity[todayIso()]||={};activity['block:'+(task.action?.id||task.skillId)]=task.skill?.title||task.action?.title||'Working block';}
-  if(task.lesson)markLesson(task.lesson.id);
-  else if(task.skill){const old=progress.skills[task.skill.id]||{};progress.skills[task.skill.id]={...old,level:Math.max(1,Number(old.level)||0),date:todayIso()};}
+const STAGE_ACTIONS=['','Mark as learned','Mark as applied','Mark as explained'];
+const STAGE_DONE=['','Learned','Applied','Explained'];
+// Finishing a topic session marks its lessons done and records the stage reached
+// (Learn → Understood, Apply → Applied, Explain → Can explain). The previous state
+// is kept with the tick, so "Undo" restores it exactly.
+function finishTopic(task,evidenceText){
+  const id=task.skill.id,old=progress.skills[id]||null;
+  const lessonsBefore={};
+  for(const lesson of task.lessons)if(getLessonStatus(lesson)!=='done'){lessonsBefore[lesson.id]=getLessonStatus(lesson);setLessonStatus(lesson.id,'done');}
+  const current=PrepEngine.knowledge(catalog.skills,plan.problems,progress,todayIso()).get(id)?.level||0;
+  const level=task.revisit?current:Math.max(current,task.stage);
+  progress.skills[id]={...(old||{}),level,date:todayIso(),evidence:evidenceText??old?.evidence??''};
+  progress.checked[routineTaskKey(task)]={done:true,skillBefore:old,lessonsBefore};
+  const activity=progress.activity[todayIso()]||={};activity['topic:'+id]=`${STAGE_DONE[task.stage]||'Studied'} · ${task.skill.title}`;
+  persistProgress();refresh();
+}
+function undoTopic(task){
+  const key=routineTaskKey(task),record=progress.checked[key],id=task.skill.id;
+  if(record&&typeof record==='object'){
+    if(record.skillBefore)progress.skills[id]=record.skillBefore;else delete progress.skills[id];
+    for(const [lessonId,status]of Object.entries(record.lessonsBefore||{}))setLessonStatus(lessonId,status);
+  }
+  delete progress.checked[key];delete progress.activity[todayIso()]?.['topic:'+id];
   persistProgress();refresh();
 }
 function openPracticeFeedback(problem) {
   const dialog=document.getElementById('practice-feedback');
   document.getElementById('practice-feedback-problem').textContent=problem.title;
   document.getElementById('practice-feedback-hint').textContent=problem.difficulty==='Easy'
-    ? 'Easy question · Two “Easy for me” attempts, spaced to the scheduled review date, end automatic reviews.'
-    : `${problem.difficulty} question · Your rating and previous attempts decide the next review. Successful reviews gradually move further apart.`;
+    ? 'Easy problem · Two “Easy for me” ratings, each on its re-solve date, end automatic re-solves.'
+    : `${problem.difficulty} problem · Your rating and earlier attempts set the next re-solve date. Good re-solves move further apart.`;
   const options=document.getElementById('practice-feedback-options');options.innerHTML='';
-  const today=todayIso(),current=stateOf(problem.id);
+  const today=todayIso(),current=stateOf(problem.id),ratedToday=current.last?.[0]===today;
   for(const result of ['help','hard','ok','easy']){
     const nextState=PrepEngine.state(logWithRating(problem.id,result),problem.difficulty,today);
     const button=document.createElement('button');button.type='button';button.className='practice-feedback-option';
     button.dataset.rating=result;
-    button.setAttribute('aria-pressed',String(current.last?.[0]===today&&current.last[1]===result));
+    button.setAttribute('aria-pressed',String(ratedToday&&current.last[1]===result));
     const label=document.createElement('strong');label.textContent=RESULTS[result];
     const next=document.createElement('span');next.textContent=reviewText(nextState);
     button.append(label,next);
     button.addEventListener('click',()=>{
       dialog.close();rate(problem.id,result);
-      [...document.querySelectorAll('#daily-plan [data-problem-id]')].find(card=>card.dataset.problemId===problem.id)?.querySelector('.daily-practice-feedback button')?.focus();
+      [...document.querySelectorAll('#daily-plan [data-problem-id]')].find(row=>row.dataset.problemId===problem.id)?.querySelector('.problem-check')?.focus();
     });
     options.appendChild(button);
   }
+  const remove=document.getElementById('practice-feedback-undo');remove.hidden=!ratedToday;
+  remove.onclick=()=>{dialog.close();undo(problem.id);};
   if(!dialog.open)dialog.showModal();
 }
 document.getElementById('practice-feedback-cancel').addEventListener('click',()=>document.getElementById('practice-feedback').close());
-let todayTool='All';
-function taskTool(task){const area=task.skill?.area||task.problem?.track;if(task.action)return 'Skill checks';if(area==='Python'||area==='Advanced Python'||area==='py')return 'Python';if(area==='SQL'||area==='sql')return 'SQL';if(area==='PySpark'||area==='spark')return 'PySpark';return 'Other engineering';}
-function renderRoutineDashboard() {
-  const routine=routineToday();const done=routine.tasks.filter(routineDone).length;const minutes=routine.tasks.reduce((n,t)=>n+t.minutes,0);
-  document.getElementById('routine-overview').innerHTML=`<div class="checklist-summary"><strong>${done} / ${routine.tasks.length} finished</strong><span>About ${minutes} minutes planned</span><a href="#competence">View evidence →</a></div>`;
-  const tools=['All',...new Set(routine.tasks.map(taskTool))];const filter=document.getElementById('today-tool-filter');filter.innerHTML='';
-  for(const tool of tools){const button=document.createElement('button');button.type='button';button.textContent=tool;button.className=todayTool===tool?'selected':'';button.setAttribute('aria-pressed',String(todayTool===tool));button.addEventListener('click',()=>{todayTool=tool;renderRoutineDashboard();});filter.appendChild(button);}
-  const el=document.getElementById('daily-plan');el.innerHTML='';
-  for(const tool of tools.slice(1).filter(t=>todayTool==='All'||todayTool===t)){
-    const section=document.createElement('section');section.className='checklist-group';section.innerHTML=`<h2>${escapeHtml(tool)}</h2>`;
-    for(const task of routine.tasks.filter(t=>taskTool(t)===tool)){
-      const complete=routineDone(task);const card=document.createElement('article');card.className='routine-card checklist-row'+(complete?' done':'');
-      if(task.problem)card.dataset.problemId=task.problem.id;
-      const title=(task.type==='apply'?'Try it: '+task.skill?.title:null)||task.action?.title||task.lesson?.title||task.skill?.title||task.problem?.title||'Practice';
-      const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=complete;checkbox.setAttribute('aria-label','Complete '+title);
-      if(task.action&&task.action.kind!=='project')checkbox.disabled=true;
-      checkbox.addEventListener('change',()=>{
-        if(task.problem){
-          if(checkbox.checked){checkbox.checked=complete;openPracticeFeedback(task.problem);}
-          else undo(task.problem.id);
-          return;
-        }
-        if(checkbox.checked){if(task.action){progress.checked[routineTaskKey(task)]=true;persistProgress();refresh();}else finishBlock(task);}
-        else{delete progress.checked[routineTaskKey(task)];delete progress.activity[todayIso()]?.['block:'+(task.action?.id||task.skillId)];if(task.lesson)markLesson(task.lesson.id,'not_watched');persistProgress();refresh();}
-      });
-      card.appendChild(checkbox);const body=document.createElement('div');body.className='checklist-row-body';body.innerHTML=`<h3>${escapeHtml(title)}</h3><div class="checklist-meta">${task.minutes} min · ${task.action?'Scored evidence':task.lesson?'Course lesson':task.problem?'Practice':'Learn & apply'}</div>`;
-      if(task.type==='apply'||task.problem?.platform==='Daily exercise'){const exercise=document.createElement('p');exercise.className='activity-note';exercise.textContent=task.exercise||task.problem?.body||task.skill.exercise;body.appendChild(exercise);}
-      const actions=document.createElement('div');actions.className='checklist-actions';
-      const open=document.createElement(task.problem&&!task.problem.url?.startsWith('#')?'a':'button');
-      if(open.tagName==='BUTTON')open.type='button';else{open.href=problemUrl(task.problem);open.target='_blank';open.rel='noopener';}
-      open.textContent=task.action?'Open check →':task.lesson?'Read lesson →':task.problem?.platform==='Daily exercise'?'Review concept →':task.problem?'Open exercise →':'Learn / build →';
-      if(open.tagName==='BUTTON')open.addEventListener('click',()=>task.action?openCompetenceAction(task.action):task.lesson?openLesson(task.lesson.id):task.skill?focusSkill(task.skill.id):task.problem?.platform==='Daily exercise'?focusSkill(task.problem.skills[0]):showView('practice'));
-      actions.appendChild(open);
-      const online=task.problem&&OnlineRuntime.practice(task.problem,skillById(task.problem.topic)?.area);
-      if(online){const solve=document.createElement('a');solve.href=online.url;solve.target='_blank';solve.rel='noopener';solve.textContent=online.label+(online.external?'':' ↗');actions.appendChild(solve);}
-      if(task.lesson){const video=document.createElement('a');video.href=task.lesson.videoUrl;video.target='_blank';video.rel='noopener';video.textContent='Watch video ↗';actions.appendChild(video);}
-      body.appendChild(actions);
-      if(task.problem){
-        const st=stateOf(task.problem.id),ratedToday=st.last?.[0]===todayIso();
-        const feedback=document.createElement('div');feedback.className='daily-practice-feedback';
-        const status=document.createElement('span');status.setAttribute('role','status');
-        status.textContent=ratedToday?`${RESULTS[st.last[1]]} · ${reviewText(st)}`:'After your attempt, tell us how it went.';
-        const rateButton=document.createElement('button');rateButton.type='button';rateButton.className='link-btn';
-        rateButton.textContent=ratedToday?'Change rating':'How was it?';rateButton.addEventListener('click',()=>openPracticeFeedback(task.problem));
-        feedback.append(status,rateButton);body.appendChild(feedback);
-      }
-      const details=document.createElement('details');details.className='checklist-reason';details.innerHTML=`<summary>Why this?</summary><p>${escapeHtml(task.reason)}</p>`;
-      if(task.problem){const ul=document.createElement('ul');ul.className='list';ul.appendChild(renderProblem(task.problem,{showTrack:true,showRatings:false}));details.appendChild(ul);}
-      body.appendChild(details);card.appendChild(body);section.appendChild(card);
-    }
-    el.appendChild(section);
+
+// ------------------------------------------------------------------ Today view
+const SVG={
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>',
+  book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+};
+function areaTag(area){
+  const cls={Python:'python','Advanced Python':'python',SQL:'sql',PySpark:'spark',Streaming:'spark','Data modeling':'model','Data quality':'model','BI / DAX':'model',Orchestration:'ops',Operations:'ops','System design':'ops'}[area]||'';
+  return `<span class="tag${cls?' tag-'+cls:''}">${escapeHtml(area||'Practice')}</span>`;
+}
+function formatMinutes(m){m=Math.round(m);if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return r?`${h} h ${r} min`:`${h} h`;}
+function html(tag,className,inner){const el=document.createElement(tag);if(className)el.className=className;if(inner!==undefined)el.innerHTML=inner;return el;}
+function planSection(title,pill,meta){
+  const section=html('section','plan-section');
+  section.appendChild(html('header','plan-section-head',`<h2>${escapeHtml(title)}</h2>${pill?`<span class="pill">${escapeHtml(pill)}</span>`:''}${meta?`<span class="muted">${escapeHtml(meta)}</span>`:''}`));
+  return section;
+}
+function topicCard(task){
+  const s=task.skill,done=routineDone(task),stage=task.stage||1;
+  const card=html('article','topic-card'+(done?' done':''));card.dataset.skillId=s.id;
+  const stageLabel=task.revisit?'Review':`${['','Learn','Apply','Explain'][stage]} · step ${stage} of 3`;
+  card.appendChild(html('div','topic-top',`${areaTag(s.area)}<span class="stage-chip"><span class="stage-dots" aria-hidden="true">${[1,2,3].map(n=>`<i class="${n<=stage?'on':''}"></i>`).join('')}</span>${escapeHtml(stageLabel)}</span><span class="topic-time">${task.size==='big'?'Big topic':'Small topic'} · ~${formatMinutes(task.minutes)}</span>`));
+  card.appendChild(html('h3','',escapeHtml(s.title)));
+  card.appendChild(html('p','topic-why',escapeHtml(s.work)));
+  const steps=html('ol','topic-steps');
+  for(const lesson of task.lessons){
+    const status=getLessonStatus(lesson),li=html('li',status==='done'?'done':status==='in_progress'?'started':'');
+    const box=document.createElement('input');box.type='checkbox';box.checked=status==='done';box.setAttribute('aria-label',`Mark ${lesson.title} complete`);
+    box.addEventListener('change',()=>markLesson(lesson.id,box.checked?'done':'not_watched'));
+    const title=html('button','step-title');title.type='button';title.textContent=lesson.title;title.addEventListener('click',()=>openLesson(lesson.id));
+    li.append(box,html('span','step-kind',SVG.play),title,html('span','step-meta',`${status==='in_progress'?'<b>Started</b> · ':''}${lesson.minutes||20} min`));
+    const video=html('a','step-link','Video ↗');video.href=lesson.videoUrl;video.target='_blank';video.rel='noopener';video.setAttribute('aria-label','Watch '+lesson.title+' video');li.appendChild(video);
+    steps.appendChild(li);
   }
-  if(!routine.tasks.length)el.innerHTML='<p>No tasks planned. Choose a tool in your profile or open Evidence for the next checkpoint.</p>';
+  for(const r of s.resources||[]){
+    const li=html('li','');const online=OnlineRuntime.resourceUrl(r.url);
+    const link=html('a','step-title',escapeHtml(r.title)+' ↗');link.href=online||r.url;link.target='_blank';link.rel='noopener';
+    li.append(html('span','step-kind',SVG.book),link,html('span','step-meta',stage===1&&!task.revisit?'Read':'Reference'));steps.appendChild(li);
+  }
+  if(steps.children.length)card.appendChild(steps);
+  if(task.revisit||stage===1)card.appendChild(aiButtons('learn',{skill:s,lessons:skillLessons(s)}));
+  let evidence=null;
+  if(!task.revisit&&stage>=2){
+    const box=html('div','topic-task',`<strong>${stage===2?'Build it':'Explain it'}</strong><p>${escapeHtml(stage===2?s.exercise:s.interview)}</p>`);
+    const label=html('label','',stage===2?'What you built: a code link, result or short note':'Your explanation, in a few sentences');
+    evidence=document.createElement('textarea');evidence.rows=3;evidence.value=progress.skills[s.id]?.evidence||'';evidence.disabled=done;
+    evidence.addEventListener('input',()=>evidence.setCustomValidity(''));
+    box.appendChild(aiButtons(stage===2?'build':'explain',{skill:s}));
+    label.appendChild(evidence);box.appendChild(label);card.appendChild(box);
+  }
+  const actions=html('div','topic-actions');
+  if(done){
+    actions.appendChild(html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}${task.revisit?'Reviewed':STAGE_DONE[stage]}`));
+    const undoButton=html('button','link-btn','Undo');undoButton.type='button';undoButton.addEventListener('click',()=>undoTopic(task));actions.appendChild(undoButton);
+  }else{
+    const finish=html('button','button-primary',escapeHtml(task.revisit?'Mark as reviewed':STAGE_ACTIONS[stage]));finish.type='button';
+    finish.addEventListener('click',()=>{
+      if(evidence&&!evidence.value.trim()){evidence.setCustomValidity('Write what you built or how you would explain it first.');evidence.reportValidity();return;}
+      finishTopic(task,evidence?evidence.value.trim():undefined);
+    });
+    actions.appendChild(finish);
+  }
+  const why=html('details','why',`<summary>Why this topic?</summary><p>${escapeHtml(task.reason||'')}</p>`);actions.appendChild(why);
+  card.appendChild(actions);
+  return card;
+}
+function problemRow(task,index){
+  const p=task.problem,st=stateOf(p.id),ratedToday=st.last?.[0]===todayIso(),done=routineDone(task);
+  const row=html('li','problem-row'+(done?' done':''));row.dataset.problemId=p.id;
+  const check=html('button','problem-check',done?SVG.check:String(index+1));check.type='button';
+  check.setAttribute('aria-label',(done?'Change rating for ':'Finish ')+p.title);check.addEventListener('click',()=>openPracticeFeedback(p));
+  const body=html('div','problem-body');
+  const external=!String(p.url||'').startsWith('#');
+  const title=html('div','problem-title');const link=document.createElement('a');link.href=problemUrl(p);link.textContent=p.title;if(external){link.target='_blank';link.rel='noopener';}
+  title.appendChild(link);body.appendChild(title);
+  const kind=task.type==='review'?'<span class="kind-review">Re-solve</span>':task.type==='apply'?'<span class="kind-exercise">Exercise</span>':'<span class="kind-new">New</span>';
+  const topic=skillById(p.skills?.[0]||p.topic);
+  const meta=[kind,`<span class="diff diff-${String(p.difficulty).toLowerCase()}">${escapeHtml(p.difficulty)}</span>`,escapeHtml(p.platform||'LeetCode'),`~${p.minutes||20} min`,topic?escapeHtml(topic.title):''].filter(Boolean);
+  body.appendChild(html('div','problem-meta',meta.join('<span class="sep">·</span>')));
+  if(task.type==='apply'||p.platform==='Daily exercise')body.appendChild(html('p','problem-exercise',escapeHtml(task.exercise||p.body||topic?.exercise||'')));
+  if(ratedToday){
+    const status=html('div','problem-status',`<span class="rated">${escapeHtml(RESULTS[st.last[1]])}</span><span>${escapeHtml(reviewText(st))}</span>`);
+    const change=html('button','link-btn','Change');change.type='button';change.addEventListener('click',()=>openPracticeFeedback(p));status.appendChild(change);body.appendChild(status);
+  }
+  const details=html('details','why checklist-reason',`<summary>Details</summary><p>${escapeHtml(task.reason||'')}</p>`);
+  const ul=html('ul','list');ul.appendChild(renderProblem(p,{showTrack:true,showRatings:false}));details.appendChild(ul);body.appendChild(details);
+  const actions=html('div','problem-actions');
+  const online=OnlineRuntime.practice(p,skillById(p.topic)?.area);
+  if(online){const solve=html('a','button-secondary',escapeHtml(online.label)+(online.external?'':' ↗'));solve.href=online.url;solve.target='_blank';solve.rel='noopener';actions.appendChild(solve);}
+  else if(external){const open=html('a','button-secondary','Open ↗');open.href=problemUrl(p);open.target='_blank';open.rel='noopener';actions.appendChild(open);}
+  row.append(check,body,actions);
+  return row;
+}
+function checkpointCard(task){
+  const a=task.action,done=routineDone(task);
+  const card=html('article','checkpoint-card'+(done?' done':''));
+  const body=html('div','checkpoint-body',`<span class="mini-label">Level checkpoint · ~${formatMinutes(task.minutes)}</span><h3>${escapeHtml(a.title)}</h3><p>${escapeHtml(task.reason||a.reason||'')}</p>`);
+  const actions=html('div','topic-actions');
+  if(done&&a.kind!=='project')actions.appendChild(html('span','done-note','Done today'));
+  else{const open=html('button','button-primary',a.kind==='project'?'Open project':a.kind==='lab'?'Start practical check':'Start check');open.type='button';open.addEventListener('click',()=>openCompetenceAction(a));actions.appendChild(open);}
+  if(a.kind==='project'){
+    const key=routineTaskKey(task),toggle=html('button','button-quiet',done?'Worked on it today ✓':'I worked on it today');toggle.type='button';
+    toggle.setAttribute('aria-pressed',String(done));
+    toggle.addEventListener('click',()=>{if(progress.checked[key])delete progress.checked[key];else progress.checked[key]=true;persistProgress();refresh();});
+    actions.appendChild(toggle);
+  }
+  body.appendChild(actions);
+  card.append(html('div','checkpoint-icon',SVG.shield),body);
+  return card;
+}
+function renderRoutineDashboard() {
+  const routine=routineToday();
+  const topics=routine.tasks.filter(t=>t.type==='learn'),problems=routine.tasks.filter(t=>t.problem),checkpoints=routine.tasks.filter(t=>t.type==='checkpoint');
+  const done=routine.tasks.filter(routineDone).length,total=routine.tasks.length,minutes=routine.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);
+  const complete=total>0&&done===total;
+  document.getElementById('today-progress').innerHTML=`<div class="ring${complete?' complete':''}" style="--pct:${total?Math.round(done/total*100):0}" role="img" aria-label="${done} of ${total} tasks done"><span>${done}/${total}</span></div><div class="day-progress-text"><strong>${complete?'Day complete':`${total-done} task${total-done===1?'':'s'} left`}</strong><span>About ${formatMinutes(minutes)} planned</span></div>`;
+  const el=document.getElementById('daily-plan');el.innerHTML='';
+  if(topics.length){
+    const big=topics.length===1&&topics[0].size==='big';
+    const section=planSection('Learn',big?'1 big topic':`${topics.length} small topic${topics.length===1?'':'s'}`,'~'+formatMinutes(topics.reduce((n,t)=>n+t.minutes,0)));
+    topics.forEach(t=>section.appendChild(topicCard(t)));el.appendChild(section);
+  }
+  if(problems.length){
+    const fresh=problems.filter(t=>t.type!=='review').length,reviews=problems.length-fresh;
+    const section=planSection('Solve',`${problems.length} problem${problems.length===1?'':'s'}`,[fresh?`${fresh} new`:'',reviews?`${reviews} re-solve${reviews===1?'':'s'}`:''].filter(Boolean).join(' · '));
+    const list=html('ol','problem-list');problems.forEach((t,i)=>list.appendChild(problemRow(t,i)));section.appendChild(list);el.appendChild(section);
+  }
+  if(checkpoints.length){const section=planSection('Checkpoint','',`Earns your next level`);checkpoints.forEach(t=>section.appendChild(checkpointCard(t)));el.appendChild(section);}
+  if(!routine.tasks.length)el.appendChild(html('p','plan-empty','Nothing is planned for today. Open Local exercises to see what your next level needs.'));
   renderCoachDetails();
+}
+// Days with any recorded study: rated problems, finished lessons and topic sessions.
+function studyCounts(){
+  const counts=new Map(),add=date=>counts.set(date,(counts.get(date)||0)+1);
+  for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))add(date);
+  for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)add(entry.date);
+  for(const [date,day]of Object.entries(progress.activity||{}))for(const key of Object.keys(day||{}))if(key.startsWith('topic:'))add(date);
+  return counts;
 }
 function renderCoachDetails() {
   if(!catalog.skills.length)return;
   const lessons=catalog.lessons||[];
   const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
-  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('profile-avatar').textContent=email?email[0].toUpperCase():'Y';
-  document.getElementById('sidebar-course-progress').innerHTML=`<progress max="${lessons.length||1}" value="${watched}" aria-label="Course completion"></progress><span>${watched} / ${lessons.length} lessons complete</span>`;
+  const counts=studyCounts();
+  let streak=0;for(let d=counts.get(todayIso())?todayIso():PrepEngine.addDays(todayIso(),-1);counts.get(d);d=PrepEngine.addDays(d,-1))streak++;
+  const solvedProblems=Object.values(progress.log).filter(l=>PrepEngine.cleanLog(l,todayIso()).length).length;
+  const days=[];for(let i=6;i>=0;i--){const date=PrepEngine.addDays(todayIso(),-i);days.push({date,value:counts.get(date)||0});}
+  const max=Math.max(1,...days.map(d=>d.value));
+  document.getElementById('weekly-activity').innerHTML=`<div class="rail-card activity-card"><h3>This week</h3><div class="rail-stats"><div><strong>${streak}</strong><span>day streak</span></div><div><strong>${solvedProblems}</strong><span>problems tried</span></div></div><div class="week-bars">${days.map(d=>`<div title="${d.date}: ${d.value} study activities"><span class="week-bar${d.date===todayIso()?' today':d.value?' on':''}" style="height:${Math.max(4,d.value/max*56)}px"></span><small>${new Date(d.date+'T12:00:00').toLocaleDateString('en',{weekday:'narrow'})}</small></div>`).join('')}</div></div>`;
   const needs=PrepEngine.skillNeeds(catalog.skills,progress,plan.problems,todayIso(),Number(progress.profile.target));
   const weak=needs.find(s=>s.help>0);
-  document.getElementById('coach-insight').innerHTML=`<div class="insight-card"><div class="insight-icon">✧</div><span class="mini-label">A NOTE FOR YOU</span><h3>${weak?'Turn a sticking point into a strength.':watched?'Your next step starts with what you know.':'Start with a clear picture of yourself.'}</h3><p>${escapeHtml(weak?.reason|| (watched?`${watched} course lessons are already complete. Your routine skips those lessons and moves to your next useful concept or a practical exercise.`:'Connect your course email or mark the lessons you already know. Your routine will adapt as you learn and practise.'))}</p><a href="${weak?'#skill-'+weak.skill.id:email?'#learning':'#settings'}">${weak?'Work on this concept →':email?'See my learning path →':'Connect my progress →'}</a>${courseSyncError?`<p role="status">${escapeHtml(courseSyncError)}</p>`:''}</div>`;
-  const counts=new Map();
-  for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))counts.set(date,(counts.get(date)||0)+1);
-  for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)counts.set(entry.date,(counts.get(entry.date)||0)+1);
-  let total=0;const days=[];
-  for(let i=6;i>=0;i--){const date=PrepEngine.addDays(todayIso(),-i);const value=counts.get(date)||0;total+=value;days.push({date,value});}
-  const max=Math.max(1,...days.map(d=>d.value));
-  document.getElementById('weekly-activity').innerHTML=`<div class="activity-card"><span class="mini-label">CONSISTENCY OVER INTENSITY</span><h3>Your last 7 days</h3><div class="week-bars">${days.map(d=>`<div title="${d.date}: ${d.value} learning activities"><span class="week-bar${d.date===todayIso()?' today':''}" style="height:${Math.max(4,d.value/max*48)}px"></span><small>${new Date(d.date+'T12:00:00').toLocaleDateString('en',{weekday:'narrow'})}</small></div>`).join('')}</div><div class="activity-total">${total} recorded learning activities</div></div>`;
+  document.getElementById('coach-insight').innerHTML=weak
+    ?`<div class="rail-card insight-card"><span class="mini-label">Sticking point</span><p class="note-title">${escapeHtml(weak.skill.title)}</p><p>${escapeHtml(weak.reason)}</p><a href="#skill-${weak.skill.id}">Practise its exercise →</a>${courseSyncError?`<p role="status">${escapeHtml(courseSyncError)}</p>`:''}</div>`
+    :`<div class="rail-card insight-card"><span class="mini-label">Python Deep Dive</span><p class="note-title">${watched} of ${lessons.length} lessons done</p><progress max="${lessons.length||1}" value="${watched}" aria-label="Course completion" style="width:100%"></progress><p>Your topics include these lessons; finished ones are skipped.</p><a href="/courses.html">Open Python Deep Dive →</a>${courseSyncError?`<p role="status">${escapeHtml(courseSyncError)}</p>`:''}</div>`;
 }
-function renderCourseLearning() {
-  const lessons=catalog.lessons||[];const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
-  const el=document.getElementById('course-summary');
-  el.innerHTML=`<div class="course-strip"><div><span class="mini-label">YOUR OWN LEARNING MATERIALS</span><p><strong>Python Deep Dive · Part 1</strong></p><p>${watched} / ${lessons.length} lessons complete · transcripts, slides & course videos</p></div><progress max="${lessons.length||1}" value="${watched}" aria-label="Part 1 completion"></progress></div>`;
-  const sync=document.createElement('button');sync.type='button';sync.className='button-quiet';sync.textContent=email?'Refresh course progress ↻':'Connect my course progress ↗';sync.addEventListener('click',async()=>{if(!email){showView('settings');return;}await loadCourseProgress();invalidateRoutine();refresh();});el.querySelector('.course-strip').appendChild(sync);const allVideos=document.createElement('a');allVideos.href='/course-materials/part-1-functional/video-links.md';allVideos.target='_blank';allVideos.rel='noopener';allVideos.textContent='All video links ↗';allVideos.className='course-video-index';el.querySelector('.course-strip').appendChild(allVideos);
-  const browser=document.createElement('details');browser.className='prep-skill course-browser';browser.open=courseBrowserOpen;browser.innerHTML=`<summary>Browse all ${lessons.length} course lessons</summary><div class="lesson-list"></div>`;
-  browser.addEventListener('toggle',()=>courseBrowserOpen=browser.open);
-  lessons.forEach(l=>browser.querySelector('.lesson-list').appendChild(lessonRow(l)));el.appendChild(browser);
-  for(const s of catalog.skills){
-    const body=document.querySelector(`#skill-${s.id} .prep-skill-body`);if(!body)continue;
-    const relevant=(s.lessonIds||[]).map(lessonById).filter(Boolean);
-    const count=relevant.filter(l=>getLessonStatus(l)==='done').length;
-    const box=document.createElement('div');box.className='mapped-course';
-    box.innerHTML=`<p class="course-note">${relevant.length?`${count} / ${relevant.length} relevant course lessons complete` : escapeHtml(s.courseNote||'Use the specialist resources for this topic.')}</p>`;
-    if(relevant.length){const list=document.createElement('div');list.className='lesson-list';relevant.forEach(l=>list.appendChild(lessonRow(l)));box.appendChild(list);}
-    body.insertBefore(box,body.querySelector('.prep-evidence-label'));
+// ------------------------------------------------------------- study with AI
+// Opens ChatGPT or Claude with a prompt for this topic in the message box. The
+// prompt is also copied, so it can be pasted if a site ignores the pre-fill.
+const AI_VERBS={learn:'Learn',build:'Build',explain:'Practise'};
+const SPARK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>';
+function skillLessons(skill){return (skill.lessonIds||[]).map(lessonById).filter(Boolean);}
+function aiButtons(kind,context){
+  const box=html('div','ai-actions');
+  const note=html('span','ai-note');note.setAttribute('role','status');
+  for(const link of AiTutor.links(kind,context)){
+    const a=html('a','ai-btn ai-'+link.id,`${SPARK_ICON}<span>${AI_VERBS[kind]} with ${link.name}</span>`);
+    a.href=link.url;a.target='_blank';a.rel='noopener';
+    a.title=`Opens ${link.name} with a prompt about “${context.skill.title}” in the message box`;
+    a.addEventListener('click',()=>{
+      navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});
+    });
+    box.appendChild(a);
   }
+  box.appendChild(note);
+  return box;
 }
-function lessonRow(lesson) {
-  const status=getLessonStatus(lesson);const row=document.createElement('div');row.className='lesson-row'+(status==='done'?' is-done':'');
-  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=status==='done';checkbox.setAttribute('aria-label',`Mark ${lesson.title} complete`);checkbox.addEventListener('change',()=>markLesson(lesson.id,checkbox.checked?'done':'not_watched'));
-  const button=document.createElement('button');button.type='button';button.textContent=lesson.title;button.addEventListener('click',()=>openLesson(lesson.id));
-  const small=document.createElement('small');small.textContent=status==='in_progress'?'Continue →':'Read / watch ↗';const video=document.createElement('a');video.className='lesson-video-link';video.href=lesson.videoUrl;video.target='_blank';video.rel='noopener';video.textContent='Video ↗';video.setAttribute('aria-label','Watch '+lesson.title+' video');row.append(checkbox,button,small,video);return row;
+
+// ----------------------------------------------------------- local exercises
+// One hands-on exercise per topic: the topic's work lab when it has one, or its
+// "Try it" exercise. Whichever of the two was practised last is shown.
+let exerciseFilter='all';
+// Read straight from the log: an exercise not yet practised is not in byId.
+function exerciseState(p){return PrepEngine.state(progress.log[p.id],p.difficulty,todayIso());}
+function topicExercise(skill){
+  const lab=byId.get('lab:'+skill.id);
+  const own=progress.exercises['daily:'+skill.id+':work']||byId.get('daily:'+skill.id+':work')||PrepEngine.applicationProblem(skill,null,skill.exercise);
+  const last=p=>p&&exerciseState(p).last?.[0]||'';
+  return lab&&last(lab)>=last(own)?lab:own;
+}
+function registerExercise(problem){
+  if(byId.has(problem.id))return;
+  byId.set(problem.id,problem);plan.problems.push(problem);
+  if(problem.id.startsWith('daily:'))progress.exercises[problem.id]=problem;
+}
+function exerciseStatus(st){
+  const today=todayIso();
+  if(!st.started)return {key:'new',text:'Not tried'};
+  if(st.last[0]===today)return {key:'done',text:`${RESULTS[st.last[1]]} today · ${reviewText(st)}`};
+  if(isDue(st,today))return {key:'due',text:`Re-solve due · last time: ${RESULTS[st.last[1]].toLowerCase()}`};
+  return {key:'done',text:`${RESULTS[st.last[1]]} on ${shortDate(st.last[0])} · ${reviewText(st)}`};
+}
+function exerciseRow(skill){
+  const p=topicExercise(skill),st=exerciseState(p),status=exerciseStatus(st),level=PrepEngine.competency(progress,skill.id);
+  const row=html('li','problem-row ex-row'+(status.key==='done'?' done':''));row.id='skill-'+skill.id;row.dataset.problemId=p.id;row.dataset.status=status.key;
+  const check=html('button','problem-check',status.key==='done'?SVG.check:'');check.type='button';
+  check.setAttribute('aria-label',(st.started?'Rate a new attempt at ':'Finish ')+skill.title);
+  check.addEventListener('click',()=>{registerExercise(p);openPracticeFeedback(p);});
+  const body=html('div','problem-body');
+  body.appendChild(html('div','problem-title',`<span>${escapeHtml(skill.title)}</span>`));
+  const meta=[areaTag(skill.area),`<span class="diff diff-${String(p.difficulty).toLowerCase()}">${escapeHtml(p.difficulty)}</span>`,`~${p.minutes||15} min`,escapeHtml(['Not learned yet','Learned','Applied','Can explain'][level]),`<span class="ex-status ex-${status.key}">${escapeHtml(status.text)}</span>`];
+  body.appendChild(html('div','problem-meta',meta.join('<span class="sep">·</span>')));
+  body.appendChild(html('p','problem-exercise',escapeHtml(p.body||skill.exercise)));
+  body.appendChild(aiButtons('build',{skill,exercise:p.body||skill.exercise}));
+  const actions=html('div','problem-actions');
+  const online=OnlineRuntime.practice(p,skill.area);
+  if(online){const solve=html('a','button-secondary',escapeHtml(online.label)+(online.external?'':' ↗'));solve.href=online.url;solve.target='_blank';solve.rel='noopener';actions.appendChild(solve);}
+  row.append(check,body,actions);
+  return row;
+}
+function renderLocalExercises(){
+  const el=document.getElementById('topic-exercises');if(!el||!catalog.skills.length)return;
+  el.innerHTML='';
+  const rows=catalog.skills.map(skill=>({skill,status:exerciseStatus(exerciseState(topicExercise(skill))).key}));
+  const count=key=>rows.filter(r=>key==='all'||r.status===key).length;
+  const filters=html('div','filter-chips');filters.setAttribute('role','group');filters.setAttribute('aria-label','Show exercises');
+  for(const [key,label]of [['all','All'],['new','Not tried'],['due','Due'],['done','Done']]){
+    const b=html('button','chip'+(exerciseFilter===key?' active':''),`${label} <span>${count(key)}</span>`);b.type='button';b.setAttribute('aria-pressed',String(exerciseFilter===key));
+    b.addEventListener('click',()=>{exerciseFilter=key;renderLocalExercises();});filters.appendChild(b);
+  }
+  el.appendChild(filters);
+  for(const [lvl,name]of [[1,'Junior'],[2,'Middle'],[3,'Strong Middle']]){
+    const shown=rows.filter(r=>r.skill.level===lvl&&(exerciseFilter==='all'||r.status===exerciseFilter));
+    if(!shown.length)continue;
+    const group=html('section','ex-group');
+    group.appendChild(html('h3','ex-group-title',`${name} <span class="muted">${shown.length} exercise${shown.length===1?'':'s'}</span>`));
+    const list=html('ol','problem-list');shown.forEach(r=>list.appendChild(exerciseRow(r.skill)));group.appendChild(list);el.appendChild(group);
+  }
+  if(!el.querySelector('.ex-group'))el.appendChild(html('p','plan-empty','No exercises match this filter.'));
 }

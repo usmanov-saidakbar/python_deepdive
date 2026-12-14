@@ -6,7 +6,7 @@ const catalog = require('../data/preparation-catalog.json');
 const plan = require('../data/leetcode-plan.json');
 const sets = require('../data/interview-questions.json').sets;
 const today = '2026-12-03';
-const progress = () => ({log:{},skills:{},profile:{target:2,minutes:60,focus:'all'}});
+const progress = () => ({log:{},skills:{},profile:{target:2,focus:'all'}});
 
 test('difficulty changes first interval and needed help returns tomorrow', () => {
   const log = [['2026-12-03','ok']];
@@ -35,9 +35,9 @@ test('practice before the due date does not extend the due date or count as spac
   assert.equal(st.due,first.due); assert.equal(st.streak,1);
 });
 test('short daily exercises wait for their review date and are not assigned twice when due',()=>{
-  const p=progress();p.profile.onboarding={version:1};
-  const first=engine.dailyPlan(catalog,catalog.problems,p,today).tasks.find(t=>t.type==='apply').problem;
-  p.log[first.id]=[[today,'easy']];const problems=[...catalog.problems,first];
+  const p=progress();
+  const first=engine.dailyPlan(catalog,[],p,today).tasks.find(t=>t.type==='apply').problem;
+  p.log[first.id]=[[today,'easy']];const problems=[first];
   const next=engine.dailyPlan(catalog,problems,p,engine.addDays(today,1));
   assert.ok(!next.tasks.some(t=>t.problem?.id===first.id));
   const due=engine.state(p.log[first.id],first.difficulty,today).due;
@@ -50,16 +50,19 @@ test('review priority tracks forgetting risk rather than just the oldest due dat
   const queue=engine.reviewQueue([{id:'stable',difficulty:'Easy',topic:'a'},{id:'weak',difficulty:'Hard',topic:'b'}],p,today);
   assert.equal(queue[0].p.id,'weak');
 });
-test('fresh recommendations wait for every prerequisite', () => {
+test('fresh problems wait for every prerequisite: learned before, or studied today', () => {
+  for (const known of [[], ['sql-basics'], ['python-core', 'sql-basics', 'sql-windows']]) {
+    const p=progress();for(const id of known)p.skills[id]={level:1,date:'2026-11-01'};
+    const daily=engine.dailyPlan(catalog,catalog.problems,p,today);
+    const studied=new Set(daily.tasks.filter(t=>t.type==='learn'&&t.stage===1).map(t=>t.skill.id));
+    const practice=daily.tasks.filter(t=>t.type==='practice');
+    assert.ok(practice.length>0);
+    for(const t of practice)assert.ok(t.problem.skills.every(id=>known.includes(id)||studied.has(id)),t.problem.id);
+  }
   const p=progress();
-  const problems=catalog.problems;
-  let daily=engine.dailyPlan(catalog,problems,p,today);
-  assert.equal(daily.tasks.some(t=>t.type==='practice'),false);
-  assert.deepEqual(daily.tasks.map(t=>t.skill.area),['Python','SQL']);
-  p.skills['sql-basics']={level:1};
-  daily=engine.dailyPlan(catalog,problems,p,today);
-  assert.ok(daily.tasks.some(t=>t.type==='practice'&&t.problem.skills.includes('sql-basics')));
-  assert.equal(daily.tasks.some(t=>t.type==='practice'&&t.problem.skills.includes('sql-windows')),false);
+  const first=engine.dailyPlan(catalog,catalog.problems,p,today);
+  assert.deepEqual(first.tasks.filter(t=>t.type==='learn').map(t=>[t.skill.id,t.stage,t.size]),[['python-core',1,'big']]);
+  assert.ok(first.tasks.filter(t=>t.problem).every(t=>t.problem.skills.every(id=>id==='python-core')),'a beginner practises today’s topic');
 });
 test('recent failures promote remedial learning in the matching area', () => {
   const p=progress();p.skills['sql-basics']={level:1};p.log.p=[[today,'help']];
@@ -73,20 +76,41 @@ test('platform selection rotates as recorded attempts accumulate', () => {
   const next=engine.dailyPlan(catalog,problems,p,today).tasks.find(t=>t.type==='practice');
   assert.equal(next.problem.platform,'HackerRank');
 });
-test('all plans stay within the chosen budget and respect tool focus', () => {
-  for(const minutes of [15,30,45,60,90,120]) {
-    const p=progress();p.profile={target:2,minutes,focus:'SQL'};p.skills['sql-basics']={level:1};
+test('every day is one big topic or two small ones, then four problems, and respects tool focus', () => {
+  for (const focus of ['all','SQL','Python','PySpark']) for (const learned of [0,1,2]) {
+    const p=progress();p.profile={target:3,focus};
+    for(const s of catalog.skills)if(s.level<=learned)p.skills[s.id]={level:1,date:'2026-11-01'};
     const daily=engine.dailyPlan(catalog,catalog.problems,p,today);
-    assert.ok(daily.used<=minutes); assert.equal(daily.used,daily.tasks.reduce((n,t)=>n+t.minutes,0));
-    assert.ok(daily.tasks.every(t=>!t.skill||t.skill.area==='SQL'));
+    const topics=daily.tasks.filter(t=>t.type==='learn'),problems=daily.tasks.filter(t=>t.problem);
+    assert.ok(topics.length>=1&&topics.length<=2,`${focus}/${learned}: ${topics.length} topics`);
+    if(topics.length===2)assert.ok(topics.every(t=>t.size==='small'&&t.minutes<engine.BIG_TOPIC_MINUTES));
+    if(topics.some(t=>t.size==='big'))assert.equal(topics.length,1);
+    assert.equal(problems.length,engine.PROBLEMS_PER_DAY,`${focus}/${learned}`);
+    assert.equal(daily.minutes,daily.tasks.reduce((n,t)=>n+t.minutes,0));
+    if(focus!=='all'){
+      // In focus, or a prerequisite (direct or indirect) of a topic in focus.
+      const byId=new Map(catalog.skills.map(s=>[s.id,s])),needed=new Set();
+      const add=id=>{for(const dep of byId.get(id).requires||[])if(!needed.has(dep)){needed.add(dep);add(dep);}};
+      for(const s of catalog.skills)if(s.area===focus)add(s.id);
+      assert.ok(topics.every(t=>t.skill.area===focus||needed.has(t.skill.id)),`${focus}: ${topics.map(t=>t.skill.id)}`);
+    }
   }
 });
 
-test('a 60-minute budget can include learning and a 45-minute advanced exercise', () => {
-  const p=progress();p.profile={target:3,minutes:60,focus:'SQL'};
+test('a topic of 60 minutes or more is big; course lessons count toward its size', () => {
+  const p=progress();p.courseProgress={};
+  const core=catalog.skills.find(s=>s.id==='python-core'),sql=catalog.skills.find(s=>s.id==='sql-basics'),design=catalog.skills.find(s=>s.id==='system-design');
+  const session=skill=>engine.topicSession({skill,...engine.knowledge(catalog.skills,[],p,today).get(skill.id),help:0},catalog);
+  assert.equal(session(core).size,'big');assert.equal(session(core).lessons.length,core.lessonIds.length);
+  assert.equal(session(sql).size,'small');assert.equal(session(design).size,'big','a Strong Middle topic needs an hour of reading');
+  for(const id of core.lessonIds.slice(0,-1))p.courseProgress[core.lessonVideos[id]]='done';
+  assert.equal(session(core).size,'small','one lesson left');assert.equal(session(core).lessons.length,1);
+});
+
+test('long problems are assigned like any other problem', () => {
+  const p=progress();p.profile={target:3,focus:'SQL'};
   p.skills['sql-basics']={level:1};p.skills['sql-windows']={level:1};p.skills['sql-temporal']={level:1};
-  const daily=engine.dailyPlan(catalog,[{id:'hard',platform:'Real assessment',skills:['sql-temporal'],careerStage:3,difficulty:'Hard',minutes:45}],p,today);
-  assert.equal(daily.used,60);
+  const daily=engine.dailyPlan(catalog,[{id:'hard',platform:'Real assessment',skills:['sql-temporal'],careerStage:3,difficulty:'Hard',minutes:90}],p,today);
   assert.ok(daily.tasks.some(t=>t.type==='practice'&&t.problem.id==='hard'));
 });
 test('catalog prerequisites form a DAG and every practice item has valid skills and stable unique ids', () => {
@@ -128,7 +152,8 @@ test('course watch progress skips completed lessons and resumes the unfinished t
   p.courseProgress[parameters.lessonVideos['p1-250']]='in_progress';
   const daily=engine.dailyPlan({...catalog,skills},[],p,today);
   const learn=daily.tasks.find(t=>t.type==='learn');
-  assert.equal(learn.skill.id,'python-parameters');assert.equal(learn.lesson.id,'p1-250');
+  assert.equal(learn.skill.id,'python-parameters');assert.equal(learn.lessons[0].id,'p1-250','the started lesson comes first');
+  assert.ok(!learn.lessons.some(l=>l.id==='p1-244'),'finished lessons are skipped');
   assert.match(learn.reason,/already started/);
   assert.equal(p.skills['python-core'],undefined,'watching never awards applied competence');
 });
@@ -138,7 +163,7 @@ test('completed course concepts become a work exercise instead of another generi
   for(const id of skill.lessonIds)p.courseProgress[skill.lessonVideos[id]]='done';
   const daily=engine.dailyPlan({...catalog,skills:[skill]},[],p,today);
   const next=daily.tasks.find(t=>t.type==='learn');
-  assert.equal(next.lesson,undefined);assert.match(next.reason,/completed all/);
+  assert.deepEqual(next.lessons,[]);assert.equal(next.stage,2);assert.match(next.reason,/completed all/);
 });
 test('repeated mistakes in decorators recommend the supplied decorator lesson',()=>{
   const p=progress();p.courseProgress={};
@@ -146,12 +171,12 @@ test('repeated mistakes in decorators recommend the supplied decorator lesson',(
   p.log.bad=[['2026-12-01','help'],['2026-12-02','help']];
   const daily=engine.dailyPlan(catalog,[{id:'bad',skills:['python-decorators'],difficulty:'Medium',minutes:20}],p,today);
   const learning=daily.tasks.find(t=>t.type==='learn');
-  assert.equal(learning.skill.id,'python-decorators');assert.equal(learning.lesson.id,'p1-376');assert.equal(learning.revisit,true);
+  assert.equal(learning.skill.id,'python-decorators');assert.equal(learning.lessons[0].id,'p1-376');assert.equal(learning.revisit,true);
 });
 test('advanced focus includes missing foundations rather than returning an empty plan',()=>{
   const p=progress();p.profile.focus='Advanced Python';
   const daily=engine.dailyPlan(catalog,[],p,today);
-  assert.equal(daily.tasks[0].skill.id,'python-core');assert.ok(daily.tasks[0].lesson);
+  assert.equal(daily.tasks[0].skill.id,'python-core');assert.ok(daily.tasks[0].lessons.length);
 });
 test('two independent practice days advance learning recommendations without a manual assessment',()=>{
   const p=progress();p.log.basic=[['2026-12-01','ok'],['2026-12-02','ok']];
@@ -193,6 +218,6 @@ test('a Python level covers advanced Python and its prerequisites while a SQL go
 test('tool levels include required project skills and their cross-tool prerequisites',()=>{
   const p=progress();p.profile.focusAreas=['Python','Advanced Python'];p.profile.requiredSkills=['data-quality'];
   const daily=engine.dailyPlan(catalog,catalog.problems,p,today);
-  assert.ok(daily.tasks.some(t=>t.skill?.id==='sql-basics'));
-  assert.equal(daily.tasks.some(t=>t.skill?.id==='data-quality'),false,'teach the missing prerequisite first');
+  assert.ok(daily.needs.some(x=>x.skill.id==='sql-basics'));
+  assert.equal(daily.tasks.some(t=>t.skill?.id==='data-quality'||t.problem?.skills.includes('data-quality')),false,'teach the missing prerequisite first');
 });

@@ -81,7 +81,7 @@ phone('the Python editor indents blocks and completes names and calls',async({ph
 
 phone('a practical check on a phone gets the coding keys inside its dialog',async({phonePage:page,request})=>{
   await existingLearner(page);await seedEmail(page,await currentEmail(request));
-  await page.goto('/preparation.html#competence');
+  await page.goto('/preparation.html#exercises');
   await page.locator('.evidence-section').filter({has:page.locator('summary').filter({hasText:'Practical output checks'})}).locator('summary').first().tap();
   await page.locator('#practical-checks .evidence-domain').first().getByRole('button',{name:'Open new variant'}).tap();
   const code=page.locator('#lab-code');

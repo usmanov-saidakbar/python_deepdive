@@ -12,11 +12,13 @@
     root.style.colorScheme = theme;
     if (button) {
       const label = `Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`;
-      button.textContent = theme === 'dark' ? '☀' : '☾';
+      button.innerHTML = theme === 'dark'
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>';
       button.setAttribute('aria-label', label);
       button.title = label;
     }
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#111a17' : '#f5f7f5');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0d1017' : '#f6f7f9');
   }
   apply(preference || (system.matches ? 'dark' : 'light'));
   system.addEventListener('change', event => { if (!preference) apply(event.matches ? 'dark' : 'light'); });

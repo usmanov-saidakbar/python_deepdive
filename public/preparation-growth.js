@@ -1,8 +1,5 @@
 let catalog = { skills: [], problems: [], topicSkills: {}, levels: {} };
 let interviewSets = [];
-let libraryFilter = { platform: 'all', area: 'all', status: 'all', difficulty: 'all', stage: 'all', search: '', limit: 12 };
-let skillArea = 'all';
-const openSkills = new Set();
 const openSources = new Set();
 const LEVEL_NAMES = ['Not learned', 'Understood', 'Applied at work / in a lab', 'Can explain and defend'];
 const LEVEL_LABELS = ['Not learned', 'Understood', 'Applied', 'Can explain'];
@@ -10,12 +7,9 @@ const LEVEL_LABELS = ['Not learned', 'Understood', 'Applied', 'Can explain'];
 function skillById(id) { return catalog.skills.find(s => s.id === id); }
 function practiceStage(p) { return p.careerStage || Math.max(1, ...(p.skills || []).map(id => skillById(id)?.level || 1)); }
 function focusSkill(id) {
-  const s = skillById(id);
-  if (!s) return;
-  showView('learning');
-  skillArea = 'all'; openSkills.add(id); renderSkillPath();
+  if (!skillById(id)) return;
+  showView('exercises');
   location.hash='skill-'+id;
-  document.getElementById('skill-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 document.addEventListener('click', event => {
   const a = event.target.closest('a[href^="#skill-"]');
@@ -25,6 +19,7 @@ document.addEventListener('click', event => {
     const id = source.getAttribute('href').slice(8);
     const el = document.getElementById('source-' + id);
     if (el) { el.open = true; openSources.add(id); }
+    if (currentView !== 'exercises') { event.preventDefault(); showView('exercises'); location.hash = 'source-' + id; }
   }
 });
 function skillLinks(ids) {
@@ -79,126 +74,24 @@ function makeSelect(id, label, options, value, onChange) {
   select.addEventListener('change', () => onChange(select.value));
   wrap.append(caption, select); return wrap;
 }
+// Settings: the only planning choice is how many days a week you study. Each
+// study day is fixed: one big topic or two small ones, then four problems.
 function renderGrowth() {
   const el = document.getElementById('growth');
-  el.innerHTML = `<h2>Your data engineering growth path</h2><p class="activity-note">Start by assessing what you already know. “Understood” unlocks related practice. For “Applied” and “Can explain”, save an example, code link or explanation as evidence. These are personal learning milestones, not a job-level certification.</p>`;
+  el.innerHTML = `<h2>Study schedule</h2><p>Every study day has the same shape: <strong>one big topic</strong> (an hour or more) <strong>or two small ones</strong>, then <strong>four problems</strong>. Due re-solves take at most two of the four. Your days per week set the estimated dates on Today.</p>`;
   const controls = document.createElement('div'); controls.className = 'prep-controls';
-  const update = (key, value) => { progress.profile[key] = value; invalidateRoutine(); persistProgress(); refresh(); };
-  controls.append(
-    makeSelect('prep-current', 'Current role', [[1,'Junior'],[2,'Middle'],[3,'Strong Middle']], progress.profile.current, v => {
-      progress.profile.current = Number(v);
-      progress.profile.target = Math.max(Number(v), Number(progress.profile.target));
-      persistProgress(); refresh();
-    }),
-    makeSelect('prep-target', 'Learning target', [[1,'Junior foundations'],[2,'Middle: independent delivery'],[3,'Strong Middle: reliable delivery']], progress.profile.target, v => update('target', Number(v))),
-    makeSelect('prep-minutes', 'Daily study budget', [[15,'15 minutes'],[30,'30 minutes'],[45,'45 minutes'],[60,'60 minutes'],[90,'90 minutes'],[120,'120 minutes']], progress.profile.minutes, v => update('minutes', Number(v))),
-    makeSelect('prep-days', 'Study days per week', [2,3,4,5,6,7].map(n=>[n,n+' days']), progress.profile.daysPerWeek||5, v=>update('daysPerWeek',Number(v))),
-    makeSelect('prep-focus', 'Focus', [['all','All tools'], ...[...new Set(catalog.skills.map(s => s.area))].map(a => [a,a])], progress.profile.focus, v => update('focus', v))
-  );
+  controls.append(makeSelect('prep-days', 'Study days per week', [2,3,4,5,6,7].map(n=>[n,n+' days']), progress.profile.daysPerWeek||5, v=>{ progress.profile.daysPerWeek=Number(v); persistProgress(); refresh(); }));
   el.appendChild(controls);
-  const stages = document.createElement('div'); stages.className = 'prep-stages';
-  for (let level=1; level<=3; level++) {
-    const skills = catalog.skills.filter(s => s.level <= level);
-    const done = skills.filter(s => PrepEngine.competency(progress,s.id) >= (level === 3 ? 3 : 2) && progress.skills[s.id]?.evidence?.trim()).length;
-    const pct = Math.round(done / skills.length * 100);
-    const card = document.createElement('div'); card.className = 'prep-stage' + (Number(progress.profile.target) === level ? ' selected' : '');
-    card.innerHTML = `<span class="prep-eyebrow">${escapeHtml(catalog.levels[level])}</span><strong>${done} / ${skills.length} skills with evidence</strong><progress value="${pct}" max="100" aria-label="${escapeHtml(catalog.levels[level])} evidence coverage">${pct}%</progress><span class="muted">${level===3 ? 'Explain decisions, tradeoffs and recovery.' : 'Build and test independent working examples.'}</span>`;
-    stages.appendChild(card);
-  }
-  el.appendChild(stages);
-}
-function followupProblems(skill) {
-  const candidates = plan.problems.filter(p => p.skills?.includes(skill.id));
-  const result = [], platforms = new Set();
-  candidates.sort((a,b) => ({Easy:1,Medium:2,Hard:3}[a.difficulty] || 2) - ({Easy:1,Medium:2,Hard:3}[b.difficulty] || 2));
-  for (const p of candidates) {
-    if (platforms.has(p.platform)) continue;
-    result.push(p); platforms.add(p.platform); if (result.length===3) break;
-  }
-  return result;
 }
 function renderDailyPlan() { renderRoutineDashboard(); }
-function renderSkillPath() {
-  const el = document.getElementById('skill-path');
-  el.innerHTML = '<h2>Learn first, then build</h2><p class="activity-note">Each card connects a skill to real work, an interview prompt and a practical exercise. The numbers show your own assessment; solving questions does not silently award career-level skills.</p>';
-  el.appendChild(makeSelect('skill-area', 'Browse tool / area', [['all','All tools'], ...[...new Set(catalog.skills.map(s => s.area))].map(a => [a,a])], skillArea, v => { skillArea=v; renderSkillPath(); }));
-  for (const s of catalog.skills.filter(s => skillArea === 'all' || s.area === skillArea)) {
-    const assessed = progress.skills[s.id] || {level:0, evidence:''};
-    const level = PrepEngine.competency(progress,s.id);
-    const details = document.createElement('details'); details.className = 'prep-skill'; details.id='skill-'+s.id; details.open=openSkills.has(s.id);
-    details.addEventListener('toggle', () => { if(details.open) openSkills.add(s.id); else openSkills.delete(s.id); });
-    details.innerHTML = `<summary><span class="badge">${escapeHtml(s.area)}</span> ${escapeHtml(s.title)} <span class="muted">${escapeHtml(LEVEL_LABELS[level])} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Strong Middle'}</span></summary>
-      <div class="prep-skill-body"><p><strong>Prerequisites:</strong> ${s.requires.length ? skillLinks(s.requires) : 'Start here; no prerequisite.'}</p><p><strong>At work:</strong> ${escapeHtml(s.work)}</p><p><strong>In interviews:</strong> ${escapeHtml(s.interview)}</p><p class="prep-resources">${downloads(s.resources)}</p><p><strong>Build it:</strong> ${escapeHtml(s.exercise)}</p><label class="prep-evidence-label" for="evidence-${s.id}">Evidence: code link, result, test or explanation</label><textarea id="evidence-${s.id}" class="notes prep-evidence" rows="3" placeholder="What did you build, test or explain?">${escapeHtml(typeof assessed.evidence==='string' ? assessed.evidence : '')}</textarea><div class="prep-assessment" role="group" aria-label="Assess ${escapeHtml(s.title)}"></div><p class="muted">${assessed.date ? `Last assessed ${escapeHtml(assessed.date)}.` : 'Self assessment. Start with what you already know.'}</p></div>`;
-    const evidence = details.querySelector('textarea');
-    evidence.addEventListener('input', () => {
-      evidence.setCustomValidity('');
-      progress.skills[s.id] = { ...(progress.skills[s.id] || {level:0}), evidence:evidence.value, date:todayIso() };
-      if (!evidence.value.trim() && progress.skills[s.id].level >=2) {
-        progress.skills[s.id].level = 1;
-        details.querySelectorAll('.prep-assessment button').forEach((button, n) => {
-          button.classList.toggle('chosen', n === 1);
-          button.setAttribute('aria-pressed', String(n === 1));
-        });
-        details.querySelector('summary .muted').textContent = `${LEVEL_LABELS[1]} · ${s.level === 1 ? 'Junior' : s.level===2 ? 'Middle' : 'Strong Middle'}`;
-      }
-      persistSoon(); renderGrowth(); renderDailyPlan();
-    });
-    for (let n=0;n<=3;n++) {
-      const button = document.createElement('button'); button.type='button'; button.className='secondary-btn' + (level===n ? ' chosen':''); button.textContent=LEVEL_NAMES[n]; button.setAttribute('aria-pressed',String(level===n));
-      button.addEventListener('click', () => {
-        if(n>=2 && !evidence.value.trim()) { evidence.setCustomValidity('Add a concrete example or explanation before selecting this level.'); evidence.reportValidity(); return; }
-        progress.skills[s.id] = {level:n, evidence:evidence.value, date:todayIso()};
-        invalidateRoutine(); persistProgress(); refresh();
-      });
-      details.querySelector('.prep-assessment').appendChild(button);
-    }
-    el.appendChild(details);
-  }
-  renderCourseLearning();
-}
-function renderPracticeLibrary() {
-  const el = document.getElementById('practice-library');
-  el.innerHTML = '<h2>Practice across platforms</h2><p class="activity-note">LeetCode, DataLemur, HackerRank, original work labs and imported assessments. Read each problem’s prerequisites first. Rate attempts here for every platform; automatic submission import is available only for LeetCode. External platforms may require an account.</p>';
-  const controls = document.createElement('div'); controls.className='prep-controls';
-  const update = (key,value) => { libraryFilter[key]=value; libraryFilter.limit=12; renderPracticeLibrary(); };
-  controls.append(
-    makeSelect('library-platform','Platform',[['all','All platforms'], ...[...new Set(plan.problems.map(p=>p.platform))].map(a=>[a,a])],libraryFilter.platform,v=>update('platform',v)),
-    makeSelect('library-area','Tool / area',[['all','All tools'], ...[...new Set(catalog.skills.map(s=>s.area))].map(a=>[a,a])],libraryFilter.area,v=>update('area',v)),
-    makeSelect('library-status','Practice status',[['all','All questions'],['new','Not attempted'],['due','Due for review'],['started','Attempted']],libraryFilter.status,v=>update('status',v)),
-    makeSelect('library-difficulty','Exercise difficulty',[['all','All difficulties'],['Easy','Easy'],['Medium','Medium'],['Hard','Hard']],libraryFilter.difficulty,v=>update('difficulty',v)),
-    makeSelect('library-stage','Learning stage',[['all','All stages'],['1','Foundations'],['2','Independent delivery'],['3','Advanced reasoning']],libraryFilter.stage,v=>update('stage',v))
-  );
-  const search = document.createElement('input'); search.type='search'; search.id='library-search'; search.placeholder='Search title, source or skill'; search.setAttribute('aria-label','Search practice questions'); search.value=libraryFilter.search;
-  // Preserve the search field and cursor while replacing only results.
-  search.addEventListener('input', () => { libraryFilter.search=search.value; libraryFilter.limit=12; renderLibraryResults(); });
-  controls.appendChild(search); el.appendChild(controls);
-  const results = document.createElement('div'); results.id='library-results'; el.appendChild(results); renderLibraryResults();
-}
-function renderLibraryResults() {
-  const el=document.getElementById('library-results'); if(!el) return;
-  const query=libraryFilter.search.toLowerCase();
-  const found=plan.problems.filter(p => {
-    const st=stateOf(p.id);
-    return (libraryFilter.platform==='all'||p.platform===libraryFilter.platform)
-      && (libraryFilter.area==='all'||p.skills?.some(id=>skillById(id)?.area===libraryFilter.area))
-      && (libraryFilter.difficulty==='all'||p.difficulty===libraryFilter.difficulty)
-      && (libraryFilter.stage==='all'||practiceStage(p)===Number(libraryFilter.stage))
-      && (libraryFilter.status==='all'||libraryFilter.status==='new'&&!st.started||libraryFilter.status==='due'&&isDue(st)||libraryFilter.status==='started'&&st.started)
-      && (!query||[p.title,p.platform, p.sourceId, ...(p.skills||[]).map(id=>skillById(id)?.title)].join(' ').toLowerCase().includes(query));
-  });
-  el.innerHTML=`<p class="muted">${found.length} matching questions / exercises · showing ${Math.min(found.length,libraryFilter.limit)}</p>`;
-  const ul=document.createElement('ul'); ul.className='list';
-  found.slice(0,libraryFilter.limit).forEach(p=>ul.appendChild(renderProblem(p,{showTrack:true}))); el.appendChild(ul);
-  if(found.length>libraryFilter.limit) {
-    const more=document.createElement('button'); more.type='button'; more.className='secondary-btn'; more.textContent='Show 12 more'; more.addEventListener('click',()=>{libraryFilter.limit+=12;renderLibraryResults();}); el.appendChild(more);
-  }
-}
 function renderSources() {
-  const el=document.getElementById('sources'); el.innerHTML='<h2>Real assessments and supplied exercises</h2><p class="activity-note">Shared datasets, rules and original files. Everything runs online: SQL in PostgreSQL inside your browser, Python and notebooks in Python inside your browser, PySpark notebooks on the PySpark API inside your browser (Google Colab for real Spark). Find and rate the questions in the practice library.</p>';
+  const el=document.getElementById('sources'); el.innerHTML='<p class="activity-note">Shared datasets, rules and original files. Everything runs online: SQL in PostgreSQL inside your browser, Python and notebooks in Python inside your browser, PySpark notebooks on the PySpark API inside your browser (Google Colab for real Spark). Open a set to read its questions and rate each attempt.</p>';
   for(const set of interviewSets) {
     const details=document.createElement('details'); details.className='prep-source'; details.id='source-'+set.id; details.open=openSources.has(set.id);
     details.addEventListener('toggle',()=>{if(details.open) openSources.add(set.id);else openSources.delete(set.id);});
-    details.innerHTML=`<summary>${escapeHtml(set.title)} <span class="muted">${set.questions.length} questions</span></summary><p>${escapeHtml(set.intro)}</p><p>${escapeHtml(set.data)}</p>${OnlineRuntime.setUrl(set) ? `<p><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open online workspace ↗</a></p>` : ''}<p class="prep-downloads">${downloads(set.downloads)}${set.dataUrl ? downloads([{title:'Original repository folder',url:set.dataUrl}]) : ''}</p>${(set.reference||[]).map(r=>`<details class="prep-reference"><summary>${escapeHtml(r.title)}</summary><div class="md">${InterviewMarkdown.render(r.body)}</div></details>`).join('')}<button type="button" class="secondary-btn">Practise these questions</button>`;
-    details.querySelector('button').addEventListener('click',()=>{libraryFilter={platform:'all',area:'all',status:'all',difficulty:'all',stage:'all',search:set.id,limit:12};renderPracticeLibrary();document.getElementById('practice-library').scrollIntoView({behavior:'smooth'});}); el.appendChild(details);
+    details.innerHTML=`<summary>${escapeHtml(set.title)} <span class="muted">${set.questions.filter(q=>stateOf(`real:${set.id}:${q.id}`).started).length} / ${set.questions.length} tried</span></summary><p>${escapeHtml(set.intro)}</p><p>${escapeHtml(set.data)}</p>${OnlineRuntime.setUrl(set) ? `<p><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open online workspace ↗</a></p>` : ''}<p class="prep-downloads">${downloads(set.downloads)}${set.dataUrl ? downloads([{title:'Original repository folder',url:set.dataUrl}]) : ''}</p>${(set.reference||[]).map(r=>`<details class="prep-reference"><summary>${escapeHtml(r.title)}</summary><div class="md">${InterviewMarkdown.render(r.body)}</div></details>`).join('')}`;
+    const list=document.createElement('ul'); list.className='list source-questions';
+    for(const q of set.questions){const p=byId.get(`real:${set.id}:${q.id}`);if(p)list.appendChild(renderProblem(p));}
+    details.appendChild(list); el.appendChild(details);
   }
 }

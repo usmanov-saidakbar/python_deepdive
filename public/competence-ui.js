@@ -34,7 +34,7 @@ function buildCompetenceRoutine(){
   const goal=learningGoalPlan();
   return CareerPlan.dayPlan(catalog,plan.problems,goal.progress,goal.action,todayIso());
 }
-function openCompetenceAction(action){showView('competence');if(action.kind==='diagnostic')startEvidence({kind:'diagnostic'});else if(action.kind==='check')startEvidence({kind:'check',domainId:action.domainId});else if(action.kind==='lab')startEvidence({kind:'lab',labId:action.labId});else{openProjects.add(action.projectId);renderCompetence();document.getElementById('project-'+action.projectId)?.scrollIntoView();}}
+function openCompetenceAction(action){showView('exercises');requestAnimationFrame(()=>document.getElementById('checkpoints-section')?.scrollIntoView());if(action.kind==='diagnostic')startEvidence({kind:'diagnostic'});else if(action.kind==='check')startEvidence({kind:'check',domainId:action.domainId});else if(action.kind==='lab')startEvidence({kind:'lab',labId:action.labId});else{openProjects.add(action.projectId);renderCompetence();document.getElementById('project-'+action.projectId)?.scrollIntoView();}}
 function renderCompetence(){
   const panel=document.getElementById('competence-panel');if(!panel)return;
   if(!competenceState||!competenceCatalog){panel.innerHTML=`<p role="status">${escapeHtml(competenceError||'Loading checks…')}</p><button type="button" class="button-quiet" id="evidence-retry">Retry</button>`;document.getElementById('evidence-retry').onclick=async()=>{await loadCompetence();renderCompetence();};return;}
@@ -49,7 +49,7 @@ function renderCompetence(){
 function renderProject(project){
   const details=document.createElement('details');details.className='evidence-project';details.id='project-'+project.id;details.open=openProjects.has(project.id);details.ontoggle=()=>{if(details.open)openProjects.add(project.id);else openProjects.delete(project.id);};
   const old=project.evidence||{};
-  details.innerHTML=`<summary>${escapeHtml(project.title)} · ${project.passed?'review recorded':project.unlocked?'open':'complete the preceding project'}</summary><ul>${project.deliverables.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><p><strong>Failure / transfer drill:</strong> ${escapeHtml(project.drill)}</p><p>Relevant learning: ${skillLinks(project.skills)}</p>${project.id==='northbank-defense'?'<p><a href="#sources">Use the supplied NorthBank dataset and rulebook</a></p>':''}`;
+  details.innerHTML=`<summary>${escapeHtml(project.title)} · ${project.passed?'review recorded':project.unlocked?'open':'complete the preceding project'}</summary><ul>${project.deliverables.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><p><strong>Failure / transfer drill:</strong> ${escapeHtml(project.drill)}</p><p>Relevant learning: ${skillLinks(project.skills)}</p>${project.id==='northbank-defense'?'<p><a href="#source-northbank-stage1">Use the supplied NorthBank dataset and rulebook</a></p>':''}`;
   if(!project.unlocked){document.getElementById('project-checks').appendChild(details);return;}
   const form=document.createElement('form');form.className='project-review';
   const field=(name,label,type='text')=>{const wrap=document.createElement('label');wrap.textContent=label;const el=document.createElement(type==='textarea'?'textarea':'input');el.name=name;if(type!=='textarea')el.type=type;else el.rows=3;el.value=old[name]||'';el.required=true;wrap.appendChild(el);form.appendChild(wrap);};

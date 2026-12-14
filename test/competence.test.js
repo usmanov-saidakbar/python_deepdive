@@ -38,15 +38,15 @@ test('every lab includes empty input and explicit semantic edge cases',()=>{
 test('a scored decorator misconception recommends the actual supplied lesson despite self-rated confidence',()=>{
   const bank=require('../data/preparation-catalog.json');const planner=require('../public/prep-engine');const now=Date.UTC(2026,0,10);const today='2026-01-10';
   const state=summary({attempts:[{kind:'quiz',completedAt:now,assisted:false,results:[{itemId:'python-4',correct:false}]}]},now);
-  const p={profile:{target:2,minutes:60},skills:Object.fromEntries(bank.skills.map(s=>[s.id,{level:3}])),log:{},courseProgress:{},assessmentSignals:state.signals};
+  const p={profile:{target:2},skills:Object.fromEntries(bank.skills.map(s=>[s.id,{level:3}])),log:{},courseProgress:{},assessmentSignals:state.signals};
   for(const skill of bank.skills)for(const id of skill.lessonIds||[])p.courseProgress[skill.lessonVideos[id]]='done';
-  const task=planner.dailyPlan(bank,[],p,today).tasks.find(t=>t.type==='learn');assert.equal(task.skill.id,'python-decorators');assert.equal(task.lesson.id,'p1-376');
+  const task=planner.dailyPlan(bank,[],p,today).tasks.find(t=>t.type==='learn');assert.equal(task.skill.id,'python-decorators');assert.equal(task.lessons[0].id,'p1-376');
 });
 
 test('passing independent knowledge checks changes learning advice without awarding applied competence',()=>{
   const bank=require('../data/preparation-catalog.json');const planner=require('../public/prep-engine');
-  const core=bank.skills.find(s=>s.id==='python-core');const p={profile:{target:2,minutes:30},skills:{},log:{},checkpointFamiliarity:['python-core']};
-  const next=planner.dailyPlan({...bank,skills:[core]},[],p,'2026-01-10').tasks[0];assert.equal(next.lesson,undefined);assert.match(next.reason,/Independent knowledge/);assert.equal(p.skills['python-core'],undefined);
+  const core=bank.skills.find(s=>s.id==='python-core');const p={profile:{target:2},skills:{},log:{},checkpointFamiliarity:['python-core']};
+  const next=planner.dailyPlan({...bank,skills:[core]},[],p,'2026-01-10').tasks[0];assert.deepEqual(next.lessons,[]);assert.match(next.reason,/Independent knowledge/);assert.equal(p.skills['python-core'],undefined);
 });
 
 const trackLevel=(status,track,level)=>status.levels.tracks.find(t=>t.id===track).levels.find(l=>l.id===level);

@@ -67,45 +67,60 @@ to `/preparation.html`. Existing Question Library checkmarks remain on `/intervi
 
 ## Strong-middle learning pathway
 
-Today is a compact checklist grouped by Python, SQL, PySpark and other engineering
-work. Check off a lesson or working block; open **Evidence** only when taking a
-checkpoint or recording a project review. A completed daily block is not a passed
-competence requirement. Existing course and practice progress is retained.
+The course is for junior data engineers. There is no placement survey: everyone
+starts on **Today** with the first topic. A survey saved by an older version is
+ignored; it never skipped topics or awarded a level.
+
+Every study day has the same shape (`PrepEngine.dailyPlan`, `public/prep-engine.js`):
+
+- **Learn:** one big topic (a session of 60 minutes or more) or two small ones. A
+  topic goes Learn → Apply → Explain on separate days; a struggling topic gets a
+  revisit. Learn lists the topic's unfinished course lessons and its official
+  documentation; Apply asks for something you built, Explain for your own
+  explanation, both written on the card. **Mark as learned / applied / explained**
+  records the stage and its lessons; **Undo** restores both.
+- **Solve:** four problems. Due re-solves take at most two of the four while new
+  problems remain. A new problem needs its topics learned, or one of them learned
+  today. When no problem fits, the topic's own "Try it" exercise fills the slot.
+- **Checkpoint:** a knowledge check, practical check or project when it is ready,
+  on top of the day (a project gets one hour a study day).
+
+Each Learn, Apply and Explain step has **Learn / Build / Practise with ChatGPT** and
+**… with Claude** buttons (`public/ai-tutor.js`). They open a new chat with a prompt
+already in the message box: the topic, its parts (the course lessons), "short but in
+depth" with runnable examples and common mistakes, links to the topic's official
+documentation, and check questions; Build asks for hints and a code review instead
+of a full solution, and Practise runs a mock interview. The links use `?q=` on
+chatgpt.com (undocumented) and claude.ai/new (Anthropic documents `q` for
+`claude://claude.ai/new`); the prompt is also copied, so it can be pasted if a site
+ignores the pre-fill.
 
 The roadmap has one destination: **Strong Middle data engineer**. Junior and Middle
 are the levels on the way, and Today works on the first one not yet earned. There
 is no goal selector; older profiles that chose another goal are moved to Strong Middle.
 
-First visits open a baseline survey: experience and tool familiarity, 12
-original fundamentals questions across Python, SQL, PySpark, testing and reliable loading, then the study schedule.
-Imported Telegram/NorthBank interview questions are used for preparation after
-learning, never as the welcome assessment. Existing lessons, notes and practice
-history are preserved. The survey syncs with the learning profile and can be
-updated from **Your path to Strong Middle**. Self-reported familiarity helps placement; it
-does not award a level or overwrite recorded work.
-
 **Your path to Strong Middle** shows, for Junior, Middle and Strong Middle, the days
 left (and the date) if you finish each day's checklist, plus the topics to learn and
 problems to solve. `CareerPlan.forecast` (`public/career-plan.js`) finds them by
 replaying Today's own planner (`CareerPlan.dayPlan`) forward, one study day at a time,
-with your minutes per day and days per week. It assumes every task is done: each
-topic's lessons, then Understood, Applied and Can explain; every problem of the level
-once, plus every review the scheduler brings back; checks, labs and project reviews
-passing first time. The server's level rules run unchanged (`public/level-rules.js`,
+at your study days per week (the only schedule setting). It assumes every task is
+done: each topic's lessons, then Understood, Applied and Can explain; every problem of
+the level once, plus every review the scheduler brings back; checks, labs and project
+reviews passing first time. The server's level rules run unchanged (`public/level-rules.js`,
 shared with `lib/learning-levels.js`): a second knowledge check 7+ days after the
 first, evidence older than 90 days re-checked, two lab variants, projects in order
 (authored 35/60/60/80 hours). A level is reached when its requirements are met and all
 its topics and problems are done. The replay runs in a Web Worker
-(`public/forecast-worker.js`) and is recomputed only when its inputs change. After
-seven elapsed days, a second number replays the same plan at the study time you
-actually completed over up to 14 previous days. More study time never gives more days
-(tested over every offered schedule). The plan cannot guarantee an employer's level or
-a completion date; reviews and demonstrated delivery are required. There is no senior
-target.
+(`public/forecast-worker.js`, drawn by `public/career-ui.js`) and is recomputed only
+when its inputs change. After seven days with saved checklists, a second number
+replays the plan at your recent pace: the share of each day's checklist you finished
+over up to 14 days. More study days never give more days (tested for 3, 5 and 7 days a
+week). The plan cannot guarantee an employer's level or a completion date; reviews and
+demonstrated delivery are required. There is no senior target.
 
-Daily work follows the first unmet milestone up to Strong Middle. Beginners
-learn and try a small exercise before external problems. Checkpoints enter Today
-when their topics are familiar; the mixed 20-question quiz is optional in Evidence.
+Daily work follows the first unmet milestone up to Strong Middle. Checkpoints enter
+Today when their topics are familiar; the mixed 20-question quiz is optional under
+**Local exercises → Level checkpoints**.
 Its completion is no longer a prerequisite for earning a level.
 
 - **Data engineering:** Junior → Middle → Strong Middle. Junior requires core
@@ -121,7 +136,7 @@ Requirements are cumulative and computed by the backend from existing assessment
 evidence. The percentage counts requirements met, not a predicted probability of
 being hired. Course checkboxes and self ratings prepare the learner but cannot
 award a level. Expired knowledge evidence can lower the current level until refreshed.
-**Evidence** shows each requirement's status. Available practical work continues
+**Local exercises → Level checkpoints** shows each requirement's status. Available practical work continues
 during the seven-day delay before a knowledge recheck.
 
 The separate **strong-middle benchmark** requires all 17 requirements below. It is
@@ -193,37 +208,50 @@ npm run test:e2e          # checklist, learning, grading, persistence and mobile
 
 ## Activity and review scheduling
 
-Activity opens a 365-day contribution calendar with daily details, total activities,
+The Activity section at the bottom of Today has a 365-day contribution calendar with daily details, total activities,
 current streak and longest streak. Lessons, exercises, working blocks and skill
 checks count; repeated ratings of one problem on the same day count once.
 
 Rate practice as **Needed help**, **Hard**, **Solved**, or **Easy for me**. Help
 returns tomorrow; hard answers return in roughly 1–3 days; successful spaced
 answers grow the interval, with easy answers growing faster, capped at 180 days.
-Early repeat clicks cannot inflate mastery. Due questions return in Today and
-Practise, and the next review date appears beside each question.
-Checking off a daily problem, including a short “Try it” exercise, opens “How was it?” with the four ratings and their
+Early repeat clicks cannot inflate mastery. Due questions return in Today, and the
+next review date appears beside each question.
+Finishing a daily problem, including a short “Try it” exercise, opens “How did it go?” with the four ratings and their
 next review dates. Choosing a rating completes the problem and saves its review
 schedule; cancelling keeps it unfinished. Today shows the saved rating and next
-review date, with a Change rating action. Unchecking removes today's attempt only.
+review date, with a Change action; “Remove today’s attempt” in the same dialog
+removes today's attempt only.
 
 ## Daily growth coaching
 
-**SaidakbaR * LMS** opens on a compact Today checklist. Desktop has a small top
-navigation; mobile has a bottom navigation bar. Learning, practice, real
-assessments, progress and profile settings are separate views. The existing Python,
-Databricks, Spark and Russian course pages share the new workspace design.
+**SaidakbaR * LMS** has three tabs (a sidebar on desktop, a bottom bar on phones):
+
+- **Today:** the day's plan (Learn, Solve, Checkpoint), the path to Strong Middle,
+  this week's streak, and an **Activity** section: the year calendar, problem
+  coverage, a notes box and the LeetCode submission history.
+- **Local exercises:** only work written for this course, nothing from problem
+  sites: one hands-on exercise per topic (its work lab, or its "Try it" exercise),
+  filterable by Not tried / Due / Done, each with Build with ChatGPT / Claude;
+  the level checkpoints; and the interview tasks (NorthBank and the Telegram sets)
+  with their datasets and per-question ratings.
+- **Settings:** account, study days per week, the LeetCode sync date and links to
+  the other pages.
+
+The Python, Databricks, Spark, Russian, Question library and Online workspace pages
+share the same shell; the sidebar lists them under **More pages**. The design system
+is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
+icons); `public/style.css` keeps the course pages' own components.
 
 The sun/moon button switches light and dark mode across the workspace and course
 pages. The first visit follows the system theme; an explicit choice is saved in
 this browser and applied before the page is painted.
 
 Your routine uses actual course completion, unfinished lessons, recent practice
-results, skill assessments, tool focus, target and daily study time. Your account connects course completion, practice and daily checklists across
+results and topic stages. Your account connects course completion, practice and daily checklists across
 devices. Pending changes are journaled locally per account and retried after reload
 or reconnect. Field-level updates preserve unrelated edits from another device.
-Today’s saved tasks stay fixed across refreshes; explicitly adjusting the plan
-or beginning a new day creates another checklist.
+Today’s saved tasks stay fixed across refreshes; a new day creates another checklist.
 
 - 158 lessons from the supplied `telegram-course/part-1-functional` folder are
   indexed by transcript, section and exact Telegram video id. The supplied
@@ -243,19 +271,16 @@ or beginning a new day creates another checklist.
   scenario, interview prompt and exercise. Part 1 is not claimed to teach topics
   such as full generator protocols, context managers, async I/O or PySpark; those
   retain their specialist resources and labs.
-- Today’s blocks are saved for the local calendar day. Completing one marks it
-  finished instead of generating endless replacement tasks. A new day or changed
-  profile generates a new routine. Changing a skill assessment or explicitly
-  refreshing course progress also replans it.
+- Today’s plan is saved for the local calendar day. Completing a task marks it
+  finished instead of generating endless replacement tasks. A new day or a new
+  version of the planner generates a new plan.
 - Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
   StrataScratch, DataDriven, work labs and imported assessments. “Applied” and “Can explain” assessments need
   your own evidence. Learning stages are personal milestones, not job certification.
-- No task is skipped forever. Reviews take at most half of a day; days under 30
-  minutes alternate review days and learning days. On a day without a learning
-  block, lower-priority reviews wait so the next problem fits; a problem longer
-  than the whole day starts and continues next session. A topic at Can explain
-  leaves the plan unless it is a month unchecked (goal topics), struggled with or
-  mid-lesson. A project checkpoint also gets the minutes nothing else needs.
+- No task is skipped forever. Re-solves take at most two of the four problem slots
+  while new problems remain, so a backlog of reviews never stops new problems; the
+  rest wait for the next day in order of priority. A topic at Can explain leaves the
+  plan unless it is a month unchecked (goal topics), struggled with or mid-lesson.
 - Review intervals adapt to difficulty, elapsed time and mistakes. Strong skills
   continue maintenance reviews. Recall percentages are heuristic estimates.
   External platforms use manual ratings; only LeetCode imports submissions.
@@ -716,13 +741,14 @@ box for the error log. Set a start date and the page opens on today's day.
   fields left over from the old on-page trainer (`cards`, `myWords`, `wordLog`)
   are dropped when progress loads.
 
-## Original LeetCode plan (now inside Interview Preparation)
+## LeetCode problems (part of the daily plan)
 
-`/leetcode.html` (the "LeetCode" tab) is practice for data engineering
-interviews: 186 free LeetCode problems in 80 days (12 weeks), grouped by the
-patterns that SQL and Python screens ask.
+`/leetcode.html` redirects to Today. Its 186 free LeetCode problems, grouped by the
+patterns that SQL and Python screens ask, are part of the problem pool that fills
+Today's four problems. The original 80-day day-by-day view is no longer shown; the
+notes below describe the data and the submission sync, which still apply.
 
-- **Heatmap.** The top of the page shows your LeetCode submission calendar laid
+- **Heatmap.** Today's Activity section shows your LeetCode submission calendar laid
   out like LeetCode's own (one block per month, "Current" or a year, total
   active days and max streak). Enter your LeetCode username once; it's saved
   with your progress. The server fetches the public calendar from LeetCode's
@@ -740,12 +766,13 @@ patterns that SQL and Python screens ask.
   (topological sort, connected records). Each topic has one line on the idea
   it trains. Dynamic programming, trees and backtracking are mostly left out,
   since DE rounds rarely ask them.
-- **Days.** Each study day has about 25 minutes of SQL (later pandas and shell)
+- **Days (original plan, kept in the data).** Each study day had about 25 minutes of SQL (later pandas and shell)
   and 35 minutes of Python, easiest first. Day 7 of each week has no new
   problems: catch up, then a timed mock of the week's hardest SQL-side and
   Python problem (20 minutes each).
 - **Adaptive reviews.** The new scheduler replays the existing solve history. Difficulty, elapsed time, successful spaced retrieval and lapses change the interval. Strong problems continue receiving maintenance reviews (maximum 180-day interval); there is no permanent retirement. Review priority combines estimated forgetting risk and repeated mistakes, with topic mixing. This is a transparent heuristic, not a fitted memory model.
-- **Auto-marking.** When the page loads with a username and a start date, your
+- **Auto-marking.** When the page loads with a username (Today → Activity) and a
+  start date (Settings → LeetCode sync), your
   latest 20 accepted LeetCode submissions (from the start date on) mark plan
   problems as *Solved*: new ones, or re-solves that were due. The language
   decides the track: SQL dialects → SQL, Pandas → pandas, Bash → shell,
