@@ -6,7 +6,7 @@ const engine=require('../../public/prep-engine');
 const today='2026-12-04';
 // A saved checklist is kept only while it matches the plan version and settings
 // (course-coach.js routineToday); a fresh profile has no level goal.
-const stamp=JSON.stringify([2,2,'all',null]);
+const stamp=JSON.stringify([3,2,'all',null]);
 
 test('daily problems ask for feedback, persist review dates, allow edits and undo only today',async({page,request})=>{
   await page.clock.install({time:new Date(today+'T12:00:00+05:00')});
@@ -55,7 +55,7 @@ test('a beginner daily exercise is rated and returns with its instructions on th
   const email=await currentEmail(request),url='/api/leetcode-progress/'+email;
   const saved=await(await request.get(url)).json();
   // The learner's checklist for today holds one "Try it" exercise on python-core.
-  const own=JSON.stringify([2,2,'all','data-engineering:strong-middle']);
+  const own=JSON.stringify([3,2,'all','data-engineering:strong-middle']);
   await request.put(url,{data:{...saved,routines:{[today]:{stamp:own,minutes:15,tasks:[{type:'apply',skillId:'python-core',minutes:15,reason:'Use the topic once.'}]}}}});
   await page.goto('/preparation.html');
   const exercise=page.locator('#daily-plan .problem-row').first();await expect(exercise).toBeVisible();

@@ -1,4 +1,4 @@
-(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'),require('./level-rules'));else root.CareerPlan=factory(root.PrepEngine,root.LevelRules);})(globalThis,function(engine,rules){
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'),require('./level-rules'),require('./deadline-plan'));else root.CareerPlan=factory(root.PrepEngine,root.LevelRules,root.DeadlinePlan);})(globalThis,function(engine,rules,deadlines){
   function phase(state){return state?.levels?.tracks.find(t=>t.id==='data-engineering')?.levels.find(l=>!l.earned)?.id||'strong-middle';}
   const DAY_MS=86400000;
   const between=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback));
@@ -22,7 +22,20 @@
   // One day's checklist: the daily topics and four problems (PrepEngine.dailyPlan),
   // plus the level's next checkpoint once its topics are familiar. Today's
   // checklist and the forecast both use this, so the forecast follows the plan you see.
+  //
+  // A deadline project (DeadlinePlan) comes first: while it has work left and its
+  // deadline hasn't passed, the day is that project's tasks and nothing else.
+  function deadlineTask(p,t){
+    return {type:'deadline',projectId:p.id,taskId:t.id,minutes:t.minutes,
+      reason:`${p.short} comes first: due ${p.dueText}. The regular plan resumes when it is done.`};
+  }
   function dayPlan(catalog,problems,planning,proposed,today){
+    const project=deadlines?.tasksFor(planning,today);
+    if(project){
+      const p=project.project;
+      const tasks=project.tasks.map(t=>deadlineTask(p,t));
+      return {tasks,minutes:tasks.reduce((n,t)=>n+t.minutes,0),dueCount:0,needs:[],project:p.id};
+    }
     const base=engine.dailyPlan(catalog,problems,planning,today);
     const action=readyForCheck(proposed,catalog,planning,problems,today)?proposed:null;
     if(!action)return base;
@@ -61,7 +74,7 @@
     const policy=state.policy,fresh=policy.freshDays*DAY_MS,gap=policy.retentionDays*DAY_MS;
     const levelOf=new Map(catalog.skills.map(s=>[s.id,s.level]));
     const pool=[...problems];
-    const prog={...progress,log:{...progress.log},lessons:{...progress.lessons},skills:{...progress.skills}};
+    const prog={...progress,log:{...progress.log},lessons:{...progress.lessons},skills:{...progress.skills},checked:{...progress.checked}};
     const sim={serverTime:state.serverTime,policy,domains:state.domains.map(d=>({...d})),labs:state.labs.map(l=>({...l})),projects:state.projects.map(p=>({...p}))};
     // Domain evidence: real passed checks (3/3, unassisted) from recent attempts,
     // then simulated ones. Untouched domains keep their real status until it ages out.
@@ -101,6 +114,7 @@
       const planning=goalProgress(prog,goal,track.areas,id=>levelOf.get(id),[...r.topics,...r.problems.flatMap(p=>p.skills)]);
       const plan=dayPlan(catalog,pool,planning,goal.nextAction,date);
       for(const t of plan.tasks){
+        if(t.type==='deadline'){prog.checked[taskKey(date,t)]={done:true,on:date};continue;}
         if(t.type==='checkpoint'){
           const a=t.action;
           if(a.kind==='check'){passes.get(a.domainId).push(now);touched.add(a.domainId);}
@@ -124,7 +138,8 @@
   }
 
   // Is a saved checklist task finished? Shared by the pace estimate and Today.
-  function taskKey(date,t){return `routine:${date}:${t.type}:${t.action?.id||t.lessonId||t.skillId||t.problemId}`;}
+  // A project task is done once, whichever day it was planned for.
+  function taskKey(date,t){return t.type==='deadline'?`deadline:${t.projectId}:${t.taskId}`:`routine:${date}:${t.type}:${t.action?.id||t.lessonId||t.skillId||t.problemId}`;}
   function estimates(catalog,progress,state,today,problems=catalog.problems){
     const days=Math.round(between(progress.profile?.daysPerWeek,1,7,5));
     // Recent pace needs a week of history: days since the first saved checklist.
@@ -171,5 +186,5 @@
     const skills=action.skills||[];
     return skills.length>0&&skills.every(id=>evidence.get(id)?.level>=1);
   }
-  return {phase,goalProgress,dayPlan,levelScope,forecast,estimates,readyForCheck,taskKey,PROJECT_BLOCK_MINUTES};
+  return {phase,goalProgress,dayPlan,deadlineTask,levelScope,forecast,estimates,readyForCheck,taskKey,PROJECT_BLOCK_MINUTES};
 });

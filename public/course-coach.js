@@ -91,44 +91,102 @@ document.getElementById('close-reader').addEventListener('click',()=>document.ge
 document.getElementById('reader-complete').addEventListener('click',()=>{
   document.getElementById('lesson-reader').close();markLesson(readerLessonId);
 });
-function routineTaskKey(task){return CareerPlan.taskKey(todayIso(),task);}
+function routineTaskKey(task,date=task.date||todayIso()){return CareerPlan.taskKey(date,task);}
 function invalidateRoutine(){delete progress.routines[todayIso()];}
+function tomorrowIso(){return PrepEngine.addDays(todayIso(),1);}
 // Saved checklists record the plan version and settings they were made with; a
 // change from any path (another device, settings) replans. Ticks are kept by key.
-const ROUTINE_VERSION=2;
-function routineToday() {
-  const stamp=JSON.stringify([ROUTINE_VERSION,progress.profile.target,progress.profile.focus,progress.profile.levelGoal]);
-  let stored=progress.routines[todayIso()];
+const ROUTINE_VERSION=3;
+function routineStamp(){return JSON.stringify([ROUTINE_VERSION,progress.profile.target,progress.profile.focus,progress.profile.levelGoal]);}
+function serializeRoutine(daily,stamp){
+  return {stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,projectId:t.projectId,taskId:t.taskId,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
+}
+function deadlineTask(t){
+  const project=DeadlinePlan.PROJECTS.find(p=>p.id===t.projectId),task=project?.tasks.find(x=>x.id===t.taskId);
+  return task?{project,task}:null;
+}
+// Tomorrow's plan, if today's plan gets finished: today's unfinished tasks are
+// applied to a copy of the progress (as the forecast does), then tomorrow is planned.
+function previewProgress(base,routine,date){
+  const sim={...base,log:{...base.log},lessons:{...base.lessons},skills:{...base.skills},checked:{...base.checked}};
+  const evidence=PrepEngine.knowledge(catalog.skills,plan.problems,sim,date);
+  for(const t of routine.tasks){
+    if(routineDone(t))continue;
+    if(t.type==='deadline')sim.checked[routineTaskKey(t)]={done:true,on:date};
+    else if(t.type==='learn'&&t.skill){
+      for(const l of t.lessons)sim.lessons[l.id]={status:'done',date};
+      const level=evidence.get(t.skill.id)?.level||0;
+      sim.skills[t.skill.id]={level:t.revisit?level:Math.max(level,t.stage),date};
+    }else if(t.problem)sim.log[t.problem.id]=[...(sim.log[t.problem.id]||[]),[date,'ok']];
+  }
+  return sim;
+}
+// The plan shown for a date: today's is saved once a day; tomorrow's is a
+// preview until you work on it, then it is saved and kept as it is.
+let previewRoutine=null;
+function routineFor(date=todayIso()){
+  const stamp=routineStamp(),today=todayIso();
+  let stored=progress.routines[date];
   let changed=false;
   if(stored&&stored.stamp!==stamp)stored=null;
   if(!stored){
-    const daily=buildCompetenceRoutine();
-    stored={stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
-    progress.routines[todayIso()]=stored;
-    for(const date of Object.keys(progress.routines).sort().slice(0,-90))delete progress.routines[date];
-    changed=true;
+    if(date===today){
+      stored=serializeRoutine(buildCompetenceRoutine(),stamp);
+      progress.routines[date]=stored;
+      for(const old of Object.keys(progress.routines).sort().slice(0,-90))delete progress.routines[old];
+      changed=true;
+    }else{
+      const goal=learningGoalPlan(),current=routineFor(today);
+      const daily=CareerPlan.dayPlan(catalog,plan.problems,previewProgress(goal.progress,current,today),goal.action,date);
+      stored={...serializeRoutine(daily,stamp),preview:true};
+      previewRoutine={date,stored};
+    }
+  }
+  // Deadline work planned for earlier days and still open joins today's saved
+  // plan (for example when tomorrow's plan was saved early and today's was not finished).
+  if(date===today){
+    const open=DeadlinePlan.tasksFor(progress,date);
+    const have=new Set(stored.tasks.filter(t=>t.type==='deadline').map(t=>t.taskId));
+    const late=open?open.tasks.filter(t=>!have.has(t.id)&&DeadlinePlan.plannedDate(open.project,t)<=date):[];
+    if(late.length){
+      const order=t=>t.type==='deadline'?open.project.tasks.findIndex(x=>x.id===t.taskId):Infinity;
+      const tasks=[...stored.tasks,...late.map(t=>CareerPlan.deadlineTask(open.project,t))];
+      stored={...stored,tasks:tasks.map((t,i)=>[t,i]).sort((a,b)=>order(a[0])-order(b[0])||a[1]-b[1]).map(x=>x[0])};
+      stored.minutes=stored.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);
+      progress.routines[date]=stored;changed=true;
+    }
   }
   // Give short topic exercises stable identities so they can be reviewed too.
   for(const task of stored.tasks.filter(t=>t.type==='apply')){
     const skill=skillById(task.skillId);if(!skill)continue;
     const problem=progress.exercises[task.problemId]||PrepEngine.applicationProblem(skill,null,task.exercise||skill.exercise);
-    if(!progress.exercises[problem.id]){progress.exercises[problem.id]=problem;changed=true;}
-    if(task.problemId!==problem.id){task.problemId=problem.id;changed=true;}
+    if(!stored.preview&&!progress.exercises[problem.id]){progress.exercises[problem.id]=problem;changed=true;}
+    if(task.problemId!==problem.id){task.problemId=problem.id;changed=!stored.preview||changed;}
     if(!byId.has(problem.id)){byId.set(problem.id,problem);plan.problems.push(problem);}
   }
   if(changed)persistSoon();
-  return {...stored,tasks:stored.tasks.map(t=>({...t,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId)})).filter(t=>t.skill||t.problem||t.action).filter(t=>{
+  return {...stored,date,tasks:stored.tasks.map(t=>({...t,date,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId),deadline:t.type==='deadline'?deadlineTask(t):null}))
+    .filter(t=>t.skill||t.problem||t.action||t.deadline).filter(t=>{
     if(!t.problem)return true;
     const st=stateOf(t.problem.id);
-    // Keep today's completed work visible, but do not revive retired problems
+    // Keep completed work visible, but do not revive retired problems
     // from an older saved checklist after the scheduling rules change.
-    return !st.retired||st.last?.[0]===todayIso();
+    return !st.retired||st.last?.[0]===today||st.last?.[0]===date;
   })};
+}
+function routineToday(){return routineFor(todayIso());}
+// Working on tomorrow's preview saves it, so tomorrow opens with that work done.
+function keepRoutine(date){
+  if(date===todayIso()||progress.routines[date]?.stamp===routineStamp())return;
+  if(previewRoutine?.date!==date)routineFor(date);
+  const {preview,...stored}=previewRoutine.stored;
+  for(const t of stored.tasks.filter(t=>t.type==='apply')){const p=byId.get(t.problemId);if(p&&!progress.exercises[p.id])progress.exercises[p.id]=p;}
+  progress.routines[date]=stored;
 }
 function routineDone(task) {
   if(task.action&&task.action.kind!=='project')return competenceActionDone(task.action);
   if(progress.checked[routineTaskKey(task)])return true;
-  if(task.problem)return stateOf(task.problem.id).last?.[0]===todayIso();
+  if(task.problem)return stateOf(task.problem.id).last?.[0]===(task.date||todayIso());
   return false;
 }
 const STAGE_ACTIONS=['','Mark as learned','Mark as applied','Mark as explained'];
@@ -137,13 +195,14 @@ const STAGE_DONE=['','Learned','Applied','Explained'];
 // (Learn → Understood, Apply → Applied, Explain → Can explain). The previous state
 // is kept with the tick, so "Undo" restores it exactly.
 function finishTopic(task,evidenceText){
+  keepRoutine(task.date);
   const id=task.skill.id,old=progress.skills[id]||null;
   const lessonsBefore={};
   for(const lesson of task.lessons)if(getLessonStatus(lesson)!=='done'){lessonsBefore[lesson.id]=getLessonStatus(lesson);setLessonStatus(lesson.id,'done');}
   const current=PrepEngine.knowledge(catalog.skills,plan.problems,progress,todayIso()).get(id)?.level||0;
   const level=task.revisit?current:Math.max(current,task.stage);
   progress.skills[id]={...(old||{}),level,date:todayIso(),evidence:evidenceText??old?.evidence??''};
-  progress.checked[routineTaskKey(task)]={done:true,skillBefore:old,lessonsBefore};
+  progress.checked[routineTaskKey(task)]={done:true,on:todayIso(),skillBefore:old,lessonsBefore};
   const activity=progress.activity[todayIso()]||={};activity['topic:'+id]=`${STAGE_DONE[task.stage]||'Studied'} · ${task.skill.title}`;
   persistProgress();refresh();
 }
@@ -156,7 +215,8 @@ function undoTopic(task){
   delete progress.checked[key];delete progress.activity[todayIso()]?.['topic:'+id];
   persistProgress();refresh();
 }
-function openPracticeFeedback(problem) {
+function openPracticeFeedback(problem,task=null) {
+  const ahead=task&&task.date&&task.date!==todayIso()?task:null;
   const dialog=document.getElementById('practice-feedback');
   document.getElementById('practice-feedback-problem').textContent=problem.title;
   document.getElementById('practice-feedback-hint').textContent=problem.difficulty==='Easy'
@@ -173,13 +233,15 @@ function openPracticeFeedback(problem) {
     const next=document.createElement('span');next.textContent=reviewText(nextState);
     button.append(label,next);
     button.addEventListener('click',()=>{
-      dialog.close();rate(problem.id,result);
+      dialog.close();
+      if(ahead){keepRoutine(ahead.date);progress.checked[routineTaskKey(ahead)]={done:true,on:today};}
+      rate(problem.id,result);
       [...document.querySelectorAll('#daily-plan [data-problem-id]')].find(row=>row.dataset.problemId===problem.id)?.querySelector('.problem-check')?.focus();
     });
     options.appendChild(button);
   }
   const remove=document.getElementById('practice-feedback-undo');remove.hidden=!ratedToday;
-  remove.onclick=()=>{dialog.close();undo(problem.id);};
+  remove.onclick=()=>{dialog.close();if(ahead)delete progress.checked[routineTaskKey(ahead)];undo(problem.id);};
   if(!dialog.open)dialog.showModal();
 }
 document.getElementById('practice-feedback-cancel').addEventListener('click',()=>document.getElementById('practice-feedback').close());
@@ -255,7 +317,7 @@ function problemRow(task,index){
   const p=task.problem,st=stateOf(p.id),ratedToday=st.last?.[0]===todayIso(),done=routineDone(task);
   const row=html('li','problem-row'+(done?' done':''));row.dataset.problemId=p.id;
   const check=html('button','problem-check',done?SVG.check:String(index+1));check.type='button';
-  check.setAttribute('aria-label',(done?'Change rating for ':'Finish ')+p.title);check.addEventListener('click',()=>openPracticeFeedback(p));
+  check.setAttribute('aria-label',(done?'Change rating for ':'Finish ')+p.title);check.addEventListener('click',()=>openPracticeFeedback(p,task));
   const body=html('div','problem-body');
   const external=!String(p.url||'').startsWith('#');
   const title=html('div','problem-title');const link=document.createElement('a');link.href=problemUrl(p);link.textContent=p.title;if(external){link.target='_blank';link.rel='noopener';}
@@ -267,7 +329,7 @@ function problemRow(task,index){
   if(task.type==='apply'||p.platform==='Daily exercise')body.appendChild(html('p','problem-exercise',escapeHtml(task.exercise||p.body||topic?.exercise||'')));
   if(ratedToday){
     const status=html('div','problem-status',`<span class="rated">${escapeHtml(RESULTS[st.last[1]])}</span><span>${escapeHtml(reviewText(st))}</span>`);
-    const change=html('button','link-btn','Change');change.type='button';change.addEventListener('click',()=>openPracticeFeedback(p));status.appendChild(change);body.appendChild(status);
+    const change=html('button','link-btn','Change');change.type='button';change.addEventListener('click',()=>openPracticeFeedback(p,task));status.appendChild(change);body.appendChild(status);
   }
   const details=html('details','why checklist-reason',`<summary>Details</summary><p>${escapeHtml(task.reason||'')}</p>`);
   const ul=html('ul','list');ul.appendChild(renderProblem(p,{showTrack:true,showRatings:false}));details.appendChild(ul);body.appendChild(details);
@@ -288,20 +350,91 @@ function checkpointCard(task){
   if(a.kind==='project'){
     const key=routineTaskKey(task),toggle=html('button','button-quiet',done?'Worked on it today ✓':'I worked on it today');toggle.type='button';
     toggle.setAttribute('aria-pressed',String(done));
-    toggle.addEventListener('click',()=>{if(progress.checked[key])delete progress.checked[key];else progress.checked[key]=true;persistProgress();refresh();});
+    toggle.addEventListener('click',()=>{if(progress.checked[key])delete progress.checked[key];else{keepRoutine(task.date);progress.checked[key]={done:true,on:todayIso()};}persistProgress();refresh();});
     actions.appendChild(toggle);
   }
   body.appendChild(actions);
   card.append(html('div','checkpoint-icon',SVG.shield),body);
   return card;
 }
+// Deadline project task: what to do, the grader's rules, what to learn first,
+// how to check it locally, study buttons, and a done toggle.
+function deadlineCard(task,{compact=false}={}){
+  const {project,task:t}=task.deadline,done=routineDone(task),planned=DeadlinePlan.plannedDate(project,t);
+  const card=html('article','topic-card deadline-card'+(done?' done':''));card.id=(compact?'deadline-task-':'deadline-')+t.id;card.dataset.taskId=t.id;
+  const when=task.date&&planned!==task.date?`<span class="deadline-when">${planned<task.date?'From ':'Planned for '}${escapeHtml(shortDate(planned))}</span>`:compact?`<span class="deadline-when">Day ${t.day} · ${escapeHtml(shortDate(planned))}</span>`:'';
+  card.appendChild(html('div','topic-top',`<span class="tag tag-deadline">${escapeHtml(project.short)}</span><span class="stage-chip">${escapeHtml(t.code)}${t.points?` · ${t.points} points`:''}</span>${when}<span class="topic-time">~${formatMinutes(t.minutes)}${t.module?` · <code>${escapeHtml(t.module)}</code>`:''}</span>`));
+  card.appendChild(html('h3','',escapeHtml(t.code===t.title?t.title:`${t.code} · ${t.title}`)));
+  card.appendChild(html('p','topic-why',escapeHtml(t.what)));
+  const body=compact?html('details','deadline-more','<summary>Rules, docs and study buttons</summary>'):card;
+  if(compact)card.appendChild(body);
+  const rules=html('details','deadline-rules',`<summary>${t.points?'Rules the grader checks':'Steps'}</summary><div class="md">${InterviewMarkdown.render(t.rules)}</div>`);
+  body.appendChild(rules);
+  body.appendChild(html('div','deadline-learn',`<span class="mini-label">Learn first</span><ul>${t.learn.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><p class="deadline-docs">${t.docs.map(d=>`<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener">${escapeHtml(d.title)} ↗</a>`).join('')}</p>`));
+  if(t.check)body.appendChild(html('p','deadline-check',`<span class="mini-label">Check it</span><code>${escapeHtml(t.check)}</code>`));
+  body.appendChild(aiButtons('learn',{project,task:t}));
+  if(t.points)body.appendChild(aiButtons('build',{project,task:t}));
+  const actions=html('div','topic-actions');
+  const key=routineTaskKey(task);
+  if(done){
+    actions.appendChild(html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}Done`));
+    const undoButton=html('button','link-btn','Undo');undoButton.type='button';undoButton.addEventListener('click',()=>{delete progress.checked[key];persistProgress();refresh();});actions.appendChild(undoButton);
+  }else{
+    const finish=html('button','button-primary',`Mark ${escapeHtml(t.code)} done`);finish.type='button';
+    finish.addEventListener('click',()=>{if(task.date)keepRoutine(task.date);progress.checked[key]={done:true,on:todayIso()};persistProgress();refresh();});
+    actions.appendChild(finish);
+  }
+  card.appendChild(actions);
+  return card;
+}
+function deadlineStrip(project,viewed=todayIso()){
+  const today=todayIso(),done=t=>DeadlinePlan.done(progress,project,t);
+  const left=Math.max(0,PrepEngine.dayNumber(project.due)-PrepEngine.dayNumber(today));
+  const days=[...new Set(project.tasks.map(t=>t.day))].map(day=>{
+    const date=DeadlinePlan.plannedDate(project,{day}),tasks=project.tasks.filter(t=>t.day===day);
+    const cls=tasks.every(done)?' done':date===viewed?' today':'';
+    return `<li class="deadline-day${cls}"><span>Day ${day} · ${escapeHtml(shortDate(date))}</span><strong>${tasks.map(t=>`<span class="${done(t)?'is-done':''}">${escapeHtml(t.code)}</span>`).join(' ')}</strong></li>`;
+  }).join('');
+  const tasksDone=project.tasks.filter(done).length;
+  return html('div','deadline-strip',`<div class="deadline-strip-head"><div><span class="mini-label">${escapeHtml(project.source)} · comes first</span><strong>${escapeHtml(project.title)}</strong></div><div class="deadline-score"><strong>${DeadlinePlan.points(progress,project)} / ${project.tasks.reduce((n,t)=>n+t.points,0)}</strong><span>points done · ${tasksDone}/${project.tasks.length} tasks · ${left?`${left} day${left===1?'':'s'} to the deadline`:'due today'}</span></div></div><ol class="deadline-days">${days}</ol><p class="deadline-note">Due ${escapeHtml(project.dueText)}. Work in <code>${escapeHtml(project.folder)}</code>. The regular topic and four problems pause until it's done.</p>`);
+}
+// Today or tomorrow: tomorrow is a preview of the plan if today's gets finished,
+// and anything done from it now is kept for tomorrow.
+let planDay='today';
+function renderDaySwitch(routine){
+  const tomorrow=planDay==='next';
+  document.getElementById('today-date').textContent=new Date(routine.date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('today-title').textContent=tomorrow?'Tomorrow':'Today';
+  const sub=document.getElementById('today-sub');
+  sub.textContent=tomorrow
+    ? (routine.preview?'A preview, assuming today’s plan gets finished. Do any of it now if you want: tomorrow keeps it.':'You started tomorrow’s plan early. It is saved and opens as it is tomorrow.')
+    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':'One big topic or two small ones, then four problems.';
+  let bar=document.getElementById('day-switch');
+  if(!bar){
+    bar=html('div','day-switch');bar.id='day-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Which day');
+    for(const [value,label]of [['today','Today'],['next','Tomorrow']]){
+      const b=html('button','',label);b.type='button';b.dataset.planDay=value;
+      b.addEventListener('click',()=>{planDay=value;renderRoutineDashboard();});bar.appendChild(b);
+    }
+    sub.after(bar);
+  }
+  bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.planDay===planDay)));
+}
 function renderRoutineDashboard() {
-  const routine=routineToday();
+  const routine=routineFor(planDay==='next'?tomorrowIso():todayIso());
+  renderDaySwitch(routine);
+  const deadlineTasks=routine.tasks.filter(t=>t.type==='deadline');
   const topics=routine.tasks.filter(t=>t.type==='learn'),problems=routine.tasks.filter(t=>t.problem),checkpoints=routine.tasks.filter(t=>t.type==='checkpoint');
   const done=routine.tasks.filter(routineDone).length,total=routine.tasks.length,minutes=routine.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);
   const complete=total>0&&done===total;
   document.getElementById('today-progress').innerHTML=`<div class="ring${complete?' complete':''}" style="--pct:${total?Math.round(done/total*100):0}" role="img" aria-label="${done} of ${total} tasks done"><span>${done}/${total}</span></div><div class="day-progress-text"><strong>${complete?'Day complete':`${total-done} task${total-done===1?'':'s'} left`}</strong><span>About ${formatMinutes(minutes)} planned</span></div>`;
   const el=document.getElementById('daily-plan');el.innerHTML='';
+  if(deadlineTasks.length){
+    const project=deadlineTasks[0].deadline.project;
+    const section=planSection(project.short,`${deadlineTasks.length} task${deadlineTasks.length===1?'':'s'}`,'~'+formatMinutes(deadlineTasks.reduce((n,t)=>n+t.minutes,0)));
+    section.appendChild(deadlineStrip(project,routine.date||todayIso()));
+    deadlineTasks.forEach(t=>section.appendChild(deadlineCard(t)));el.appendChild(section);
+  }
   if(topics.length){
     const big=topics.length===1&&topics[0].size==='big';
     const section=planSection('Learn',big?'1 big topic':`${topics.length} small topic${topics.length===1?'':'s'}`,'~'+formatMinutes(topics.reduce((n,t)=>n+t.minutes,0)));
@@ -313,22 +446,22 @@ function renderRoutineDashboard() {
     const list=html('ol','problem-list');problems.forEach((t,i)=>list.appendChild(problemRow(t,i)));section.appendChild(list);el.appendChild(section);
   }
   if(checkpoints.length){const section=planSection('Checkpoint','',`Earns your next level`);checkpoints.forEach(t=>section.appendChild(checkpointCard(t)));el.appendChild(section);}
-  if(!routine.tasks.length)el.appendChild(html('p','plan-empty','Nothing is planned for today. Open Local exercises to see what your next level needs.'));
+  if(!routine.tasks.length)el.appendChild(html('p','plan-empty',`Nothing is planned for ${planDay==='next'?'tomorrow':'today'}. Open Local exercises to see what your next level needs.`));
   renderCoachDetails();
 }
-// Days with any recorded study: rated problems, finished lessons and topic sessions.
+// Days with any recorded study: rated problems, finished lessons, topic sessions and project tasks.
 function studyCounts(){
   const counts=new Map(),add=date=>counts.set(date,(counts.get(date)||0)+1);
   for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))add(date);
   for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)add(entry.date);
   for(const [date,day]of Object.entries(progress.activity||{}))for(const key of Object.keys(day||{}))if(key.startsWith('topic:'))add(date);
+  for(const [key,tick]of Object.entries(progress.checked||{}))if(key.startsWith('deadline:')&&tick?.on)add(tick.on);
   return counts;
 }
 function renderCoachDetails() {
   if(!catalog.skills.length)return;
   const lessons=catalog.lessons||[];
   const watched=lessons.filter(l=>getLessonStatus(l)==='done').length;
-  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   document.getElementById('profile-avatar').textContent=email?email[0].toUpperCase():'Y';
   const counts=studyCounts();
   let streak=0;for(let d=counts.get(todayIso())?todayIso():PrepEngine.addDays(todayIso(),-1);counts.get(d);d=PrepEngine.addDays(d,-1))streak++;
@@ -350,11 +483,13 @@ const SPARK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M1
 function skillLessons(skill){return (skill.lessonIds||[]).map(lessonById).filter(Boolean);}
 function aiButtons(kind,context){
   const box=html('div','ai-actions');
+  box.appendChild(html('span','ai-kind',AI_VERBS[kind]));
   const note=html('span','ai-note');note.setAttribute('role','status');
   for(const link of AiTutor.links(kind,context)){
-    const a=html('a','ai-btn ai-'+link.id,`${SPARK_ICON}<span>${AI_VERBS[kind]} with ${link.name}</span>`);
+    const a=html('a','ai-btn ai-'+link.id,`${SPARK_ICON}<span><span class="ai-verb">${AI_VERBS[kind]} with </span>${link.name}</span>`);
+    a.setAttribute('aria-label',`${AI_VERBS[kind]} with ${link.name}`);
     a.href=link.url;a.target='_blank';a.rel='noopener';
-    a.title=`Opens ${link.name} with a prompt about “${context.skill.title}” in the message box`;
+    a.title=`Opens ${link.name} with a prompt about “${context.task?context.task.title:context.skill.title}” in the message box`;
     a.addEventListener('click',()=>{
       navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});
     });
@@ -406,7 +541,21 @@ function exerciseRow(skill){
   row.append(check,body,actions);
   return row;
 }
+// Local exercises: every task of a current deadline project, in plan order.
+function renderDeadlineExercises(){
+  const el=document.getElementById('deadline-exercises'),section=document.getElementById('deadline-section');if(!el)return;
+  const projects=DeadlinePlan.PROJECTS.filter(p=>todayIso()<=p.due);
+  section.hidden=!projects.length;document.querySelector('[data-jump="deadline-section"]').hidden=!projects.length;
+  el.innerHTML='';
+  for(const project of projects){
+    el.appendChild(deadlineStrip(project));
+    const list=html('div','deadline-list');
+    for(const t of project.tasks)list.appendChild(deadlineCard({type:'deadline',projectId:project.id,taskId:t.id,minutes:t.minutes,deadline:{project,task:t}},{compact:true}));
+    el.appendChild(list);
+  }
+}
 function renderLocalExercises(){
+  renderDeadlineExercises();
   const el=document.getElementById('topic-exercises');if(!el||!catalog.skills.length)return;
   el.innerHTML='';
   const rows=catalog.skills.map(skill=>({skill,status:exerciseStatus(exerciseState(topicExercise(skill))).key}));

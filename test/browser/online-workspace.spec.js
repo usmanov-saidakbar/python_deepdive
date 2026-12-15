@@ -2,7 +2,7 @@
 // load from cdn.jsdelivr.net inside the page; PySpark notebooks open there too (SQLFrame on DuckDB),
 // with Google Colab as the real-Spark option.
 const {existingLearner}=require('./profile-fixture');
-const { test, expect, currentEmail } = require('./account-fixture');
+const { test, expect, currentEmail, regularPlan } = require('./account-fixture');
 const COLAB='https://colab.research.google.com/github/usmanov-saidakbar/python_deepdive/blob/main/public/spark-lab/notebooks/';
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 // The suite adds X-LMS-Request to every request; on a cross-origin module import that forces a CORS
@@ -14,6 +14,7 @@ const online=test.extend({
     testInfo.setTimeout(90000);
     const plain=await browser.newContext({baseURL:testInfo.project.use.baseURL,timezoneId:'Asia/Samarkand',extraHTTPHeaders:{}});
     await plain.addCookies(await context.cookies());
+    await regularPlan(plain);
     await use(await plain.newPage());
     await plain.close();
   },

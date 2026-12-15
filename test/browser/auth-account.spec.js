@@ -1,4 +1,4 @@
-const {test,expect}=require('@playwright/test');
+const {planTest:test,expect,regularPlan}=require('./account-fixture');
 const password='Strong-test-password-123';
 async function register(request,email){const r=await request.post('/api/auth/register',{data:{email,password}});expect(r.status()).toBe(201);return r.json();}
 test('course dropdown changes survive reload while an earlier save is still waiting',async({page,request})=>{
@@ -48,7 +48,7 @@ test('a completed Python block survives immediate reload, an interrupted save an
  await page.reload();await expect(lesson).toHaveClass(/done/);expect(await plan(page)).toEqual(titles);
  await page.unroute('**/api/leetcode-progress/**');await page.reload();await expect(lesson).toHaveClass(/done/);
  await expect.poll(async()=>(await(await request.get(`/api/leetcode-progress/${email}`)).json()).lessons?.['p1-63']?.status).toBe('done');
- const c=await browser.newContext({extraHTTPHeaders:{'X-LMS-Request':'1'}});try{await c.request.post('/api/auth/login',{data:{email,password}});const p=await c.newPage();await p.goto('/');await expect(step(p)).toHaveClass(/done/);expect(await plan(p)).toEqual(titles);await p.goto('/preparation.html#activity');await expect(p.locator('[data-panel="today"]')).toBeVisible();await expect(p.locator('#learning-activity')).toContainText('activities this year');await expect(p.locator('#activity-calendar button')).toHaveCount(365);}finally{await c.close();}
+ const c=await browser.newContext({extraHTTPHeaders:{'X-LMS-Request':'1'}});await regularPlan(c);try{await c.request.post('/api/auth/login',{data:{email,password}});const p=await c.newPage();await p.goto('/');await expect(step(p)).toHaveClass(/done/);expect(await plan(p)).toEqual(titles);await p.goto('/preparation.html#activity');await expect(p.locator('[data-panel="today"]')).toBeVisible();await expect(p.locator('#learning-activity')).toContainText('activities this year');await expect(p.locator('#activity-calendar button')).toHaveCount(365);}finally{await c.close();}
 });
 
 test('hard and easy ratings persist, show different due dates and return hard work in Today',async({page,request})=>{

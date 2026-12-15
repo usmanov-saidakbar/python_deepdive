@@ -1,7 +1,7 @@
 // Solving on a phone: the SQL and Python editors get a bar of coding keys above the on-screen
 // keyboard. These tests need no CDN: they exercise the editor, not the runtimes.
 const {existingLearner}=require('./profile-fixture');
-const { test, expect, currentEmail } = require('./account-fixture');
+const { test, expect, currentEmail, regularPlan } = require('./account-fixture');
 const {devices}=require('@playwright/test');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
@@ -10,6 +10,7 @@ const phone=test.extend({
     const {defaultBrowserType,...pixel}=devices['Pixel 7'];
     const mobile=await browser.newContext({...pixel,baseURL:testInfo.project.use.baseURL,timezoneId:'Asia/Samarkand',extraHTTPHeaders:{}});
     await mobile.addCookies(await context.cookies());
+    await regularPlan(mobile);
     const page=await mobile.newPage();
     await use(page);
     await mobile.close();

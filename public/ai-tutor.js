@@ -41,6 +41,25 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
-  function links(kind,context){const text=prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
-  return {prompt,links,docLinks,TOOLS};
+  // A task of a graded assignment (DeadlinePlan): teach and hint, never solve,
+  // because the learner must explain every line at the defense.
+  function taskPrompt(kind,{project,task}){
+    const where=`"${project.short}" task ${task.code}${task.module?` (${task.title} in ${task.module})`:`: ${task.title}`}`;
+    const docs=`Use the official documentation and link the exact sections you use: ${task.docs.map(d=>d.url).join(' , ')}`;
+    if(kind==='build')return [
+      `I'm a junior data engineer solving ${where} of a graded assignment. The grader's rules:`,
+      task.rules.replace(/\*\*/g,''),
+      `Don't write the solution: I must be able to explain every line myself. Help me like a mentor: 1) list the edge cases these rules create, 2) help me turn them into pytest cases that I write, 3) give a step-by-step plan with one hint per step. When I paste my code, review it against the rules and name the case that fails, without rewriting it.`,
+      docs,
+    ].join('\n\n');
+    return [
+      `I'm a junior data engineer working on ${where} of a graded assignment. Don't solve the task or write its code. Teach me what I need for it, short but in depth:`,
+      task.learn.map((x,i)=>`${i+1}. ${x}`).join('\n'),
+      `For each: the idea in 2–3 sentences, how it works under the hood, one small runnable example on different data than the task, and one common mistake.`,
+      docs,
+      `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
+    ].join('\n\n');
+  }
+  function links(kind,context){const text=context.task?taskPrompt(kind,context):prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
+  return {prompt,taskPrompt,links,docLinks,TOOLS};
 });

@@ -19,7 +19,7 @@
       <div id="status" class="status" role="status" aria-live="polite"></div>
       <section data-panel="today" id="today-view">
         <header class="page-head">
-          <div><p class="app-eyebrow" id="today-date"></p><h1>Today</h1><p class="page-sub" id="today-sub">One big topic or two small ones, then four problems.</p></div>
+          <div><p class="app-eyebrow" id="today-date"></p><h1 id="today-title">Today</h1><p class="page-sub" id="today-sub">One big topic or two small ones, then four problems.</p></div>
           <div id="today-progress" class="day-progress" aria-live="polite"></div>
         </header>
         <section id="career-path" class="path-card" aria-label="Your path to Strong Middle"></section>
@@ -37,8 +37,12 @@
         </section>
       </section>
       <section data-panel="exercises" hidden>
-        <header class="page-head"><div><h1>Local exercises</h1><p class="page-sub">Written for this course: topic exercises, level checkpoints and real interview tasks. Nothing from LeetCode or other problem sites.</p></div></header>
-        <div class="jump-bar" role="group" aria-label="Jump to a section"><button type="button" data-jump="topic-exercises-section">Topic exercises</button><button type="button" data-jump="checkpoints-section">Level checkpoints</button><button type="button" data-jump="sources-section">Interview tasks</button></div>
+        <header class="page-head"><div><h1>Local exercises</h1><p class="page-sub">Written for this course: your deadline project, topic exercises, level checkpoints and real interview tasks. Nothing from LeetCode or other problem sites.</p></div></header>
+        <div class="jump-bar" role="group" aria-label="Jump to a section"><button type="button" data-jump="deadline-section">ShipFast Week 2</button><button type="button" data-jump="topic-exercises-section">Topic exercises</button><button type="button" data-jump="checkpoints-section">Level checkpoints</button><button type="button" data-jump="sources-section">Interview tasks</button></div>
+        <section id="deadline-section" class="ex-section" aria-labelledby="deadline-title">
+          <header class="section-head"><h2 id="deadline-title">Deadline project</h2><p>Graded work with a due date. It comes first on Today; finish any task here whenever you like.</p></header>
+          <div id="deadline-exercises"></div>
+        </section>
         <section id="topic-exercises-section" class="ex-section" aria-labelledby="topic-exercises-title">
           <header class="section-head"><h2 id="topic-exercises-title">Topic exercises</h2><p>One hands-on exercise per topic. Rate your attempt and it comes back for a re-solve.</p></header>
           <div id="topic-exercises"></div>
@@ -71,6 +75,6 @@
   </dialog>
   <dialog id="lesson-reader"><div class="reader-top"><span class="app-eyebrow">Python Deep Dive · Part 1</span><button type="button" id="close-reader" class="icon-button" aria-label="Close lesson">✕</button></div><h2 id="reader-title"></h2><div id="reader-links"></div><div id="reader-content" tabindex="0"></div><div class="reader-bottom"><span>Read or watch, then try it in your own code.</span><button type="button" id="reader-complete" class="button-primary">Mark lesson complete</button></div></dialog>
   <dialog id="competence-session"><div class="reader-top"><span class="mini-label" id="session-label">Skill check</span><button type="button" class="icon-button" id="session-close" aria-label="Close assessment">✕</button></div><div id="session-body"></div><p id="session-error" role="status"></p></dialog>
-  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="ai-tutor.js"></script><script src="online-runtime.js"></script><script src="code-keys.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="learning-levels.js"></script><script src="activity.js"></script><script src="level-rules.js"></script><script src="career-plan.js"></script><script src="career-ui.js"></script><script src="leetcode.js"></script>
+  <script src="lc-heatmap.js"></script><script src="interview-markdown.js"></script><script src="prep-engine.js"></script><script src="ai-tutor.js"></script><script src="online-runtime.js"></script><script src="code-keys.js"></script><script src="preparation-growth.js"></script><script src="course-coach.js"></script><script src="competence-ui.js"></script><script src="learning-levels.js"></script><script src="activity.js"></script><script src="level-rules.js"></script><script src="deadline-plan.js"></script><script src="career-plan.js"></script><script src="career-ui.js"></script><script src="leetcode.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 const {existingLearner}=require('./profile-fixture');
-const { test, expect, currentEmail, signedContext, password } = require('./account-fixture');
+const { test, expect, currentEmail, signedContext, password, regularPlan } = require('./account-fixture');
 test.beforeEach(async({page})=>existingLearner(page));
 const { chromium } = require('@playwright/test');
 
@@ -11,6 +11,7 @@ test('a public-style HTTP origin loads with crypto.randomUUID unavailable', asyn
   });
   try {
     const page = await browser.newPage();
+    await regularPlan(page.context());
     const email=await currentEmail(request);
     await page.context().addCookies((await request.storageState()).cookies.map(c=>({...c,domain:'lms-http.test'})));
     await page.goto(`http://lms-http.test:${port}/preparation.html`);

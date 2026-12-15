@@ -238,6 +238,34 @@ removes today's attempt only.
 - **Settings:** account, study days per week, the LeetCode sync date and links to
   the other pages.
 
+### Deadline projects come first
+
+`public/deadline-plan.js` holds graded work with a due date. While a project has
+work left and its deadline hasn't passed, Today shows only that project's tasks; the
+regular topic and four problems pause and come back when the project is done or
+the deadline has passed. The forecast plans those days the same way.
+
+- **ShipFast Week 2** (Datacademy internship, `~/Documents/innowise/Dataacademy
+  intern/ShipFast_Week2`): ten graded tasks T1–T10 (100 points) plus setup and
+  submission, spread over 15–19 December 2026, due Sunday 20 December 23:59
+  (Tashkent time). Day 1: setup, T1–T3. Day 2: T4. Day 3: T5–T6. Day 4: T7–T8.
+  Day 5: T9, T10 and submission.
+- Each task card has the rules the grader checks, what to learn first with
+  official doc links, a command to check it, and **Learn / Build with ChatGPT /
+  Claude**. These prompts teach and give hints but ask the AI not to write the
+  solution: the defense requires explaining every line.
+- A task planned for an earlier day and still open is carried over to today.
+  Tick marks don't depend on the date, so a task done on any day counts once.
+- **Local exercises → ShipFast Week 2** lists every task, so any of them can be
+  finished early.
+
+### Tomorrow's plan
+
+The **Today / Tomorrow** switch above the plan shows tomorrow's checklist as it
+will be if today's gets finished. Anything done from it (a topic step, a problem
+rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
+that work already done. The rating itself is recorded on the day you actually did it.
+
 The Python, Databricks, Spark, Russian, Question library and Online workspace pages
 share the same shell; the sidebar lists them under **More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
@@ -405,7 +433,10 @@ The engine tests cover interval adaptation, lapses, date boundaries, prerequisit
 weakness-driven recommendations, platform rotation, budgets and import integrity.
 `test/algorithm-invariants.test.js` checks the scheduler, planner and forecast
 guarantees on thousands of seeded random cases.
-Browser tests exercise the actual learning/rating/persistence flow. To use a bundled
+Browser tests exercise the actual learning/rating/persistence flow. Specs about the
+regular daily plan run without dated deadline projects (`test/browser/account-fixture.js`
+serves an empty project list, so they pass on any day);
+`test/browser/deadline-next-day.spec.js` turns projects on with a fixed clock. To use a bundled
 browser instead of Chrome, run `npx playwright install chromium` and set
 `PLAYWRIGHT_CHROMIUM=1` when running the browser tests.
 
