@@ -253,6 +253,7 @@ const SVG={
   book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
   shield:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
   download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
+  code:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>',
 };
 function areaTag(area){
   const cls={Python:'python','Advanced Python':'python',SQL:'sql',PySpark:'spark',Streaming:'spark','Data modeling':'model','Data quality':'model','BI / DAX':'model',Orchestration:'ops',Operations:'ops','System design':'ops'}[area]||'';
@@ -296,6 +297,7 @@ function topicCard(task){
     evidence=document.createElement('textarea');evidence.rows=3;evidence.value=progress.skills[s.id]?.evidence||'';evidence.disabled=done;
     evidence.addEventListener('input',()=>evidence.setCustomValidity(''));
     box.appendChild(aiButtons(stage===2?'build':'explain',{skill:s}));
+    if(stage===2){const kit=html('p','kit-row');kit.appendChild(localKitLink('topic-'+s.id,'Download the exercise','button-secondary',s.title));box.appendChild(kit);}
     label.appendChild(evidence);box.appendChild(label);card.appendChild(box);
   }
   const actions=html('div','topic-actions');
@@ -338,6 +340,7 @@ function problemRow(task,index){
   const online=OnlineRuntime.practice(p,skillById(p.topic)?.area);
   if(online){const solve=html('a','button-secondary',escapeHtml(online.label)+(online.external?'':' ↗'));solve.href=online.url;solve.target='_blank';solve.rel='noopener';actions.appendChild(solve);}
   else if(external){const open=html('a','button-secondary','Open ↗');open.href=problemUrl(p);open.target='_blank';open.rel='noopener';actions.appendChild(open);}
+  const kit=localKitId(p);if(kit)actions.appendChild(localKitLink(kit,'Download','button-quiet',p.title));
   row.append(check,body,actions);
   return row;
 }
@@ -378,6 +381,33 @@ function kitDownload(project){
   withKit(project,a.querySelector('.kit-size'),kit=>kit?` · ${(kit.zip.bytes/1e6).toFixed(1)} MB`:'');
   return a;
 }
+// The in-site player for a deadline project (workspace.html?set=…): its docs, then each task with checks.
+function playerLink(project,task,label='Solve in the browser'){
+  const a=html('a','button-secondary player-link',`${SVG.code}<span>${escapeHtml(label)}</span>`);
+  a.href=`/workspace.html?set=${encodeURIComponent(project.id)}${task&&/^t\d+$/.test(task.id)?'&task='+encodeURIComponent(task.id):''}`;
+  a.title='Read the brief and solve the tasks one by one in this site: Python runs in your browser, with checks.';
+  return a;
+}
+// Local exercise kits: /downloads/kits/<id>.zip (lib/local-kits.js) holds an exercise's full
+// task, starter files and data. One index fetch gives every link its size.
+let kitIndexLoad=null;
+function kitIndex(){return kitIndexLoad||(kitIndexLoad=fetch('/downloads/kits/index.json').then(r=>r.ok?r.json():null).catch(()=>null));}
+function kitBytes(bytes){return bytes>=1e6?`${(bytes/1e6).toFixed(1)} MB`:`${Math.max(1,Math.round(bytes/1e3))} KB`;}
+function localKitLink(id,label,cls='button-quiet',name=''){
+  const a=html('a',cls+' kit-link',`${SVG.download}<span>${escapeHtml(label)} (ZIP<span class="kit-size"></span>)</span>`);
+  a.href=`/downloads/kits/${id}.zip`;a.setAttribute('download','');
+  a.title='The full task, starter files and data, to solve on your computer. No answers inside.';
+  if(name)a.setAttribute('aria-label',`Download ${name} as a ZIP`);
+  kitIndex().then(index=>{const kit=id==='all'?index?.all:index?.kits?.find(k=>k.id===id);if(kit)a.querySelector('.kit-size').textContent=' · '+kitBytes(kit.bytes);});
+  return a;
+}
+// The kit a practice item belongs to: its topic's exercise kit, or its interview set's.
+function localKitId(p){
+  const topic=/^lab:([\w-]+)$/.exec(p?.id||'')||/^daily:([\w-]+):work$/.exec(p?.id||'');
+  if(topic)return 'topic-'+topic[1];
+  const set=/^real:([\w-]+):/.exec(p?.id||'');
+  return set?'set-'+set[1]:null;
+}
 // Deadline project task: what to do, its full description, what to learn first,
 // how to check it locally, study buttons, and a done toggle.
 function deadlineCard(task,{compact=false}={}){
@@ -389,7 +419,7 @@ function deadlineCard(task,{compact=false}={}){
   card.appendChild(html('p','topic-why',escapeHtml(t.what)));
   const body=compact?html('details','deadline-more','<summary>Full task description, docs and study buttons</summary>'):card;
   if(compact)card.appendChild(body);
-  if(t.id==='setup'&&project.kit)body.appendChild(html('div','deadline-kit')).appendChild(kitDownload(project));
+  if(t.id==='setup'&&project.kit){const row=body.appendChild(html('div','deadline-kit'));row.append(playerLink(project,t,'Read the brief and solve in the browser'),kitDownload(project));}
   // The full description is open on Today: it is the task. Without the kit, the short rules.
   const full=html('details','deadline-full',`<summary>Full task description <span class="muted">· ${t.points?'what the grader checks':'steps'}</span></summary>`);
   if(!compact&&!done)full.open=true;
@@ -408,6 +438,7 @@ function deadlineCard(task,{compact=false}={}){
     actions.appendChild(html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}Done`));
     const undoButton=html('button','link-btn','Undo');undoButton.type='button';undoButton.addEventListener('click',()=>{delete progress.checked[key];persistProgress();refresh();});actions.appendChild(undoButton);
   }else{
+    if(project.kit&&t.points)actions.appendChild(playerLink(project,t));
     const finish=html('button','button-primary',`Mark ${escapeHtml(t.code)} done`);finish.type='button';
     finish.addEventListener('click',()=>{if(task.date)keepRoutine(task.date);progress.checked[key]={done:true,on:todayIso()};persistProgress();refresh();});
     actions.appendChild(finish);
@@ -424,9 +455,9 @@ function deadlineStrip(project,viewed=todayIso()){
     return `<li class="deadline-day${cls}"><span>Day ${day} · ${escapeHtml(shortDate(date))}</span><strong>${tasks.map(t=>`<span class="${done(t)?'is-done':''}">${escapeHtml(t.code)}</span>`).join(' ')}</strong></li>`;
   }).join('');
   const tasksDone=project.tasks.filter(done).length;
-  const strip=html('div','deadline-strip',`<div class="deadline-strip-head"><div><span class="mini-label">${escapeHtml(project.source)} · comes first</span><strong>${escapeHtml(project.title)}</strong></div><div class="deadline-score"><strong>${DeadlinePlan.points(progress,project)} / ${project.tasks.reduce((n,t)=>n+t.points,0)}</strong><span>points done · ${tasksDone}/${project.tasks.length} tasks · ${left?`${left} day${left===1?'':'s'} to the deadline`:'due today'}</span></div></div><ol class="deadline-days">${days}</ol><p class="deadline-note">Due ${escapeHtml(project.dueText)}. ${project.kit?`Download the starter kit, unzip it and work in the <code>${escapeHtml(project.kit.folder)}</code> folder on your computer. `:''}The regular topic and four problems pause until it's done.</p>`);
+  const strip=html('div','deadline-strip',`<div class="deadline-strip-head"><div><span class="mini-label">${escapeHtml(project.source)} · comes first</span><strong>${escapeHtml(project.title)}</strong></div><div class="deadline-score"><strong>${DeadlinePlan.points(progress,project)} / ${project.tasks.reduce((n,t)=>n+t.points,0)}</strong><span>points done · ${tasksDone}/${project.tasks.length} tasks · ${left?`${left} day${left===1?'':'s'} to the deadline`:'due today'}</span></div></div><ol class="deadline-days">${days}</ol><p class="deadline-note">Due ${escapeHtml(project.dueText)}. ${project.kit?`Solve it in the browser (the brief first, then each task with checks), or download the starter kit and work in the <code>${escapeHtml(project.kit.folder)}</code> folder on your computer. `:''}The regular topic and four problems pause until it's done.</p>`);
   if(project.kit){
-    const row=strip.appendChild(html('div','deadline-kit'));row.appendChild(kitDownload(project));
+    const row=strip.appendChild(html('div','deadline-kit'));row.append(playerLink(project,null),kitDownload(project));
     const about=strip.appendChild(html('details','deadline-about','<summary>About the project: the story, what you practise, all tasks</summary>'));
     withKit(project,about.appendChild(html('div','deadline-text')),kit=>kit?kitParts(kit.overview):'<p class="muted">Couldn\'t load the project description.</p>','<p class="muted">Loading…</p>');
   }
@@ -572,6 +603,7 @@ function exerciseRow(skill){
   const actions=html('div','problem-actions');
   const online=OnlineRuntime.practice(p,skill.area);
   if(online){const solve=html('a','button-secondary',escapeHtml(online.label)+(online.external?'':' ↗'));solve.href=online.url;solve.target='_blank';solve.rel='noopener';actions.appendChild(solve);}
+  actions.appendChild(localKitLink('topic-'+skill.id,'Download','button-quiet',skill.title));
   row.append(check,body,actions);
   return row;
 }
@@ -590,6 +622,12 @@ function renderDeadlineExercises(){
 }
 function renderLocalExercises(){
   renderDeadlineExercises();
+  const head=document.querySelector('[data-panel="exercises"] > .page-head');
+  if(head&&!document.getElementById('kits-all')){
+    const box=html('div','page-actions'),all=localKitLink('all','Download every exercise','button-primary');
+    all.id='kits-all';all.title='Every topic exercise, reviewed project and interview task set with its starter files and data, in one folder. No answers inside.';
+    box.appendChild(all);head.appendChild(box);
+  }
   const el=document.getElementById('topic-exercises');if(!el||!catalog.skills.length)return;
   el.innerHTML='';
   const rows=catalog.skills.map(skill=>({skill,status:exerciseStatus(exerciseState(topicExercise(skill))).key}));

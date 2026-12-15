@@ -44,6 +44,7 @@ if not hasattr(DuckDBSession, "version"):
     DuckDBSession.version = f"SQLFrame {_version('sqlframe')} on DuckDB {duckdb.__version__} (the PySpark API, not Spark)"
 `;
 let sparkReady = null;
+const kits = {};
 
 let python = null;
 let namespace = null;
@@ -104,6 +105,72 @@ const OPS = {
     }
     status('');
     return { cwd: python.FS.cwd() };
+  },
+  // A starter kit (a ZIP) unpacked into the session's file system, plus helper files, with the kit
+  // folder as the working directory and on sys.path. Once per session.
+  async kit({ zip, folder, extra = [], packages = [] }) {
+    kits[folder] ||= (async () => {
+      status('Downloading the starter kit…');
+      const response = await fetch(zip);
+      if (!response.ok) throw new Error(`Could not download the starter kit (HTTP ${response.status}).`);
+      python.FS.writeFile('/tmp/kit.zip', new Uint8Array(await response.arrayBuffer()));
+      for (const file of extra) {
+        const r = await fetch(file.url);
+        if (!r.ok) throw new Error(`Could not download ${file.url} (HTTP ${r.status}).`);
+        file.text = await r.text();
+      }
+      if (packages.length) {
+        status(`Loading ${packages.join(', ')}…`);
+        await python.loadPackage(packages, { messageCallback: () => {}, errorCallback: () => {} });
+      }
+      status('Unpacking the starter kit…');
+      python.globals.set('__lms_extra', python.toPy(extra.map(f => [f.path, f.text])));
+      await python.runPythonAsync(`
+import os, sys, zipfile
+with zipfile.ZipFile('/tmp/kit.zip') as z:
+    z.extractall(os.path.expanduser('~'))
+os.remove('/tmp/kit.zip')
+__lms_kit = os.path.join(os.path.expanduser('~'), ${JSON.stringify(folder)})
+for rel, text in __lms_extra:
+    with open(os.path.join(__lms_kit, rel), 'w', encoding='utf-8') as f:
+        f.write(text)
+os.chdir(__lms_kit)
+if __lms_kit not in sys.path:
+    sys.path.insert(0, __lms_kit)
+del __lms_extra
+`);
+      status('');
+    })().catch(error => { delete kits[folder]; throw error; });
+    await kits[folder];
+    return { cwd: python.FS.cwd() };
+  },
+  // Text files written relative to the working directory; modules under `purge` are imported again next time.
+  async write({ files, purge = [] }) {
+    for (const file of files) {
+      const dir = file.path.split('/').slice(0, -1).join('/');
+      if (dir) python.FS.mkdirTree(dir);
+      python.FS.writeFile(file.path, file.text);
+    }
+    if (purge.length) await python.runPythonAsync(`
+import sys, importlib
+for __m in [m for m in sys.modules if any(m == p or m.startswith(p + '.') for p in ${JSON.stringify(purge)})]:
+    del sys.modules[__m]
+importlib.invalidate_caches()
+`);
+    return {};
+  },
+  // Evaluate code and return its value as a string (prints still stream to the page).
+  async evaluate({ id, code }) {
+    current = { id, stdin: [] };
+    pending = new Uint8Array(0);
+    try {
+      const value = await python.runPythonAsync(code);
+      const out = value === undefined || value === null ? null : String(value);
+      if (value && typeof value.destroy === 'function') value.destroy();
+      return { value: out };
+    } finally {
+      current = null;
+    }
   },
   async spark() {
     sparkReady ||= (async () => {

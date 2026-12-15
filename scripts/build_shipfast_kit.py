@@ -7,7 +7,8 @@ Writes:
   public/downloads/shipfast-week2.zip   the kit as handed out (docs, code stubs, tests, mock API, data)
   public/projects/shipfast-week2.json   for every task in public/deadline-plan.js, the sections of
                                         README.md, TASKS.md and DATASET.md that describe it (verbatim)
-                                        and the stub it fills in
+                                        and the stub it fills in; the three documents in full and the
+                                        code files as handed out, for the in-browser problem set
 
 Only the kit's own files are packaged, and only while every task function still raises
 NotImplementedError, so a solution in progress is never published. The zip is reproducible:
@@ -177,6 +178,10 @@ def main() -> None:
                 "sha256": hashlib.sha256(ZIP_PATH.read_bytes()).hexdigest(), "folder": ZIP_ROOT, "files": files},
         "overview": parts.pop("overview"),
         "tasks": parts,
+        "docs": [{"id": name.split(".")[0].lower(), "title": name, "markdown": (src / name).read_text(encoding="utf-8")}
+                 for name in ("README.md", "DATASET.md", "TASKS.md")],
+        "files": {rel: (src / rel).read_text(encoding="utf-8") for rel in KIT
+                  if rel.startswith("shipfast/") or rel.startswith("tests/")},
     }
     JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
     JSON_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

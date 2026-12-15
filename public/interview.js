@@ -251,7 +251,7 @@ function renderQuestion(set, q) {
   });
   details.innerHTML = `<summary><span class="badge iq-id">${escapeHtml(q.id)}</span>${escapeHtml(q.title)}</summary>
     <div class="md">${renderMarkdown(q.body)}</div>
-    <p><a href="/workspace.html?q=${encodeURIComponent(`real:${set.id}:${q.id}`)}" target="_blank" rel="noopener">Solve online ↗</a></p>`;
+    <p><a href="/workspace.html?set=${encodeURIComponent(set.id)}&amp;task=${encodeURIComponent(q.id.toLowerCase())}" target="_blank" rel="noopener">Solve online ↗</a></p>`;
   card.appendChild(details);
   return card;
 }
@@ -267,7 +267,7 @@ function renderSets() {
         <span class="muted" data-set-count="${escapeHtml(set.id)}"></span></h3>
       <p class="iq-intro">${inline(set.intro)}</p>
       <p class="iq-intro">${inline(set.data)} ${set.dataUrl ? `<a href="${escapeHtml(set.dataUrl)}" target="_blank" rel="noopener">Original folder</a>` : ""}</p>
-      ${OnlineRuntime.setUrl(set) ? `<p class="iq-intro"><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open online workspace ↗</a></p>` : ""}
+      ${OnlineRuntime.setUrl(set) ? `<p class="iq-intro"><a class="button-primary" href="${escapeHtml(OnlineRuntime.setUrl(set))}" target="_blank" rel="noopener">Open the problem set ↗</a></p>` : ""}
       <p class="iq-intro">${(set.downloads || []).map(link => {
         const online = OnlineRuntime.resourceUrl(link.url);
         return `<a href="${escapeHtml(online || link.url)}" target="_blank" rel="noopener">${escapeHtml(online ? link.title.replace(/\.ipynb$/, "") + " (online)" : link.title)}</a>`;

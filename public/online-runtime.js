@@ -73,21 +73,17 @@
   // or cannot run in a browser (orchestration, operations and design labs are written answers).
   function practice(problem, area) {
     if (!problem) return null;
-    if (/^real:/.test(problem.id)) return { url: '/workspace.html?q=' + encodeURIComponent(problem.id), label: 'Solve online' };
+    const real = /^real:([\w-]+):([\w-]+)$/.exec(problem.id);
+    if (real) return { url: `/workspace.html?set=${real[1]}&task=${real[2].toLowerCase()}`, label: 'Solve online' };
     if (!/^lab:/.test(problem.id)) return null;
     if (SQL_AREAS.has(area) || PYTHON_AREAS.has(area) || SPARK_AREAS.has(area)) return { url: '/workspace.html?q=' + encodeURIComponent(problem.id), label: 'Solve online' };
     return null;
   }
 
-  // The online workspace for a whole set of real assessment questions.
+  // The problem-set player for a whole set of real assessment questions: its docs, then each task.
   function setUrl(set) {
     if (!set || !set.questions || !set.questions.length) return null;
-    if (set.track === 'py') {
-      const notebook = (set.downloads || []).find(d => isNotebook(d.url));
-      return notebook ? resourceUrl(notebook.url) : '/workspace.html?python';
-    }
-    if (set.track === 'sql' && set.id !== 'northbank-stage1') return '/workspace.html?sql=telegram';
-    return '/workspace.html?q=' + encodeURIComponent(`real:${set.id}:${set.questions[0].id}`);
+    return '/workspace.html?set=' + encodeURIComponent(set.id);
   }
 
   root.OnlineRuntime = { sql, python, colabUrl, resourceUrl, practice, setUrl, isNotebook, isSparkNotebook, SQL_AREAS, PYTHON_AREAS, SPARK_AREAS };

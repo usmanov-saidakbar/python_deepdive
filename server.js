@@ -34,6 +34,17 @@ function normalizeEmail(raw) {
 app.get("/", (req, res) => res.redirect(302, "/preparation.html"));
 app.get("/leetcode.html", (req, res) => res.redirect(301, "/preparation.html"));
 app.use(express.static(path.join(__dirname, "public")));
+// Local exercise kits: each exercise as a ZIP (task, starter files, data), built from the
+// course files on request. Public, like the static files above.
+const localKits = require("./lib/local-kits");
+app.get("/downloads/kits/:file", (req, res, next) => {
+  if (req.params.file === "index.json") return res.set("Cache-Control", "no-cache").json(localKits.index());
+  const id = (/^([\w-]+)\.zip$/.exec(req.params.file) || [])[1];
+  const zip = id && localKits.zip(id);
+  if (!zip) return next();
+  res.set({ "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="${localKits.fileName(id)}"`, "Cache-Control": "no-cache" });
+  res.send(zip);
+});
 // Roadmap progress includes free-text daily logs, so allow more than the 100kb default.
 app.use(express.json({ limit: "2mb" }));
 installAuth(app,storage);
@@ -166,6 +177,15 @@ app.get("/api/interview-questions", (req, res) => {
   } catch {
     res.json({ sets: [] });
   }
+});
+
+// Problem sets for the in-site player (/workspace.html?set=<id>): docs first, then the tasks one by one.
+const problemSets = require("./lib/problem-sets");
+app.get("/api/problem-sets", (req, res) => res.json({ sets: problemSets.list() }));
+app.get("/api/problem-sets/:id", (req, res) => {
+  const set = problemSets.get(req.params.id);
+  if (!set) return res.status(404).json({ error: "No such problem set." });
+  res.json(set);
 });
 
 // A LeetCode user's submission calendar and latest accepted solutions, for the LeetCode page's heatmap.

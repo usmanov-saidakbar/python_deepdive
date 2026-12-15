@@ -118,7 +118,7 @@ async function runScript(pg, sql) {
       return { results, error: failure(error, statement), offset: statement.offset };
     }
     const summary = statement.text.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, ' ').replace(/\s+/g, ' ').trim();
-    results.push({ offset: statement.offset, summary: summary.length > 80 ? summary.slice(0, 79) + '…' : summary, ms: Math.round(performance.now() - started), fields: output.fields.map(f => f.name),
+    results.push({ offset: statement.offset, summary: summary.length > 80 ? summary.slice(0, 79) + '…' : summary, ms: Math.round(performance.now() - started), fields: output.fields.map(f => f.name), types: output.fields.map(f => f.dataTypeID),
       rows: output.rows.slice(0, MAX_ROWS), rowCount: output.rows.length, affectedRows: output.affectedRows || 0 });
   }
   return { results };

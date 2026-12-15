@@ -50,6 +50,7 @@ function renderProject(project){
   const details=document.createElement('details');details.className='evidence-project';details.id='project-'+project.id;details.open=openProjects.has(project.id);details.ontoggle=()=>{if(details.open)openProjects.add(project.id);else openProjects.delete(project.id);};
   const old=project.evidence||{};
   details.innerHTML=`<summary>${escapeHtml(project.title)} · ${project.passed?'review recorded':project.unlocked?'open':'complete the preceding project'}</summary><ul>${project.deliverables.map(t=>`<li>${escapeHtml(t)}</li>`).join('')}</ul><p><strong>Failure / transfer drill:</strong> ${escapeHtml(project.drill)}</p><p>Relevant learning: ${skillLinks(project.skills)}</p>${project.id==='northbank-defense'?'<p><a href="#source-northbank-stage1">Use the supplied NorthBank dataset and rulebook</a></p>':''}`;
+  const kit=document.createElement('p');kit.className='kit-row';kit.appendChild(localKitLink('project-'+project.id,'Download the brief and templates','button-secondary',project.title));details.querySelector('summary').after(kit);
   if(!project.unlocked){document.getElementById('project-checks').appendChild(details);return;}
   const form=document.createElement('form');form.className='project-review';
   const field=(name,label,type='text')=>{const wrap=document.createElement('label');wrap.textContent=label;const el=document.createElement(type==='textarea'?'textarea':'input');el.name=name;if(type!=='textarea')el.type=type;else el.rows=3;el.value=old[name]||'';el.required=true;wrap.appendChild(el);form.appendChild(wrap);};

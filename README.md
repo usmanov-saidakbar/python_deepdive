@@ -238,6 +238,70 @@ removes today's attempt only.
 - **Settings:** account, study days per week, the LeetCode sync date and links to
   the other pages.
 
+### Solve a problem set in the browser
+
+Every task set has a LeetCode-style player at `/workspace.html?set=<id>`. You never
+have to leave the site. **Open the problem set ↗** on Local exercises and Interview
+Questions leads there, and so does **Solve in the browser** on Today's ShipFast cards.
+
+1. **Read this first.** The set's own brief appears as tabs: README, DATASET.md and
+   TASKS.md for ShipFast and NorthBank, or About / Reference / All tasks for the
+   Telegram sets. A "How it works here" card explains what runs and what is checked.
+   It has a **Start with T1 →** / **Continue with Tn →** button and the ZIP link.
+2. **One task at a time.** A stepper shows every task and its state: not tried,
+   failed, passed or solved. The task text sits on the left, and the brief stays one
+   tab away. The editor and checks are on the right. Prev / Next and the browser's
+   Back button move between tasks (`&task=<id>`).
+
+| Set (`id`) | Runs on | What **Run checks ▶** checks |
+|---|---|---|
+| ShipFast Week 2 (`shipfast-week2`) | Pyodide, using the real starter kit unzipped in the page | `public/problem-sets/shipfast-week2/harness.py`: the kit's public tests plus checks built from DATASET/TASKS (the T7 retry rules, the T5 stats, the published counts 35,680 / 28,068 / 1,970 / 257 / 2,500). `requests` talks to the kit's mock API inside the page. |
+| NorthBank Stage 1 (`northbank-stage1`) | PGlite, with the 145,980-row `nb` sample | Column names, order and types and the row order, all from TASKS.md, plus facts from the manifest (T1 counts and the view, T4 = 13 rows, T10 = 100 rows). The file runs twice, so it must be re-runnable. |
+| SQL interview exercises (`telegram-sql`) | PGlite, `interview_sql` | Your result against the supplied solution's result |
+| Python sets, Banking BI | Pyodide / PGlite | Run only. You tick **Mark solved** yourself. |
+
+- Your files are saved in the browser (`ws:<storage><file or task code>`). **Reset this file**
+  brings back the starter. Code is never sent to the server.
+- ShipFast T9 needs a real PostgreSQL, so the player says to run it locally.
+  **Mark Tn done on Today** ticks the same deadline item that Today shows, through
+  `/api/leetcode-progress`.
+- No answers: the player serves the original stubs and templates. Only
+  `telegram-sql`'s supplied solutions are loaded, and only for the check.
+  `test/problem-sets.test.js` checks this.
+- `lib/problem-sets.js` builds each set from its sources (the ShipFast kit JSON,
+  `interview/northbank`, the Telegram catalog) and serves it at
+  `GET /api/problem-sets` and `/api/problem-sets/:id`. `public/problem-set.js` is the
+  page. The old `?sql=northbank` and `?q=real:<set>:<Q>` links redirect to it.
+
+### Download any exercise and solve it locally
+
+Every exercise on **Local exercises** that you solve on your own computer has a
+**Download (ZIP)** button. **Download every exercise** at the top of the page gets
+all of them in one ZIP (about 7 MB):
+
+| Kit | Folder in the ZIP | What's inside |
+|---|---|---|
+| 39 topic exercises | `topics/<skill>/` | the task, a checklist, why it matters, the interview question, docs to read and the course lessons; starter files by kind: `exercise.py` + `test_exercise.py` (pytest), `answer.sql`, a PySpark script and its lab notebook, `ANSWER.md` with a heading per checklist item, or a shell stub |
+| 4 reviewed projects | `projects/<n>-<id>/` | deliverables, the failure drill, the review rubric, what the review form asks for, and templates for each report |
+| 7 interview task sets | `interview/<set>/` | every question in full, the question notebooks or one SQL file per question, expected-output screenshots; NorthBank keeps its original package (TASKS, DATASET, submission templates) |
+
+- Every ZIP unpacks into one `local-exercises/` folder, so separate downloads merge.
+  Shared data sits once in `datasets/`: `practice/` (schemas `interview_sql` and
+  `interview_bi`, the banking CSVs and workbook) and `northbank/` (the 145,980-transaction
+  sample in schema `nb`). Each has a `load.sql`, and a `docker-compose.yml` at the top
+  runs PostgreSQL 16 on port 5433 (`docker compose up -d`, then
+  `docker compose exec -w /work db psql -U de -d de -f datasets/practice/load.sql`).
+- No answers go in: solution notebooks, `*Solution*` files and the SQL questions'
+  reference solutions stay out (a unit test checks it). The Python test file fails
+  on purpose until you write real tests.
+- The ZIPs aren't stored in git. `lib/local-kits.js` builds them on request from the
+  catalog, the interview sets and the datasets, so they never drift from the page.
+  They're served at `/downloads/kits/<id>.zip` (and `all.zip`, saved as
+  `local-exercises.zip`), with sizes in `/downloads/kits/index.json`. `lib/zip-writer.js`
+  writes them with a fixed timestamp, so the same files always give the same bytes.
+- Practical checks and knowledge checks stay online: they're timed and their input
+  is generated for each attempt.
+
 ### Deadline projects come first
 
 `public/deadline-plan.js` holds graded work with a due date. While a project has

@@ -59,6 +59,9 @@ test.describe('ShipFast Week 2 comes first',()=>{
     const size=require('fs').statSync(await download.path()).size;
     expect(size).toBe(require('../../public/projects/shipfast-week2.json').zip.bytes);
     await expect(page.locator('#deadline-setup .deadline-download')).toHaveAttribute('href','/downloads/shipfast-week2.zip');
+    // Or solve it in the site: the brief first, then each task with checks.
+    await expect(page.locator('#daily-plan .deadline-strip .player-link')).toHaveAttribute('href','/workspace.html?set=shipfast-week2');
+    await expect(page.locator('#deadline-t2').getByRole('link',{name:'Solve in the browser'})).toHaveAttribute('href','/workspace.html?set=shipfast-week2&task=t2');
     const about=page.locator('#daily-plan .deadline-about');
     await about.locator('summary').click();
     await expect(about.locator('.deadline-part h4').first()).toHaveText('The story');

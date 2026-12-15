@@ -6,7 +6,6 @@
 const params = new URLSearchParams(location.search);
 const root = document.getElementById('ws-root');
 const statusLine = document.getElementById('ws-status');
-const NORTHBANK_FILES = ['task01', 'task02', 'task03', 'task04', 'task05', 'task06', 'task07a', 'task07b', 'task08', 'task09', 'task10'];
 const BI_FILES = ['card_transactions', 'card_info', 'loans', 'currency', 'customers'].map(name => ({ name: name + '.csv', url: '/interview-assets/telegram/' + name + '.csv' }));
 const GRADER_SECONDS = 45;
 
@@ -199,7 +198,7 @@ function sqlWorkspace({ key, datasets, setup, schemas, starter, question, soluti
   return session;
 }
 
-// ------------------------------------------------------------------ NorthBank (task files, like the grader)
+// ------------------------------------------------------------------ ZIP of text files (downloads of your work)
 
 const crcTable = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 function zip(files) { // stored (uncompressed) zip: enough for a few SQL files
@@ -219,74 +218,6 @@ function zip(files) { // stored (uncompressed) zip: enough for a few SQL files
   const end = new DataView(new ArrayBuffer(22));
   [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, offset, 4]].forEach(([o, v, s]) => s === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
   return new Blob([...parts, ...central, end], { type: 'application/zip' });
-}
-
-function taskTemplate(name) {
-  return `-- ${name}.sql — see the task for the exact expected columns and order.\n-- Create helper objects only in schema \`work\`. The LAST statement that returns rows is graded.\n` +
-    (name === 'task01' ? '\n-- task01 must also create the view work.clean_transactions (see TASKS.md, T1).\n' : '\n');
-}
-
-async function northbankWorkspace(set, focus) {
-  setHeading('NorthBank Stage 1 · online', 'Real PostgreSQL in your browser, with a sample of the NorthBank data. Write one file per task; files run in order in one session, as the grader runs them.');
-  const manifest = await getJson('/datasets/northbank-sample/manifest.json').catch(() => null);
-  const intro = el('div', { class: 'ws-card' });
-  intro.innerHTML = `<p><strong>Data:</strong> ${manifest ? `${manifest.rows.customers.toLocaleString()} customers and ${manifest.rows.transactions.toLocaleString()} transactions, a verbatim sample of the public dataset (2.78 million transactions need about 9 GB in a browser)` : 'a sample of the public dataset'}. Every sampled account keeps its full history, all five AML chains are complete, and every reconciliation break and data-quality issue type is included. Numbers differ from the full data; the grader uses hidden data anyway, so write from the rules.</p>
-    <p class="ws-hint">The session runs as role <code>intern</code> with <code>search_path = work, nb, public</code>: <code>nb</code> is read-only, as in grading. WebAssembly is slower than a native server, so a file that takes longer than ${GRADER_SECONDS} s here may still pass; one that is fast here will be fast there.</p>`;
-  const reference = el('details', { class: 'ws-card' }, `<summary>Dataset, rulebook and answer format</summary>${(set.reference || []).map(r => `<h4 class="iq-ref-title">${escapeHtml(r.title)}</h4><div class="md">${InterviewMarkdown.render(r.body)}</div>`).join('')}`);
-  root.append(intro, reference);
-
-  const session = sqlSession({ datasets: ['northbank'], setup: 'SET ROLE intern; SET search_path = work, nb, public;', schemas: ['nb', 'work'] });
-  const questionFor = name => set.questions.find(q => q.id === 'T' + Number(name.match(/\d+/)[0]));
-  let active = NORTHBANK_FILES.find(n => questionFor(n)?.id === focus) || 'task01';
-  const tabs = el('div', { class: 'ws-tabs', role: 'tablist', 'aria-label': 'Task files' });
-  const panel = el('div', { class: 'ws-panel' });
-  const output = el('div', { class: 'ws-output', 'aria-live': 'polite' });
-  let runButton;
-
-  const runFile = async () => {
-    if (session.busy) return;
-    runButton.disabled = true; output.innerHTML = '<p class="ws-hint">Running…</p>';
-    const sql = saved('northbank:' + active, taskTemplate(active));
-    try { renderSqlRun(output, await session.run(sql), sql); }
-    catch (error) { output.innerHTML = errorBox(error); }
-    finally { runButton.disabled = false; }
-  };
-  const runAll = async () => {
-    if (session.busy) return;
-    runButton.disabled = true; output.innerHTML = '<p class="ws-hint">Running task01 … task10 in order…</p>';
-    try {
-      const report = await session.files(NORTHBANK_FILES.map(name => ({ name: name + '.sql', sql: saved('northbank:' + name, taskTemplate(name)) })));
-      output.innerHTML = `<div class="ws-table"><table><thead><tr><th>File</th><th>Result</th><th>Time</th></tr></thead><tbody>${report.map(r => `<tr><td>${escapeHtml(r.name)}</td><td>${r.error ? `<span class="ws-bad">${escapeHtml(r.error.message)}</span>` : r.last ? `${r.last.rowCount} rows · ${escapeHtml(r.last.fields.join(', '))}` : '<span class="ws-hint">no rows returned</span>'}</td><td>${(r.ms / 1000).toFixed(1)} s${r.ms > GRADER_SECONDS * 1000 ? ' ⚠' : ''}</td></tr>`).join('')}</tbody></table></div><p class="ws-hint">Run all twice to check that your files are re-runnable, as the grader requires.</p>`;
-    } catch (error) { output.innerHTML = errorBox(error); }
-    finally { runButton.disabled = false; }
-  };
-
-  function showTab(name) {
-    active = name;
-    tabs.querySelectorAll('button').forEach(b => { const on = b.dataset.file === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    const q = questionFor(name);
-    panel.innerHTML = '';
-    if (q) panel.appendChild(questionCard({ title: `${q.id} — ${q.title}`, body: q.body, open: false }));
-    panel.appendChild(codeEditor({ value: saved('northbank:' + name, taskTemplate(name)), language: 'sql', onRun: runFile, onChange: v => save('northbank:' + name, v), minRows: 14, label: name + '.sql', words: schemaWords(session) }));
-    history.replaceState(null, '', '?q=' + encodeURIComponent('real:northbank-stage1:' + (q ? q.id : 'T1')));
-  }
-  for (const name of NORTHBANK_FILES) {
-    const b = el('button', { type: 'button', role: 'tab', class: 'tab', 'data-file': name }, name + '.sql');
-    b.addEventListener('click', () => showTab(name));
-    tabs.appendChild(b);
-  }
-  root.append(tabs, toolbar([
-    { label: 'Run this file ▶', primary: true, onClick: runFile, title: 'Ctrl+Enter or ⌘+Enter', ref: b => { runButton = b; } },
-    { label: 'Run all files in order', onClick: runAll },
-    { label: 'Stop', onClick: () => { session.stop(); runButton.disabled = false; output.innerHTML = '<p class="ws-hint">Stopped. The database reloads on the next run, so objects in work are gone: run your files again.</p>'; } },
-    { label: 'Download submission .zip', onClick: () => {
-      const blob = zip(NORTHBANK_FILES.map(name => ({ name: name + '.sql', text: saved('northbank:' + name, taskTemplate(name)) })));
-      const a = el('a', { href: URL.createObjectURL(blob), download: 'northbank_stage1_submission.zip' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    } },
-  ], 'Your files are saved in this browser'), panel, output);
-  root.appendChild(schemaBrowser(session));
-  showTab(active);
-  session.ensure().catch(error => { output.innerHTML = errorBox(error); });
 }
 
 // ------------------------------------------------------------------ Python
@@ -429,16 +360,18 @@ async function notebookWorkspace(path) {
 
 // ------------------------------------------------------------------ Entry points
 
-function landing() {
+async function landing() {
   const python = [['Python foundations', 'assignment_question.ipynb', 'assignment_solution.ipynb'], ['Lists', 'list_Assignment.ipynb', 'list_assignment_solution.ipynb'],
     ['Tuples', 'tuple_assignment.ipynb', 'tuple_assignment_solution.ipynb'], ['Control flow', 'assignments-.ipynb', 'assignment_solutions.ipynb']];
   const spark = [['Day 12: DataFrames and Zillacode drills', 'zillacode_prep_day12.ipynb'], ['Day 13: plans, pruning and measuring', 'zillacode_prep_day13.ipynb'],
     ['Days 14–15: joins, skew, layout and caching', 'zillacode_prep_day14_15.ipynb'], ['Empty PySpark sandbox', 'pyspark_sandbox.ipynb']];
   const nbLink = file => '/workspace.html?notebook=' + encodeURIComponent('/interview-assets/telegram/' + file);
-  root.innerHTML = `<div class="ws-grid">
+  const sets = (await getJson('/api/problem-sets').catch(() => ({ sets: [] }))).sets;
+  root.innerHTML = `${sets.length ? `<section class="ws-card ps-landing"><h2>Problem sets</h2><p>Read the brief and the data first, then solve the tasks one by one, with checks, without leaving the site.</p><ul>
+      ${sets.map(s => `<li><a href="?set=${escapeHtml(s.id)}">${escapeHtml(s.title)}</a> <span class="ws-hint">${escapeHtml(s.source)} · ${escapeHtml(s.summary)}</span></li>`).join('')}</ul></section>` : ''}
+    <div class="ws-grid">
     <section class="ws-card"><h2>SQL</h2><p>Real PostgreSQL running in this page.</p><ul>
-      <li><a href="?sql=telegram">Telegram SQL exercises and banking BI data</a> <span class="ws-hint">schemas interview_sql and interview_bi</span></li>
-      <li><a href="?q=real%3Anorthbank-stage1%3AT1">NorthBank Stage 1, tasks T1–T10</a> <span class="ws-hint">sample of the dataset</span></li>
+      <li><a href="?sql=telegram">Telegram SQL tables and banking BI data</a> <span class="ws-hint">a free editor on schemas interview_sql and interview_bi</span></li>
       <li><a href="?sql=scratch">Empty database</a> <span class="ws-hint">for your own tables</span></li></ul></section>
     <section class="ws-card"><h2>Python</h2><p>Python 3.14 with pandas and numpy, running in this page.</p><ul>
       <li><a href="?python">Empty Python editor</a></li>
@@ -455,31 +388,6 @@ const LAB_STARTERS = {
   python: topic => `# Work exercise: ${topic}\n# Write the implementation and a few tests here. Files you write live in this browser session.\n\n`,
   spark: topic => `# Work exercise: ${topic}\n# The PySpark DataFrame API, running in your browser on SQLFrame (DuckDB).\nfrom pyspark.sql import SparkSession, functions as F, Window as W\n\nspark = SparkSession.builder.getOrCreate()\nevents = spark.createDataFrame([\n    {"user_id": 1, "event": "view", "amount": 0.0},\n    {"user_id": 1, "event": "buy", "amount": 25.5},\n    {"user_id": 2, "event": "view", "amount": 0.0},\n])\nevents.groupBy("user_id").agg(F.sum("amount").alias("spent")).show()\n`,
 };
-
-async function realQuestion(id) {
-  const [, setId, qId] = id.split(':');
-  const data = await getJson('/api/interview-questions');
-  const set = (data.sets || []).find(s => s.id === setId);
-  const q = set && set.questions.find(x => x.id === qId);
-  if (!q) throw new Error('This question no longer exists.');
-  if (set.id === 'northbank-stage1') return northbankWorkspace(set, q.id);
-  const links = (set.downloads || []).map(d => ({ title: d.title.replace(/\.ipynb$/, '').replace(/[_+-]+/g, ' ').trim() + ' (online)', url: OnlineRuntime.resourceUrl(d.url) })).filter(l => l.url);
-  setHeading(q.title, `${set.title} · ${q.id}`);
-  if (set.track === 'sql') {
-    const table = (q.body.match(/create table\s+(\w+)/i) || [])[1];
-    return sqlWorkspace({ key: id, datasets: ['telegram'], setup: 'SET search_path = interview_sql, public;', schemas: ['interview_sql'],
-      starter: `-- ${q.title}\n-- The tables are loaded in schema interview_sql.\n\nselect * from ${table || 'icc_world_cup'};\n`,
-      question: questionCard({ title: 'Question', body: q.body, image: q.image, solution: q.solution }),
-      solution: q.solution, solutionSetup: 'SET search_path = interview_sql, public;\n' });
-  }
-  if (set.track === 'bi') {
-    root.appendChild(el('p', { class: 'ws-hint' }, 'Power BI Desktop runs only on Windows, so explore and clean the data here with SQL, or <a href="?python&files=bi">with pandas</a>. Practise DAX at <a href="https://dax.do/" target="_blank" rel="noopener">dax.do ↗</a>.'));
-    return sqlWorkspace({ key: id, datasets: ['telegram'], setup: 'SET search_path = interview_bi, public;', schemas: ['interview_bi'],
-      starter: `-- ${q.title}\n-- The five datasets are loaded in schema interview_bi.\n\nselect * from card_transactions limit 20;\n`,
-      question: questionCard({ title: 'Task', body: q.body, open: false }) });
-  }
-  return pythonWorkspace({ key: id, starter: `# ${q.title}\n\n`, question: questionCard({ title: 'Question', body: q.body, links }) });
-}
 
 async function labQuestion(id) {
   const catalog = await getJson('/api/preparation-catalog');
@@ -500,14 +408,18 @@ async function labQuestion(id) {
 
 async function main() {
   const q = params.get('q');
-  if (q && /^real:[\w-]+:[\w-]+$/.test(q)) return realQuestion(q);
+  // Problem sets (problem-set.js): docs first, then the tasks one by one. Old links to a single
+  // real question (?q=real:<set>:<question>) and ?sql=northbank open the same player.
+  if (/^[\w-]+$/.test(params.get('set') || '')) return problemSetPage(params.get('set'), params.get('task'));
+  const real = /^real:([\w-]+):([\w-]+)$/.exec(q || '');
+  if (real || params.get('sql') === 'northbank') {
+    const [set, task] = real ? [real[1], real[2].toLowerCase()] : ['northbank-stage1', null];
+    history.replaceState(null, '', `?set=${set}${task ? '&task=' + task : ''}`);
+    return problemSetPage(set, task);
+  }
   if (q && /^lab:[\w-]+$/.test(q)) return labQuestion(q);
   if (params.get('notebook')) return notebookWorkspace(params.get('notebook'));
   const sql = params.get('sql');
-  if (sql === 'northbank') {
-    const data = await getJson('/api/interview-questions');
-    return northbankWorkspace(data.sets.find(s => s.id === 'northbank-stage1'), 'T1');
-  }
   if (sql === 'telegram') {
     setHeading('SQL · Telegram exercises and banking data', 'PostgreSQL in your browser with schemas interview_sql (four exercises) and interview_bi (banking BI datasets).');
     return sqlWorkspace({ key: 'sql:telegram', datasets: ['telegram'], setup: 'SET search_path = interview_sql, interview_bi, public;', schemas: ['interview_sql', 'interview_bi'],
@@ -524,7 +436,7 @@ async function main() {
     return pythonWorkspace({ key: bi ? 'python:bi' : 'python:scratch', files: bi ? BI_FILES : null,
       starter: bi ? "import pandas as pd\n\ncards = pd.read_csv('card_transactions.csv', parse_dates=['transaction_timestamp'])\ncards.head()\n" : "print('Hello, World!')\n" });
   }
-  landing();
+  return landing();
 }
 
 main().catch(error => {
