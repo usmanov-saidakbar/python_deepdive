@@ -4,14 +4,16 @@
 // topic + four problems pause. Finishing early brings the roadmap back sooner.
 //
 // Task text follows the assignment's own README.md, TASKS.md and DATASET.md
-// (Datacademy internship, ShipFast_Week2 in the learner's Documents/innowise).
+// (Datacademy internship). The starter kit is downloadable from the site, and each
+// task's full description is loaded from `kit.details`: both are built by
+// scripts/build_shipfast_kit.py.  `rules` is a short version for the AI prompts.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.DeadlinePlan=factory();})(globalThis,function(){
   const PROJECTS=[{
     id:'shipfast-week2',
     title:'ShipFast Week 2: Python for Data Engineering',
     short:'ShipFast Week 2',
     source:'Datacademy internship',
-    folder:'~/Documents/innowise/Dataacademy intern/ShipFast_Week2',
+    kit:{zip:'/downloads/shipfast-week2.zip',details:'/projects/shipfast-week2.json',folder:'ShipFast_Week2'},
     start:'2026-12-15',          // day 1; task.day n is planned for start + n - 1
     due:'2026-12-20',            // last day the project is shown
     dueText:'Sunday 20 December 2026, 23:59 (Tashkent time)',
@@ -19,10 +21,10 @@
     grading:'Hidden tests run your functions on a different dataset with the same rules: write to the rules in DATASET.md, not to the data. A function that raises NotImplementedError scores 0; partial work earns partial points. You must be able to explain every line at the defense.',
     tasks:[
       {id:'setup',day:1,code:'Setup',title:'Python 3.11+, project, Git and the partner API',points:0,minutes:60,module:'',
-        what:'Get a working environment, start the partner API, and start the Git history the mentor will review.',
+        what:'Download and unzip the starter kit, get a working environment, start the partner API, and start the Git history the mentor will review.',
         rules:[
-          '- ShipFast needs **Python 3.11 or newer**. Your Mac only has the built-in 3.9: install 3.12 from python.org first.',
-          '- In the ShipFast_Week2 folder: `python3.12 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, then `pytest -q` (the public examples fail until T1–T3 are written).',
+          '- ShipFast needs **Python 3.11 or newer** (`python3 --version`). The Python built into macOS is older: install 3.12 from python.org first.',
+          '- Download the starter kit (ZIP) from this page and unzip it. In the ShipFast_Week2 folder: `python3.12 -m venv .venv`, `source .venv/bin/activate`, `pip install -r requirements.txt`, then `pytest -q` (the public examples fail until T1–T3 are written).',
           '- Second terminal: `python mock_api/server.py` (http://localhost:8000, API key `dev-key`), then try `curl -H "X-API-Key: dev-key" "http://localhost:8000/rates?date=2026-11-03"`.',
           '- `git init`, first commit, create a **public** GitHub repository and push. Commit as you go: the mentor reviews the history (5+ meaningful commits).',
           '- Read **DATASET.md** fully: the grader follows it exactly. Don\'t rename modules, functions or arguments in `shipfast/`.',

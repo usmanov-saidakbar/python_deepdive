@@ -42,6 +42,33 @@ test.describe('ShipFast Week 2 comes first',()=>{
     await expect(page.locator('#deadline-exercises .deadline-card')).toHaveCount(12);
     await expect(page.locator('#deadline-task-t4')).toHaveClass(/done/);
   });
+  test('anyone can download the starter kit, and each task shows its full description',async({page})=>{
+    await page.clock.install({time:at('2026-12-15')});
+    await page.goto('/preparation.html');
+    // The day's tasks open with the assignment's own text and the stub to fill in.
+    const t1=page.locator('#deadline-t1 .deadline-full');
+    await expect(t1).toHaveAttribute('open','');
+    await expect(t1.locator('.deadline-part h4')).toContainText(['T1–T3 · Parsing (22 points)','ShipFast dataset and business rules','Money (cost)','The stub you fill in']);
+    await expect(t1).toContainText('Only one kind, followed by exactly 3 digits');
+    await expect(t1.locator('pre')).toContainText('def parse_amount(value)');
+    // The kit: one ZIP with the docs, stubs, tests, mock API and data.
+    const link=page.locator('#daily-plan .deadline-strip .deadline-download');
+    await expect(link).toContainText(/Download the starter kit \(ZIP · \d+\.\d MB\)/);
+    const [download]=await Promise.all([page.waitForEvent('download'),link.click()]);
+    expect(download.suggestedFilename()).toBe('shipfast-week2.zip');
+    const size=require('fs').statSync(await download.path()).size;
+    expect(size).toBe(require('../../public/projects/shipfast-week2.json').zip.bytes);
+    await expect(page.locator('#deadline-setup .deadline-download')).toHaveAttribute('href','/downloads/shipfast-week2.zip');
+    const about=page.locator('#daily-plan .deadline-about');
+    await about.locator('summary').click();
+    await expect(about.locator('.deadline-part h4').first()).toHaveText('The story');
+    // Local exercises: every task with its description, closed until opened.
+    await page.goto('/preparation.html#exercises');
+    const t4=page.locator('#deadline-task-t4');
+    await t4.locator('.deadline-more > summary').click();await t4.locator('.deadline-full > summary').click();
+    await expect(t4.locator('.deadline-full')).toContainText('UNKNOWN_CARRIER');
+    await expect(t4.locator('.deadline-full pre')).toContainText('def clean_shipments(');
+  });
   test('after the deadline the regular topic and four problems come back',async({page})=>{
     await page.clock.install({time:at('2026-12-21')});
     await page.goto('/preparation.html');

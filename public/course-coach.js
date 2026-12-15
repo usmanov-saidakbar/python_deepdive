@@ -252,6 +252,7 @@ const SVG={
   play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>',
   book:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
   shield:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+  download:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>',
 };
 function areaTag(area){
   const cls={Python:'python','Advanced Python':'python',SQL:'sql',PySpark:'spark',Streaming:'spark','Data modeling':'model','Data quality':'model','BI / DAX':'model',Orchestration:'ops',Operations:'ops','System design':'ops'}[area]||'';
@@ -357,7 +358,27 @@ function checkpointCard(task){
   card.append(html('div','checkpoint-icon',SVG.shield),body);
   return card;
 }
-// Deadline project task: what to do, the grader's rules, what to learn first,
+// Deadline projects ship a starter kit (a ZIP to download) and each task's full
+// description, verbatim from the assignment (scripts/build_shipfast_kit.py). The
+// descriptions load once and fill every card that shows them.
+const kitData=new Map(),kitLoads=new Map();
+function withKit(project,el,render,waiting=''){
+  if(kitData.has(project.id)){el.innerHTML=render(kitData.get(project.id));return;}
+  el.innerHTML=waiting;
+  if(!kitLoads.has(project.id))kitLoads.set(project.id,fetch(project.kit.details).then(r=>r.ok?r.json():null).catch(()=>null).then(kit=>{kitData.set(project.id,kit);return kit;}));
+  kitLoads.get(project.id).then(kit=>{if(el.isConnected)el.innerHTML=render(kit);});
+}
+function kitParts(parts){
+  return parts.map(p=>`<section class="deadline-part"><span class="deadline-source">${escapeHtml(p.source)}</span><h4>${InterviewMarkdown.inline(p.title)}</h4>${typeof p.code==='string'?`<pre class="md-code"><code>${escapeHtml(p.code)}</code></pre>`:`<div class="md">${InterviewMarkdown.render(p.markdown)}</div>`}</section>`).join('');
+}
+function kitDownload(project){
+  const a=html('a','button-secondary deadline-download',`${SVG.download}<span>Download the starter kit (ZIP<span class="kit-size"></span>)</span>`);
+  a.href=project.kit.zip;a.setAttribute('download','');
+  a.title=`The ${project.kit.folder} folder: task docs, code stubs, tests, the mock API and the data. Unzip it and solve on your computer.`;
+  withKit(project,a.querySelector('.kit-size'),kit=>kit?` · ${(kit.zip.bytes/1e6).toFixed(1)} MB`:'');
+  return a;
+}
+// Deadline project task: what to do, its full description, what to learn first,
 // how to check it locally, study buttons, and a done toggle.
 function deadlineCard(task,{compact=false}={}){
   const {project,task:t}=task.deadline,done=routineDone(task),planned=DeadlinePlan.plannedDate(project,t);
@@ -366,10 +387,17 @@ function deadlineCard(task,{compact=false}={}){
   card.appendChild(html('div','topic-top',`<span class="tag tag-deadline">${escapeHtml(project.short)}</span><span class="stage-chip">${escapeHtml(t.code)}${t.points?` · ${t.points} points`:''}</span>${when}<span class="topic-time">~${formatMinutes(t.minutes)}${t.module?` · <code>${escapeHtml(t.module)}</code>`:''}</span>`));
   card.appendChild(html('h3','',escapeHtml(t.code===t.title?t.title:`${t.code} · ${t.title}`)));
   card.appendChild(html('p','topic-why',escapeHtml(t.what)));
-  const body=compact?html('details','deadline-more','<summary>Rules, docs and study buttons</summary>'):card;
+  const body=compact?html('details','deadline-more','<summary>Full task description, docs and study buttons</summary>'):card;
   if(compact)card.appendChild(body);
-  const rules=html('details','deadline-rules',`<summary>${t.points?'Rules the grader checks':'Steps'}</summary><div class="md">${InterviewMarkdown.render(t.rules)}</div>`);
-  body.appendChild(rules);
+  if(t.id==='setup'&&project.kit)body.appendChild(html('div','deadline-kit')).appendChild(kitDownload(project));
+  // The full description is open on Today: it is the task. Without the kit, the short rules.
+  const full=html('details','deadline-full',`<summary>Full task description <span class="muted">· ${t.points?'what the grader checks':'steps'}</span></summary>`);
+  if(!compact&&!done)full.open=true;
+  const text=full.appendChild(html('div','deadline-text'));
+  const short=()=>`<div class="md">${InterviewMarkdown.render(t.rules)}</div>`;
+  if(project.kit)withKit(project,text,kit=>kit?.tasks?.[t.id]?kitParts(kit.tasks[t.id]):`<p class="muted">The full description couldn't load; the short version:</p>${short()}`,'<p class="muted">Loading the full description…</p>');
+  else text.innerHTML=short();
+  body.appendChild(full);
   body.appendChild(html('div','deadline-learn',`<span class="mini-label">Learn first</span><ul>${t.learn.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul><p class="deadline-docs">${t.docs.map(d=>`<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener">${escapeHtml(d.title)} ↗</a>`).join('')}</p>`));
   if(t.check)body.appendChild(html('p','deadline-check',`<span class="mini-label">Check it</span><code>${escapeHtml(t.check)}</code>`));
   body.appendChild(aiButtons('learn',{project,task:t}));
@@ -396,7 +424,13 @@ function deadlineStrip(project,viewed=todayIso()){
     return `<li class="deadline-day${cls}"><span>Day ${day} · ${escapeHtml(shortDate(date))}</span><strong>${tasks.map(t=>`<span class="${done(t)?'is-done':''}">${escapeHtml(t.code)}</span>`).join(' ')}</strong></li>`;
   }).join('');
   const tasksDone=project.tasks.filter(done).length;
-  return html('div','deadline-strip',`<div class="deadline-strip-head"><div><span class="mini-label">${escapeHtml(project.source)} · comes first</span><strong>${escapeHtml(project.title)}</strong></div><div class="deadline-score"><strong>${DeadlinePlan.points(progress,project)} / ${project.tasks.reduce((n,t)=>n+t.points,0)}</strong><span>points done · ${tasksDone}/${project.tasks.length} tasks · ${left?`${left} day${left===1?'':'s'} to the deadline`:'due today'}</span></div></div><ol class="deadline-days">${days}</ol><p class="deadline-note">Due ${escapeHtml(project.dueText)}. Work in <code>${escapeHtml(project.folder)}</code>. The regular topic and four problems pause until it's done.</p>`);
+  const strip=html('div','deadline-strip',`<div class="deadline-strip-head"><div><span class="mini-label">${escapeHtml(project.source)} · comes first</span><strong>${escapeHtml(project.title)}</strong></div><div class="deadline-score"><strong>${DeadlinePlan.points(progress,project)} / ${project.tasks.reduce((n,t)=>n+t.points,0)}</strong><span>points done · ${tasksDone}/${project.tasks.length} tasks · ${left?`${left} day${left===1?'':'s'} to the deadline`:'due today'}</span></div></div><ol class="deadline-days">${days}</ol><p class="deadline-note">Due ${escapeHtml(project.dueText)}. ${project.kit?`Download the starter kit, unzip it and work in the <code>${escapeHtml(project.kit.folder)}</code> folder on your computer. `:''}The regular topic and four problems pause until it's done.</p>`);
+  if(project.kit){
+    const row=strip.appendChild(html('div','deadline-kit'));row.appendChild(kitDownload(project));
+    const about=strip.appendChild(html('details','deadline-about','<summary>About the project: the story, what you practise, all tasks</summary>'));
+    withKit(project,about.appendChild(html('div','deadline-text')),kit=>kit?kitParts(kit.overview):'<p class="muted">Couldn\'t load the project description.</p>','<p class="muted">Loading…</p>');
+  }
+  return strip;
 }
 // Today or tomorrow: tomorrow is a preview of the plan if today's gets finished,
 // and anything done from it now is kept for tomorrow.

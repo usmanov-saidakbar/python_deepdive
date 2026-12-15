@@ -245,15 +245,28 @@ work left and its deadline hasn't passed, Today shows only that project's tasks;
 regular topic and four problems pause and come back when the project is done or
 the deadline has passed. The forecast plans those days the same way.
 
-- **ShipFast Week 2** (Datacademy internship, `~/Documents/innowise/Dataacademy
-  intern/ShipFast_Week2`): ten graded tasks T1–T10 (100 points) plus setup and
-  submission, spread over 15–19 December 2026, due Sunday 20 December 23:59
-  (Tashkent time). Day 1: setup, T1–T3. Day 2: T4. Day 3: T5–T6. Day 4: T7–T8.
-  Day 5: T9, T10 and submission.
-- Each task card has the rules the grader checks, what to learn first with
-  official doc links, a command to check it, and **Learn / Build with ChatGPT /
-  Claude**. These prompts teach and give hints but ask the AI not to write the
-  solution: the defense requires explaining every line.
+- **ShipFast Week 2** (Datacademy internship): ten graded tasks T1–T10 (100
+  points) plus setup and submission, spread over 15–19 December 2026, due Sunday
+  20 December 23:59 (Tashkent time). Day 1: setup, T1–T3. Day 2: T4. Day 3: T5–T6.
+  Day 4: T7–T8. Day 5: T9, T10 and submission.
+- **Starter kit download.** The project banner and the Setup card have **Download
+  the starter kit (ZIP)**: `public/downloads/shipfast-week2.zip`, the
+  `ShipFast_Week2` folder as handed out (README, TASKS, DATASET, code stubs, public
+  tests, the mock partner API and all data). Anyone can download it, unzip it and
+  solve the tasks on their own computer.
+- **Full task descriptions.** Each task card opens with the assignment's own text,
+  word for word: its section of TASKS.md, the DATASET.md rules it depends on, and
+  the stub it fills in. **About the project** on the banner has the story, what
+  you practise and the task table. They load from `public/projects/shipfast-week2.json`.
+- Each card also has what to learn first with official doc links, a command to
+  check it, and **Learn / Build with ChatGPT / Claude**. These prompts teach and
+  give hints but ask the AI not to write the solution: the defense requires
+  explaining every line.
+- Rebuild the zip and the descriptions from the kit folder with
+  `python3 scripts/build_shipfast_kit.py "<path>/ShipFast_Week2"`. It packages
+  only the kit's own files, with fixed timestamps (the same input gives the same
+  zip), and refuses if any task function is no longer a `raise NotImplementedError`
+  stub, so a solution in progress is never published.
 - A task planned for an earlier day and still open is carried over to today.
   Tick marks don't depend on the date, so a task done on any day counts once.
 - **Local exercises → ShipFast Week 2** lists every task, so any of them can be

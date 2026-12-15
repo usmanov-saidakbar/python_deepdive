@@ -1,0 +1,329 @@
+{
+ "project": "shipfast-week2",
+ "note": "Built by scripts/build_shipfast_kit.py from the ShipFast Week 2 starter kit; text is verbatim.",
+ "zip": {
+  "url": "/downloads/shipfast-week2.zip",
+  "bytes": 2814781,
+  "sha256": "f8226a79f08e97afeaa71829339beca41298d8dbe90d68b0d01a78b0b3a82a72",
+  "folder": "ShipFast_Week2",
+  "files": [
+   ".gitignore",
+   "DATASET.md",
+   "README.md",
+   "TASKS.md",
+   "data/carriers.json",
+   "data/cities.json",
+   "data/events/2026-10-30.jsonl",
+   "data/events/2026-10-31.jsonl",
+   "data/events/2026-11-01.jsonl",
+   "data/events/2026-11-02.jsonl",
+   "data/events/2026-11-03.jsonl",
+   "data/events/2026-11-04.jsonl",
+   "data/events/2026-11-05.jsonl",
+   "data/events/2026-11-06.jsonl",
+   "data/events/2026-11-07.jsonl",
+   "data/events/2026-11-08.jsonl",
+   "data/events/2026-11-09.jsonl",
+   "data/events/2026-11-10.jsonl",
+   "data/events/2026-11-11.jsonl",
+   "data/events/2026-11-12.jsonl",
+   "data/events/2026-11-13.jsonl",
+   "data/events/2026-11-14.jsonl",
+   "data/events/2026-11-15.jsonl",
+   "data/events/2026-11-16.jsonl",
+   "data/events/2026-11-17.jsonl",
+   "data/events/2026-11-18.jsonl",
+   "data/events/2026-11-19.jsonl",
+   "data/events/2026-11-20.jsonl",
+   "data/events/2026-11-21.jsonl",
+   "data/events/2026-11-22.jsonl",
+   "data/events/2026-11-23.jsonl",
+   "data/events/2026-11-24.jsonl",
+   "data/events/2026-11-25.jsonl",
+   "data/events/2026-11-26.jsonl",
+   "data/events/2026-11-27.jsonl",
+   "data/events/2026-11-28.jsonl",
+   "data/events/2026-11-29.jsonl",
+   "data/events/2026-11-30.jsonl",
+   "data/events/2026-12-01.jsonl",
+   "data/events/2026-12-02.jsonl",
+   "data/events/2026-12-03.jsonl",
+   "data/events/2026-12-04.jsonl",
+   "data/events/2026-12-05.jsonl",
+   "data/events/2026-12-06.jsonl",
+   "data/events/2026-12-07.jsonl",
+   "data/events/2026-12-08.jsonl",
+   "data/events/2026-12-09.jsonl",
+   "data/events/2026-12-10.jsonl",
+   "data/events/2026-12-11.jsonl",
+   "data/events/2026-12-12.jsonl",
+   "data/shipments.csv",
+   "docker-compose.yml",
+   "mock_api/customers.json",
+   "mock_api/server.py",
+   "requirements.txt",
+   "shipfast/__init__.py",
+   "shipfast/api.py",
+   "shipfast/cleaning.py",
+   "shipfast/events.py",
+   "shipfast/load.py",
+   "shipfast/main.py",
+   "shipfast/parsing.py",
+   "shipfast/report.py",
+   "tests/test_examples.py"
+  ]
+ },
+ "overview": [
+  {
+   "source": "README.md",
+   "title": "The story",
+   "markdown": "**ShipFast** is a delivery aggregator in Uzbekistan and Kazakhstan. It doesn't own trucks: five\npartner carriers move the parcels, and ShipFast collects their data. Every morning the operations\nteam asks the same questions:\n- Which carrier delivers on time?\n- How long does delivery really take?\n- How much revenue did each carrier bring, in US dollars?\n\nNobody can answer them, because the data is a mess:\n- the shipment export mixes date formats, money formats and spellings;\n- the tracking devices send events in three time zones and sometimes send broken lines;\n- the exchange-rate API is unreliable.\n\nYou are the new data engineer. This week you build the Python pipeline that turns that mess into\nanswers."
+  },
+  {
+   "source": "README.md",
+   "title": "What you'll practise",
+   "markdown": "| Topic | Where |\n|---|---|\n| Parsing real-world strings (money, dates, phones, weights) with clear rules and no guessing | T1–T3 |\n| pandas: cleaning, de-duplicating, joining, aggregating | T4, T6, T8 |\n| Reading many JSON-lines files and handling broken records | T5 |\n| Time zones | T2, T5, T6 |\n| Calling a REST API with `requests`: timeouts, retries, `Retry-After`, pagination, caching | T7 |\n| Loading data into PostgreSQL so that a re-run never creates duplicates | T9 |\n| Turning functions into a command-line pipeline | T10 |\n| Project structure, virtual environments, Git | the whole week |"
+  },
+  {
+   "source": "TASKS.md",
+   "title": "Week 2 tasks · 100 points",
+   "markdown": "Write your code in `shipfast/`. The stubs fix the module names, function names and arguments:\n**don't rename anything**. The rules referred to here are in `DATASET.md`.\n\n| Task | Function(s) | Module | Points |\n|---|---|---|---|\n| T1 | `parse_amount` | `parsing.py` | 8 |\n| T2 | `parse_datetime`, `parse_date` | `parsing.py` | 10 |\n| T3 | `normalize_phone`, `parse_weight` | `parsing.py` | 4 |\n| T4 | `clean_shipments` | `cleaning.py` | 16 |\n| T5 | `read_events` | `events.py` | 10 |\n| T6 | `delivery_metrics` | `events.py` | 10 |\n| T7 | `ApiClient` | `api.py` | 14 |\n| T8 | `carrier_report` | `report.py` | 10 |\n| T9 | `load_shipments` | `load.py` | 10 |\n| T10 | the pipeline: `python -m shipfast.main` | `main.py` | 8 |"
+  },
+  {
+   "source": "README.md",
+   "title": "Suggested plan",
+   "markdown": "| Day | Work |\n|---|---|\n| Mon | setup; read DATASET.md; T1–T3 |\n| Tue | T4 (the biggest task) |\n| Wed | T5, T6 |\n| Thu | T7 |\n| Fri | T8, T9 · Q&A session: bring your questions |\n| Sat–Sun | T10, your own tests, README, final check, submit |"
+  },
+  {
+   "source": "README.md",
+   "title": "What's in this folder",
+   "markdown": "```\nREADME.md          this file: setup, timeline, submission\nDATASET.md         the data and the BUSINESS RULES (read it carefully: the grader follows it exactly)\nTASKS.md           the 10 tasks, their functions and their points\ndata/              shipments.csv, carriers.json, cities.json, events/*.jsonl\nmock_api/          the partner API (run it locally) + customers.json\nshipfast/          YOUR CODE: fill in the functions (don't rename anything)\ntests/             a few public examples; add your own tests here\nrequirements.txt   pandas, requests, psycopg, pytest\ndocker-compose.yml optional local PostgreSQL for T9\n```"
+  }
+ ],
+ "tasks": {
+  "setup": [
+   {
+    "source": "README.md",
+    "title": "Setup (15 minutes)",
+    "markdown": "You need Python 3.11 or newer.\n\n```bash\ncd ShipFast_Week2\npython -m venv .venv\nsource .venv/bin/activate          # Windows: .venv\\Scripts\\activate\npip install -r requirements.txt\npytest -q                          # the public examples fail until you write the code\n```\n\nStart the partner API in a second terminal and keep it running:\n\n```bash\npython mock_api/server.py          # http://localhost:8000, API key: dev-key\ncurl -H \"X-API-Key: dev-key\" \"http://localhost:8000/rates?date=2026-11-03\"\n```\n\nFor T9 you need PostgreSQL. Use your installation from week 1, or run `docker compose up -d`\n(DSN `postgresql://shipfast:shipfast@localhost:5433/shipfast`).\n\nRun the whole pipeline (T10):\n\n```bash\npython -m shipfast.main --data data --out out --api-url http://localhost:8000 --api-key dev-key\n```"
+   },
+   {
+    "source": "README.md",
+    "title": "What's in this folder",
+    "markdown": "```\nREADME.md          this file: setup, timeline, submission\nDATASET.md         the data and the BUSINESS RULES (read it carefully: the grader follows it exactly)\nTASKS.md           the 10 tasks, their functions and their points\ndata/              shipments.csv, carriers.json, cities.json, events/*.jsonl\nmock_api/          the partner API (run it locally) + customers.json\nshipfast/          YOUR CODE: fill in the functions (don't rename anything)\ntests/             a few public examples; add your own tests here\nrequirements.txt   pandas, requests, psycopg, pytest\ndocker-compose.yml optional local PostgreSQL for T9\n```"
+   },
+   {
+    "source": "tests/test_examples.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"A few public examples. The hidden tests are many more, on a different dataset. Run:  pytest -q\"\"\"\nimport datetime as dt\nfrom decimal import Decimal\n\nfrom shipfast.parsing import normalize_phone, parse_amount, parse_date, parse_datetime, parse_weight\n\n\ndef test_amount():\n    assert parse_amount(\"1 250,50\") == Decimal(\"1250.50\")\n    assert parse_amount(\"$12.50\") == Decimal(\"12.50\")\n    assert parse_amount(\"N/A\") is None\n\n\ndef test_datetime():\n    assert parse_datetime(\"03.11.2026 14:22\") == dt.datetime(2026, 11, 3, 14, 22)\n    assert parse_datetime(\"2026-11-03T09:22:05Z\") == dt.datetime(2026, 11, 3, 14, 22, 5)\n    assert parse_date(\"11/05/2026\") == dt.date(2026, 11, 5)\n\n\ndef test_phone_and_weight():\n    assert normalize_phone(\"90-123-45-67\") == \"+998901234567\"\n    assert parse_weight(\"1500g\") == 1.5"
+   }
+  ],
+  "t1": [
+   {
+    "source": "TASKS.md",
+    "title": "T1–T3 · Parsing (22 points)",
+    "markdown": "Implement the five functions in `parsing.py` exactly as described in DATASET.md §5.\n\n- `parse_amount(value) -> Decimal | None`\n- `parse_datetime(value) -> datetime | None`: **naive** Tashkent time\n- `parse_date(value) -> date | None`\n- `parse_weight(value) -> float | None`: kilograms, rounded to 3 decimals\n- `normalize_phone(value) -> str | None`\n\nEach one returns a value, returns `None` for an empty input, or raises `ValueError`. It never\nreturns a guess. Tip: write a small test for every example in DATASET.md first."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "ShipFast dataset and business rules",
+    "markdown": "The grader applies **exactly** these rules, on a different (hidden) dataset. When a value doesn't\nfollow a rule, the rule says what to do: return `None`, raise `ValueError`, or reject the row.\nNever guess.\n\n**Time zone.** ShipFast reports in **Tashkent time (UTC+5, no daylight saving)**. Every datetime\nyour code returns is a **naive** `datetime` (no `tzinfo`) in Tashkent local time."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "Money (`cost`)",
+    "markdown": "- **Empty:** `None`, `\"\"`, whitespace, `-`, `n/a`, `na`, `null`, `none` (case-insensitive) mean\n  \"no value\": return `None`.\n- **Removed before parsing:** whitespace (including the non-breaking spaces U+00A0, U+202F and\n  U+2009), `$`, and the tokens `so'm`, `som`, `UZS`, `USD`, `KZT` (case-insensitive).\n- **Sign:** a leading `-` makes the amount negative.\n- **Separators:**\n  - Both `.` and `,` present: the one that comes **last** is the decimal separator, and the other\n    is the thousands separator.\n  - Only one kind, **once**, followed by **1–2 digits**: decimal separator (`12,50`, `12,5`).\n  - Only one kind, followed by exactly 3 digits, or appearing **more than once**: thousands\n    separator (`125,000`, `1.250.000`).\n- **Thousands grouping:** the first group has 1–3 digits and every later group exactly 3.\n- **The result** is a `Decimal` with exactly 2 decimal places. Anything else, including more than\n  2 decimals, raises `ValueError`.\n- **Non-string inputs:** `int` and `Decimal` are accepted."
+   },
+   {
+    "source": "shipfast/parsing.py",
+    "title": "The stub you fill in",
+    "code": "def parse_amount(value) -> Decimal | None:\n    \"\"\"T1. A money string (or int/Decimal) -> Decimal with exactly 2 decimals, None if empty, ValueError if invalid.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t2": [
+   {
+    "source": "TASKS.md",
+    "title": "T1–T3 · Parsing (22 points)",
+    "markdown": "Implement the five functions in `parsing.py` exactly as described in DATASET.md §5.\n\n- `parse_amount(value) -> Decimal | None`\n- `parse_datetime(value) -> datetime | None`: **naive** Tashkent time\n- `parse_date(value) -> date | None`\n- `parse_weight(value) -> float | None`: kilograms, rounded to 3 decimals\n- `normalize_phone(value) -> str | None`\n\nEach one returns a value, returns `None` for an empty input, or raises `ValueError`. It never\nreturns a guess. Tip: write a small test for every example in DATASET.md first."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "ShipFast dataset and business rules",
+    "markdown": "The grader applies **exactly** these rules, on a different (hidden) dataset. When a value doesn't\nfollow a rule, the rule says what to do: return `None`, raise `ValueError`, or reject the row.\nNever guess.\n\n**Time zone.** ShipFast reports in **Tashkent time (UTC+5, no daylight saving)**. Every datetime\nyour code returns is a **naive** `datetime` (no `tzinfo`) in Tashkent local time."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "Datetimes (`created_at`, event `ts`)",
+    "markdown": "| Input | Meaning |\n|---|---|\n| empty / `None` | `None` |\n| `YYYY-MM-DD HH:MM[:SS]` or with `T` | Tashkent local time |\n| `DD.MM.YYYY HH:MM[:SS]` | Tashkent local time |\n| `MM/DD/YYYY HH:MM[:SS]` | Tashkent local time (this export comes from a US system) |\n| ending in `Z`, or with an offset like `+03:00` | convert to Tashkent time |\n| 9–11 digits | Unix epoch **seconds** (UTC): convert to Tashkent time |\n| anything else, including impossible dates such as `31.11.2026` | `ValueError` |\n\nSurrounding spaces are ignored. A date without a time is not a valid datetime."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "Dates (`promised_date`)",
+    "markdown": "`YYYY-MM-DD`, `DD.MM.YYYY` or `MM/DD/YYYY`. Empty means `None`. Anything else raises `ValueError`."
+   },
+   {
+    "source": "shipfast/parsing.py",
+    "title": "The stub you fill in",
+    "code": "def parse_datetime(value) -> dt.datetime | None:\n    \"\"\"T2. Any supported timestamp -> NAIVE datetime in Tashkent local time (UTC+5). None if empty.\"\"\"\n    raise NotImplementedError\n\n\ndef parse_date(value) -> dt.date | None:\n    \"\"\"T2. YYYY-MM-DD, DD.MM.YYYY or MM/DD/YYYY -> date. None if empty.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t3": [
+   {
+    "source": "TASKS.md",
+    "title": "T1–T3 · Parsing (22 points)",
+    "markdown": "Implement the five functions in `parsing.py` exactly as described in DATASET.md §5.\n\n- `parse_amount(value) -> Decimal | None`\n- `parse_datetime(value) -> datetime | None`: **naive** Tashkent time\n- `parse_date(value) -> date | None`\n- `parse_weight(value) -> float | None`: kilograms, rounded to 3 decimals\n- `normalize_phone(value) -> str | None`\n\nEach one returns a value, returns `None` for an empty input, or raises `ValueError`. It never\nreturns a guess. Tip: write a small test for every example in DATASET.md first."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "ShipFast dataset and business rules",
+    "markdown": "The grader applies **exactly** these rules, on a different (hidden) dataset. When a value doesn't\nfollow a rule, the rule says what to do: return `None`, raise `ValueError`, or reject the row.\nNever guess.\n\n**Time zone.** ShipFast reports in **Tashkent time (UTC+5, no daylight saving)**. Every datetime\nyour code returns is a **naive** `datetime` (no `tzinfo`) in Tashkent local time."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "Weight (`weight_kg`)",
+    "markdown": "A number with `.` or `,` as the decimal separator, optionally followed by a unit, `kg` or `g`\n(case-insensitive, optional space). No unit means kg. Return kilograms rounded to 3 decimals.\nEmpty means `None`. Anything else raises `ValueError`."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "Phone (`customer_phone`)",
+    "markdown": "Keep the digits only. Then:\n- 12 digits starting with `998`: `+` + digits;\n- 9 digits: `+998` + digits;\n- 10 digits starting with `8` (old format): `+998` + the last 9 digits;\n- anything else: `None`. An invalid phone never rejects a row."
+   },
+   {
+    "source": "shipfast/parsing.py",
+    "title": "The stub you fill in",
+    "code": "def normalize_phone(value) -> str | None:\n    \"\"\"T3. Any Uzbek phone spelling -> '+998XXXXXXXXX', or None if it isn't a valid Uzbek number.\"\"\"\n    raise NotImplementedError\n\n\ndef parse_weight(value) -> float | None:\n    \"\"\"T3. '1.5', '1,5', '2.25 kg', '1500g' -> kilograms rounded to 3 decimals. None if empty.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t4": [
+   {
+    "source": "TASKS.md",
+    "title": "T4 · `clean_shipments(raw, carriers, cities) -> (clean, rejects)` (16 points)",
+    "markdown": "`raw` is the DataFrame from `read_shipments()` (already written for you): every value is a\nstring. Row number `n` is the n-th data row of `raw`, counting from 1.\n\n**Step 1: missing id.** A row whose `shipment_id` is empty after trimming is rejected with\nreason `MISSING_ID`.\n\n**Step 2: keep the latest version.** For each `shipment_id` (trimmed), keep only the row with\nthe greatest `updated_at`. If two rows have the same `updated_at`, the **later row** in the file\nwins. Older versions are dropped silently: they are not rejects.\n\n**Step 3: validate the kept row.** Check in this order and reject with the **first** reason that\napplies:\n\n| Order | Reason | When |\n|---|---|---|\n| 1 | `BAD_DATE` | `created_at` is empty or can't be parsed, or `promised_date` can't be parsed (empty is fine) |\n| 2 | `BAD_WEIGHT` | the weight is empty, can't be parsed, or is ≤ 0 |\n| 3 | `BAD_COST` | the cost is empty, can't be parsed, or is ≤ 0 |\n| 4 | `UNKNOWN_CARRIER` | the carrier code isn't in carriers.json |\n| 5 | `UNKNOWN_CITY` | the origin or destination city is unknown |\n| 6 | `BAD_STATUS` | the status isn't valid after normalisation |\n\nIf the latest version of a shipment is invalid, the shipment is rejected, even if an older version\nwas valid.\n\n**Return** two DataFrames:\n- **`clean`**, sorted by `shipment_id`, with exactly these columns:\n  - `shipment_id`\n  - `customer_phone`: normalised, or `None`\n  - `carrier_code`: upper case\n  - `origin_city`, `dest_city`: canonical names\n  - `created_at`: datetime\n  - `promised_date`: date, or `None`\n  - `weight_kg`: float\n  - `cost`: Decimal\n  - `currency`: trimmed, upper case\n  - `status`: normalised\n  - `updated_at`: datetime\n- **`rejects`**, sorted by `row`, with columns `row` (int), `shipment_id` (trimmed; `\"\"` for\n  `MISSING_ID`) and `reason`."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "ShipFast dataset and business rules",
+    "markdown": "The grader applies **exactly** these rules, on a different (hidden) dataset. When a value doesn't\nfollow a rule, the rule says what to do: return `None`, raise `ValueError`, or reject the row.\nNever guess.\n\n**Time zone.** ShipFast reports in **Tashkent time (UTC+5, no daylight saving)**. Every datetime\nyour code returns is a **naive** `datetime` (no `tzinfo`) in Tashkent local time."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "1. `data/shipments.csv`",
+    "markdown": "One row per **version** of a shipment. When a shipment changes, the source system appends a new\nrow instead of updating the old one. All columns are text.\n\n| Column | Meaning | Examples of what you'll find |\n|---|---|---|\n| `shipment_id` | ShipFast id | `SF-000123`; sometimes empty |\n| `customer_phone` | customer's phone | `+998 90 123 45 67`, `90-123-45-67`, `8 90 123-45-67`, `n/a` |\n| `carrier_code` | carrier (see carriers.json) | `SWF`, `swf`, ` ORZ ` |\n| `origin_city`, `dest_city` | cities | `Tashkent`, `toshkent`, `ТАШКЕНТ`, `  Bukhara ` |\n| `created_at` | when the shipment was created | 6 formats, see §5 |\n| `promised_date` | the date the carrier promised delivery | 3 formats; may be empty |\n| `weight_kg` | parcel weight | `1.5`, `1,5`, `2.25 kg`, `1500g`, `0.7KG` |\n| `cost` | delivery price, in `currency` | `125 000`, `1,250.50`, `1.250,50`, `$12.50`, `98 000 so'm` |\n| `currency` | `UZS`, `USD` or `KZT` | sometimes lower case or with spaces |\n| `status` | shipment status | `Delivered`, ` in transit `, `IN-TRANSIT`, `Canceled` |\n| `updated_at` | when this version was written | always `YYYY-MM-DD HH:MM:SS`, Tashkent time, always valid |\n\n**Statuses.** Normalise with: trim, lower-case, replace `-` and spaces with `_`, and spell\n`canceled` as `cancelled`. The valid statuses are: `created`, `in_transit`, `delivered`,\n`cancelled`, `lost`. Anything else is invalid."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "2. `data/carriers.json` and `data/cities.json`",
+    "markdown": "- `carriers.json` is `{\"generated_at\": …, \"carriers\": [ … ]}`. Each carrier has `code`, `name`,\n  `active`, a nested `contact` and a list of `service_levels`. A carrier code is valid if it is in\n  this list, after trimming and upper-casing. Inactive carriers are still valid.\n- `cities.json` maps each **canonical** city name to a list of aliases. A city is matched by\n  **trimming and case-folding** (`str.casefold()`) and comparing with the canonical name and with\n  every alias. The result is always the canonical name. Anything else is an unknown city."
+   },
+   {
+    "source": "shipfast/cleaning.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"T4: shipment cleaning.\"\"\"\nfrom __future__ import annotations\n\nimport json\nimport pathlib\n\nimport pandas as pd\n\nfrom .parsing import normalize_phone, parse_amount, parse_date, parse_datetime, parse_weight  # noqa: F401\n\nCLEAN_COLUMNS = [\"shipment_id\", \"customer_phone\", \"carrier_code\", \"origin_city\", \"dest_city\", \"created_at\",\n                 \"promised_date\", \"weight_kg\", \"cost\", \"currency\", \"status\", \"updated_at\"]\n\n\ndef load_reference(data_dir) -> tuple[list[dict], dict]:\n    \"\"\"Given: returns (carriers, cities) from carriers.json and cities.json.\"\"\"\n    d = pathlib.Path(data_dir)\n    carriers = json.loads((d / \"carriers.json\").read_text(encoding=\"utf-8\"))[\"carriers\"]\n    cities = json.loads((d / \"cities.json\").read_text(encoding=\"utf-8\"))\n    return carriers, cities\n\n\ndef read_shipments(path) -> pd.DataFrame:\n    \"\"\"Given: every column as a string, empty cells as \"\" (not NaN).\"\"\"\n    return pd.read_csv(path, dtype=str, keep_default_na=False, encoding=\"utf-8\")\n\n\ndef clean_shipments(raw: pd.DataFrame, carriers: list[dict], cities: dict) -> tuple[pd.DataFrame, pd.DataFrame]:\n    \"\"\"T4. Returns (clean, rejects). See TASKS.md for the exact rules, columns and order.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t5": [
+   {
+    "source": "TASKS.md",
+    "title": "T5 · `read_events(folder) -> (events, stats)` (10 points)",
+    "markdown": "Read every `*.jsonl` file in `folder` (ignore other files), following DATASET.md §3.\n\n- **`events`**: a DataFrame with columns `event_id`, `shipment_id`, `type`, `ts`. `ts` is a naive\n  Tashkent datetime. Sort by `ts`, then `event_id`.\n- **`stats`**: a dict with exactly these keys:\n\n| Key | Meaning |\n|---|---|\n| `files` | number of `.jsonl` files read |\n| `lines` | non-blank lines read |\n| `bad_lines` | bad lines, as defined in §3 |\n| `duplicates` | valid lines dropped because their `event_id` was already seen |\n| `events` | rows in `events` |"
+   },
+   {
+    "source": "DATASET.md",
+    "title": "ShipFast dataset and business rules",
+    "markdown": "The grader applies **exactly** these rules, on a different (hidden) dataset. When a value doesn't\nfollow a rule, the rule says what to do: return `None`, raise `ValueError`, or reject the row.\nNever guess.\n\n**Time zone.** ShipFast reports in **Tashkent time (UTC+5, no daylight saving)**. Every datetime\nyour code returns is a **naive** `datetime` (no `tzinfo`) in Tashkent local time."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "3. `data/events/*.jsonl`: tracking events",
+    "markdown": "One file per day. Each line should be one JSON object:\n\n```json\n{\"event_id\": \"E01675902\", \"shipment_id\": \"SF-016759\", \"type\": \"delivered\", \"ts\": \"2026-11-11T04:16:56+05:00\"}\n```\n\n- `type` is one of `picked_up`, `in_transit`, `out_for_delivery`, `failed_attempt`, `delivered`.\n- `ts` always has a time zone: `Z`, `+05:00`, or `+03:00` (some devices run on Moscow time).\n  Convert it to naive Tashkent time.\n- The files contain problems. **Skip** blank lines without counting them. These are **bad lines**:\n  - a line that isn't valid JSON (for example, a truncated line);\n  - JSON that isn't an object;\n  - an object missing any of the 4 fields, or with an empty one;\n  - an object whose `ts` can't be parsed.\n- The same event can be sent twice, also in different files. An `event_id` is unique: keep the\n  **first** occurrence, reading files in **file-name order** and lines from top to bottom.\n- Events can refer to shipment ids that don't exist in the shipments file. That is normal."
+   },
+   {
+    "source": "shipfast/events.py",
+    "title": "The stub you fill in",
+    "code": "def read_events(folder) -> tuple[pd.DataFrame, dict]:\n    \"\"\"T5. Read every *.jsonl file in folder -> (events DataFrame, stats dict).\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t6": [
+   {
+    "source": "TASKS.md",
+    "title": "T6 · `delivery_metrics(clean, events) -> DataFrame` (10 points)",
+    "markdown": "One row for **every** shipment in `clean`, sorted by `shipment_id`. Columns:\n- **`delivered_at`**: the **earliest** `delivered` event of that shipment whose `ts` is **not\n  before** `created_at`. Events before creation come from broken device clocks: ignore them.\n  - If the shipment's status is `cancelled`, `delivered_at` is `None` whatever the events say.\n  - The events, not the status, decide delivery. A shipment still marked `in_transit` with a\n    `delivered` event *is* delivered.\n- **`transit_hours`**: hours from `created_at` to `delivered_at`, rounded to 2 decimals, or `None`.\n- **`on_time`**: `True` if the date of `delivered_at` ≤ `promised_date`, otherwise `False`.\n  `None` if either is missing."
+   },
+   {
+    "source": "shipfast/events.py",
+    "title": "The stub you fill in",
+    "code": "def delivery_metrics(clean: pd.DataFrame, events: pd.DataFrame) -> pd.DataFrame:\n    \"\"\"T6. One row per clean shipment: shipment_id, delivered_at, transit_hours, on_time.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t7": [
+   {
+    "source": "TASKS.md",
+    "title": "T7 · `ApiClient` (14 points)",
+    "markdown": "A client for the partner API built on `requests`. Keep the constructor arguments:\n`ApiClient(base_url, api_key, timeout=2.0, max_retries=4, backoff=0.5, sleep=time.sleep)`.\n\n**`get_json(path, params=None)`**\n1. Send `GET base_url + path` with the header `X-API-Key` and the given `timeout`.\n2. **200:** return the parsed JSON.\n3. **Retry** on 429, 500, 502, 503 and 504, on a timeout and on a connection error.\n   - Before retry number `k` (k = 0, 1, 2, …) wait `backoff * 2**k` seconds.\n   - If the response has a `Retry-After` header (in seconds), wait that long instead.\n   - **Always wait with `self.sleep(seconds)`**, never with `time.sleep`. The tests replace it.\n4. After `max_retries` retries (so `max_retries + 1` requests in total), raise `ApiError`.\n5. **Any other status** (401, 404, …): raise `ApiError(status)` **at once, without retrying**.\n6. `ApiError.status` is the last HTTP status, or `None` if the last attempt was a timeout or a\n   connection error.\n\n**`get_rates(day)`**\n- Returns the `rates` dict for `day`.\n- **404 fallback:** if the API answers 404, try the previous day, going back at most 7 days. If\n  none has rates, raise `ApiError`.\n- **Cache:** asking for the same day twice must not send a second request.\n\n**`get_rate(day, currency)`** returns the rate as a float. `USD` is always `1.0`, with no request.\n\n**`get_all_customers()`** returns the list of all customers, following `next_page` until it is\n`null`."
+   },
+   {
+    "source": "DATASET.md",
+    "title": "4. The partner API (`mock_api/server.py`)",
+    "markdown": "Every request needs the header `X-API-Key: <key>`. Without it the API answers 401.\n\n| Endpoint | Answer |\n|---|---|\n| `GET /rates?date=YYYY-MM-DD` | `{\"date\", \"base\": \"USD\", \"rates\": {\"UZS\": 12791.3, \"KZT\": 512.9, …}}`: units of each currency for 1 USD. **404** when no rates were published that day (Sundays and public holidays) |\n| `GET /customers?page=N` | `{\"items\": [...], \"page\": N, \"next_page\": N+1 or null}`. Pages start at 1 |\n\nLike real APIs, it sometimes fails: 503, 500, 429 (with a `Retry-After` header in seconds), or an\nanswer slower than your timeout. Asking again later works."
+   },
+   {
+    "source": "shipfast/api.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"T7: client for the ShipFast partner API (mock_api/server.py).\"\"\"\nfrom __future__ import annotations\n\nimport datetime as dt\nimport time\n\nimport requests  # noqa: F401\n\n\nclass ApiError(Exception):\n    \"\"\"Raised for API failures. `status` is the HTTP status code, or None for a timeout/connection error.\"\"\"\n\n    def __init__(self, status, message=\"\"):\n        super().__init__(f\"API error {status}: {message}\")\n        self.status = status\n\n\nclass ApiClient:\n    def __init__(self, base_url, api_key, timeout=2.0, max_retries=4, backoff=0.5, sleep=time.sleep):\n        \"\"\"Keep every argument. Always wait with self.sleep (never time.sleep directly): tests replace it.\"\"\"\n        raise NotImplementedError\n\n    def get_json(self, path, params=None):\n        \"\"\"GET base_url + path with retries. Returns the parsed JSON body.\"\"\"\n        raise NotImplementedError\n\n    def get_rates(self, day: dt.date) -> dict:\n        \"\"\"Rates for `day` (or the closest earlier day that has rates, at most 7 days back). Cached.\"\"\"\n        raise NotImplementedError\n\n    def get_rate(self, day: dt.date, currency: str) -> float:\n        \"\"\"Units of `currency` per 1 USD on `day`. USD is always 1.0 (no request).\"\"\"\n        raise NotImplementedError\n\n    def get_all_customers(self) -> list:\n        \"\"\"Every customer, following next_page until it is null.\"\"\"\n        raise NotImplementedError"
+   }
+  ],
+  "t8": [
+   {
+    "source": "TASKS.md",
+    "title": "T8 · `carrier_report(clean, metrics, carriers, get_rate) -> DataFrame` (10 points)",
+    "markdown": "One row for **every carrier in carriers.json**, including carriers with no shipments, sorted by\n`carrier_code`. **Cancelled shipments are excluded from every column.**\n\n| Column | Value |\n|---|---|\n| `carrier_code`, `carrier_name` | from carriers.json |\n| `shipments` | number of shipments |\n| `delivered` | shipments with a `delivered_at` |\n| `on_time_rate` | on-time shipments ÷ shipments whose `on_time` is not `None`, rounded to 4 decimals. `None` if there are none |\n| `avg_transit_hours` | mean `transit_hours` of delivered shipments, rounded to 2 decimals. `None` if there are none |\n| `revenue_usd` | sum of `cost ÷ get_rate(created_at.date(), currency)`, rounded to 2 decimals. `0.0` if there are none |\n\n`get_rate` is a function. In the pipeline you pass `ApiClient.get_rate`. The tests pass their\nown."
+   },
+   {
+    "source": "shipfast/report.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"T8: carrier report.\"\"\"\nfrom __future__ import annotations\n\nimport pandas as pd\n\nREPORT_COLUMNS = [\"carrier_code\", \"carrier_name\", \"shipments\", \"delivered\", \"on_time_rate\",\n                  \"avg_transit_hours\", \"revenue_usd\"]\n\n\ndef carrier_report(clean: pd.DataFrame, metrics: pd.DataFrame, carriers: list[dict], get_rate) -> pd.DataFrame:\n    \"\"\"T8. One row per carrier in carriers.json, sorted by carrier_code. get_rate(date, currency) -> float.\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t9": [
+   {
+    "source": "TASKS.md",
+    "title": "T9 · `load_shipments(clean, dsn)` (10 points)",
+    "markdown": "Load the clean shipments into PostgreSQL (`dsn` is a connection string).\n\n1. Run the `DDL` given in `load.py`. It creates the schema and the table if they don't exist yet.\n2. **Upsert** by `shipment_id`:\n   - a new id is inserted;\n   - an existing id is updated **only if the incoming `updated_at` is newer** than the stored one.\n3. Running the load twice with the same data changes nothing and never creates duplicates.\n\nTip: `INSERT … ON CONFLICT (shipment_id) DO UPDATE … WHERE …`."
+   },
+   {
+    "source": "shipfast/load.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"T9: idempotent load into PostgreSQL.\"\"\"\nfrom __future__ import annotations\n\nimport psycopg  # noqa: F401\n\nDDL = \"\"\"\nCREATE SCHEMA IF NOT EXISTS shipfast;\nCREATE TABLE IF NOT EXISTS shipfast.shipments (\n    shipment_id    text PRIMARY KEY,\n    customer_phone text,\n    carrier_code   text NOT NULL,\n    origin_city    text NOT NULL,\n    dest_city      text NOT NULL,\n    created_at     timestamp NOT NULL,\n    promised_date  date,\n    weight_kg      numeric(10,3) NOT NULL,\n    cost           numeric(14,2) NOT NULL,\n    currency       char(3) NOT NULL,\n    status         text NOT NULL,\n    updated_at     timestamp NOT NULL\n);\n\"\"\"\n\n\ndef load_shipments(clean, dsn: str) -> None:\n    \"\"\"T9. Create the table if needed and upsert `clean` (re-running must not duplicate; older data never wins).\"\"\"\n    raise NotImplementedError"
+   }
+  ],
+  "t10": [
+   {
+    "source": "TASKS.md",
+    "title": "T10 · The pipeline (8 points)",
+    "markdown": "```bash\npython -m shipfast.main --data DATA_DIR --out OUT_DIR --api-url URL --api-key KEY [--dsn DSN]\n```\n\n**What it does:**\n1. Read the reference data and the shipments, and clean them (T4).\n2. Read the events (T5) and compute the delivery metrics (T6).\n3. Build the carrier report with rates from the API (T7, T8).\n4. Download all customers (T7).\n5. If `--dsn` is given, load the clean shipments (T9).\n\n**What it writes to `OUT_DIR`** (create the folder if needed):\n\n| File | Content and format |\n|---|---|\n| `clean_shipments.csv` | the T4 columns. Datetimes as `YYYY-MM-DD HH:MM:SS`, dates as `YYYY-MM-DD`, `weight_kg` with 3 decimals, `cost` with 2 decimals, empty for `None` |\n| `rejects.csv` | `row,shipment_id,reason` |\n| `delivery_metrics.csv` | the T6 columns. `transit_hours` with 2 decimals, `on_time` as `true`/`false`, empty for `None` |\n| `carrier_report.csv` | the T8 columns. Rates with 4 decimals, hours and revenue with 2, empty for `None` |\n| `summary.json` | see below |\n\n`summary.json` contains:\n\n```json\n{\"rows_read\": 35680, \"clean\": 28068, \"rejected\": 1970,\n \"rejects_by_reason\": {\"BAD_COST\": 257, \"...\": 0},\n \"events\": { the T5 stats },\n \"customers\": 2500}\n```\n\n`rejects_by_reason` lists only the reasons that occur. The program must exit with code 0.\n\n**Check yourself:** on the public data, your `summary.json` must show exactly the numbers above."
+   },
+   {
+    "source": "shipfast/main.py",
+    "title": "The stub you fill in",
+    "code": "\"\"\"T10: the pipeline.\n\n    python -m shipfast.main --data data --out out --api-url http://localhost:8000 --api-key dev-key [--dsn ...]\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport sys\n\n\ndef main(argv=None) -> int:\n    ap = argparse.ArgumentParser()\n    ap.add_argument(\"--data\", required=True)\n    ap.add_argument(\"--out\", required=True)\n    ap.add_argument(\"--api-url\", required=True)\n    ap.add_argument(\"--api-key\", required=True)\n    ap.add_argument(\"--dsn\", help=\"optional: also load the clean shipments into PostgreSQL\")\n    a = ap.parse_args(argv)\n    raise NotImplementedError(\"T10: read, clean, read events, metrics, report, customers; write the 5 output files\")\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())"
+   }
+  ],
+  "submit": [
+   {
+    "source": "README.md",
+    "title": "How you are graded",
+    "markdown": "Your code is graded **automatically** by hidden tests, out of 100 points (the points of each task\nare in TASKS.md).\n- The hidden tests run your functions on a **different dataset** with the same rules. Code that\n  only works on the data you see will fail. Write to the rules in DATASET.md, not to the data.\n- Every task is tested with correct inputs, so a bug in one task doesn't cost you the others.\n- A function that raises `NotImplementedError` scores 0 for that task. Submit what you have:\n  partial work earns partial points."
+   },
+   {
+    "source": "README.md",
+    "title": "How to submit",
+    "markdown": "1. **ZIP your project folder** (the one with `shipfast/`) and upload it to Datacademy.uz. Don't\n   include `data/`, `.venv/` or `out/`.\n2. Push the same code to a **public GitHub repository** with at least 5 meaningful commits, and put\n   the link at the top of your `README.md`. The mentor reviews the history: commit as you go,\n   not once at the end."
+   },
+   {
+    "source": "README.md",
+    "title": "Rules",
+    "markdown": "- **Don't rename** modules, functions or arguments in `shipfast/`. The grader imports them.\n- Libraries: the standard library, plus pandas, requests and psycopg (already in `requirements.txt`).\n- AI tools are allowed for learning and help. You must be able to explain every line in the defense.\n- Questions: ask in the discussion group. Answers are shared with everyone."
+   }
+  ]
+ }
+}

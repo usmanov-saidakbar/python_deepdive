@@ -61,3 +61,45 @@ test('ShipFast study prompts teach and hint but never ask the AI to solve the gr
  assert.ok(!/\*\*/.test(build),'markdown bold is removed from the rules');
  for(const link of AiTutor.links('build',{project,task:t}))assert.ok(link.url.length<8000&&link.url.includes(encodeURIComponent('clean_shipments')),link.id);
 });
+
+// The downloadable starter kit and the task descriptions built from it
+// (scripts/build_shipfast_kit.py).
+const fs=require('fs');const path=require('path');const crypto=require('crypto');
+function zipNames(buffer){
+  const end=buffer.lastIndexOf(Buffer.from([0x50,0x4b,0x05,0x06]));assert.ok(end>0,'end of central directory');
+  const count=buffer.readUInt16LE(end+10);let at=buffer.readUInt32LE(end+16);const names=[];
+  for(let i=0;i<count;i++){
+    assert.equal(buffer.readUInt32LE(at),0x02014b50);
+    const n=buffer.readUInt16LE(at+28),extra=buffer.readUInt16LE(at+30),comment=buffer.readUInt16LE(at+32);
+    names.push(buffer.toString('utf8',at+46,at+46+n));at+=46+n+extra+comment;
+  }
+  return names;
+}
+test('the ShipFast starter kit is a downloadable zip of the untouched assignment',()=>{
+ const kit=require('../public/projects/shipfast-week2.json');
+ assert.equal(project.kit.zip,kit.zip.url);assert.equal(project.kit.details,'/projects/shipfast-week2.json');
+ const zip=fs.readFileSync(path.join(__dirname,'../public',kit.zip.url));
+ assert.equal(zip.length,kit.zip.bytes);assert.equal(crypto.createHash('sha256').update(zip).digest('hex'),kit.zip.sha256);
+ const names=zipNames(zip);
+ assert.deepEqual(names.map(n=>n.replace(/^ShipFast_Week2\//,'')).sort(),[...kit.zip.files].sort());
+ assert.ok(names.every(n=>n.startsWith('ShipFast_Week2/')));
+ for(const f of ['README.md','TASKS.md','DATASET.md','requirements.txt','shipfast/parsing.py','shipfast/main.py','tests/test_examples.py','mock_api/server.py','mock_api/customers.json','data/shipments.csv','data/carriers.json','data/cities.json'])
+  assert.ok(kit.zip.files.includes(f),f);
+ assert.ok(kit.zip.files.filter(f=>/^data\/events\/.+\.jsonl$/.test(f)).length>=30);
+ assert.ok(!kit.zip.files.some(f=>/(^|\/)(\.DS_Store|\.venv|__pycache__|out)(\/|$)|\.pyc$/.test(f)));
+});
+test('every ShipFast task has its full description: the assignment text and the stub it fills in',()=>{
+ const kit=require('../public/projects/shipfast-week2.json');
+ assert.deepEqual(Object.keys(kit.tasks).sort(),project.tasks.map(t=>t.id).sort());
+ const sources=new Set(['README.md','TASKS.md','DATASET.md']);
+ for(const t of project.tasks){
+  const parts=kit.tasks[t.id];assert.ok(parts.length>=2,t.id);
+  for(const p of parts){assert.ok(p.title&&(p.markdown||p.code),t.id);assert.ok(sources.has(p.source)||p.source.endsWith('.py'),p.source);}
+  if(t.module){const stub=parts.find(p=>p.code);assert.equal(stub.source,t.module);assert.match(stub.code,/raise NotImplementedError/);}
+ }
+ const text=id=>kit.tasks[id].map(p=>p.markdown||p.code).join('\n');
+ assert.match(text('t4'),/the \*\*later row\*\* in the file\s+wins/);assert.match(text('t4'),/UNKNOWN_CARRIER/);
+ assert.match(text('t1'),/the one that comes \*\*last\*\*\s+is\s+the\s+decimal\s+separator/);
+ assert.match(text('t7'),/Retry-After/);assert.match(text('t10'),/"rows_read": 35680/);
+ assert.deepEqual(kit.overview.map(p=>p.title).slice(0,2),['The story',"What you'll practise"]);
+});
