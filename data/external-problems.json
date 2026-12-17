@@ -1,5 +1,10 @@
 {
- "fetched": "2026-12-08",
+ "fetched": "2026-12-17",
+ "fetched_by_site": {
+  "StrataScratch": "2026-12-08",
+  "DataDriven": "2026-12-08",
+  "PostgreSQL Exercises": "2026-12-17"
+ },
  "sources": {
   "StrataScratch": "https://platform.stratascratch.com/coding?code_type=1&job_positions=1&access=free",
   "DataDriven": [
@@ -8,6 +13,15 @@
    "https://datadriven.io/data-modeling-interview-questions",
    "https://datadriven.io/data-pipeline-interview-questions",
    "https://datadriven.io/pyspark-practice-problems"
+  ],
+  "PostgreSQL Exercises": [
+   "https://pgexercises.com/questions/basic/",
+   "https://pgexercises.com/questions/joins/",
+   "https://pgexercises.com/questions/updates/",
+   "https://pgexercises.com/questions/aggregates/",
+   "https://pgexercises.com/questions/date/",
+   "https://pgexercises.com/questions/string/",
+   "https://pgexercises.com/questions/recursive/"
   ]
  },
  "problems": [
@@ -2876,6 +2890,734 @@
     "Walmart"
    ],
    "list": "PySpark practice problems"
+  },
+  {
+   "id": "pgexercises:basic/selectall",
+   "platform": "PostgreSQL Exercises",
+   "title": "Retrieve everything from a table",
+   "url": "https://pgexercises.com/questions/basic/selectall.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 1,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/selectspecific",
+   "platform": "PostgreSQL Exercises",
+   "title": "Retrieve specific columns from a table",
+   "url": "https://pgexercises.com/questions/basic/selectspecific.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 2,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/where",
+   "platform": "PostgreSQL Exercises",
+   "title": "Control which rows are retrieved",
+   "url": "https://pgexercises.com/questions/basic/where.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 3,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/where2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Control which rows are retrieved - part 2",
+   "url": "https://pgexercises.com/questions/basic/where2.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 4,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/where3",
+   "platform": "PostgreSQL Exercises",
+   "title": "Basic string searches",
+   "url": "https://pgexercises.com/questions/basic/where3.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 5,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/where4",
+   "platform": "PostgreSQL Exercises",
+   "title": "Matching against multiple possible values",
+   "url": "https://pgexercises.com/questions/basic/where4.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 6,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/classify",
+   "platform": "PostgreSQL Exercises",
+   "title": "Classify results into buckets",
+   "url": "https://pgexercises.com/questions/basic/classify.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 7,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/date",
+   "platform": "PostgreSQL Exercises",
+   "title": "Working with dates",
+   "url": "https://pgexercises.com/questions/basic/date.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 8,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/unique",
+   "platform": "PostgreSQL Exercises",
+   "title": "Removing duplicates, and ordering results",
+   "url": "https://pgexercises.com/questions/basic/unique.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 9,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/union",
+   "platform": "PostgreSQL Exercises",
+   "title": "Combining results from multiple queries",
+   "url": "https://pgexercises.com/questions/basic/union.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 10,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/agg",
+   "platform": "PostgreSQL Exercises",
+   "title": "Simple aggregation",
+   "url": "https://pgexercises.com/questions/basic/agg.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 11,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:basic/agg2",
+   "platform": "PostgreSQL Exercises",
+   "title": "More aggregation",
+   "url": "https://pgexercises.com/questions/basic/agg2.html",
+   "category": "basic",
+   "list": "Simple SQL Queries",
+   "position": 12,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/simplejoin",
+   "platform": "PostgreSQL Exercises",
+   "title": "Retrieve the start times of members' bookings",
+   "url": "https://pgexercises.com/questions/joins/simplejoin.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 13,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/simplejoin2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the start times of bookings for tennis courts",
+   "url": "https://pgexercises.com/questions/joins/simplejoin2.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 14,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/self",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of all members who have recommended another member",
+   "url": "https://pgexercises.com/questions/joins/self.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 15,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/self2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of all members, along with their recommender",
+   "url": "https://pgexercises.com/questions/joins/self2.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 16,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/threejoin",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of all members who have used a tennis court",
+   "url": "https://pgexercises.com/questions/joins/threejoin.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 17,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/threejoin2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of costly bookings",
+   "url": "https://pgexercises.com/questions/joins/threejoin2.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 18,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/sub",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of all members, along with their recommender, using no joins.",
+   "url": "https://pgexercises.com/questions/joins/sub.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 19,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:joins/tjsub",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of costly bookings, using a subquery",
+   "url": "https://pgexercises.com/questions/joins/tjsub.html",
+   "category": "joins",
+   "list": "Joins and Subqueries",
+   "position": 20,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/insert",
+   "platform": "PostgreSQL Exercises",
+   "title": "Insert some data into a table",
+   "url": "https://pgexercises.com/questions/updates/insert.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 21,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/insert2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Insert multiple rows of data into a table",
+   "url": "https://pgexercises.com/questions/updates/insert2.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 22,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/insert3",
+   "platform": "PostgreSQL Exercises",
+   "title": "Insert calculated data into a table",
+   "url": "https://pgexercises.com/questions/updates/insert3.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 23,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/update",
+   "platform": "PostgreSQL Exercises",
+   "title": "Update some existing data",
+   "url": "https://pgexercises.com/questions/updates/update.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 24,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/updatemultiple",
+   "platform": "PostgreSQL Exercises",
+   "title": "Update multiple rows and columns at the same time",
+   "url": "https://pgexercises.com/questions/updates/updatemultiple.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 25,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/updatecalculated",
+   "platform": "PostgreSQL Exercises",
+   "title": "Update a row based on the contents of another row",
+   "url": "https://pgexercises.com/questions/updates/updatecalculated.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 26,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/delete",
+   "platform": "PostgreSQL Exercises",
+   "title": "Delete all bookings",
+   "url": "https://pgexercises.com/questions/updates/delete.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 27,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/deletewh",
+   "platform": "PostgreSQL Exercises",
+   "title": "Delete a member from the cd.members table",
+   "url": "https://pgexercises.com/questions/updates/deletewh.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 28,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:updates/deletewh2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Delete based on a subquery",
+   "url": "https://pgexercises.com/questions/updates/deletewh2.html",
+   "category": "updates",
+   "list": "Modifying data",
+   "position": 29,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/count",
+   "platform": "PostgreSQL Exercises",
+   "title": "Count the number of facilities",
+   "url": "https://pgexercises.com/questions/aggregates/count.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 30,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/count2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Count the number of expensive facilities",
+   "url": "https://pgexercises.com/questions/aggregates/count2.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 31,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/count3",
+   "platform": "PostgreSQL Exercises",
+   "title": "Count the number of recommendations each member makes.",
+   "url": "https://pgexercises.com/questions/aggregates/count3.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 32,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachours",
+   "platform": "PostgreSQL Exercises",
+   "title": "List the total slots booked per facility",
+   "url": "https://pgexercises.com/questions/aggregates/fachours.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 33,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachoursbymonth",
+   "platform": "PostgreSQL Exercises",
+   "title": "List the total slots booked per facility in a given month",
+   "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 34,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachoursbymonth2",
+   "platform": "PostgreSQL Exercises",
+   "title": "List the total slots booked per facility per month",
+   "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth2.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 35,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/members1",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find the count of members who have made at least one booking",
+   "url": "https://pgexercises.com/questions/aggregates/members1.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 36,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachours1a",
+   "platform": "PostgreSQL Exercises",
+   "title": "List facilities with more than 1000 slots booked",
+   "url": "https://pgexercises.com/questions/aggregates/fachours1a.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 37,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/facrev",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find the total revenue of each facility",
+   "url": "https://pgexercises.com/questions/aggregates/facrev.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 38,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/facrev2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find facilities with a total revenue less than 1000",
+   "url": "https://pgexercises.com/questions/aggregates/facrev2.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 39,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachours2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Output the facility id that has the highest number of slots booked",
+   "url": "https://pgexercises.com/questions/aggregates/fachours2.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 40,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachoursbymonth3",
+   "platform": "PostgreSQL Exercises",
+   "title": "List the total slots booked per facility per month, part 2",
+   "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth3.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 41,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/fachours3",
+   "platform": "PostgreSQL Exercises",
+   "title": "List the total hours booked per named facility",
+   "url": "https://pgexercises.com/questions/aggregates/fachours3.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 42,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/nbooking",
+   "platform": "PostgreSQL Exercises",
+   "title": "List each member's first booking after September 1st 2012",
+   "url": "https://pgexercises.com/questions/aggregates/nbooking.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 43,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/countmembers",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a list of member names, with each row containing the total member count",
+   "url": "https://pgexercises.com/questions/aggregates/countmembers.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 44,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/nummembers",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a numbered list of members",
+   "url": "https://pgexercises.com/questions/aggregates/nummembers.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 45,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/fachours4",
+   "platform": "PostgreSQL Exercises",
+   "title": "Output the facility id that has the highest number of slots booked, again",
+   "url": "https://pgexercises.com/questions/aggregates/fachours4.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 46,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/rankmembers",
+   "platform": "PostgreSQL Exercises",
+   "title": "Rank members by (rounded) hours used",
+   "url": "https://pgexercises.com/questions/aggregates/rankmembers.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 47,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/facrev3",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find the top three revenue generating facilities",
+   "url": "https://pgexercises.com/questions/aggregates/facrev3.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 48,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/classify",
+   "platform": "PostgreSQL Exercises",
+   "title": "Classify facilities by value",
+   "url": "https://pgexercises.com/questions/aggregates/classify.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 49,
+   "concepts": [
+    "window function"
+   ]
+  },
+  {
+   "id": "pgexercises:aggregates/payback",
+   "platform": "PostgreSQL Exercises",
+   "title": "Calculate the payback time for each facility",
+   "url": "https://pgexercises.com/questions/aggregates/payback.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 50,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:aggregates/rollingavg",
+   "platform": "PostgreSQL Exercises",
+   "title": "Calculate a rolling average of total revenue",
+   "url": "https://pgexercises.com/questions/aggregates/rollingavg.html",
+   "category": "aggregates",
+   "list": "Aggregation",
+   "position": 51,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/timestamp",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a timestamp for 1 a.m. on the 31st of August 2012",
+   "url": "https://pgexercises.com/questions/date/timestamp.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 52,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/interval",
+   "platform": "PostgreSQL Exercises",
+   "title": "Subtract timestamps from each other",
+   "url": "https://pgexercises.com/questions/date/interval.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 53,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/series",
+   "platform": "PostgreSQL Exercises",
+   "title": "Generate a list of all the dates in October 2012",
+   "url": "https://pgexercises.com/questions/date/series.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 54,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/extract",
+   "platform": "PostgreSQL Exercises",
+   "title": "Get the day of the month from a timestamp",
+   "url": "https://pgexercises.com/questions/date/extract.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 55,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/interval2",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the number of seconds between timestamps",
+   "url": "https://pgexercises.com/questions/date/interval2.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 56,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/daysinmonth",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the number of days in each month of 2012",
+   "url": "https://pgexercises.com/questions/date/daysinmonth.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 57,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/daysremaining",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the number of days remaining in the month",
+   "url": "https://pgexercises.com/questions/date/daysremaining.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 58,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/endtimes",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the end time of bookings",
+   "url": "https://pgexercises.com/questions/date/endtimes.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 59,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/bookingspermonth",
+   "platform": "PostgreSQL Exercises",
+   "title": "Return a count of bookings for each month",
+   "url": "https://pgexercises.com/questions/date/bookingspermonth.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 60,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:date/utilisationpermonth",
+   "platform": "PostgreSQL Exercises",
+   "title": "Work out the utilisation percentage for each facility by month",
+   "url": "https://pgexercises.com/questions/date/utilisationpermonth.html",
+   "category": "date",
+   "list": "Working with Timestamps",
+   "position": 61,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/concat",
+   "platform": "PostgreSQL Exercises",
+   "title": "Format the names of members",
+   "url": "https://pgexercises.com/questions/string/concat.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 62,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/like",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find facilities by a name prefix",
+   "url": "https://pgexercises.com/questions/string/like.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 63,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/case",
+   "platform": "PostgreSQL Exercises",
+   "title": "Perform a case-insensitive search",
+   "url": "https://pgexercises.com/questions/string/case.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 64,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/reg",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find telephone numbers with parentheses",
+   "url": "https://pgexercises.com/questions/string/reg.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 65,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/pad",
+   "platform": "PostgreSQL Exercises",
+   "title": "Pad zip codes with leading zeroes",
+   "url": "https://pgexercises.com/questions/string/pad.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 66,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/substr",
+   "platform": "PostgreSQL Exercises",
+   "title": "Count the number of members whose surname starts with each letter of the alphabet",
+   "url": "https://pgexercises.com/questions/string/substr.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 67,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:string/translate",
+   "platform": "PostgreSQL Exercises",
+   "title": "Clean up telephone numbers",
+   "url": "https://pgexercises.com/questions/string/translate.html",
+   "category": "string",
+   "list": "String Operations",
+   "position": 68,
+   "concepts": []
+  },
+  {
+   "id": "pgexercises:recursive/getupward",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find the upward recommendation chain for member ID 27",
+   "url": "https://pgexercises.com/questions/recursive/getupward.html",
+   "category": "recursive",
+   "list": "Recursive Queries",
+   "position": 69,
+   "concepts": [
+    "recursive CTE"
+   ]
+  },
+  {
+   "id": "pgexercises:recursive/getdownward",
+   "platform": "PostgreSQL Exercises",
+   "title": "Find the downward recommendation chain for member ID 1",
+   "url": "https://pgexercises.com/questions/recursive/getdownward.html",
+   "category": "recursive",
+   "list": "Recursive Queries",
+   "position": 70,
+   "concepts": [
+    "recursive CTE"
+   ]
+  },
+  {
+   "id": "pgexercises:recursive/getupwardall",
+   "platform": "PostgreSQL Exercises",
+   "title": "Produce a CTE that can return the upward recommendation chain for any member",
+   "url": "https://pgexercises.com/questions/recursive/getupwardall.html",
+   "category": "recursive",
+   "list": "Recursive Queries",
+   "position": 71,
+   "concepts": [
+    "recursive CTE"
+   ]
   }
  ]
 }

@@ -6196,6 +6196,1213 @@
       "note": "From DataDriven’s list “PySpark practice problems”. Solve it in their online editor. Tests: Predicate Pushdown, Spark Execution Model."
     },
     {
+      "id": "pgexercises:basic/selectall",
+      "title": "Retrieve everything from a table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/selectall.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:001",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 1 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/selectspecific",
+      "title": "Retrieve specific columns from a table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/selectspecific.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:002",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 2 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/where",
+      "title": "Control which rows are retrieved",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/where.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:003",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 3 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/where2",
+      "title": "Control which rows are retrieved - part 2",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/where2.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:004",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 4 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/where3",
+      "title": "Basic string searches",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/where3.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:005",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 5 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/where4",
+      "title": "Matching against multiple possible values",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/where4.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:006",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 6 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/classify",
+      "title": "Classify results into buckets",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/classify.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:007",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 7 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/date",
+      "title": "Working with dates",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/date.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:008",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 8 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/unique",
+      "title": "Removing duplicates, and ordering results",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/unique.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:009",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 9 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/union",
+      "title": "Combining results from multiple queries",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/union.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:010",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 10 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/agg",
+      "title": "Simple aggregation",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/agg.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:011",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 11 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:basic/agg2",
+      "title": "More aggregation",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/basic/agg2.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:012",
+      "note": "PostgreSQL Exercises, “Simple SQL Queries” (exercise 12 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/simplejoin",
+      "title": "Retrieve the start times of members' bookings",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/simplejoin.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:013",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 13 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/simplejoin2",
+      "title": "Work out the start times of bookings for tennis courts",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/simplejoin2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:014",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 14 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/self",
+      "title": "Produce a list of all members who have recommended another member",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/self.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:015",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 15 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/self2",
+      "title": "Produce a list of all members, along with their recommender",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/self2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:016",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 16 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/threejoin",
+      "title": "Produce a list of all members who have used a tennis court",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/threejoin.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:017",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 17 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/threejoin2",
+      "title": "Produce a list of costly bookings",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/threejoin2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:018",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 18 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/sub",
+      "title": "Produce a list of all members, along with their recommender, using no joins.",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/sub.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:019",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 19 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:joins/tjsub",
+      "title": "Produce a list of costly bookings, using a subquery",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/joins/tjsub.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:020",
+      "note": "PostgreSQL Exercises, “Joins and Subqueries” (exercise 20 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/insert",
+      "title": "Insert some data into a table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/insert.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:021",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 21 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/insert2",
+      "title": "Insert multiple rows of data into a table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/insert2.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:022",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 22 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/insert3",
+      "title": "Insert calculated data into a table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/insert3.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:023",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 23 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/update",
+      "title": "Update some existing data",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/update.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:024",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 24 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/updatemultiple",
+      "title": "Update multiple rows and columns at the same time",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/updatemultiple.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:025",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 25 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/updatecalculated",
+      "title": "Update a row based on the contents of another row",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/updatecalculated.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:026",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 26 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/delete",
+      "title": "Delete all bookings",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/delete.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:027",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 27 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/deletewh",
+      "title": "Delete a member from the cd.members table",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/deletewh.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:028",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 28 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:updates/deletewh2",
+      "title": "Delete based on a subquery",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/updates/deletewh2.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:029",
+      "note": "PostgreSQL Exercises, “Modifying data” (exercise 29 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/count",
+      "title": "Count the number of facilities",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/count.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:030",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 30 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/count2",
+      "title": "Count the number of expensive facilities",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/count2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:031",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 31 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/count3",
+      "title": "Count the number of recommendations each member makes.",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/count3.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:032",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 32 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachours",
+      "title": "List the total slots booked per facility",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachours.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:033",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 33 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachoursbymonth",
+      "title": "List the total slots booked per facility in a given month",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:034",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 34 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachoursbymonth2",
+      "title": "List the total slots booked per facility per month",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:035",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 35 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/members1",
+      "title": "Find the count of members who have made at least one booking",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/members1.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:036",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 36 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachours1a",
+      "title": "List facilities with more than 1000 slots booked",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachours1a.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:037",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 37 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/facrev",
+      "title": "Find the total revenue of each facility",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/facrev.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:038",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 38 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/facrev2",
+      "title": "Find facilities with a total revenue less than 1000",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/facrev2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:039",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 39 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachours2",
+      "title": "Output the facility id that has the highest number of slots booked",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachours2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:040",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 40 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachoursbymonth3",
+      "title": "List the total slots booked per facility per month, part 2",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachoursbymonth3.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:041",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 41 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachours3",
+      "title": "List the total hours booked per named facility",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachours3.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:042",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 42 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/nbooking",
+      "title": "List each member's first booking after September 1st 2012",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/nbooking.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:043",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 43 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/countmembers",
+      "title": "Produce a list of member names, with each row containing the total member count",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/countmembers.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:044",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 44 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/nummembers",
+      "title": "Produce a numbered list of members",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/nummembers.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:045",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 45 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/fachours4",
+      "title": "Output the facility id that has the highest number of slots booked, again",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/fachours4.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:046",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 46 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/rankmembers",
+      "title": "Rank members by (rounded) hours used",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/rankmembers.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:047",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 47 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/facrev3",
+      "title": "Find the top three revenue generating facilities",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/facrev3.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:048",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 48 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/classify",
+      "title": "Classify facilities by value",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-windows",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-windows"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/classify.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:049",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 49 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/payback",
+      "title": "Calculate the payback time for each facility",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/payback.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:050",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 50 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:aggregates/rollingavg",
+      "title": "Calculate a rolling average of total revenue",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/aggregates/rollingavg.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:051",
+      "note": "PostgreSQL Exercises, “Aggregation” (exercise 51 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/timestamp",
+      "title": "Produce a timestamp for 1 a.m. on the 31st of August 2012",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/timestamp.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:052",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 52 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/interval",
+      "title": "Subtract timestamps from each other",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/interval.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:053",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 53 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/series",
+      "title": "Generate a list of all the dates in October 2012",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/series.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:054",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 54 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/extract",
+      "title": "Get the day of the month from a timestamp",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/extract.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:055",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 55 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/interval2",
+      "title": "Work out the number of seconds between timestamps",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/interval2.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:056",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 56 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/daysinmonth",
+      "title": "Work out the number of days in each month of 2012",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/daysinmonth.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:057",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 57 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/daysremaining",
+      "title": "Work out the number of days remaining in the month",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/daysremaining.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:058",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 58 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/endtimes",
+      "title": "Work out the end time of bookings",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/endtimes.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:059",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 59 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/bookingspermonth",
+      "title": "Return a count of bookings for each month",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/bookingspermonth.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:060",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 60 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:date/utilisationpermonth",
+      "title": "Work out the utilisation percentage for each facility by month",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Medium",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/date/utilisationpermonth.html",
+      "minutes": 20,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:061",
+      "note": "PostgreSQL Exercises, “Working with Timestamps” (exercise 61 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/concat",
+      "title": "Format the names of members",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/concat.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:062",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 62 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/like",
+      "title": "Find facilities by a name prefix",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/like.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:063",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 63 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/case",
+      "title": "Perform a case-insensitive search",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/case.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:064",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 64 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/reg",
+      "title": "Find telephone numbers with parentheses",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/reg.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:065",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 65 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/pad",
+      "title": "Pad zip codes with leading zeroes",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/pad.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:066",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 66 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/substr",
+      "title": "Count the number of members whose surname starts with each letter of the alphabet",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/substr.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:067",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 67 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:string/translate",
+      "title": "Clean up telephone numbers",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-basics",
+      "difficulty": "Easy",
+      "skills": [
+        "sql-basics"
+      ],
+      "url": "https://pgexercises.com/questions/string/translate.html",
+      "minutes": 10,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:068",
+      "note": "PostgreSQL Exercises, “String Operations” (exercise 68 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:recursive/getupward",
+      "title": "Find the upward recommendation chain for member ID 27",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-recursion",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-recursion"
+      ],
+      "url": "https://pgexercises.com/questions/recursive/getupward.html",
+      "minutes": 35,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:069",
+      "note": "PostgreSQL Exercises, “Recursive Queries” (exercise 69 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:recursive/getdownward",
+      "title": "Find the downward recommendation chain for member ID 1",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-recursion",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-recursion"
+      ],
+      "url": "https://pgexercises.com/questions/recursive/getdownward.html",
+      "minutes": 35,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:070",
+      "note": "PostgreSQL Exercises, “Recursive Queries” (exercise 70 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
+      "id": "pgexercises:recursive/getupwardall",
+      "title": "Produce a CTE that can return the upward recommendation chain for any member",
+      "platform": "PostgreSQL Exercises",
+      "track": "sql",
+      "topic": "sql-recursion",
+      "difficulty": "Hard",
+      "skills": [
+        "sql-recursion"
+      ],
+      "url": "https://pgexercises.com/questions/recursive/getupwardall.html",
+      "minutes": 35,
+      "body": "",
+      "companies": [],
+      "sortKey": "pgexercises:071",
+      "note": "PostgreSQL Exercises, “Recursive Queries” (exercise 71 of the site's 71). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category."
+    },
+    {
       "id": "lab:python-iterators",
       "title": "Iterators, generators and bounded-memory processing — work exercise",
       "platform": "Work lab",

@@ -334,9 +334,10 @@
       && (p.skills || []).every(ready)
       && (p.skills || []).every(id => (skillById.get(id)?.level || 1) <= target)
       && (!p.careerStage || p.careerStage <= target));
-    // Today's topics first, then rotate platforms as attempts accumulate, easier first.
+    // Today's topics first, then rotate platforms as attempts accumulate, easier first;
+    // a site's own order (sortKey) breaks ties, so a course-like site is taken in order.
     const freshScore = new Map(fresh.map(p => [p, ((p.skills || []).some(id => todayTopics.has(id)) ? 10 : 0) - (usedPlatforms.get(p.platform) || 0) * 2 - ({Easy: 0, Medium: 2, Hard: 5}[p.difficulty] || 0)]));
-    fresh.sort((a, b) => freshScore.get(b) - freshScore.get(a) || a.id.localeCompare(b.id));
+    fresh.sort((a, b) => freshScore.get(b) - freshScore.get(a) || (a.sortKey || a.id).localeCompare(b.sortKey || b.id));
     const chosen = new Set(), practice = [], apply = [], reviews = [];
     const reviewTask = item => ({ type: 'review', problem: item.p, minutes: item.p.minutes || 20, reason: `${Math.round(item.st.recall * 100)}% estimated recall; ${item.st.lapses} attempt(s) needed help.` });
     const newSlots = PROBLEMS_PER_DAY - Math.min(MAX_REVIEWS, due.length);

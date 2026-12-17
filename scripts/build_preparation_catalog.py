@@ -146,11 +146,17 @@ STREAM = {'paStreamProcessing','paEventPlatforms'}
 OVERRIDE = {'datadriven:where_the_buck_stops': 'alg-graphs',      # builds a reporting hierarchy (a tree)
             'datadriven:deduplicate_the_stream': 'spark-streaming'}  # Kafka stream deduplication
 MINUTES = {'Easy': 10, 'Medium': 20, 'Hard': 35}
+# pgexercises.com gives no difficulty, so this is our estimate per category (editorial).
+PG_DIFFICULTY = {'basic': 'Easy', 'joins': 'Medium', 'updates': 'Easy', 'aggregates': 'Medium',
+                 'date': 'Medium', 'string': 'Easy', 'recursive': 'Hard'}
 def words(tag):  # sqlLagLead -> Lag Lead
     return re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', re.sub(r'^(sql|py|dm|pa)', '', tag))
 def external_skills(p):
     if p['id'] in OVERRIDE: return [OVERRIDE[p['id']]]
     if p['platform'] == 'StrataScratch': return ['sql-windows' if 'Window Functions' in p['topics'] else 'sql-basics']
+    if p['platform'] == 'PostgreSQL Exercises':
+        if 'recursive CTE' in p['concepts']: return ['sql-recursion']
+        return ['sql-windows' if 'window function' in p['concepts'] else 'sql-basics']
     c, domain = set(p['concepts']), p['domain']
     if domain == 'sql': return ['sql-windows' if c & SQL_WINDOW else 'sql-basics']
     if domain == 'python': return [next((skill for tags, skill in PY_RULES if c & tags), 'python-core')]
@@ -159,11 +165,20 @@ def external_skills(p):
     if domain == 'pipeline_architecture': return ['system-design', 'streaming' if c & STREAM else 'orchestration']
     raise SystemExit(f'no skill rule for {p["id"]} ({domain})')
 external_path = ROOT/'data/external-problems.json'
-for p in json.loads(external_path.read_text())['problems'] if external_path.exists() else []:
+external = json.loads(external_path.read_text())['problems'] if external_path.exists() else []
+pg_total = sum(p['platform'] == 'PostgreSQL Exercises' for p in external)
+for p in external:
     skills = external_skills(p)
     if p['platform'] == 'StrataScratch':
         track, minutes = 'sql', MINUTES[p['difficulty']]
         note = f"Free StrataScratch question. Solve it online in PostgreSQL, pandas or PySpark (running code needs a free StrataScratch account). Tags: {', '.join(p['topics'])}."
+    elif p['platform'] == 'PostgreSQL Exercises':
+        difficulty = PG_DIFFICULTY[p['category']]
+        problem(p['id'], p['title'], p['platform'], 'sql', difficulty, ' '.join(skills), p['url'], MINUTES[difficulty])
+        # sortKey keeps the site's own order (basic → recursive) among problems the plan ranks equally.
+        P[-1].update(companies=[], sortKey=f"pgexercises:{p['position']:03d}",
+                     note=f"PostgreSQL Exercises, “{p['list']}” (exercise {p['position']} of the site's {pg_total}). Solve it in the site's own editor on its country-club database; no account needed. The difficulty is our estimate for the category.")
+        continue
     else:
         track = {'sql': 'sql', 'python': 'py', 'spark': 'spark'}.get(p['domain'], 'work')
         minutes = p.get('minutes') or (30 if track == 'work' else MINUTES[p['difficulty']])

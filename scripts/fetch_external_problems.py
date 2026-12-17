@@ -1,6 +1,9 @@
-"""Fetches practice problems from StrataScratch and DataDriven into data/external-problems.json.
+"""Fetches practice problems from StrataScratch, DataDriven and PostgreSQL Exercises into
+data/external-problems.json.
 
-Run from the repo root:  python3 scripts/fetch_external_problems.py
+Run from the repo root:  python3 scripts/fetch_external_problems.py [site ...]
+Name sites (stratascratch, datadriven, pgexercises) to refresh only those and keep the rest of the
+saved file as it is.
 Nothing is typed by hand: titles, links, difficulty, topics and companies come from the sites'
 own pages, and the run stops if a page no longer looks the way this script expects.
 build_preparation_catalog.py reads the saved file, so the catalog builds offline.
@@ -12,8 +15,15 @@ What is taken (checked 2026-12-08):
 - DataDriven (datadriven.io): the site's own curated lists (SQL, Python, data modeling and
   pipeline interview questions, and the PySpark practice list). Each problem's page gives its
   title, domain, difficulty, estimated minutes, tested concepts and company.
+
+Added 2026-12-17:
+- PostgreSQL Exercises (pgexercises.com): every exercise in all seven categories, in the site's
+  order. Each runs in the site's own editor against its country-club database, with no account.
+  The site gives no difficulty; the only tags kept are read from its own answer query (whether it
+  uses a window function or WITH RECURSIVE). The answer itself is never saved.
 """
 import datetime
+import html
 import json
 import os
 import re
@@ -33,6 +43,8 @@ DD_LISTS = [
     ('data-pipeline-interview-questions', 'Data pipeline interview questions'),
     ('pyspark-practice-problems', 'PySpark practice problems'),
 ]
+PG = 'https://pgexercises.com'
+PG_CATEGORIES = ['basic', 'joins', 'updates', 'aggregates', 'date', 'string', 'recursive']
 DIFFICULTY = {1: 'Easy', 2: 'Medium', 3: 'Hard', 'easy': 'Easy', 'medium': 'Medium', 'hard': 'Hard'}
 
 
@@ -157,17 +169,69 @@ def datadriven():
     return list(found.values()), skipped
 
 
+def text(fragment):
+    return html.unescape(' '.join(re.sub(r'<[^>]+>', ' ', fragment).split()))
+
+
+def pgexercises():
+    found = []
+    for category in PG_CATEGORIES:
+        page = get(f'{PG}/questions/{category}/')
+        heading = re.search(r'<h1>\s*(.*?)\s*<a [^>]*>Begin!</a>', page, re.S)
+        links = re.findall(r"<a class=\"listlink\" href='([a-z0-9]+)\.html'>(.*?)</a>", page)
+        if not heading or not links:
+            fail(f'the pgexercises.com {category} page has no exercise list')
+        for slug, title in links:
+            question = get(f'{PG}/questions/{category}/{slug}.html')
+            # Read the site's own answer only to tag the technique it needs; it is not saved.
+            answer = re.search(r'<pre id="querydiv"[^>]*>(.*?)</pre>', question, re.S)
+            if not answer or not re.search(r'<h3>Question</h3>', question):
+                fail(f'the pgexercises.com page {category}/{slug} has no question or answer')
+            query = html.unescape(answer.group(1)).lower()
+            concepts = [name for name, pattern in [('window function', r'\bover\s*\('), ('recursive CTE', r'\bwith\s+recursive\b')]
+                        if re.search(pattern, query)]
+            found.append({
+                'id': f'pgexercises:{category}/{slug}', 'platform': 'PostgreSQL Exercises', 'title': text(title),
+                'url': f'{PG}/questions/{category}/{slug}.html', 'category': category,
+                'list': text(heading.group(1)), 'position': len(found) + 1, 'concepts': concepts})
+    if len(found) < 60:
+        fail(f'only {len(found)} pgexercises.com exercises found')
+    return found
+
+
+SITES = {'stratascratch': 'StrataScratch', 'datadriven': 'DataDriven', 'pgexercises': 'PostgreSQL Exercises'}
+SOURCES = {'StrataScratch': f'{SS}/coding?code_type=1&job_positions=1&access=free',
+           'DataDriven': [f'{DD}/{path}' for path, _ in DD_LISTS],
+           'PostgreSQL Exercises': [f'{PG}/questions/{category}/' for category in PG_CATEGORIES]}
+
+
 def main():
-    ss = stratascratch()
-    dd, skipped = datadriven()
-    out = {'fetched': datetime.date.today().isoformat(),
-           'sources': {'StrataScratch': f'{SS}/coding?code_type=1&job_positions=1&access=free',
-                       'DataDriven': [f'{DD}/{path}' for path, _ in DD_LISTS]},
-           'problems': ss + dd}
+    wanted = sys.argv[1:] or list(SITES)
+    unknown = [name for name in wanted if name not in SITES]
+    if unknown:
+        fail(f'unknown site {unknown[0]!r}; choose from {", ".join(SITES)}')
+    saved = {'problems': []}
+    if len(wanted) < len(SITES):
+        with open(OUT, encoding='utf-8') as f:
+            saved = json.load(f)
+    platforms = [SITES[name] for name in SITES]
+    by_platform = {platform: [p for p in saved['problems'] if p['platform'] == platform] for platform in platforms}
+    skipped = []
+    if 'stratascratch' in wanted:
+        by_platform['StrataScratch'] = stratascratch()
+    if 'datadriven' in wanted:
+        by_platform['DataDriven'], skipped = datadriven()
+    if 'pgexercises' in wanted:
+        by_platform['PostgreSQL Exercises'] = pgexercises()
+    fetched = dict(saved.get('fetched_by_site') or {p: saved['fetched'] for p in platforms if by_platform[p] and saved.get('fetched')})
+    for name in wanted:
+        fetched[SITES[name]] = datetime.date.today().isoformat()
+    out = {'fetched': max(fetched.values()), 'fetched_by_site': fetched, 'sources': SOURCES,
+           'problems': [p for platform in platforms for p in by_platform[platform]]}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write('\n')
-    print(f'{len(ss)} StrataScratch + {len(dd)} DataDriven problems -> {os.path.relpath(OUT, ROOT)}')
+    print(' + '.join(f'{len(by_platform[p])} {p}' for p in platforms), '->', os.path.relpath(OUT, ROOT))
     for line in skipped:
         print('  skipped (link on a list page has no problem):', line)
 

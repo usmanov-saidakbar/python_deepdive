@@ -380,7 +380,7 @@ Today’s saved tasks stay fixed across refreshes; a new day creates another che
   finished instead of generating endless replacement tasks. A new day or a new
   version of the planner generates a new plan.
 - Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
-  StrataScratch, DataDriven, work labs and imported assessments. “Applied” and “Can explain” assessments need
+  StrataScratch, DataDriven, PostgreSQL Exercises, work labs and imported assessments. “Applied” and “Can explain” assessments need
   your own evidence. Learning stages are personal milestones, not job certification.
 - No task is skipped forever. Re-solves take at most two of the four problem slots
   while new problems remain, so a backlog of reviews never stops new problems; the
@@ -892,14 +892,29 @@ notes below describe the data and the submission sync, which still apply.
   `python3 scripts/build_leetcode_plan.py`. Problem ids are
   `<track>:<slug>` (`sql`, `pd`, `sh`, `py`), so the same problem in SQL and in
   pandas is tracked separately; keep them stable so saved progress lines up.
-- `data/external-problems.json` holds the StrataScratch and DataDriven problems:
-  every free StrataScratch question for the Data Engineer role, and DataDriven's
-  curated SQL, Python, data modeling, pipeline and PySpark lists. Titles, links,
-  difficulty, minutes, companies and the sites' topic tags come from the sites;
-  `python3 scripts/fetch_external_problems.py` refreshes the file (about 4
-  minutes) and stops if a page changed shape. Then run
+- `data/external-problems.json` holds the StrataScratch, DataDriven and PostgreSQL
+  Exercises problems:
+  - every free StrataScratch question for the Data Engineer role;
+  - DataDriven's curated SQL, Python, data modeling, pipeline and PySpark lists;
+  - all 71 exercises on pgexercises.com, in the site's order. You solve them in the
+    site's own editor, with no account.
+
+  Titles, links, difficulty, minutes, companies and the sites' topic tags come from
+  the sites. `python3 scripts/fetch_external_problems.py` refreshes the file (about
+  4 minutes) and stops if a page has changed shape. Name sites (`stratascratch`,
+  `datadriven`, `pgexercises`) to refresh only those and keep the rest. Then run
   `python3 scripts/build_preparation_catalog.py`, which picks each problem's skill
-  from those tags. Ids are `stratascratch:<number>` and `datadriven:<slug>`.
+  from those tags. Ids are `stratascratch:<number>`, `datadriven:<slug>` and
+  `pgexercises:<category>/<page>`.
+
+  pgexercises.com has no difficulty labels or tags. Its difficulty here is our own
+  estimate, set per category in the catalog builder. The skill comes from the
+  site's own answer query: a window function → `sql-windows`, `WITH RECURSIVE` →
+  `sql-recursion`, anything else → `sql-basics`. The answer is read only for that
+  and is never saved. The planner takes the exercises in the site's order (their
+  `sortKey`) when it ranks them equally with other problems. Adding them moved a
+  new learner's forecast at 5 days a week from 287 / 427 / 709 to
+  336 / 466 / 749 days (Junior / Middle / Strong Middle).
 - Progress is saved under `leetcode:account:<id>` in the configured database via
   authenticated `GET`/`PUT /api/leetcode-progress/:email`, with an account-scoped
   browser cache: the start date, the LeetCode username, every solve with
