@@ -690,10 +690,23 @@ walkthrough for either.
 
 ## Databricks Course tab
 
-`/databricks.html` (the "Databricks Course" tab) lists the 149 lessons of the
-Databricks Data Engineer Associate course by section, with the same search and
-Not watched / In progress / Done menu as the Python Deep Dive page. Both pages
-run the same `app.js`; attributes on `<body>` choose what each shows:
+`/databricks.html` (the "Databricks Course" tab) has two views, chosen with the
+buttons at the top (`#roadmap`, the default, and `#lessons`):
+
+- **2-week roadmap** (`public/databricks-roadmap.js`): an overview, Day 0 to
+  Day 14 (tickable Learn / Build / Check tasks and a "Write" notes box each) and
+  three trackers. It is not part of the daily plan on Today. The text comes from
+  `data/databricks-roadmap.json`, served at `GET /api/databricks-roadmap` and built
+  from the Markdown roadmap with
+  `python3 scripts/build_databricks_roadmap.py <path to databricks-2-week-roadmap.md>`.
+  Task ids are numbered per day (`d3-2`, tracker `t1-4`), so reordering lines in the
+  Markdown moves saved ticks. Ticks and notes are saved per account at
+  `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
+  lessons' progress.
+- **Video lessons**: lists the 149 lessons of the
+  Databricks Data Engineer Associate course by section, with the same search and
+  Not watched / In progress / Done menu as the Python Deep Dive page. Both pages
+  run the same `app.js`; attributes on `<body>` choose what each shows:
 
 - `data-course="Databricks"` keeps only the parts whose name contains that text.
 - `data-exclude="Databricks"` (on `index.html`) drops them, so the Python page

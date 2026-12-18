@@ -97,7 +97,7 @@ test('study buttons open ChatGPT and Claude with a prompt on the topic that cite
 
 test('all progress namespaces persist through the frontend proxy and validate input',async({request})=>{
   const email=await currentEmail(request);
-  for(const route of ['progress','databricks-progress','roadmap-progress','russian-progress','leetcode-progress','interview-progress','anki']){
+  for(const route of ['progress','databricks-progress','databricks-roadmap-progress','roadmap-progress','russian-progress','leetcode-progress','interview-progress','anki']){
     const url=`/api/${route}/${email}`;expect((await request.put(url,{data:{test:true}})).ok()).toBeTruthy();expect(await (await request.get(url)).json()).toEqual({test:true});
   }
   expect((await request.put('/api/leetcode-progress/not-an-email',{data:{}})).status()).toBe(403);

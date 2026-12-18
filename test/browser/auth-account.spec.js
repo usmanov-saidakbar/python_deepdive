@@ -23,7 +23,7 @@ test('signup, login and logout protect every progress namespace and assessment f
  const email=`codex-private-${Date.now()}@example.test`;await register(request,email);await page.context().addCookies((await request.storageState()).cookies);
  await request.put(`/api/leetcode-progress/${email}`,{data:{notes:{private:'mine'}}});
  const other=await browser.newContext({extraHTTPHeaders:{'X-LMS-Request':'1'}});try{
-  for(const prefix of ['progress','databricks-progress','roadmap-progress','russian-progress','leetcode-progress','interview-progress','anki','competence'])expect((await other.request.get(`/api/${prefix}/${email}`)).status()).toBe(401);
+  for(const prefix of ['progress','databricks-progress','databricks-roadmap-progress','roadmap-progress','russian-progress','leetcode-progress','interview-progress','anki','competence'])expect((await other.request.get(`/api/${prefix}/${email}`)).status()).toBe(401);
   await register(other.request,`codex-other-${Date.now()}@example.test`);
   expect((await other.request.get(`/api/leetcode-progress/${email}`)).status()).toBe(403);
   expect((await other.request.put(`/api/leetcode-progress/${email}`,{data:{}})).status()).toBe(403);

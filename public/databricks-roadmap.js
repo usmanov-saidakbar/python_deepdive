@@ -1,0 +1,410 @@
+// The "2-week roadmap" view of the Databricks page (databricks.html): an overview, Day 0 to Day 14
+// with a tickable task list and a notes box each, and three trackers. The content comes from
+// /api/databricks-roadmap (data/databricks-roadmap.json, built from the Markdown roadmap by
+// scripts/build_databricks_roadmap.py). The other view on the page is the video lessons (app.js).
+(function () {
+  "use strict";
+
+  // ---- Roadmap or video lessons: decided now, before anything loads, so the page never flashes ----
+  const roadmapView = document.getElementById("roadmap-view");
+  const lessonsView = document.getElementById("lessons-view");
+  const switchEl = document.getElementById("view-switch");
+
+  function currentView() {
+    return location.hash === "#lessons" ? "lessons" : "roadmap";
+  }
+
+  function showView() {
+    const view = currentView();
+    roadmapView.hidden = view !== "roadmap";
+    lessonsView.hidden = view !== "lessons";
+    switchEl.querySelectorAll("button").forEach((button) => {
+      const on = button.dataset.view === view;
+      button.classList.toggle("active", on);
+      button.setAttribute("aria-pressed", String(on));
+    });
+  }
+
+  switchEl.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-view]");
+    if (!button) return;
+    history.replaceState(null, "", `#${button.dataset.view}`);
+    showView();
+  });
+  window.addEventListener("hashchange", showView);
+  showView();
+
+  // ---- State ----
+  // progress = { checked: { "<task id>": true }, notes: { "day-<n>": "..." } }, saved per account.
+  let data = { days: [], trackers: [], overview: [], trackersIntro: [] };
+  let progress = emptyProgress();
+  let email = "";
+  let activeTab = "overview";
+  let persistChain = Promise.resolve();
+  let noteTimer = null;
+
+  const el = (id) => document.getElementById(id);
+  const progressUrl = () => `/api/databricks-roadmap-progress/${encodeURIComponent(email)}`;
+  const localKey = () => LMSAuth.key("databricks-roadmap-progress");
+  const tabKey = () => LMSAuth.key("databricks-roadmap-tab");
+
+  function emptyProgress() {
+    return { checked: {}, notes: {} };
+  }
+
+  function normalizeProgress(value) {
+    return { ...emptyProgress(), ...(value && typeof value === "object" && !Array.isArray(value) ? value : {}) };
+  }
+
+  function readLocal() {
+    try {
+      return normalizeProgress(JSON.parse(localStorage.getItem(localKey())));
+    } catch {
+      return emptyProgress();
+    }
+  }
+
+  async function loadProgress() {
+    try {
+      const response = await fetch(progressUrl());
+      if (!response.ok) throw new Error(`status ${response.status}`);
+      progress = normalizeProgress(await response.json());
+      return "";
+    } catch {
+      progress = readLocal();
+      return "Couldn't load your saved roadmap progress from the server, so this browser's copy is shown.";
+    }
+  }
+
+  function persistProgress() {
+    try {
+      localStorage.setItem(localKey(), JSON.stringify(progress));
+    } catch {
+      // Storage can be unavailable (private mode); the server copy still saves.
+    }
+    persistChain = fetch(progressUrl(), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(progress),
+    }).catch(() => {});
+    return persistChain;
+  }
+
+  // Typing in a notes box must not send a request per keystroke.
+  function persistSoon() {
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => {
+      noteTimer = null;
+      persistProgress();
+    }, 600);
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (!noteTimer) return;
+    clearTimeout(noteTimer);
+    noteTimer = null;
+    persistProgress();
+  });
+
+  // ---- Text ----
+  function escapeHtml(text) {
+    const holder = document.createElement("div");
+    holder.textContent = text;
+    return holder.innerHTML;
+  }
+
+  // The roadmap text marks `code`, **bold**, *italic* and [links](https://...). Escape first, then add
+  // the tags, so nothing in the data can inject HTML. Code spans are held aside so their text stays literal.
+  function inline(text) {
+    const codes = [];
+    const held = String(text).replace(/`([^`]+)`/g, (_, code) => {
+      codes.push(code);
+      return `\uE000${codes.length - 1}\uE001`;
+    });
+    return escapeHtml(held)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"'<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;]|$)/g, "$1<em>$2</em>")
+      .replace(/\uE000(\d+)\uE001/g, (_, index) => `<code>${escapeHtml(codes[Number(index)])}</code>`);
+  }
+
+  // ---- Counting ----
+  function taskIds(day) {
+    return day.blocks.flatMap((block) =>
+      block.t === "list" ? block.items.filter((item) => item.id).map((item) => item.id) : block.id ? [block.id] : []
+    );
+  }
+
+  const isChecked = (id) => !!progress.checked[id];
+  const countDone = (ids) => ids.filter(isChecked).length;
+  const dayDone = (day) => taskIds(day).every(isChecked);
+  const dayById = (n) => data.days.find((day) => day.day === n);
+
+  function progressBar(done, total, unit) {
+    const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+    const wrap = document.createElement("div");
+    wrap.className = "progress";
+    wrap.innerHTML = `
+      <div class="progress-track"><div class="progress-fill" style="width:${percent}%"></div></div>
+      <div class="progress-text">${percent}% complete — ${done} of ${total} ${unit} done</div>
+    `;
+    return wrap;
+  }
+
+  // ---- Rendering ----
+  function taskItem(id, html) {
+    const li = document.createElement("li");
+    li.className = "item check-item" + (isChecked(id) ? " done" : "");
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = isChecked(id);
+    box.addEventListener("change", () => {
+      if (box.checked) progress.checked[id] = true;
+      else delete progress.checked[id];
+      persistProgress();
+      refresh();
+    });
+    const body = document.createElement("span");
+    body.className = "check-text";
+    body.innerHTML = html;
+    label.append(box, body);
+    li.appendChild(label);
+    return li;
+  }
+
+  // Lists and paragraphs of one section. Items with an id are tasks with a checkbox.
+  function renderBlocks(blocks, parent) {
+    blocks.forEach((block) => {
+      if (block.t === "label") {
+        const heading = document.createElement("h4");
+        heading.className = "block-heading";
+        heading.textContent = block.text;
+        parent.appendChild(heading);
+      } else if (block.t === "p" && block.id) {
+        const ul = document.createElement("ul");
+        ul.className = "list";
+        ul.appendChild(taskItem(block.id, inline(block.text)));
+        parent.appendChild(ul);
+      } else if (block.t === "p") {
+        const p = document.createElement("p");
+        p.className = "rm-text";
+        p.innerHTML = inline(block.text);
+        parent.appendChild(p);
+      } else if (block.t === "list" && block.items.some((item) => item.id)) {
+        const ul = document.createElement("ul");
+        ul.className = "list";
+        block.items.forEach((item) => ul.appendChild(taskItem(item.id, inline(item.text))));
+        parent.appendChild(ul);
+      } else if (block.t === "list") {
+        const list = document.createElement(block.ordered ? "ol" : "ul");
+        list.className = "rm-list";
+        list.innerHTML = block.items.map((item) => `<li>${inline(item.text)}</li>`).join("");
+        parent.appendChild(list);
+      }
+    });
+  }
+
+  function notesBox(key, heading, placeholder) {
+    const box = document.createElement("div");
+    box.className = "section notes-box";
+    box.innerHTML = `<h3 class="section-heading">${escapeHtml(heading)}</h3>`;
+    const textarea = document.createElement("textarea");
+    textarea.className = "notes";
+    textarea.rows = 6;
+    textarea.placeholder = placeholder;
+    textarea.value = progress.notes[key] || "";
+    textarea.addEventListener("input", () => {
+      if (textarea.value) progress.notes[key] = textarea.value;
+      else delete progress.notes[key];
+      persistSoon();
+    });
+    box.appendChild(textarea);
+    return box;
+  }
+
+  function nextButton(label, tab) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "next-btn";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      selectTab(tab);
+      el("roadmap-tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return button;
+  }
+
+  function renderOverview(container) {
+    const section = document.createElement("section");
+    section.className = "part";
+    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "2-week Databricks roadmap")}</h2>`;
+    data.overview.forEach((part) => {
+      const group = document.createElement("div");
+      group.className = "section";
+      if (part.heading) group.innerHTML = `<h3 class="section-heading">${escapeHtml(part.heading)}</h3>`;
+      renderBlocks(part.blocks, group);
+      section.appendChild(group);
+    });
+    const open = data.days.find((day) => !dayDone(day));
+    if (open) section.appendChild(nextButton(`${countDone(allTaskIds()) ? "Continue" : "Start"}: Day ${open.day} →`, `day-${open.day}`));
+    container.appendChild(section);
+  }
+
+  function renderDay(container, day) {
+    const ids = taskIds(day);
+    const section = document.createElement("section");
+    section.className = "part";
+    section.innerHTML = `
+      <h2 class="part-heading">Day ${day.day}: ${escapeHtml(day.title)}</h2>
+      ${day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
+    `;
+    section.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
+    const body = document.createElement("div");
+    body.className = "section";
+    renderBlocks(day.blocks, body);
+    section.appendChild(body);
+    section.appendChild(
+      notesBox(
+        `day-${day.day}`,
+        "Write — 10 minutes",
+        "What you understood, what confused you, and one question you still have."
+      )
+    );
+    const next = dayById(day.day + 1);
+    section.appendChild(next ? nextButton(`Next: Day ${next.day} →`, `day-${next.day}`) : nextButton("Trackers →", "trackers"));
+    container.appendChild(section);
+  }
+
+  function renderTrackers(container) {
+    const section = document.createElement("section");
+    section.className = "part";
+    section.innerHTML = `<h2 class="part-heading">Progress trackers</h2>`;
+    data.trackersIntro.forEach((text) => {
+      const p = document.createElement("p");
+      p.className = "rm-text";
+      p.innerHTML = inline(text);
+      section.appendChild(p);
+    });
+    data.trackers.forEach((tracker) => {
+      const ids = tracker.items.map((item) => item.id);
+      const group = document.createElement("div");
+      group.className = "section";
+      group.innerHTML = `<h3 class="section-heading">${escapeHtml(tracker.title)} <span class="muted">${countDone(ids)}/${ids.length}</span></h3>`;
+      const ul = document.createElement("ul");
+      ul.className = "list";
+      tracker.items.forEach((item) => {
+        const li = taskItem(item.id, inline(item.text));
+        const dayNumber = item.when && Number((item.when.match(/\d+/) || [])[0]);
+        if (item.when && dayById(dayNumber)) {
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "link-btn";
+          go.textContent = item.when;
+          go.addEventListener("click", () => selectTab(`day-${dayNumber}`));
+          li.appendChild(go);
+        } else if (item.when) {
+          li.append(" ", Object.assign(document.createElement("span"), { className: "muted", textContent: item.when }));
+        }
+        ul.appendChild(li);
+      });
+      group.appendChild(ul);
+      section.appendChild(group);
+    });
+    container.appendChild(section);
+  }
+
+  function allTaskIds() {
+    return data.days.flatMap(taskIds);
+  }
+
+  function renderOverall() {
+    const holder = el("roadmap-overall");
+    holder.innerHTML = "";
+    const ids = allTaskIds();
+    if (ids.length === 0) return;
+    holder.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
+    const study = data.days.filter((day) => day.day >= 1);
+    const text = document.createElement("div");
+    text.className = "progress-text";
+    text.textContent = `${study.filter(dayDone).length} of ${study.length} study days complete`;
+    holder.appendChild(text);
+  }
+
+  function renderTabs() {
+    const tabs = el("roadmap-tabs");
+    tabs.innerHTML = "";
+    const add = (id, label, className, title) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `tab${id === activeTab ? " active" : ""}${className ? ` ${className}` : ""}`;
+      button.textContent = label;
+      if (title) button.title = title;
+      button.addEventListener("click", () => selectTab(id));
+      tabs.appendChild(button);
+    };
+    add("overview", "Overview");
+    data.days.forEach((day) => {
+      const ids = taskIds(day);
+      const done = dayDone(day);
+      add(`day-${day.day}`, `${done ? "✓ " : ""}Day ${day.day}`, done ? "complete" : "", `${day.title} — ${countDone(ids)}/${ids.length}`);
+    });
+    const trackerIds = data.trackers.flatMap((tracker) => tracker.items.map((item) => item.id));
+    add("trackers", "Trackers", countDone(trackerIds) === trackerIds.length ? "complete" : "", `${countDone(trackerIds)}/${trackerIds.length}`);
+  }
+
+  function renderBody() {
+    const container = el("roadmap-day");
+    container.innerHTML = "";
+    const day = /^day-(\d+)$/.test(activeTab) ? dayById(Number(activeTab.slice(4))) : null;
+    if (activeTab === "trackers") renderTrackers(container);
+    else if (day) renderDay(container, day);
+    else renderOverview(container);
+  }
+
+  function refresh() {
+    const scrollY = window.scrollY;
+    renderTabs();
+    renderBody();
+    renderOverall();
+    window.scrollTo(0, scrollY);
+  }
+
+  function validTab(id) {
+    return id === "overview" || id === "trackers" || (/^day-(\d+)$/.test(id) && !!dayById(Number(id.slice(4))));
+  }
+
+  function selectTab(id) {
+    activeTab = validTab(id) ? id : "overview";
+    try {
+      localStorage.setItem(tabKey(), activeTab);
+    } catch {}
+    refresh();
+  }
+
+  async function main() {
+    const status = el("roadmap-status");
+    const account = await LMSAuth.init();
+    if (!account) return;
+    email = account.email;
+    try {
+      const [roadmap, problem] = await Promise.all([
+        fetch("/api/databricks-roadmap").then((response) => response.json()),
+        loadProgress(),
+      ]);
+      data = { ...data, ...roadmap };
+      if (!data.days.length) throw new Error("empty");
+      if (problem) status.textContent = problem;
+      let saved = "overview";
+      try {
+        saved = localStorage.getItem(tabKey()) || "overview";
+      } catch {}
+      activeTab = validTab(saved) ? saved : "overview";
+      refresh();
+    } catch {
+      status.textContent = "Could not load the roadmap.";
+    }
+  }
+
+  main();
+})();
