@@ -344,7 +344,8 @@ rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
 The Python, Databricks, Spark, Russian, Question library and Online workspace pages
-share the same shell; the sidebar lists them under **More pages**. The design system
+share the same shell. Databricks is the fourth item of the sidebar (and of the mobile
+bar), after Today and Local exercises; the other pages sit under **More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
 
