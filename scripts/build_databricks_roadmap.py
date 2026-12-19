@@ -21,13 +21,15 @@ In a plain Markdown viewer they still read as a caption.
 Task ids are numbered per day in reading order (d3-1, d3-2, ...), tracker ids per tracker
 (t1-1, ...). Ticks are stored by id, so reordering lines in the Markdown moves ticks.
 
-Each day has a "key" that its task ids and its notes box are saved under. It is "d<number>" unless
-the Markdown gives one in a comment under the day's heading:
+A "## Day N: title" or "## Course N: title" heading starts an entry (the 14 hands-on days, and the
+Databricks courses that sit outside them). Each entry has a "key" that its task ids and its notes box
+are saved under: "d<N>" for a day, "c<N>" for a course, unless the Markdown gives one in a comment
+under the heading:
 
-  ## Day 2: Understand Databricks and set up the project
-  <!-- key: d1 -->
+  ## Course 1: Get started with Databricks for data engineering
+  <!-- key: dc -->
 
-Days added in front of existing ones keep the keys they were saved under, so ticks and notes already
+An entry that is renumbered or moved keeps the key it was saved under, so ticks and notes already
 stored stay on the right content. Keys must be unique.
 """
 import json
@@ -50,7 +52,7 @@ TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+(?:, optional)?)$
 IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
 PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*\*\s+(.+)$")
 KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
-DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
+DAY_TITLE = re.compile(r"^(Day|Course) (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^Week \d+: ")
 
 
@@ -184,12 +186,24 @@ def main():
         # level 2
         day_match = DAY_TITLE.match(heading)
         if day_match:
-            number = int(day_match.group(1))
+            kind = day_match.group(1).lower()  # "day" or "course"
+            number = int(day_match.group(2))
             keys = [m.group(1) for m in (KEY_LINE.match(line.strip()) for line in body) if m]
-            key = keys[0] if keys else f"d{number}"
+            key = keys[0] if keys else f"{kind[0]}{number}"
             blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip())])
             number_tasks(blocks, key)
-            days.append({"day": number, "key": key, "title": day_match.group(2), "week": week, "blocks": blocks})
+            days.append(
+                {
+                    "kind": kind,
+                    "number": number,
+                    "label": f"{day_match.group(1)} {number}",
+                    "key": key,
+                    "title": day_match.group(3),
+                    # The weeks are headings of the hands-on days; a course sits outside them.
+                    "week": week if kind == "day" else "",
+                    "blocks": blocks,
+                }
+            )
         elif in_trackers and any(CHECKBOX_LINE.match(line) for line in body):
             blocks = blocks_from(body)
             index = len(trackers) + 1

@@ -1,5 +1,6 @@
-// The "Roadmap" view of the Databricks page (databricks.html): an overview, Day 0 to the last day
-// with a tickable task list and a notes box each, and three trackers. The content comes from
+// The "2-week roadmap" view of the Databricks page (databricks.html): an overview, the 14 hands-on days
+// (Day 0 to Day 14) and the five Databricks courses (Course 1 to 5), each with a tickable task list and a
+// notes box, and three trackers. The content comes from
 // /api/databricks-roadmap (data/databricks-roadmap.json, built from the Markdown roadmap by
 // scripts/build_databricks_roadmap.py). The other view on the page is the video lessons (app.js).
 (function () {
@@ -139,7 +140,9 @@
   const isChecked = (id) => !!progress.checked[id];
   const countDone = (ids) => ids.filter(isChecked).length;
   const dayDone = (day) => taskIds(day).every(isChecked);
-  const dayById = (n) => data.days.find((day) => day.day === n);
+  // An entry is a day ("Day 3") or a Databricks course ("Course 2"). Its tab id is "day-3" / "course-2".
+  const tabId = (entry) => `${entry.kind}-${entry.number}`;
+  const entryByTab = (id) => data.days.find((entry) => tabId(entry) === id);
 
   function progressBar(done, total, unit) {
     const percent = total === 0 ? 0 : Math.round((done / total) * 100);
@@ -280,7 +283,7 @@
   function renderOverview(container) {
     const section = document.createElement("section");
     section.className = "part";
-    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "Databricks roadmap")}</h2>`;
+    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "2-week Databricks roadmap")}</h2>`;
     data.overview.forEach((part) => {
       const group = document.createElement("div");
       group.className = "section";
@@ -289,7 +292,7 @@
       section.appendChild(group);
     });
     const open = data.days.find((day) => !dayDone(day));
-    if (open) section.appendChild(nextButton(`${countDone(allTaskIds()) ? "Continue" : "Start"}: Day ${open.day} →`, `day-${open.day}`));
+    if (open) section.appendChild(nextButton(`${countDone(allTaskIds()) ? "Continue" : "Start"}: ${open.label} →`, tabId(open)));
     container.appendChild(section);
   }
 
@@ -298,8 +301,8 @@
     const section = document.createElement("section");
     section.className = "part";
     section.innerHTML = `
-      <h2 class="part-heading">Day ${day.day}: ${escapeHtml(day.title)}</h2>
-      ${day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
+      <h2 class="part-heading">${escapeHtml(day.label)}: ${escapeHtml(day.title)}</h2>
+      ${day.kind === "course" ? `<div class="day-meta">Databricks course, outside the 14 days</div>` : day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
     `;
     section.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
     const body = document.createElement("div");
@@ -313,8 +316,8 @@
         "What you understood, what confused you, and one question you still have."
       )
     );
-    const next = dayById(day.day + 1);
-    section.appendChild(next ? nextButton(`Next: Day ${next.day} →`, `day-${next.day}`) : nextButton("Trackers →", "trackers"));
+    const next = data.days[data.days.indexOf(day) + 1];
+    section.appendChild(next ? nextButton(`Next: ${next.label} →`, tabId(next)) : nextButton("Trackers →", "trackers"));
     container.appendChild(section);
   }
 
@@ -338,7 +341,7 @@
       tracker.items.forEach((item) => {
         const li = taskItem(item.id, inline(item.text));
         const dayNumber = item.when && Number((item.when.match(/\d+/) || [])[0]);
-        if (item.when && dayById(dayNumber)) {
+        if (item.when && entryByTab(`day-${dayNumber}`)) {
           const go = document.createElement("button");
           go.type = "button";
           go.className = "link-btn";
@@ -366,10 +369,11 @@
     const ids = allTaskIds();
     if (ids.length === 0) return;
     holder.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
-    const study = data.days.filter((day) => day.day >= 1);
+    const study = data.days.filter((entry) => entry.kind === "day" && entry.number >= 1);
+    const courses = data.days.filter((entry) => entry.kind === "course");
     const text = document.createElement("div");
     text.className = "progress-text";
-    text.textContent = `${study.filter(dayDone).length} of ${study.length} study days complete`;
+    text.textContent = `${study.filter(dayDone).length} of ${study.length} days and ${courses.filter(dayDone).length} of ${courses.length} courses complete`;
     holder.appendChild(text);
   }
 
@@ -389,7 +393,7 @@
     data.days.forEach((day) => {
       const ids = taskIds(day);
       const done = dayDone(day);
-      add(`day-${day.day}`, `${done ? "✓ " : ""}Day ${day.day}`, done ? "complete" : "", `${day.title} — ${countDone(ids)}/${ids.length}`);
+      add(tabId(day), `${done ? "✓ " : ""}${day.label}`, done ? "complete" : "", `${day.title} — ${countDone(ids)}/${ids.length}`);
     });
     const trackerIds = data.trackers.flatMap((tracker) => tracker.items.map((item) => item.id));
     add("trackers", "Trackers", countDone(trackerIds) === trackerIds.length ? "complete" : "", `${countDone(trackerIds)}/${trackerIds.length}`);
@@ -398,7 +402,7 @@
   function renderBody() {
     const container = el("roadmap-day");
     container.innerHTML = "";
-    const day = /^day-(\d+)$/.test(activeTab) ? dayById(Number(activeTab.slice(4))) : null;
+    const day = entryByTab(activeTab);
     if (activeTab === "trackers") renderTrackers(container);
     else if (day) renderDay(container, day);
     else renderOverview(container);
@@ -413,7 +417,7 @@
   }
 
   function validTab(id) {
-    return id === "overview" || id === "trackers" || (/^day-(\d+)$/.test(id) && !!dayById(Number(id.slice(4))));
+    return id === "overview" || id === "trackers" || !!entryByTab(id);
   }
 
   function selectTab(id) {

@@ -1,5 +1,5 @@
 {
- "title": "Databricks Learning Roadmap",
+ "title": "2-Week Databricks Learning Roadmap",
  "overview": [
   {
    "heading": "",
@@ -10,7 +10,7 @@
     },
     {
      "t": "p",
-     "text": "**Time:** 19 days. The 14 hands-on days (Days 2–13 and 18–19) are about 4 hours each (about 56 hours). The five Databricks course days (Days 1 and 14–17) take 4 to 6 hours each (about 24 hours in all). Add around 30 minutes for setup."
+     "text": "**Time:** About 4 hours a day for 14 days (about 56 hours), plus around 30 minutes for setup. The five Databricks courses are extra days of 4 to 6 hours each (about 24 hours in all), and they are not part of the 14 days."
     },
     {
      "t": "p",
@@ -18,7 +18,11 @@
     },
     {
      "t": "p",
-     "text": "This plan follows Block D of the Innowise Big Data DE Trainee course. Day 1 is Databricks' own course, *Get started with Databricks for data engineering*. Days 2–11 cover the main course work. Days 12–13 add deployment and performance tuning. Days 14–17 are four more Databricks courses, one a day. Days 18–19 are review, the demo, and certification preparation."
+     "text": "This plan follows Block D of the Innowise Big Data DE Trainee course. Days 1–10 cover the main course work. Days 11–14 add deployment, performance tuning, review, and certification preparation."
+    },
+    {
+     "t": "p",
+     "text": "The five Databricks courses sit outside the 14 days. Course 1 is the first day, before Day 1. Courses 2–5 come after Day 14, one a day."
     }
    ]
   },
@@ -139,7 +143,9 @@
  ],
  "days": [
   {
-   "day": 0,
+   "kind": "day",
+   "number": 0,
+   "label": "Day 0",
    "key": "d0",
    "title": "Set up",
    "week": "",
@@ -161,7 +167,7 @@
        "id": "d0-3"
       },
       {
-       "text": "Have a GitHub account ready for Day 12.",
+       "text": "Have a GitHub account ready for Day 11.",
        "id": "d0-4"
       },
       {
@@ -177,10 +183,12 @@
    ]
   },
   {
-   "day": 1,
+   "kind": "course",
+   "number": 1,
+   "label": "Course 1",
    "key": "dc",
-   "title": "Finish Databricks' own data engineering course",
-   "week": "Week 1: Learn the basics and build the notebook project",
+   "title": "Get started with Databricks for data engineering",
+   "week": "",
    "blocks": [
     {
      "t": "label",
@@ -199,7 +207,7 @@
        "id": "dc-2"
       },
       {
-       "text": "Write down what you could not follow. Days 2–13 build the same ideas by hand.",
+       "text": "Write down what you could not follow. Days 1–14 build the same ideas by hand.",
        "id": "dc-3"
       }
      ]
@@ -238,7 +246,9 @@
    ]
   },
   {
-   "day": 2,
+   "kind": "day",
+   "number": 1,
+   "label": "Day 1",
    "key": "d1",
    "title": "Understand Databricks and set up the project",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -320,7 +330,9 @@
    ]
   },
   {
-   "day": 3,
+   "kind": "day",
+   "number": 2,
+   "label": "Day 2",
    "key": "d2",
    "title": "Learn Spark, joins, and compute",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -406,7 +418,9 @@
    ]
   },
   {
-   "day": 4,
+   "kind": "day",
+   "number": 3,
+   "label": "Day 3",
    "key": "d3",
    "title": "Understand Delta Lake",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -480,7 +494,9 @@
    ]
   },
   {
-   "day": 5,
+   "kind": "day",
+   "number": 4,
+   "label": "Day 4",
    "key": "d4",
    "title": "Load streaming data",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -558,7 +574,9 @@
    ]
   },
   {
-   "day": 6,
+   "kind": "day",
+   "number": 5,
+   "label": "Day 5",
    "key": "d5",
    "title": "Change schemas, use time travel, and clean data",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -628,7 +646,9 @@
    ]
   },
   {
-   "day": 7,
+   "kind": "day",
+   "number": 6,
+   "label": "Day 6",
    "key": "d6",
    "title": "Optimize Delta tables and build gold",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -710,7 +730,9 @@
    ]
   },
   {
-   "day": 8,
+   "kind": "day",
+   "number": 7,
+   "label": "Day 7",
    "key": "d7",
    "title": "Governance and review",
    "week": "Week 1: Learn the basics and build the notebook project",
@@ -785,7 +807,9 @@
    ]
   },
   {
-   "day": 9,
+   "kind": "day",
+   "number": 8,
+   "label": "Day 8",
    "key": "d8",
    "title": "Create a declarative pipeline",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -850,7 +874,9 @@
    ]
   },
   {
-   "day": 10,
+   "kind": "day",
+   "number": 9,
+   "label": "Day 9",
    "key": "d9",
    "title": "Add gold tables and compare approaches",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -903,7 +929,9 @@
    ]
   },
   {
-   "day": 11,
+   "kind": "day",
+   "number": 10,
+   "label": "Day 10",
    "key": "d10",
    "title": "Orchestrate the work and create a report",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -956,7 +984,9 @@
    ]
   },
   {
-   "day": 12,
+   "kind": "day",
+   "number": 11,
+   "label": "Day 11",
    "key": "d11",
    "title": "Try Git and deployment bundles",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -1000,7 +1030,9 @@
    ]
   },
   {
-   "day": 13,
+   "kind": "day",
+   "number": 12,
+   "label": "Day 12",
    "key": "d12",
    "title": "Find bottlenecks and choose compute",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -1061,10 +1093,72 @@
    ]
   },
   {
-   "day": 14,
-   "key": "dc2",
-   "title": "Finish the course Build data pipelines with Apache Spark Declarative Pipelines",
+   "kind": "day",
+   "number": 13,
+   "label": "Day 13",
+   "key": "d13",
+   "title": "Practice explaining the full system",
    "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project. Mark weak topics as in progress.",
+       "id": "d13-1"
+      },
+      {
+       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
+       "id": "d13-2"
+      },
+      {
+       "text": "**Optional:** Explore a SQL warehouse, build an AI/BI dashboard on your gold tables, and try a Genie feature for questions about the data.",
+       "id": "d13-3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "day",
+   "number": 14,
+   "label": "Day 14",
+   "key": "d14",
+   "title": "Polish and demonstrate",
+   "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "text": "Write a README explaining the architecture, how to run the project, the serverless streaming design, and why you used liquid clustering and Z-order on different tables.",
+       "id": "d14-1"
+      },
+      {
+       "text": "Include evidence: table row counts, quality checks, and an example JSON report.",
+       "id": "d14-2"
+      },
+      {
+       "text": "Give a 15-minute demo to your mentor or record one for yourself.",
+       "id": "d14-3"
+      },
+      {
+       "text": "Review your weak topics and compare your knowledge with the current certification guide and your company's internal guide.",
+       "id": "d14-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "course",
+   "number": 2,
+   "label": "Course 2",
+   "key": "dc2",
+   "title": "Build data pipelines with Apache Spark Declarative Pipelines",
+   "week": "",
    "blocks": [
     {
      "t": "label",
@@ -1101,7 +1195,7 @@
        "id": "dc2-3"
       },
       {
-       "text": "Which step would improve your own pipeline from Days 9–10?",
+       "text": "Which step would improve your own pipeline from Days 8–9?",
        "id": "dc2-4"
       }
      ]
@@ -1109,10 +1203,12 @@
    ]
   },
   {
-   "day": 15,
+   "kind": "course",
+   "number": 3,
+   "label": "Course 3",
    "key": "dc3",
-   "title": "Finish the course Data ingestion with Lakeflow Connect",
-   "week": "Week 2: Build a pipeline, run a job, and review",
+   "title": "Data ingestion with Lakeflow Connect",
+   "week": "",
    "blocks": [
     {
      "t": "label",
@@ -1149,7 +1245,7 @@
        "id": "dc3-3"
       },
       {
-       "text": "Which step would improve the ingestion you built on Day 5?",
+       "text": "Which step would improve the ingestion you built on Day 4?",
        "id": "dc3-4"
       }
      ]
@@ -1157,10 +1253,12 @@
    ]
   },
   {
-   "day": 16,
+   "kind": "course",
+   "number": 4,
+   "label": "Course 4",
    "key": "dc4",
-   "title": "Finish the course Deploy workloads with Lakeflow Jobs",
-   "week": "Week 2: Build a pipeline, run a job, and review",
+   "title": "Deploy workloads with Lakeflow Jobs",
+   "week": "",
    "blocks": [
     {
      "t": "label",
@@ -1197,7 +1295,7 @@
        "id": "dc4-3"
       },
       {
-       "text": "Which step would improve the job and report you built on Day 11?",
+       "text": "Which step would improve the job and report you built on Day 10?",
        "id": "dc4-4"
       }
      ]
@@ -1205,10 +1303,12 @@
    ]
   },
   {
-   "day": 17,
+   "kind": "course",
+   "number": 5,
+   "label": "Course 5",
    "key": "dc5",
-   "title": "Finish the course DevOps essentials for data engineering",
-   "week": "Week 2: Build a pipeline, run a job, and review",
+   "title": "DevOps essentials for data engineering",
+   "week": "",
    "blocks": [
     {
      "t": "label",
@@ -1245,64 +1345,8 @@
        "id": "dc5-3"
       },
       {
-       "text": "Which step would improve your project from Day 12?",
+       "text": "Which step would improve your project from Day 11?",
        "id": "dc5-4"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "day": 18,
-   "key": "d13",
-   "title": "Practice explaining the full system",
-   "week": "Week 2: Build a pipeline, run a job, and review",
-   "blocks": [
-    {
-     "t": "list",
-     "ordered": true,
-     "items": [
-      {
-       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project. Mark weak topics as in progress.",
-       "id": "d13-1"
-      },
-      {
-       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
-       "id": "d13-2"
-      },
-      {
-       "text": "**Optional:** Explore a SQL warehouse, build an AI/BI dashboard on your gold tables, and try a Genie feature for questions about the data.",
-       "id": "d13-3"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "day": 19,
-   "key": "d14",
-   "title": "Polish and demonstrate",
-   "week": "Week 2: Build a pipeline, run a job, and review",
-   "blocks": [
-    {
-     "t": "list",
-     "ordered": true,
-     "items": [
-      {
-       "text": "Write a README explaining the architecture, how to run the project, the serverless streaming design, and why you used liquid clustering and Z-order on different tables.",
-       "id": "d14-1"
-      },
-      {
-       "text": "Include evidence: table row counts, quality checks, and an example JSON report.",
-       "id": "d14-2"
-      },
-      {
-       "text": "Give a 15-minute demo to your mentor or record one for yourself.",
-       "id": "d14-3"
-      },
-      {
-       "text": "Review your weak topics and compare your knowledge with the current certification guide and your company's internal guide.",
-       "id": "d14-4"
       }
      ]
     }
@@ -1316,107 +1360,107 @@
     {
      "text": "Platform components",
      "id": "t1-1",
-     "when": "Day 2"
+     "when": "Day 1"
     },
     {
      "text": "Control plane and compute plane",
      "id": "t1-2",
-     "when": "Day 2"
+     "when": "Day 1"
     },
     {
      "text": "DBFS and volumes",
      "id": "t1-3",
-     "when": "Day 2"
+     "when": "Day 1"
     },
     {
      "text": "Unity Catalog",
      "id": "t1-4",
-     "when": "Days 2 and 8"
+     "when": "Days 1 and 7"
     },
     {
      "text": "Compute and cluster types",
      "id": "t1-5",
-     "when": "Day 3"
+     "when": "Day 2"
     },
     {
      "text": "Photon",
      "id": "t1-6",
-     "when": "Day 3"
+     "when": "Day 2"
     },
     {
      "text": "Choosing compute",
      "id": "t1-7",
-     "when": "Days 3 and 13"
+     "when": "Days 2 and 12"
     },
     {
      "text": "Broadcast and shuffle joins",
      "id": "t1-8",
-     "when": "Days 3 and 13"
+     "when": "Days 2 and 12"
     },
     {
      "text": "Fault tolerance",
      "id": "t1-9",
-     "when": "Days 3, 5, and 11"
+     "when": "Days 2, 4, and 10"
     },
     {
      "text": "Delta Lake",
      "id": "t1-10",
-     "when": "Day 4"
+     "when": "Day 3"
     },
     {
      "text": "`COPY INTO` and Auto Loader",
      "id": "t1-11",
-     "when": "Day 5"
+     "when": "Day 4"
     },
     {
      "text": "Structured Streaming",
      "id": "t1-12",
-     "when": "Day 5"
+     "when": "Day 4"
     },
     {
      "text": "Schema evolution",
      "id": "t1-13",
-     "when": "Days 4 and 6"
+     "when": "Days 3 and 5"
     },
     {
      "text": "Time travel",
      "id": "t1-14",
-     "when": "Days 4 and 6"
+     "when": "Days 3 and 5"
     },
     {
      "text": "`VACUUM`",
      "id": "t1-15",
-     "when": "Day 7"
+     "when": "Day 6"
     },
     {
      "text": "Change data feed",
      "id": "t1-16",
-     "when": "Day 7"
+     "when": "Day 6"
     },
     {
      "text": "Managed and external tables",
      "id": "t1-17",
-     "when": "Day 8"
+     "when": "Day 7"
     },
     {
      "text": "DLT and expectations",
      "id": "t1-18",
-     "when": "Day 9"
+     "when": "Day 8"
     },
     {
      "text": "Lakeflow declarative pipelines",
      "id": "t1-19",
-     "when": "Days 9–10"
+     "when": "Days 8–9"
     },
     {
      "text": "Bottlenecks",
      "id": "t1-20",
-     "when": "Day 13"
+     "when": "Day 12"
     },
     {
      "text": "Cluster tuning",
      "id": "t1-21",
-     "when": "Day 13"
+     "when": "Day 12"
     }
    ]
   },
@@ -1426,32 +1470,32 @@
     {
      "text": "**Phase 1 — Why:** Data swamps, failed jobs, and separate batch/streaming systems",
      "id": "t2-1",
-     "when": "Day 2"
+     "when": "Day 1"
     },
     {
      "text": "**Phase 2 — What:** Delta on object storage and Parquet files",
      "id": "t2-2",
-     "when": "Day 4"
+     "when": "Day 3"
     },
     {
      "text": "**Phase 3 — Log:** `_delta_log`, commits, and consistency",
      "id": "t2-3",
-     "when": "Day 4"
+     "when": "Day 3"
     },
     {
      "text": "**Phase 4 — Features:** ACID, batch and streaming, time travel, schema enforcement and evolution",
      "id": "t2-4",
-     "when": "Days 4 and 6"
+     "when": "Days 3 and 5"
     },
     {
      "text": "**Phase 5 — Performance:** Data skipping and Z-order",
      "id": "t2-5",
-     "when": "Day 7"
+     "when": "Day 6"
     },
     {
      "text": "**Phase 6 — Delta and Iceberg:** Origins, metadata, Tabular, and UniForm",
      "id": "t2-6",
-     "when": "Day 8"
+     "when": "Day 7"
     }
    ]
   },
@@ -1461,62 +1505,62 @@
     {
      "text": "Create four schemas and a volume; upload both source files",
      "id": "t3-1",
-     "when": "Day 2"
+     "when": "Day 1"
     },
     {
      "text": "Load `bronze.taxi` and `bronze.users`",
      "id": "t3-2",
-     "when": "Day 3"
+     "when": "Day 2"
     },
     {
      "text": "Generate and ingest driver files into `bronze.drivers` with a checkpoint",
      "id": "t3-3",
-     "when": "Day 5"
+     "when": "Day 4"
     },
     {
      "text": "Add `phone`, query an earlier version, and restore it",
      "id": "t3-4",
-     "when": "Day 6"
+     "when": "Day 5"
     },
     {
      "text": "Create and clean the three silver tables",
      "id": "t3-5",
-     "when": "Day 6"
+     "when": "Day 5"
     },
     {
      "text": "Create and optimize the three gold metrics tables",
      "id": "t3-6",
-     "when": "Day 7"
+     "when": "Day 6"
     },
     {
      "text": "Join trips to drivers and validate the result",
      "id": "t3-7",
-     "when": "Day 7"
+     "when": "Day 6"
     },
     {
      "text": "Practice grants and revokes where workspace permissions allow",
      "id": "t3-8",
-     "when": "Day 8"
+     "when": "Day 7"
     },
     {
      "text": "Rebuild bronze, silver, and gold as a declarative pipeline",
      "id": "t3-9",
-     "when": "Days 9–10"
+     "when": "Days 8–9"
     },
     {
      "text": "Create a job and JSON report",
      "id": "t3-10",
-     "when": "Day 11"
+     "when": "Day 10"
     },
     {
      "text": "Package and deploy a bundle",
      "id": "t3-11",
-     "when": "Day 12, optional"
+     "when": "Day 11, optional"
     },
     {
      "text": "Write the README and demonstrate the project",
      "id": "t3-12",
-     "when": "Day 19"
+     "when": "Day 14"
     }
    ]
   }
