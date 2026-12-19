@@ -51,3 +51,41 @@ test('ChatGPT and Claude links pre-fill the same prompt and stay a safe URL leng
     assert.ok(claude.url.length < 4000, `${s.id} ${kind}: ${claude.url.length}`);
   }
 });
+
+// ---- Databricks roadmap: "Learn with ChatGPT" at the bottom of every day and course ----
+const roadmap = require('../data/databricks-roadmap.json');
+const entry = label => roadmap.days.find(e => e.label === label);
+
+test('a roadmap day prompt makes the chat the instructor and carries the whole plan of that day', () => {
+  const day = entry('Day 3');
+  const text = AiTutor.roadmapPrompt(day);
+  for (const part of ['You will be my instructor for today', 'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn:', 'Build:', 'Check yourself:',
+    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Run `DESCRIBE HISTORY` and `DESCRIBE DETAIL` on `bronze.taxi`.',
+    'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:', 'Say what to do and why', "Don't give the full solution",
+    'official Databricks documentation', 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
+});
+
+test('a day without Learn/Build labels is taught as tasks, and a course prompt asks which step I am on', () => {
+  const tasks = AiTutor.roadmapPrompt(entry('Day 14'));
+  assert.match(tasks, /Tasks:/);
+  assert.match(tasks, /Guide me through the tasks in order/);
+  assert.match(tasks, /Start with the first task\./);
+  const course = AiTutor.roadmapPrompt(entry('Course 3'));
+  assert.match(course, /Course 3: Data ingestion with Lakeflow Connect/);
+  assert.match(course, /one of the five Databricks courses/);
+  assert.match(course, /Auto Loader/);
+  assert.match(course, /which step of the course I'm on/);
+});
+
+test('every day and course gets a ChatGPT link that carries its prompt and stays a safe length', () => {
+  for (const e of roadmap.days) {
+    const link = AiTutor.roadmapLink(e);
+    assert.equal(link.id, 'chatgpt');
+    assert.ok(link.url.startsWith('https://chatgpt.com/?q='), e.label);
+    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
+    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
+    assert.ok(link.url.length < 6000, `${e.label}: the link is ${link.url.length} characters`);
+  }
+});

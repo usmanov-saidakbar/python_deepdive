@@ -913,3 +913,4 @@ button.step-title:hover { color: var(--accent); }
 .growth-app .rm-pins li { display: flex; gap: 10px; align-items: flex-start; }
 .growth-app .rm-pin-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #ef4444; color: #fff; font: 700 12px/22px system-ui, sans-serif; text-align: center; }
 .growth-app .list + .rm-text { margin-top: 14px; }
+.growth-app .part > .ai-actions { margin: 16px 0 12px; }

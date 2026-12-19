@@ -21,9 +21,14 @@ test('the Databricks page opens on the roadmap and saves ticks and notes to the 
   // Courses 2 to 5 follow Day 14.
   await page.getByRole('button', { name: 'Course 3', exact: true }).click();
   await expect(page.locator('#roadmap-day h2')).toContainText('Data ingestion with Lakeflow Connect');
+  await expect(page.getByRole('link', { name: /Learn with ChatGPT/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Day 3', exact: true }).click();
   await expect(page.locator('#roadmap-day h2')).toContainText('Day 3');
+  // The bottom of every day has "Learn with ChatGPT": a link that opens ChatGPT with the day's plan in the message box.
+  const chat = page.getByRole('link', { name: /Learn with ChatGPT/ });
+  await expect(chat).toHaveAttribute('href', /^https:\/\/chatgpt\.com\/\?q=/);
+  expect(decodeURIComponent((await chat.getAttribute('href')).split('?q=')[1])).toContain('Understand Delta Lake');
   await page.locator('#roadmap-day .check-item input').nth(0).check();
   await page.locator('#roadmap-day textarea.notes').fill('The log is the source of truth');
   await expect.poll(async () => {

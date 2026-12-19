@@ -711,7 +711,10 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   `public/roadmap-images/`, and `**Pin 1 (26%, 44%):** text` lines under it become numbered
   pins. Ticks and notes are saved per account at
   `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
-  lessons' progress.
+  lessons' progress. Every Day and Course ends with a **Learn with ChatGPT** button: it
+  opens `chatgpt.com/?q=` with a ready prompt (`AiTutor.roadmapPrompt` in
+  `public/ai-tutor.js`: "you will be my instructor for today", the entry's plan, and how to
+  teach) and also copies the prompt, in case the box stays empty.
 - **Video lessons**: lists the 149 lessons of the
   Databricks Data Engineer Associate course by section, with the same search and
   Not watched / In progress / Done menu as the Python Deep Dive page. Both pages

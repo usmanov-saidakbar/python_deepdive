@@ -250,6 +250,37 @@
     return fig;
   }
 
+  // "Learn with ChatGPT": opens ChatGPT with the day's plan already in the message box and the chat set up as the
+  // day's instructor (prompt: AiTutor.roadmapPrompt). The prompt is copied too, in case ChatGPT ignores the pre-fill.
+  const SPARK_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>';
+
+  function chatGptButton(entry) {
+    if (typeof AiTutor === "undefined") return null;
+    const link = AiTutor.roadmapLink(entry);
+    const box = document.createElement("div");
+    box.className = "ai-actions";
+    const a = document.createElement("a");
+    a.className = "ai-btn ai-chatgpt";
+    a.href = link.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", `Learn with ChatGPT: ${entry.label}`);
+    a.title = `Opens ChatGPT with the plan of ${entry.label} in the message box`;
+    a.innerHTML = `${SPARK_ICON}<span>Learn with ChatGPT</span>`;
+    const note = document.createElement("span");
+    note.className = "ai-note";
+    note.setAttribute("role", "status");
+    a.addEventListener("click", () => {
+      navigator.clipboard?.writeText(link.prompt).then(
+        () => { note.textContent = "Prompt copied too: paste it if the box is empty."; },
+        () => {}
+      );
+    });
+    box.append(a, note);
+    return box;
+  }
+
   function notesBox(key, heading, placeholder) {
     const box = document.createElement("div");
     box.className = "section notes-box";
@@ -316,6 +347,8 @@
         "What you understood, what confused you, and one question you still have."
       )
     );
+    const chat = chatGptButton(day);
+    if (chat) section.appendChild(chat);
     const next = data.days[data.days.indexOf(day) + 1];
     section.appendChild(next ? nextButton(`Next: ${next.label} →`, tabId(next)) : nextButton("Trackers →", "trackers"));
     container.appendChild(section);

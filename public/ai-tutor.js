@@ -60,6 +60,52 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
+  // The Databricks roadmap (data/databricks-roadmap.json): one prompt for a day or a course. The learner's
+  // plan for the day goes in as written and the chat becomes the instructor for that day. The roadmap
+  // text is Markdown, so strip the marks; a chat shows them as stray asterisks.
+  function plain(text){
+    return String(text)
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'$1 ($2)')
+      .replace(/\[([^\]]+)\]\(#[\w-]+\)/g,'$1')
+      .replace(/\*\*([^*]+)\*\*/g,'$1')
+      .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;]|$)/g,'$1$2');
+  }
+  function planText(entry){
+    const out=[];let started=false;
+    for(const b of entry.blocks){
+      if(b.t==='label'){out.push('',b.text+':');started=true;}
+      else if(b.t==='list'){
+        if(!started){out.push('','Tasks:');started=true;}
+        b.items.forEach((item,i)=>out.push(b.ordered?`${i+1}. ${plain(item.text)}`:`- ${plain(item.text)}`));
+      }
+      else if(b.t==='p')out.push('',plain(b.text));
+    }
+    return out.join('\n').trim();
+  }
+  function roadmapPrompt(entry){
+    const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
+    const learn=labels.includes('learn'),build=labels.includes('build'),check=labels.includes('check yourself');
+    const course=entry.kind==='course';
+    const how=[];
+    if(course){
+      how.push("Before each part of the course, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer.");
+      how.push('After each part, ask me 2–3 short questions and tell me honestly what I missed.');
+    }else{
+      if(learn)how.push('Go through the Learn items one at a time. Explain each in simple words with a small example, then ask me one short question before you move on.');
+      how.push(`${learn?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
+    }
+    if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
+    how.push('Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.');
+    return [
+      "You will be my instructor for today. I'm a trainee data engineer following a Databricks learning roadmap, and I use Databricks Free Edition (serverless compute only).",
+      course?"Today is one of the five Databricks courses that go with the roadmap. I take it on Databricks' own learning page, which shows its steps."
+        :'The roadmap builds one project: bronze, silver and gold Delta tables from taxi, user and driver data, then a declarative pipeline, a job and a JSON report.',
+      `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry)}`,
+      'How to teach me:\n'+how.map((line,i)=>`${i+1}. ${line}`).join('\n'),
+      course?"Ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
+    ].join('\n\n');
+  }
+  function roadmapLink(entry){const prompt=roadmapPrompt(entry);return {id:'chatgpt',name:TOOLS.chatgpt.name,url:TOOLS.chatgpt.url(prompt),prompt};}
   function links(kind,context){const text=context.task?taskPrompt(kind,context):prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
-  return {prompt,taskPrompt,links,docLinks,TOOLS};
+  return {prompt,taskPrompt,roadmapPrompt,roadmapLink,links,docLinks,TOOLS};
 });
