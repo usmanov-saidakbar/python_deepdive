@@ -1,6 +1,6 @@
 // The "2-week roadmap" view of the Databricks page (databricks.html): an overview, the 14 hands-on days
-// (Day 0 to Day 14) and the five Databricks courses (Course 1 to 5), each with a tickable task list and a
-// notes box, and three trackers. The content comes from
+// (Day 0 to Day 14, the five Databricks courses are parts of those days), each with a tickable task list and a
+// notes box, and four trackers. The content comes from
 // /api/databricks-roadmap (data/databricks-roadmap.json, built from the Markdown roadmap by
 // scripts/build_databricks_roadmap.py). The other view on the page is the video lessons (app.js).
 (function () {
@@ -140,8 +140,8 @@
   const isChecked = (id) => !!progress.checked[id];
   const countDone = (ids) => ids.filter(isChecked).length;
   const dayDone = (day) => taskIds(day).every(isChecked);
-  // An entry is a day ("Day 3") or a Databricks course ("Course 2"). Its tab id is "day-3" / "course-2".
-  const tabId = (entry) => `${entry.kind}-${entry.number}`;
+  // A day ("Day 3") has the tab id "day-3".
+  const tabId = (entry) => `day-${entry.number}`;
   const entryByTab = (id) => data.days.find((entry) => tabId(entry) === id);
 
   function progressBar(done, total, unit) {
@@ -333,7 +333,7 @@
     section.className = "part";
     section.innerHTML = `
       <h2 class="part-heading">${escapeHtml(day.label)}: ${escapeHtml(day.title)}</h2>
-      ${day.kind === "course" ? `<div class="day-meta">Databricks course, outside the 14 days</div>` : day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
+      ${day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
     `;
     section.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
     const body = document.createElement("div");
@@ -402,11 +402,10 @@
     const ids = allTaskIds();
     if (ids.length === 0) return;
     holder.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
-    const study = data.days.filter((entry) => entry.kind === "day" && entry.number >= 1);
-    const courses = data.days.filter((entry) => entry.kind === "course");
+    const study = data.days.filter((entry) => entry.number >= 1);
     const text = document.createElement("div");
     text.className = "progress-text";
-    text.textContent = `${study.filter(dayDone).length} of ${study.length} days and ${courses.filter(dayDone).length} of ${courses.length} courses complete`;
+    text.textContent = `${study.filter(dayDone).length} of ${study.length} days complete`;
     holder.appendChild(text);
   }
 

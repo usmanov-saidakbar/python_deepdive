@@ -695,26 +695,28 @@ walkthrough for either.
 buttons at the top (`#roadmap`, the default, and `#lessons`):
 
 - **2-week roadmap** (`public/databricks-roadmap.js`): an overview, Day 0 (setup) and
-  Day 1 to Day 14 (tickable Learn / Build / Check tasks and a "Write" notes box each),
-  five Databricks courses that sit outside the 14 days (Course 1, the onboarding course,
-  comes before Day 1; Courses 2–5 come after Day 14, one a day; Course 1 shows a screenshot
-  with a numbered pin on the course card), and three trackers. It is not part of the daily
-  plan on Today. The text comes from
+  Day 1 to Day 14 (tickable Learn / Build / Check lines, one concept or action per line, and a
+  "Write" notes box each), and four trackers. The five Databricks Academy courses are taken
+  inside the 14 days: a day that has one starts with a **Course** block ("Course 3, part 2
+  of 3 — ..., about 2 hours") whose lines follow what the course covers; Day 1 is all of
+  Course 1 and shows a screenshot of the learning page with a numbered pin on the course
+  card. The overview and the "Databricks courses" tracker list which days belong to which
+  course. It is not part of the daily plan on Today. The text comes from
   `data/databricks-roadmap.json`, served at `GET /api/databricks-roadmap` and built
   from the Markdown roadmap with
   `python3 scripts/build_databricks_roadmap.py <path to databricks-2-week-roadmap.md>`.
-  Task ids are numbered per entry (`d3-2`, tracker `t1-4`), so reordering lines in the
-  Markdown moves saved ticks. An entry is saved under a key: `d<N>` for Day N, `c<N>` for
-  Course N, unless a `<!-- key: dc2 -->` comment under its heading says otherwise (the
-  courses use `dc` and `dc2`–`dc5`), so renumbering or moving an entry keeps its ticks and
-  notes. A line `![alt](roadmap-images/x.png)` next to the Markdown file is copied to
+  Task ids are numbered per day (`d3-2`, tracker `t1-4`), so adding or reordering lines in
+  the Markdown moves saved ticks. A day is saved under a key, `d<N>` for Day N, unless a
+  `<!-- key: d3 -->` comment under its heading says otherwise, so renumbering or moving a day
+  keeps its notes. A line `![alt](roadmap-images/x.png)` next to the Markdown file is copied to
   `public/roadmap-images/`, and `**Pin 1 (26%, 44%):** text` lines under it become numbered
   pins. Ticks and notes are saved per account at
   `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
-  lessons' progress. Every Day and Course ends with a **Learn with ChatGPT** button: it
+  lessons' progress. Every day ends with a **Learn with ChatGPT** button: it
   opens `chatgpt.com/?q=` with a ready prompt (`AiTutor.roadmapPrompt` in
-  `public/ai-tutor.js`: "you will be my instructor for today", the entry's plan, and how to
-  teach) and also copies the prompt, in case the box stays empty.
+  `public/ai-tutor.js`: "you will be my instructor for today", the day's plan, and how to
+  teach; a day with a Course block tells the chat to start with it) and also copies the
+  prompt, in case the box stays empty.
 - **Video lessons**: lists the 149 lessons of the
   Databricks Data Engineer Associate course by section, with the same search and
   Not watched / In progress / Done menu as the Python Deep Dive page. Both pages

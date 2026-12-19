@@ -60,7 +60,7 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
-  // The Databricks roadmap (data/databricks-roadmap.json): one prompt for a day or a course. The learner's
+  // The Databricks roadmap (data/databricks-roadmap.json): one prompt for a day. The learner's
   // plan for the day goes in as written and the chat becomes the instructor for that day. The roadmap
   // text is Markdown, so strip the marks; a chat shows them as stray asterisks.
   function plain(text){
@@ -83,26 +83,25 @@
     return out.join('\n').trim();
   }
   function roadmapPrompt(entry){
+    // A label such as "Learn — about 1 hour" or "Course 3, part 1 of 3 — ..." counts as "learn" / "course".
     const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
-    const learn=labels.includes('learn'),build=labels.includes('build'),check=labels.includes('check yourself');
-    const course=entry.kind==='course';
+    const has=name=>labels.some(l=>l===name||l.startsWith(name+' '));
+    const course=has('course'),learn=has('learn'),build=has('build'),check=has('check yourself');
     const how=[];
     if(course){
-      how.push("Before each part of the course, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer.");
-      how.push('After each part, ask me 2–3 short questions and tell me honestly what I missed.');
-    }else{
-      if(learn)how.push('Go through the Learn items one at a time. Explain each in simple words with a small example, then ask me one short question before you move on.');
-      how.push(`${learn?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
+      how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short questions and tell me honestly what I missed.");
     }
+    if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Explain each in simple words with a small example, then ask me one short question before you move on.`);
+    how.push(`${learn||course?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
     if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
     how.push('Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.');
     return [
       "You will be my instructor for today. I'm a trainee data engineer following a Databricks learning roadmap, and I use Databricks Free Edition (serverless compute only).",
-      course?"Today is one of the five Databricks courses that go with the roadmap. I take it on Databricks' own learning page, which shows its steps."
-        :'The roadmap builds one project: bronze, silver and gold Delta tables from taxi, user and driver data, then a declarative pipeline, a job and a JSON report.',
+      'The roadmap builds one project: bronze, silver and gold Delta tables from taxi, user and driver data, then a declarative pipeline, a job and a JSON report.'
+        +(course?" Part of today is one of the five Databricks Academy courses; I take it on Databricks' own learning page, which shows its steps.":''),
       `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry)}`,
       'How to teach me:\n'+how.map((line,i)=>`${i+1}. ${line}`).join('\n'),
-      course?"Ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
+      course?"Start with the Course part: ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
     ].join('\n\n');
   }
   function roadmapLink(entry){const prompt=roadmapPrompt(entry);return {id:'chatgpt',name:TOOLS.chatgpt.name,url:TOOLS.chatgpt.url(prompt),prompt};}

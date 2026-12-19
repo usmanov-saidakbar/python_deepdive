@@ -1,5 +1,5 @@
 // The Databricks page: the 2-week roadmap (data/databricks-roadmap.json) opens first, next to the video lessons.
-// It is Day 0 to Day 14, plus five Databricks courses outside the 14 days. Ticks and notes are saved per
+// It is Day 0 to Day 14, with the five Databricks courses taken inside those days. Ticks and notes are saved per
 // account under /api/databricks-roadmap-progress, apart from the lessons' progress.
 const { test, expect, currentEmail } = require('./account-fixture');
 
@@ -9,18 +9,18 @@ test('the Databricks page opens on the roadmap and saves ticks and notes to the 
   await page.goto('/databricks.html');
   await expect(page.locator('#roadmap-view')).toBeVisible();
   await expect(page.locator('#lessons-view')).toBeHidden();
-  // Overview, Day 0, Course 1, Day 1 to Day 14, Courses 2 to 5, Trackers.
-  await expect(page.locator('#roadmap-tabs .tab')).toHaveCount(22);
+  // Overview, Day 0 to Day 14, Trackers: the courses are parts of the days, not tabs of their own.
+  await expect(page.locator('#roadmap-tabs .tab')).toHaveCount(17);
   await expect(page.locator('#roadmap-day')).toContainText('What you will build');
 
-  // Course 1 is Databricks' own onboarding course, with a screenshot and a numbered pin on the course card.
-  await page.getByRole('button', { name: 'Course 1', exact: true }).click();
-  await expect(page.locator('#roadmap-day h2')).toContainText('Get started with Databricks for data engineering');
+  // Day 1 starts with Databricks' own onboarding course, with a screenshot and a numbered pin on the course card.
+  await page.getByRole('button', { name: 'Day 1', exact: true }).click();
+  await expect(page.locator('#roadmap-day')).toContainText('Get started with Databricks for data engineering');
   await expect(page.locator('#roadmap-day .rm-shot img')).toBeVisible();
   await expect(page.locator('#roadmap-day .rm-shot .rm-pin')).toHaveText('1');
-  // Courses 2 to 5 follow Day 14.
-  await page.getByRole('button', { name: 'Course 3', exact: true }).click();
-  await expect(page.locator('#roadmap-day h2')).toContainText('Data ingestion with Lakeflow Connect');
+  // The other courses are parts of later days.
+  await page.getByRole('button', { name: 'Day 4', exact: true }).click();
+  await expect(page.locator('#roadmap-day')).toContainText('Course 3, part 2 of 3');
   await expect(page.getByRole('link', { name: /Learn with ChatGPT/ })).toBeVisible();
 
   await page.getByRole('button', { name: 'Day 3', exact: true }).click();

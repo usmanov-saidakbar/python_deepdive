@@ -10,7 +10,7 @@
     },
     {
      "t": "p",
-     "text": "**Time:** About 4 hours a day for 14 days (about 56 hours), plus around 30 minutes for setup. The five Databricks courses are extra days of 4 to 6 hours each (about 24 hours in all), and they are not part of the 14 days."
+     "text": "**Time:** About 4 to 6.5 hours a day for 14 days (about 75 hours), plus around 30 minutes for setup. About 24 of those hours are the five Databricks courses. Each course is split over the days whose topic it matches, so the whole plan, courses included, fits in the 14 days."
     },
     {
      "t": "p",
@@ -19,10 +19,36 @@
     {
      "t": "p",
      "text": "This plan follows Block D of the Innowise Big Data DE Trainee course. Days 1–10 cover the main course work. Days 11–14 add deployment, performance tuning, review, and certification preparation."
-    },
+    }
+   ]
+  },
+  {
+   "heading": "The five Databricks courses",
+   "blocks": [
     {
      "t": "p",
-     "text": "The five Databricks courses sit outside the 14 days. Course 1 is the first day, before Day 1. Courses 2–5 come after Day 14, one a day."
+     "text": "You take the five Databricks Academy courses inside the 14 days, on the learning page of your workspace (Browse learning resources). Each day below that has a **Course** part tells you how long it is. The parts follow the topics each course covers, so work through the course in its own order and keep to the hours."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Course 1: Get started with Databricks for data engineering** (about 3 hours 55 minutes, Onboarding): all of Day 1."
+      },
+      {
+       "text": "**Course 3: Data ingestion with Lakeflow Connect** (about 5 hours 55 minutes, Associate): Days 2, 4, and 5."
+      },
+      {
+       "text": "**Course 2: Build data pipelines with Apache Spark Declarative Pipelines** (about 4 hours, Associate): Days 8 and 9."
+      },
+      {
+       "text": "**Course 4: Deploy workloads with Lakeflow Jobs** (about 4 hours 40 minutes, Associate): Days 10 and 11."
+      },
+      {
+       "text": "**Course 5: DevOps essentials for data engineering** (about 5 hours, Associate): Days 12 and 13."
+      }
+     ]
     }
    ]
   },
@@ -58,14 +84,21 @@
    "heading": "How to study each day",
    "blocks": [
     {
+     "t": "p",
+     "text": "Every line below is a checkbox. Tick it when it is done."
+    },
+    {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "**Learn — 60–75 minutes:** Read the relevant documentation or take an Academy lesson."
+       "text": "**Course — about 2 to 2.5 hours (Day 1: 3 hours 55 minutes):** Take that day's part of a Databricks course in your own workspace. Do every step yourself instead of only reading it."
       },
       {
-       "text": "**Build — about 2 hours:** Complete the lab or project step. Type the code yourself so you understand it."
+       "text": "**Learn — 30–75 minutes:** Read the relevant documentation. One concept per line."
+      },
+      {
+       "text": "**Build — about 2 hours:** Complete the lab or project step. Type the code yourself so you understand it. One action per line."
       },
       {
        "text": "**Check — 20–30 minutes:** Answer the day's questions without looking at your notes. Review weak areas at the start of the next day."
@@ -143,7 +176,6 @@
  ],
  "days": [
   {
-   "kind": "day",
    "number": 0,
    "label": "Day 0",
    "key": "d0",
@@ -163,16 +195,20 @@
        "id": "d0-2"
       },
       {
-       "text": "Find the taxi Parquet and users Avro files supplied with your course. Download them to your computer so you can upload them later.",
+       "text": "Open the learning page (Browse learning resources) and find the five courses listed above.",
        "id": "d0-3"
       },
       {
-       "text": "Have a GitHub account ready for Day 11.",
+       "text": "Find the taxi Parquet and users Avro files supplied with your course. Download them to your computer so you can upload them later.",
        "id": "d0-4"
       },
       {
-       "text": "Review the current Free Edition limits. The original plan assumes serverless-only compute, limited outbound internet, usage quotas, and limits on active pipelines. Features and quotas can change.",
+       "text": "Have a GitHub account ready for Day 11.",
        "id": "d0-5"
+      },
+      {
+       "text": "Review the current Free Edition limits. The original plan assumes serverless-only compute, limited outbound internet, usage quotas, and limits on active pipelines. Features and quotas can change.",
+       "id": "d0-6"
       }
      ]
     },
@@ -183,32 +219,51 @@
    ]
   },
   {
-   "kind": "course",
    "number": 1,
-   "label": "Course 1",
-   "key": "dc",
-   "title": "Get started with Databricks for data engineering",
-   "week": "",
+   "label": "Day 1",
+   "key": "d1",
+   "title": "Understand Databricks and set up the project",
+   "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6 hours: Course 1 (3 hours 55 minutes), then the concepts and the project setup."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 1 — Get started with Databricks for data engineering, about 3 hours 55 minutes"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Open the learning page in your Databricks workspace (Browse learning resources) and finish the course **Get started with Databricks for data engineering**: about 3 hours 55 minutes, 19 steps, level Onboarding. The pin in the picture below shows the course card.",
-       "id": "dc-1"
+       "text": "Open the learning page in your Databricks workspace (Browse learning resources). The pin in the picture below shows the course card.",
+       "id": "d1-1"
       },
       {
-       "text": "Do every step in your own workspace instead of only reading it.",
-       "id": "dc-2"
+       "text": "Start the course **Get started with Databricks for data engineering** (Onboarding, 19 steps).",
+       "id": "d1-2"
       },
       {
-       "text": "Write down what you could not follow. Days 1–14 build the same ideas by hand.",
-       "id": "dc-3"
+       "text": "Finish steps 1–5 in your own workspace.",
+       "id": "d1-3"
+      },
+      {
+       "text": "Finish steps 6–10.",
+       "id": "d1-4"
+      },
+      {
+       "text": "Finish steps 11–15.",
+       "id": "d1-5"
+      },
+      {
+       "text": "Finish steps 16–19. The badge on the course card shows 19 of 19.",
+       "id": "d1-6"
+      },
+      {
+       "text": "Write down what you could not follow. The next days build the same ideas by hand.",
+       "id": "d1-7"
       }
      ]
     },
@@ -227,59 +282,43 @@
     },
     {
      "t": "label",
-     "text": "Check yourself"
+     "text": "Learn — about 45 minutes"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "The course shows all 19 steps complete.",
-       "id": "dc-4"
+       "text": "An **account** manages access and workspaces.",
+       "id": "d1-8"
       },
       {
-       "text": "Which topics were new to you? Which steps did you have to repeat?",
-       "id": "dc-5"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "day",
-   "number": 1,
-   "label": "Day 1",
-   "key": "d1",
-   "title": "Understand Databricks and set up the project",
-   "week": "Week 1: Learn the basics and build the notebook project",
-   "blocks": [
-    {
-     "t": "label",
-     "text": "Learn"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "An **account** manages access and workspaces. A **workspace** is where you use notebooks, data, and jobs.",
-       "id": "d1-1"
+       "text": "A **workspace** is where you use notebooks, data, and jobs.",
+       "id": "d1-9"
       },
       {
-       "text": "The **control plane** runs services such as the web interface. The **compute plane** runs your data processing. Classic and serverless compute have different hosting arrangements.",
-       "id": "d1-2"
+       "text": "The **control plane** runs services such as the web interface.",
+       "id": "d1-10"
+      },
+      {
+       "text": "The **compute plane** runs your data processing. Classic and serverless compute have different hosting arrangements.",
+       "id": "d1-11"
       },
       {
        "text": "Unity Catalog organizes data as `catalog.schema.table` and controls access to it.",
-       "id": "d1-3"
+       "id": "d1-12"
       },
       {
        "text": "A **volume** stores non-table files. Learn why Databricks recommends volumes instead of DBFS root and mounts for new work.",
-       "id": "d1-4"
+       "id": "d1-13"
       },
       {
-       "text": "Understand why teams use a lakehouse and how Delta Lake helps prevent problems such as inconsistent data and failed writes. This covers Delta Lake phase 1.",
-       "id": "d1-5"
+       "text": "Understand why teams use a lakehouse.",
+       "id": "d1-14"
+      },
+      {
+       "text": "Learn how Delta Lake helps prevent problems such as inconsistent data and failed writes. This covers Delta Lake phase 1.",
+       "id": "d1-15"
       }
      ]
     },
@@ -289,19 +328,27 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Create the `raw_files`, `bronze`, `silver`, and `gold` schemas in a catalog you can use.",
-       "id": "d1-6"
+       "text": "Create the `raw_files` schema in a catalog you can use.",
+       "id": "d1-16"
+      },
+      {
+       "text": "Create the `bronze`, `silver`, and `gold` schemas in the same catalog.",
+       "id": "d1-17"
       },
       {
        "text": "Create a volume in `raw_files`.",
-       "id": "d1-7"
+       "id": "d1-18"
       },
       {
-       "text": "Upload the course's taxi Parquet and users Avro files to the volume through Catalog Explorer. This avoids relying on outbound internet from a notebook.",
-       "id": "d1-8"
+       "text": "Upload the course's taxi Parquet file to the volume through Catalog Explorer. This avoids relying on outbound internet from a notebook.",
+       "id": "d1-19"
+      },
+      {
+       "text": "Upload the course's users Avro file to the volume the same way.",
+       "id": "d1-20"
       }
      ]
     },
@@ -315,22 +362,21 @@
      "items": [
       {
        "text": "Where does notebook code run? Where does the web interface run?",
-       "id": "d1-9"
+       "id": "d1-21"
       },
       {
        "text": "Why use a volume for raw files?",
-       "id": "d1-10"
+       "id": "d1-22"
       },
       {
        "text": "What problem does Delta Lake solve?",
-       "id": "d1-11"
+       "id": "d1-23"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 2,
    "label": "Day 2",
    "key": "d2",
@@ -338,36 +384,90 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6 hours: 2 hours of Course 3, then Spark and compute."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 3, part 1 of 3 — Data ingestion with Lakeflow Connect, about 2 hours"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "A Spark **driver** coordinates work; **executors** run it. Work is divided into jobs, stages, and tasks.",
+       "text": "Find the course **Data ingestion with Lakeflow Connect** on the learning page and open it (Associate, about 5 hours 55 minutes in all; you take it on Days 2, 4, and 5).",
        "id": "d2-1"
       },
       {
-       "text": "Spark uses lazy evaluation: it builds a plan before executing many operations.",
+       "text": "Load Parquet files from cloud storage into a Unity Catalog table with `CREATE TABLE AS`.",
        "id": "d2-2"
       },
       {
-       "text": "A narrow transformation keeps processing more local; a wide transformation needs a shuffle across partitions.",
+       "text": "Do the same with CSV files.",
        "id": "d2-3"
       },
       {
-       "text": "A **broadcast join** sends a small table to workers. A **shuffle join** redistributes data by join key. Adaptive Query Execution (AQE) can change the join strategy at runtime.",
+       "text": "Do the same with JSON files.",
        "id": "d2-4"
       },
       {
-       "text": "Compare serverless compute, classic all-purpose compute, jobs compute, and SQL warehouses. Learn single-node versus multi-node compute and standard versus dedicated access modes.",
+       "text": "Do the same with XML files.",
        "id": "d2-5"
       },
       {
-       "text": "Photon is Databricks' native vectorized execution engine. Spark can recover lost work by retrying tasks and recomputing data from lineage.",
+       "text": "Compare this with how you load the taxi Parquet and users Avro files below.",
        "id": "d2-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A Spark **driver** coordinates work; **executors** run it.",
+       "id": "d2-7"
+      },
+      {
+       "text": "Work is divided into jobs, stages, and tasks.",
+       "id": "d2-8"
+      },
+      {
+       "text": "Spark uses lazy evaluation: it builds a plan before executing many operations.",
+       "id": "d2-9"
+      },
+      {
+       "text": "A narrow transformation keeps processing more local; a wide transformation needs a shuffle across partitions.",
+       "id": "d2-10"
+      },
+      {
+       "text": "A **broadcast join** sends a small table to workers. A **shuffle join** redistributes data by join key.",
+       "id": "d2-11"
+      },
+      {
+       "text": "Adaptive Query Execution (AQE) can change the join strategy at runtime.",
+       "id": "d2-12"
+      },
+      {
+       "text": "Compare serverless compute, classic all-purpose compute, jobs compute, and SQL warehouses.",
+       "id": "d2-13"
+      },
+      {
+       "text": "Learn single-node versus multi-node compute and standard versus dedicated access modes.",
+       "id": "d2-14"
+      },
+      {
+       "text": "Photon is Databricks' native vectorized execution engine.",
+       "id": "d2-15"
+      },
+      {
+       "text": "Spark can recover lost work by retrying tasks and recomputing data from lineage.",
+       "id": "d2-16"
       }
      ]
     },
@@ -377,19 +477,35 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Join `samples.tpch.orders` and `samples.tpch.customer`. Use `.explain()` to inspect the join plan.",
-       "id": "d2-7"
+       "text": "Join `samples.tpch.orders` and `samples.tpch.customer`.",
+       "id": "d2-17"
       },
       {
-       "text": "Try a broadcast hint and a merge join hint. Compare the plans.",
-       "id": "d2-8"
+       "text": "Use `.explain()` to inspect the join plan.",
+       "id": "d2-18"
       },
       {
-       "text": "Read the taxi Parquet and users Avro files from your volume. Write them as Delta tables `bronze.taxi` and `bronze.users`, keeping the source data as-is. For Avro, use `spark.read.format(\"avro\")`.",
-       "id": "d2-9"
+       "text": "Try a broadcast hint. Compare its plan with the first one.",
+       "id": "d2-19"
+      },
+      {
+       "text": "Try a merge join hint. Compare its plan too.",
+       "id": "d2-20"
+      },
+      {
+       "text": "Read the taxi Parquet file from your volume.",
+       "id": "d2-21"
+      },
+      {
+       "text": "Read the users Avro file from your volume. Use `spark.read.format(\"avro\")`.",
+       "id": "d2-22"
+      },
+      {
+       "text": "Write the two datasets as Delta tables `bronze.taxi` and `bronze.users`, keeping the source data as-is.",
+       "id": "d2-23"
       }
      ]
     },
@@ -403,22 +519,21 @@
      "items": [
       {
        "text": "Why is a 50 GB table usually a poor choice for a broadcast join?",
-       "id": "d2-10"
+       "id": "d2-24"
       },
       {
        "text": "What compute would you consider for an exploratory notebook, a nightly job, and a BI dashboard?",
-       "id": "d2-11"
+       "id": "d2-25"
       },
       {
        "text": "What happens when Spark loses a task?",
-       "id": "d2-12"
+       "id": "d2-26"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 3,
    "label": "Day 3",
    "key": "d3",
@@ -426,8 +541,12 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 4 hours."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Learn — about 1 hour"
     },
     {
      "t": "list",
@@ -438,16 +557,28 @@
        "id": "d3-1"
       },
       {
-       "text": "The log records table changes as commits. Readers use the log to see a consistent snapshot; a failed write should not expose a partially committed table.",
+       "text": "The log records table changes as commits.",
        "id": "d3-2"
       },
       {
-       "text": "Learn optimistic concurrency, schema enforcement, and time travel using `VERSION AS OF` and `TIMESTAMP AS OF`.",
+       "text": "Readers use the log to see a consistent snapshot; a failed write should not expose a partially committed table.",
        "id": "d3-3"
       },
       {
-       "text": "Cover Delta Lake phases 2–4: storage, the transaction log, and core features.",
+       "text": "Learn optimistic concurrency.",
        "id": "d3-4"
+      },
+      {
+       "text": "Learn schema enforcement.",
+       "id": "d3-5"
+      },
+      {
+       "text": "Learn time travel using `VERSION AS OF` and `TIMESTAMP AS OF`.",
+       "id": "d3-6"
+      },
+      {
+       "text": "Cover Delta Lake phases 2–4: storage, the transaction log, and core features.",
+       "id": "d3-7"
       }
      ]
     },
@@ -457,19 +588,43 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Run `DESCRIBE HISTORY` and `DESCRIBE DETAIL` on `bronze.taxi`.",
-       "id": "d3-5"
+       "text": "Run `DESCRIBE HISTORY` on `bronze.taxi`.",
+       "id": "d3-8"
       },
       {
-       "text": "For learning only, write a small Delta dataset to a folder in your volume. List its `_delta_log` and read a JSON commit with `spark.read.json` if your workspace permits it. Otherwise, use table history.",
-       "id": "d3-6"
+       "text": "Run `DESCRIBE DETAIL` on `bronze.taxi`.",
+       "id": "d3-9"
       },
       {
-       "text": "Append data, update data, and try a write with an incompatible schema. Check which operations appear in history.",
-       "id": "d3-7"
+       "text": "For learning only, write a small Delta dataset to a folder in your volume.",
+       "id": "d3-10"
+      },
+      {
+       "text": "List the `_delta_log` folder of that dataset.",
+       "id": "d3-11"
+      },
+      {
+       "text": "Read a JSON commit with `spark.read.json` if your workspace permits it. Otherwise, use table history.",
+       "id": "d3-12"
+      },
+      {
+       "text": "Append data to a Delta table.",
+       "id": "d3-13"
+      },
+      {
+       "text": "Update data in the table.",
+       "id": "d3-14"
+      },
+      {
+       "text": "Try a write with an incompatible schema.",
+       "id": "d3-15"
+      },
+      {
+       "text": "Check which operations appear in the history.",
+       "id": "d3-16"
       }
      ]
     },
@@ -483,18 +638,17 @@
      "items": [
       {
        "text": "How does the transaction log prevent readers from seeing a partially committed write?",
-       "id": "d3-8"
+       "id": "d3-17"
       },
       {
        "text": "What kinds of actions can a commit record?",
-       "id": "d3-9"
+       "id": "d3-18"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 4,
    "label": "Day 4",
    "key": "d4",
@@ -502,28 +656,70 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6 hours: 2 hours of Course 3, then streaming."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 3, part 2 of 3 — Data ingestion with Lakeflow Connect, about 2 hours"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "`COPY INTO` is an idempotent SQL option for loading files. **Auto Loader** discovers and incrementally loads new files at larger scale; it can infer and evolve schemas and rescue unexpected data.",
+       "text": "Continue the course **Data ingestion with Lakeflow Connect**.",
        "id": "d4-1"
       },
       {
-       "text": "Structured Streaming processes a potentially endless stream, usually in micro-batches.",
+       "text": "Load files with `COPY INTO`.",
        "id": "d4-2"
       },
       {
-       "text": "Checkpoints store progress and recovery information. A replayable source, checkpointing, and a suitable sink such as Delta work together to support exactly-once results.",
+       "text": "Load files incrementally with Auto Loader.",
        "id": "d4-3"
       },
       {
-       "text": "Learn triggers and output modes. For serverless notebooks and jobs, the original plan uses `availableNow` because continuously running triggers have restrictions. Check the current serverless limitations.",
+       "text": "Write one sentence: when would you choose `COPY INTO`, and when Auto Loader?",
        "id": "d4-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "`COPY INTO` is an idempotent SQL option for loading files.",
+       "id": "d4-5"
+      },
+      {
+       "text": "**Auto Loader** discovers and incrementally loads new files at larger scale; it can infer and evolve schemas and rescue unexpected data.",
+       "id": "d4-6"
+      },
+      {
+       "text": "Structured Streaming processes a potentially endless stream, usually in micro-batches.",
+       "id": "d4-7"
+      },
+      {
+       "text": "Checkpoints store progress and recovery information.",
+       "id": "d4-8"
+      },
+      {
+       "text": "A replayable source, checkpointing, and a suitable sink such as Delta work together to support exactly-once results.",
+       "id": "d4-9"
+      },
+      {
+       "text": "Learn triggers and output modes.",
+       "id": "d4-10"
+      },
+      {
+       "text": "For serverless notebooks and jobs, the original plan uses `availableNow` because continuously running triggers have restrictions. Check the current serverless limitations.",
+       "id": "d4-11"
       }
      ]
     },
@@ -533,19 +729,31 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Use Faker to generate small batches of driver records as JSON files in your volume. Include a stable `driver_id`, name, car number, experience, rating, and timestamp.",
-       "id": "d4-5"
+       "text": "Use Faker to write a generator of driver records. Include a stable `driver_id`, name, car number, experience, rating, and timestamp.",
+       "id": "d4-12"
       },
       {
-       "text": "Read the files with Auto Loader using `trigger(availableNow=True)` and append them to `bronze.drivers`. Store the checkpoint in the volume.",
-       "id": "d4-6"
+       "text": "Write one small batch of driver records as JSON files in your volume.",
+       "id": "d4-13"
       },
       {
-       "text": "Generate another batch, run the stream again, and confirm that the row count increases.",
-       "id": "d4-7"
+       "text": "Read the files with Auto Loader using `trigger(availableNow=True)`.",
+       "id": "d4-14"
+      },
+      {
+       "text": "Append them to `bronze.drivers`. Store the checkpoint in the volume.",
+       "id": "d4-15"
+      },
+      {
+       "text": "Generate another batch of JSON files.",
+       "id": "d4-16"
+      },
+      {
+       "text": "Run the stream again and confirm that the row count increases.",
+       "id": "d4-17"
       }
      ]
     },
@@ -559,22 +767,21 @@
      "items": [
       {
        "text": "What does a checkpoint help a stream remember?",
-       "id": "d4-8"
+       "id": "d4-18"
       },
       {
        "text": "What might happen if you delete the checkpoint and restart?",
-       "id": "d4-9"
+       "id": "d4-19"
       },
       {
        "text": "Why use `availableNow` for this lab?",
-       "id": "d4-10"
+       "id": "d4-20"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 5,
    "label": "Day 5",
    "key": "d5",
@@ -582,24 +789,82 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6 hours: about 2 hours of Course 3, then schemas and silver tables."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 3, part 3 of 3 — Data ingestion with Lakeflow Connect, about 1 hour 55 minutes"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "**Schema enforcement** rejects incompatible writes. **Schema evolution** allows supported schema changes when enabled.",
+       "text": "Continue the course **Data ingestion with Lakeflow Connect**.",
        "id": "d5-1"
       },
       {
-       "text": "Explore `mergeSchema`, `INSERT WITH SCHEMA EVOLUTION`, and `MERGE WITH SCHEMA EVOLUTION`. Auto Loader has its own schema evolution settings.",
+       "text": "Add file metadata to a loaded table.",
        "id": "d5-2"
       },
       {
-       "text": "`RESTORE` makes an earlier table state current again. Retention and available files limit how far back time travel can go.",
+       "text": "Rescue malformed records.",
        "id": "d5-3"
+      },
+      {
+       "text": "Flatten JSON.",
+       "id": "d5-4"
+      },
+      {
+       "text": "Merge changes into an existing table.",
+       "id": "d5-5"
+      },
+      {
+       "text": "Finish the course. It shows all its steps complete.",
+       "id": "d5-6"
+      },
+      {
+       "text": "Which step would improve the driver ingestion you built on Day 4?",
+       "id": "d5-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Schema enforcement** rejects incompatible writes.",
+       "id": "d5-8"
+      },
+      {
+       "text": "**Schema evolution** allows supported schema changes when enabled.",
+       "id": "d5-9"
+      },
+      {
+       "text": "Explore `mergeSchema`.",
+       "id": "d5-10"
+      },
+      {
+       "text": "Explore `INSERT WITH SCHEMA EVOLUTION` and `MERGE WITH SCHEMA EVOLUTION`.",
+       "id": "d5-11"
+      },
+      {
+       "text": "Auto Loader has its own schema evolution settings.",
+       "id": "d5-12"
+      },
+      {
+       "text": "`RESTORE` makes an earlier table state current again.",
+       "id": "d5-13"
+      },
+      {
+       "text": "Retention and available files limit how far back time travel can go.",
+       "id": "d5-14"
       }
      ]
     },
@@ -609,19 +874,43 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Add a `phone` field to your driver generator and run ingestion with schema evolution enabled. Depending on the Auto Loader setting, the stream may stop after detecting the new column; restart it if required.",
-       "id": "d5-4"
+       "text": "Add a `phone` field to your driver generator.",
+       "id": "d5-15"
       },
       {
-       "text": "Use `DESCRIBE HISTORY` to find the version before `phone`. Query it with `VERSION AS OF`, then restore that version.",
-       "id": "d5-5"
+       "text": "Run ingestion with schema evolution enabled. Depending on the Auto Loader setting, the stream may stop after detecting the new column; restart it if required.",
+       "id": "d5-16"
       },
       {
-       "text": "Create `silver.taxi`, `silver.drivers`, and `silver.users`. Apply the course's filters and payment-type mapping, add `ingest_time`, and remove duplicates.",
-       "id": "d5-6"
+       "text": "Use `DESCRIBE HISTORY` to find the version before `phone`.",
+       "id": "d5-17"
+      },
+      {
+       "text": "Query that version with `VERSION AS OF`.",
+       "id": "d5-18"
+      },
+      {
+       "text": "Restore that version.",
+       "id": "d5-19"
+      },
+      {
+       "text": "Create `silver.taxi`, `silver.drivers`, and `silver.users` from the bronze tables.",
+       "id": "d5-20"
+      },
+      {
+       "text": "Apply the course's filters and payment-type mapping.",
+       "id": "d5-21"
+      },
+      {
+       "text": "Add `ingest_time` to the silver tables.",
+       "id": "d5-22"
+      },
+      {
+       "text": "Remove duplicates from the silver tables.",
+       "id": "d5-23"
       }
      ]
     },
@@ -635,18 +924,21 @@
      "items": [
       {
        "text": "What is the difference between schema enforcement and schema evolution?",
-       "id": "d5-7"
+       "id": "d5-24"
       },
       {
-       "text": "What does table history show after `RESTORE`? Can you still query the version with `phone`? Test it.",
-       "id": "d5-8"
+       "text": "What does table history show after `RESTORE`?",
+       "id": "d5-25"
+      },
+      {
+       "text": "Can you still query the version with `phone`? Test it.",
+       "id": "d5-26"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 6,
    "label": "Day 6",
    "key": "d6",
@@ -654,8 +946,12 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 4 hours."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Learn — about 1 hour"
     },
     {
      "t": "list",
@@ -666,20 +962,32 @@
        "id": "d6-1"
       },
       {
-       "text": "**Z-ordering** groups related values to help data skipping. **Liquid clustering** is another way to organize data; do not use Z-order and liquid clustering on the same table.",
+       "text": "**Z-ordering** groups related values to help data skipping.",
        "id": "d6-2"
       },
       {
-       "text": "`OPTIMIZE` compacts small files. `VACUUM` removes eligible old, unreferenced files; removing them can make older table versions unavailable for time travel.",
+       "text": "**Liquid clustering** is another way to organize data; do not use Z-order and liquid clustering on the same table.",
        "id": "d6-3"
       },
       {
-       "text": "Change data feed (CDF) exposes row-level inserts, updates, and deletes for supported tables. Explore `table_changes()`.",
+       "text": "`OPTIMIZE` compacts small files.",
        "id": "d6-4"
       },
       {
-       "text": "Cover Delta Lake phase 5: performance.",
+       "text": "`VACUUM` removes eligible old, unreferenced files; removing them can make older table versions unavailable for time travel.",
        "id": "d6-5"
+      },
+      {
+       "text": "Change data feed (CDF) exposes row-level inserts, updates, and deletes for supported tables.",
+       "id": "d6-6"
+      },
+      {
+       "text": "Explore `table_changes()`.",
+       "id": "d6-7"
+      },
+      {
+       "text": "Cover Delta Lake phase 5: performance.",
+       "id": "d6-8"
       }
      ]
     },
@@ -689,23 +997,47 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Create `gold.taxi_metrics` with liquid clustering, `gold.driver_metrics` with Z-order, and `gold.user_metrics`. Run the appropriate `OPTIMIZE` command on each.",
-       "id": "d6-6"
-      },
-      {
-       "text": "Assign synthetic `driver_id` values to trips using the IDs in your driver data. Left join the trips to driver profiles and save `gold.enriched_trips`.",
-       "id": "d6-7"
-      },
-      {
-       "text": "Compare the enriched table's row count with the trips table. Investigate any difference, including duplicate driver IDs.",
-       "id": "d6-8"
-      },
-      {
-       "text": "Enable CDF for `silver.drivers`, update a few rows, and read the changes.",
+       "text": "Create `gold.taxi_metrics` with liquid clustering.",
        "id": "d6-9"
+      },
+      {
+       "text": "Create `gold.driver_metrics` and use Z-order on it.",
+       "id": "d6-10"
+      },
+      {
+       "text": "Create `gold.user_metrics`.",
+       "id": "d6-11"
+      },
+      {
+       "text": "Run the appropriate `OPTIMIZE` command on each of the three tables.",
+       "id": "d6-12"
+      },
+      {
+       "text": "Assign synthetic `driver_id` values to trips using the IDs in your driver data.",
+       "id": "d6-13"
+      },
+      {
+       "text": "Left join the trips to driver profiles and save `gold.enriched_trips`.",
+       "id": "d6-14"
+      },
+      {
+       "text": "Compare the enriched table's row count with the trips table.",
+       "id": "d6-15"
+      },
+      {
+       "text": "Investigate any difference, including duplicate driver IDs.",
+       "id": "d6-16"
+      },
+      {
+       "text": "Enable CDF for `silver.drivers`.",
+       "id": "d6-17"
+      },
+      {
+       "text": "Update a few rows and read the changes.",
+       "id": "d6-18"
       }
      ]
     },
@@ -719,18 +1051,17 @@
      "items": [
       {
        "text": "How can Z-order help a query that filters on multiple columns?",
-       "id": "d6-10"
+       "id": "d6-19"
       },
       {
        "text": "What does `VACUUM` remove, and how can that affect time travel?",
-       "id": "d6-11"
+       "id": "d6-20"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 7,
    "label": "Day 7",
    "key": "d7",
@@ -738,24 +1069,44 @@
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 4 hours."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Learn — about 1 hour"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Review the Unity Catalog hierarchy, ownership, inheritance, and privileges: `USE CATALOG`, `USE SCHEMA`, `SELECT`, `MODIFY`, and `MANAGE`.",
+       "text": "Review the Unity Catalog hierarchy, ownership, and inheritance.",
        "id": "d7-1"
       },
       {
-       "text": "A **managed table** is managed by Unity Catalog. An **external table** uses externally managed storage; dropping it generally removes the table metadata rather than the underlying data. Learn the lifecycle and retention rules in the documentation.",
+       "text": "Review the privileges `USE CATALOG`, `USE SCHEMA`, `SELECT`, `MODIFY`, and `MANAGE`.",
        "id": "d7-2"
       },
       {
-       "text": "Compare Delta Lake and Apache Iceberg: their origins, how they track table metadata, and how Databricks UniForm can support interoperability. This is Delta Lake phase 6.",
+       "text": "A **managed table** is managed by Unity Catalog.",
        "id": "d7-3"
+      },
+      {
+       "text": "An **external table** uses externally managed storage; dropping it generally removes the table metadata rather than the underlying data.",
+       "id": "d7-4"
+      },
+      {
+       "text": "Learn the lifecycle and retention rules in the documentation.",
+       "id": "d7-5"
+      },
+      {
+       "text": "Compare Delta Lake and Apache Iceberg: their origins and how they track table metadata.",
+       "id": "d7-6"
+      },
+      {
+       "text": "Learn how Databricks UniForm can support interoperability. This is Delta Lake phase 6.",
+       "id": "d7-7"
       }
      ]
     },
@@ -765,26 +1116,51 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "If your workspace permits it, create the course's `innowise` group and `innowise@innowise.com` user. Grant the required access to the gold schema and its tables.",
-       "id": "d7-4"
+       "text": "If your workspace permits it, create the course's `innowise` group.",
+       "id": "d7-8"
       },
       {
-       "text": "Revoke one privilege and inspect the result with `SHOW GRANTS`.",
-       "id": "d7-5"
+       "text": "If your workspace permits it, create the `innowise@innowise.com` user.",
+       "id": "d7-9"
+      },
+      {
+       "text": "Grant the required access to the gold schema and its tables.",
+       "id": "d7-10"
+      },
+      {
+       "text": "Revoke one privilege.",
+       "id": "d7-11"
+      },
+      {
+       "text": "Inspect the result with `SHOW GRANTS`.",
+       "id": "d7-12"
       },
       {
        "text": "If Free Edition does not allow the user or group setup, document the limitation and ask your mentor whether to use a company or trial workspace.",
-       "id": "d7-6"
+       "id": "d7-13"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Review:** Spend the last hour explaining all six Delta Lake phases without notes. Update the tracker below.",
-     "id": "d7-7"
+     "t": "label",
+     "text": "Review — the last hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explain all six Delta Lake phases without notes.",
+       "id": "d7-14"
+      },
+      {
+       "text": "Update the tracker below.",
+       "id": "d7-15"
+      }
+     ]
     },
     {
      "t": "label",
@@ -796,18 +1172,17 @@
      "items": [
       {
        "text": "What is the difference between a managed and an external table?",
-       "id": "d7-8"
+       "id": "d7-16"
       },
       {
        "text": "What privileges does someone need to reach and read a gold table?",
-       "id": "d7-9"
+       "id": "d7-17"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 8,
    "label": "Day 8",
    "key": "d8",
@@ -815,28 +1190,70 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6 hours: 2 hours of Course 2, then the pipeline."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 2, part 1 of 2 — Build data pipelines with Apache Spark Declarative Pipelines, about 2 hours"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "In an imperative notebook, you describe the processing steps. In a declarative pipeline, you define datasets and their dependencies, and the platform manages the pipeline graph.",
+       "text": "Find the course **Build data pipelines with Apache Spark Declarative Pipelines** on the learning page and open it (Associate, about 4 hours in all; you take it on Days 8 and 9).",
        "id": "d8-1"
       },
       {
-       "text": "Learn when to use streaming tables, materialized views, and temporary views.",
+       "text": "You grow one course pipeline of orders, status, and customer flows. Start with its incremental ingestion.",
        "id": "d8-2"
       },
       {
-       "text": "Expectations test data quality. Compare the behaviors that record a warning, drop invalid rows, or fail an update.",
+       "text": "Build its medallion transformations.",
        "id": "d8-3"
       },
       {
-       "text": "The course uses `dlt`, such as `@dlt.table` and `@dlt.expect_or_drop`. Current examples may use `from pyspark import pipelines as dp`. Follow the course requirements and understand both styles.",
+       "text": "Write down one thing the pipeline does that you did by hand in your notebooks.",
        "id": "d8-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "In an imperative notebook, you describe the processing steps.",
+       "id": "d8-5"
+      },
+      {
+       "text": "In a declarative pipeline, you define datasets and their dependencies, and the platform manages the pipeline graph.",
+       "id": "d8-6"
+      },
+      {
+       "text": "Learn when to use streaming tables, materialized views, and temporary views.",
+       "id": "d8-7"
+      },
+      {
+       "text": "Expectations test data quality.",
+       "id": "d8-8"
+      },
+      {
+       "text": "Compare the behaviors that record a warning, drop invalid rows, or fail an update.",
+       "id": "d8-9"
+      },
+      {
+       "text": "The course uses `dlt`, such as `@dlt.table` and `@dlt.expect_or_drop`.",
+       "id": "d8-10"
+      },
+      {
+       "text": "Current examples may use `from pyspark import pipelines as dp`. Follow the course requirements and understand both styles.",
+       "id": "d8-11"
       }
      ]
     },
@@ -846,35 +1263,55 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
        "text": "Create a pipeline in Jobs & Pipelines.",
-       "id": "d8-5"
+       "id": "d8-12"
       },
       {
-       "text": "Add bronze streaming tables that use Auto Loader to read the taxi, driver, and user files from the volume.",
-       "id": "d8-6"
+       "text": "Add bronze streaming tables that use Auto Loader to read the taxi files from the volume.",
+       "id": "d8-13"
       },
       {
-       "text": "Add silver tables with the course's status fields and expectations to drop trips with zero distance or fare and drivers with invalid ratings.",
-       "id": "d8-7"
+       "text": "Add bronze streaming tables for the driver and user files in the same way.",
+       "id": "d8-14"
+      },
+      {
+       "text": "Add silver tables with the course's status fields.",
+       "id": "d8-15"
+      },
+      {
+       "text": "Add an expectation that drops trips with zero distance or fare.",
+       "id": "d8-16"
+      },
+      {
+       "text": "Add an expectation that drops drivers with invalid ratings.",
+       "id": "d8-17"
       },
       {
        "text": "Check your workspace's pipeline limits before starting the pipeline.",
-       "id": "d8-8"
+       "id": "d8-18"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Check yourself:** Where can you see how many rows an expectation dropped?",
-     "id": "d8-9"
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Where can you see how many rows an expectation dropped?",
+       "id": "d8-19"
+      }
+     ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 9,
    "label": "Day 9",
    "key": "d9",
@@ -882,20 +1319,66 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 5.5 hours: 2 hours of Course 2, then gold tables."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 2, part 2 of 2 — Build data pipelines with Apache Spark Declarative Pipelines, about 2 hours"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Materialized views are useful for refreshed aggregate results. Review stream-static joins and the pipeline event log.",
+       "text": "Continue the course **Build data pipelines with Apache Spark Declarative Pipelines**.",
        "id": "d9-1"
       },
       {
-       "text": "Explore AUTO CDC and how it supports slowly changing dimension (SCD) types 1 and 2. This is extra interview preparation beyond the main course project.",
+       "text": "Add data quality checks to the course pipeline.",
        "id": "d9-2"
+      },
+      {
+       "text": "Cover the production operations of the course pipeline.",
+       "id": "d9-3"
+      },
+      {
+       "text": "Apply change data capture.",
+       "id": "d9-4"
+      },
+      {
+       "text": "Finish the course. It shows all its steps complete.",
+       "id": "d9-5"
+      },
+      {
+       "text": "Which step would improve your pipeline from Day 8?",
+       "id": "d9-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 30 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Materialized views are useful for refreshed aggregate results.",
+       "id": "d9-7"
+      },
+      {
+       "text": "Review stream-static joins.",
+       "id": "d9-8"
+      },
+      {
+       "text": "Review the pipeline event log.",
+       "id": "d9-9"
+      },
+      {
+       "text": "Explore AUTO CDC and how it supports slowly changing dimension (SCD) types 1 and 2. This is extra interview preparation beyond the main course project.",
+       "id": "d9-10"
       }
      ]
     },
@@ -905,31 +1388,51 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Add zone-level trip and revenue aggregates and the trips-to-drivers join to the pipeline.",
-       "id": "d9-3"
+       "text": "Add zone-level trip aggregates to the pipeline.",
+       "id": "d9-11"
       },
       {
-       "text": "Compare the results and row counts with your notebook gold tables. Investigate differences.",
-       "id": "d9-4"
+       "text": "Add zone-level revenue aggregates to the pipeline.",
+       "id": "d9-12"
+      },
+      {
+       "text": "Add the trips-to-drivers join to the pipeline.",
+       "id": "d9-13"
+      },
+      {
+       "text": "Compare the results and row counts with your notebook gold tables.",
+       "id": "d9-14"
+      },
+      {
+       "text": "Investigate any differences.",
+       "id": "d9-15"
       },
       {
        "text": "Write a short comparison of the notebook and declarative versions: code size, retries, data quality, and lineage.",
-       "id": "d9-5"
+       "id": "d9-16"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Check yourself:** Why might gold aggregates be materialized views while bronze ingestion uses streaming tables?",
-     "id": "d9-6"
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why might gold aggregates be materialized views while bronze ingestion uses streaming tables?",
+       "id": "d9-17"
+      }
+     ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 10,
    "label": "Day 10",
    "key": "d10",
@@ -937,8 +1440,38 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 5.5 hours: about 2 hours 20 minutes of Course 4, then your job."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 4, part 1 of 2 — Deploy workloads with Lakeflow Jobs, about 2 hours 20 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Find the course **Deploy workloads with Lakeflow Jobs** on the learning page and open it (Associate, about 4 hours 40 minutes in all; you take it on Days 10 and 11).",
+       "id": "d10-1"
+      },
+      {
+       "text": "Build the retail pipeline as a multi-task job.",
+       "id": "d10-2"
+      },
+      {
+       "text": "Automate it with a schedule.",
+       "id": "d10-3"
+      },
+      {
+       "text": "Automate it with a file arrival trigger.",
+       "id": "d10-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 30 minutes"
     },
     {
      "t": "list",
@@ -946,11 +1479,27 @@
      "items": [
       {
        "text": "A job contains tasks connected by dependencies, forming a directed acyclic graph (DAG).",
-       "id": "d10-1"
+       "id": "d10-5"
       },
       {
-       "text": "Review notebook, SQL, and pipeline tasks; retries; run-if conditions; if/else and For each tasks; parameters; task values; dynamic value references; and available triggers.",
-       "id": "d10-2"
+       "text": "Review notebook, SQL, and pipeline tasks.",
+       "id": "d10-6"
+      },
+      {
+       "text": "Review retries and run-if conditions.",
+       "id": "d10-7"
+      },
+      {
+       "text": "Review if/else and For each tasks.",
+       "id": "d10-8"
+      },
+      {
+       "text": "Review parameters, task values, and dynamic value references.",
+       "id": "d10-9"
+      },
+      {
+       "text": "Review the available triggers.",
+       "id": "d10-10"
       }
      ]
     },
@@ -960,31 +1509,55 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Create a job that runs ingestion, refreshes the pipeline, and then runs a report task.",
-       "id": "d10-3"
+       "text": "Create a job with a task that runs your ingestion.",
+       "id": "d10-11"
+      },
+      {
+       "text": "Add a task that refreshes the pipeline.",
+       "id": "d10-12"
+      },
+      {
+       "text": "Add a report task that runs last.",
+       "id": "d10-13"
       },
       {
        "text": "Write a JSON report to your volume with table row counts and task results. Use task values and dynamic value references where appropriate.",
-       "id": "d10-4"
+       "id": "d10-14"
       },
       {
-       "text": "Configure and test the report task so it can run and describe a failure when an upstream task fails.",
-       "id": "d10-5"
+       "text": "Configure the report task so it can run when an upstream task fails.",
+       "id": "d10-15"
+      },
+      {
+       "text": "Test it: make an upstream task fail and check that the report describes the failure.",
+       "id": "d10-16"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Check yourself:** If the silver step fails, what should the report say? Which run-if condition lets the reporting task still run?",
-     "id": "d10-6"
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "If the silver step fails, what should the report say?",
+       "id": "d10-17"
+      },
+      {
+       "text": "Which run-if condition lets the reporting task still run?",
+       "id": "d10-18"
+      }
+     ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 11,
    "label": "Day 11",
    "key": "d11",
@@ -992,8 +1565,54 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 5 hours: about 2 hours 20 minutes of Course 4, then Git and bundles."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 4, part 2 of 2 — Deploy workloads with Lakeflow Jobs, about 2 hours 20 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Continue the course **Deploy workloads with Lakeflow Jobs**.",
+       "id": "d11-1"
+      },
+      {
+       "text": "Build the bank loan pipeline as a multi-task job.",
+       "id": "d11-2"
+      },
+      {
+       "text": "Add if/else tasks.",
+       "id": "d11-3"
+      },
+      {
+       "text": "Add for each tasks.",
+       "id": "d11-4"
+      },
+      {
+       "text": "Repair a failed run.",
+       "id": "d11-5"
+      },
+      {
+       "text": "Apply the production best practices.",
+       "id": "d11-6"
+      },
+      {
+       "text": "Finish the course. It shows all its steps complete.",
+       "id": "d11-7"
+      },
+      {
+       "text": "Which step would improve the job and report you built on Day 10?",
+       "id": "d11-8"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
     },
     {
      "t": "list",
@@ -1001,36 +1620,65 @@
      "items": [
       {
        "text": "Use a Git folder to work with branches, commits, and pull requests.",
-       "id": "d11-1"
+       "id": "d11-9"
       },
       {
-       "text": "Learn the Databricks CLI and bundle structure: `databricks.yml`, resources, variables, and development/production targets.",
-       "id": "d11-2"
+       "text": "Learn the Databricks CLI and the bundle structure: `databricks.yml`, resources, variables, and development/production targets.",
+       "id": "d11-10"
       },
       {
-       "text": "Try `databricks bundle validate`, `databricks bundle deploy`, and `databricks bundle run`.",
-       "id": "d11-3"
+       "text": "Try `databricks bundle validate`.",
+       "id": "d11-11"
+      },
+      {
+       "text": "Try `databricks bundle deploy`.",
+       "id": "d11-12"
+      },
+      {
+       "text": "Try `databricks bundle run`.",
+       "id": "d11-13"
       },
       {
        "text": "The course may call these Databricks Asset Bundles; newer material may call them Declarative Automation Bundles.",
-       "id": "d11-4"
+       "id": "d11-14"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Optional build:** Package the job and pipeline as a bundle and deploy to a development target.",
-     "id": "d11-5"
+     "t": "label",
+     "text": "Optional build"
     },
     {
-     "t": "p",
-     "text": "**Check yourself:** How can one codebase deploy to development and production using different catalogs?",
-     "id": "d11-6"
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Package the job and pipeline as a bundle.",
+       "id": "d11-15"
+      },
+      {
+       "text": "Deploy the bundle to a development target.",
+       "id": "d11-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How can one codebase deploy to development and production using different catalogs?",
+       "id": "d11-17"
+      }
+     ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 12,
    "label": "Day 12",
    "key": "d12",
@@ -1038,28 +1686,66 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 6.5 hours: about 2 hours 30 minutes of Course 5, then performance."
+    },
+    {
      "t": "label",
-     "text": "Learn"
+     "text": "Course 5, part 1 of 2 — DevOps essentials for data engineering, about 2 hours 30 minutes"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Investigate a slow Spark job by identifying the slow stage, then looking for uneven tasks (**skew**), disk **spill**, excessive I/O, or insufficient parallelism.",
+       "text": "Find the course **DevOps essentials for data engineering** on the learning page and open it (Associate, about 5 hours in all; you take it on Days 12 and 13).",
        "id": "d12-1"
       },
       {
-       "text": "Possible remedies depend on the cause: AQE, broadcasting a genuinely small table, salting hot keys, adjusting shuffle partitions, and right-sizing files or compute.",
+       "text": "You work on a health data pipeline. Modularize its PySpark code.",
        "id": "d12-2"
       },
       {
-       "text": "Learn how oversized broadcasts, too few shuffle partitions, UDFs, and `collect()` can contribute to memory problems.",
+       "text": "Write `pytest` unit tests for it.",
        "id": "d12-3"
       },
       {
-       "text": "Compare single-node and multi-node compute, autoscaling, Photon, and jobs compute for scheduled work.",
+       "text": "Add integration tests with pipeline expectations.",
        "id": "d12-4"
+      },
+      {
+       "text": "Which part of your own project could you split into modules and test?",
+       "id": "d12-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Investigate a slow Spark job by identifying the slow stage.",
+       "id": "d12-6"
+      },
+      {
+       "text": "Look for uneven tasks (**skew**), disk **spill**, excessive I/O, or insufficient parallelism.",
+       "id": "d12-7"
+      },
+      {
+       "text": "Possible remedies depend on the cause: AQE, broadcasting a genuinely small table, salting hot keys, adjusting shuffle partitions, and right-sizing files or compute.",
+       "id": "d12-8"
+      },
+      {
+       "text": "Learn how oversized broadcasts, too few shuffle partitions, UDFs, and `collect()` can contribute to memory problems.",
+       "id": "d12-9"
+      },
+      {
+       "text": "Compare single-node and multi-node compute, autoscaling, Photon, and jobs compute for scheduled work.",
+       "id": "d12-10"
       }
      ]
     },
@@ -1069,31 +1755,55 @@
     },
     {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
        "text": "Make a join with a skewed key: one key should occur far more often than the others.",
-       "id": "d12-5"
+       "id": "d12-11"
       },
       {
-       "text": "Inspect its query profile, apply a suitable fix such as broadcasting a small side or salting, and compare the result and runtime.",
-       "id": "d12-6"
+       "text": "Inspect its query profile.",
+       "id": "d12-12"
+      },
+      {
+       "text": "Apply a suitable fix such as broadcasting a small side or salting.",
+       "id": "d12-13"
+      },
+      {
+       "text": "Compare the result and runtime with the first run.",
+       "id": "d12-14"
       },
       {
        "text": "If you have access to classic compute, explore the Spark UI and cluster settings. Otherwise, document what you could not practice in Free Edition.",
-       "id": "d12-7"
+       "id": "d12-15"
       }
      ]
     },
     {
-     "t": "p",
-     "text": "**Check yourself:** Describe a symptom and a possible fix for skew, spill, and a stage with only one task.",
-     "id": "d12-8"
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Describe a symptom and a possible fix for skew.",
+       "id": "d12-16"
+      },
+      {
+       "text": "Describe a symptom and a possible fix for spill.",
+       "id": "d12-17"
+      },
+      {
+       "text": "Describe a symptom and a possible fix for a stage with only one task.",
+       "id": "d12-18"
+      }
+     ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 13,
    "label": "Day 13",
    "key": "d13",
@@ -1101,27 +1811,90 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 5.5 hours: about 2 hours 30 minutes of Course 5, then the explanation practice."
+    },
+    {
+     "t": "label",
+     "text": "Course 5, part 2 of 2 — DevOps essentials for data engineering, about 2 hours 30 minutes"
+    },
+    {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project. Mark weak topics as in progress.",
+       "text": "Continue the course **DevOps essentials for data engineering**.",
        "id": "d13-1"
       },
       {
-       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
+       "text": "Isolate dev, stage, and prod catalogs.",
        "id": "d13-2"
       },
       {
-       "text": "**Optional:** Explore a SQL warehouse, build an AI/BI dashboard on your gold tables, and try a Genie feature for questions about the data.",
+       "text": "Version the code with Git folders.",
        "id": "d13-3"
+      },
+      {
+       "text": "Deploy the project as a job.",
+       "id": "d13-4"
+      },
+      {
+       "text": "Finish the course. It shows all its steps complete.",
+       "id": "d13-5"
+      },
+      {
+       "text": "Which step would improve your project from Day 11?",
+       "id": "d13-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project.",
+       "id": "d13-7"
+      },
+      {
+       "text": "Mark weak topics as in progress.",
+       "id": "d13-8"
+      },
+      {
+       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
+       "id": "d13-9"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Optional"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explore a SQL warehouse.",
+       "id": "d13-10"
+      },
+      {
+       "text": "Build an AI/BI dashboard on your gold tables.",
+       "id": "d13-11"
+      },
+      {
+       "text": "Try a Genie feature for questions about the data.",
+       "id": "d13-12"
       }
      ]
     }
    ]
   },
   {
-   "kind": "day",
    "number": 14,
    "label": "Day 14",
    "key": "d14",
@@ -1129,224 +1902,54 @@
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
+     "t": "p",
+     "text": "About 3.5 hours."
+    },
+    {
+     "t": "label",
+     "text": "Build"
+    },
+    {
      "t": "list",
-     "ordered": true,
+     "ordered": false,
      "items": [
       {
-       "text": "Write a README explaining the architecture, how to run the project, the serverless streaming design, and why you used liquid clustering and Z-order on different tables.",
+       "text": "Write a README explaining the architecture and how to run the project.",
        "id": "d14-1"
       },
       {
-       "text": "Include evidence: table row counts, quality checks, and an example JSON report.",
+       "text": "Explain in the README the serverless streaming design.",
        "id": "d14-2"
       },
       {
-       "text": "Give a 15-minute demo to your mentor or record one for yourself.",
+       "text": "Explain in the README why you used liquid clustering and Z-order on different tables.",
        "id": "d14-3"
       },
       {
-       "text": "Review your weak topics and compare your knowledge with the current certification guide and your company's internal guide.",
+       "text": "Include evidence: table row counts, quality checks, and an example JSON report.",
        "id": "d14-4"
       }
      ]
-    }
-   ]
-  },
-  {
-   "kind": "course",
-   "number": 2,
-   "label": "Course 2",
-   "key": "dc2",
-   "title": "Build data pipelines with Apache Spark Declarative Pipelines",
-   "week": "",
-   "blocks": [
+    },
     {
      "t": "label",
-     "text": "Learn"
+     "text": "Review"
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Find the course **Build data pipelines with Apache Spark Declarative Pipelines** on the learning page in your Databricks workspace and finish it: about 4 hours, level Associate.",
-       "id": "dc2-1"
+       "text": "Give a 15-minute demo to your mentor or record one for yourself.",
+       "id": "d14-5"
       },
       {
-       "text": "Do every step in your own workspace instead of only reading it.",
-       "id": "dc2-2"
-      }
-     ]
-    },
-    {
-     "t": "p",
-     "text": "What the course covers: You grow one course pipeline of orders, status, and customer flows from incremental ingestion and medallion transformations to data quality checks, production operations, and change data capture."
-    },
-    {
-     "t": "label",
-     "text": "Check yourself"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "The course shows all its steps complete.",
-       "id": "dc2-3"
+       "text": "Review your weak topics.",
+       "id": "d14-6"
       },
       {
-       "text": "Which step would improve your own pipeline from Days 8–9?",
-       "id": "dc2-4"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "course",
-   "number": 3,
-   "label": "Course 3",
-   "key": "dc3",
-   "title": "Data ingestion with Lakeflow Connect",
-   "week": "",
-   "blocks": [
-    {
-     "t": "label",
-     "text": "Learn"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "Find the course **Data ingestion with Lakeflow Connect** on the learning page in your Databricks workspace and finish it: about 5 hours 55 minutes, level Associate.",
-       "id": "dc3-1"
-      },
-      {
-       "text": "Do every step in your own workspace instead of only reading it.",
-       "id": "dc3-2"
-      }
-     ]
-    },
-    {
-     "t": "p",
-     "text": "What the course covers: You load Parquet, CSV, JSON, and XML files from cloud storage into Unity Catalog tables with `CREATE TABLE AS`, `COPY INTO`, and Auto Loader, add file metadata, rescue malformed records, flatten JSON, and merge changes into existing tables."
-    },
-    {
-     "t": "label",
-     "text": "Check yourself"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "The course shows all its steps complete.",
-       "id": "dc3-3"
-      },
-      {
-       "text": "Which step would improve the ingestion you built on Day 4?",
-       "id": "dc3-4"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "course",
-   "number": 4,
-   "label": "Course 4",
-   "key": "dc4",
-   "title": "Deploy workloads with Lakeflow Jobs",
-   "week": "",
-   "blocks": [
-    {
-     "t": "label",
-     "text": "Learn"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "Find the course **Deploy workloads with Lakeflow Jobs** on the learning page in your Databricks workspace and finish it: about 4 hours 40 minutes, level Associate.",
-       "id": "dc4-1"
-      },
-      {
-       "text": "Do every step in your own workspace instead of only reading it.",
-       "id": "dc4-2"
-      }
-     ]
-    },
-    {
-     "t": "p",
-     "text": "What the course covers: You build a retail pipeline and a bank loan pipeline as multi-task jobs, automate them with schedules and file arrival triggers, add if/else and for each tasks, repair failed runs, and apply production best practices."
-    },
-    {
-     "t": "label",
-     "text": "Check yourself"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "The course shows all its steps complete.",
-       "id": "dc4-3"
-      },
-      {
-       "text": "Which step would improve the job and report you built on Day 10?",
-       "id": "dc4-4"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "kind": "course",
-   "number": 5,
-   "label": "Course 5",
-   "key": "dc5",
-   "title": "DevOps essentials for data engineering",
-   "week": "",
-   "blocks": [
-    {
-     "t": "label",
-     "text": "Learn"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "Find the course **DevOps essentials for data engineering** on the learning page in your Databricks workspace and finish it: about 5 hours, level Associate.",
-       "id": "dc5-1"
-      },
-      {
-       "text": "Do every step in your own workspace instead of only reading it.",
-       "id": "dc5-2"
-      }
-     ]
-    },
-    {
-     "t": "p",
-     "text": "What the course covers: You apply software engineering and DevOps practices to a health data pipeline on Databricks: you modularize PySpark code, write `pytest` unit tests, add integration tests with pipeline expectations, isolate dev, stage, and prod catalogs, version code with Git folders, and deploy the project as a job."
-    },
-    {
-     "t": "label",
-     "text": "Check yourself"
-    },
-    {
-     "t": "list",
-     "ordered": false,
-     "items": [
-      {
-       "text": "The course shows all its steps complete.",
-       "id": "dc5-3"
-      },
-      {
-       "text": "Which step would improve your project from Day 11?",
-       "id": "dc5-4"
+       "text": "Compare your knowledge with the current certification guide and your company's internal guide.",
+       "id": "d14-7"
       }
      ]
     }
@@ -1561,6 +2164,36 @@
      "text": "Write the README and demonstrate the project",
      "id": "t3-12",
      "when": "Day 14"
+    }
+   ]
+  },
+  {
+   "title": "Databricks courses",
+   "items": [
+    {
+     "text": "Course 1: Get started with Databricks for data engineering",
+     "id": "t4-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "Course 2: Build data pipelines with Apache Spark Declarative Pipelines",
+     "id": "t4-2",
+     "when": "Days 8 and 9"
+    },
+    {
+     "text": "Course 3: Data ingestion with Lakeflow Connect",
+     "id": "t4-3",
+     "when": "Days 2, 4, and 5"
+    },
+    {
+     "text": "Course 4: Deploy workloads with Lakeflow Jobs",
+     "id": "t4-4",
+     "when": "Days 10 and 11"
+    },
+    {
+     "text": "Course 5: DevOps essentials for data engineering",
+     "id": "t4-5",
+     "when": "Days 12 and 13"
     }
    ]
   }

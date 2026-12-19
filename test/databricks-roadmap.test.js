@@ -10,24 +10,23 @@ const path = require('path');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/databricks-roadmap.json'), 'utf8'));
 const tasksOf = entry => entry.blocks.flatMap(b => b.t === 'list' ? b.items : b.id ? [b] : []).filter(t => t.id);
-const days = data.days.filter(e => e.kind === 'day');
-const courses = data.days.filter(e => e.kind === 'course');
+const days = data.days;
 const texts = [
   ...data.overview.flatMap(s => s.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : b.text ? [b.text] : [])),
   ...data.days.flatMap(d => d.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : b.t === 'image' ? b.pins.map(p => p.text) : [b.text])),
   ...data.trackers.flatMap(t => t.items.map(i => i.text)),
 ];
 
-test('the roadmap is Day 0 to Day 14 in order, and every day and course has tasks', () => {
+test('the roadmap is Day 0 to Day 14 in order, and every day has tasks', () => {
   assert.deepEqual(days.map(d => d.number), Array.from({ length: 15 }, (_, i) => i), 'Day 0 to Day 14, so it stays a 14-day roadmap');
   data.days.forEach(entry => {
     assert.ok(entry.title, `${entry.label} has a title`);
-    assert.equal(entry.label, `${entry.kind === 'day' ? 'Day' : 'Course'} ${entry.number}`);
+    assert.equal(entry.label, `Day ${entry.number}`);
     assert.ok(tasksOf(entry).length > 0, `${entry.label} has tasks`);
   });
 });
 
-test('task ids are unique across days, courses and trackers and say where they belong', () => {
+test('task ids are unique across days and trackers and say where they belong', () => {
   const ids = [
     ...data.days.flatMap(entry => tasksOf(entry).map(t => [t.id, `${entry.key}-`])),
     ...data.trackers.flatMap((tracker, i) => tracker.items.map(t => [t.id, `t${i + 1}-`])),
@@ -54,25 +53,37 @@ test('links in the roadmap text are https, or a view of the page such as #lesson
   }
 });
 
-test('the five Databricks courses are one day each, outside the 14 days: Course 1 first, Courses 2 to 5 after Day 14', () => {
-  assert.deepEqual(courses.map(c => c.number), [1, 2, 3, 4, 5]);
-  assert.deepEqual(courses.slice(1).map(c => c.title), [
-    'Build data pipelines with Apache Spark Declarative Pipelines',
-    'Data ingestion with Lakeflow Connect',
-    'Deploy workloads with Lakeflow Jobs',
-    'DevOps essentials for data engineering',
-  ]);
-  const order = data.days.map(e => e.label);
-  assert.deepEqual(order.slice(0, 3), ['Day 0', 'Course 1', 'Day 1']);
-  assert.deepEqual(order.slice(-5), ['Day 14', 'Course 2', 'Course 3', 'Course 4', 'Course 5']);
-  courses.forEach(c => assert.equal(c.week, '', 'a course is not part of a week'));
+test('the five Databricks courses sit inside the 14 days: each day that has a Course part says which course and how long', () => {
+  const partsOf = day => day.blocks.filter(b => b.t === 'label' && /^Course \d/.test(b.text)).map(b => b.text);
+  const where = {};
+  for (const day of days) for (const label of partsOf(day)) {
+    const [, number] = label.match(/^Course (\d)/);
+    (where[number] ||= []).push(day.number);
+    assert.match(label, /about \d/, `${day.label}: "${label}" says how long`);
+  }
+  assert.deepEqual(where, { 1: [1], 2: [8, 9], 3: [2, 4, 5], 4: [10, 11], 5: [12, 13] });
+  const text = data.days.map(d => d.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : [b.text || ''])).flat().join('\n');
+  for (const title of ['Get started with Databricks for data engineering', 'Build data pipelines with Apache Spark Declarative Pipelines',
+    'Data ingestion with Lakeflow Connect', 'Deploy workloads with Lakeflow Jobs', 'DevOps essentials for data engineering'])
+    assert.ok(text.includes(title), title);
+  assert.ok(!data.days.some(d => /^Course/.test(d.label)), 'no day or tab of its own for a course');
 });
 
-test('Course 1 is Databricks\' own onboarding course, with a screenshot whose pin points at the course card', () => {
-  const course = courses[0];
-  assert.match(course.title, /Get started with Databricks for data engineering/);
-  const image = course.blocks.find(b => b.t === 'image');
-  assert.ok(image, 'Course 1 has an image');
+test('every day lists its Learn and Build items one concept or action per line, not as a few long paragraphs', () => {
+  for (const day of days.filter(d => d.number >= 1 && d.number <= 12)) {
+    assert.ok(tasksOf(day).length >= 12, `${day.label} has ${tasksOf(day).length} tasks`);
+  }
+});
+
+test('the Databricks courses tracker names each course and the days it is taken on', () => {
+  const tracker = data.trackers.find(t => t.title === 'Databricks courses');
+  assert.ok(tracker, 'a tracker for the courses');
+  assert.deepEqual(tracker.items.map(i => i.when), ['Day 1', 'Days 8 and 9', 'Days 2, 4, and 5', 'Days 10 and 11', 'Days 12 and 13']);
+});
+
+test('Day 1 has the screenshot of the learning page, with a pin on the course card', () => {
+  const image = days.find(d => d.number === 1).blocks.find(b => b.t === 'image');
+  assert.ok(image, 'Day 1 has an image');
   assert.match(image.src, /^\/roadmap-images\/[\w.-]+$/);
   assert.ok(fs.existsSync(path.join(__dirname, '../public', image.src)), 'the image file is in public/');
   assert.ok(image.pins.length >= 1);

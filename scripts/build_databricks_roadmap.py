@@ -21,16 +21,16 @@ In a plain Markdown viewer they still read as a caption.
 Task ids are numbered per day in reading order (d3-1, d3-2, ...), tracker ids per tracker
 (t1-1, ...). Ticks are stored by id, so reordering lines in the Markdown moves ticks.
 
-A "## Day N: title" or "## Course N: title" heading starts an entry (the 14 hands-on days, and the
-Databricks courses that sit outside them). Each entry has a "key" that its task ids and its notes box
-are saved under: "d<N>" for a day, "c<N>" for a course, unless the Markdown gives one in a comment
-under the heading:
+A "## Day N: title" heading starts a day (Day 0 is the setup; Days 1 to 14 are the roadmap). The five
+Databricks courses are not days of their own: each is split into "**Course 3, part 1 of 3 — ...**" blocks
+inside the days it belongs to. Each day has a "key" that its task ids and its notes box are saved under:
+"d<N>", unless the Markdown gives one in a comment under the heading:
 
-  ## Course 1: Get started with Databricks for data engineering
-  <!-- key: dc -->
+  ## Day 3: Understand Delta Lake
+  <!-- key: d3 -->
 
-An entry that is renumbered or moved keeps the key it was saved under, so ticks and notes already
-stored stay on the right content. Keys must be unique.
+A day that is renumbered or moved keeps the key it was saved under, so ticks and notes already stored
+stay on the right content. Keys must be unique.
 """
 import json
 import re
@@ -52,7 +52,7 @@ TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+(?:, optional)?)$
 IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
 PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*\*\s+(.+)$")
 KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
-DAY_TITLE = re.compile(r"^(Day|Course) (\d+): (.+)$")
+DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^Week \d+: ")
 
 
@@ -186,21 +186,18 @@ def main():
         # level 2
         day_match = DAY_TITLE.match(heading)
         if day_match:
-            kind = day_match.group(1).lower()  # "day" or "course"
-            number = int(day_match.group(2))
+            number = int(day_match.group(1))
             keys = [m.group(1) for m in (KEY_LINE.match(line.strip()) for line in body) if m]
-            key = keys[0] if keys else f"{kind[0]}{number}"
+            key = keys[0] if keys else f"d{number}"
             blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip())])
             number_tasks(blocks, key)
             days.append(
                 {
-                    "kind": kind,
                     "number": number,
-                    "label": f"{day_match.group(1)} {number}",
+                    "label": f"Day {number}",
                     "key": key,
-                    "title": day_match.group(3),
-                    # The weeks are headings of the hands-on days; a course sits outside them.
-                    "week": week if kind == "day" else "",
+                    "title": day_match.group(2),
+                    "week": week,
                     "blocks": blocks,
                 }
             )
