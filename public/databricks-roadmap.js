@@ -113,7 +113,7 @@
     return holder.innerHTML;
   }
 
-  // The roadmap text marks `code`, **bold**, *italic* and [links](https://...). Escape first, then add
+  // The roadmap text marks `code`, **bold**, *italic*, [links](https://...) and [view links](#lessons). Escape first, then add
   // the tags, so nothing in the data can inject HTML. Code spans are held aside so their text stays literal.
   function inline(text) {
     const codes = [];
@@ -123,6 +123,7 @@
     });
     return escapeHtml(held)
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"'<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\[([^\]]+)\]\((#[\w-]+)\)/g, '<a href="$2">$1</a>')
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;]|$)/g, "$1<em>$2</em>")
       .replace(/\uE000(\d+)\uE001/g, (_, index) => `<code>${escapeHtml(codes[Number(index)])}</code>`);
@@ -205,6 +206,10 @@
     });
   }
 
+  // Notes are saved under the day's stable key ("d3" -> "day-3"), not its number on the page, so they stay
+  // with their day if days are added in front (see day_key in scripts/build_databricks_roadmap.py).
+  const notesKey = (day) => `day-${day.key.slice(1)}`;
+
   function notesBox(key, heading, placeholder) {
     const box = document.createElement("div");
     box.className = "section notes-box";
@@ -266,7 +271,7 @@
     section.appendChild(body);
     section.appendChild(
       notesBox(
-        `day-${day.day}`,
+        notesKey(day),
         "Write — 10 minutes",
         "What you understood, what confused you, and one question you still have."
       )

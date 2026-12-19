@@ -14,6 +14,8 @@ Block types inside a day or an overview section:
 
 Task ids are numbered per day in reading order (d3-1, d3-2, ...), tracker ids per tracker
 (t1-1, ...). Ticks are stored by id, so reordering lines in the Markdown moves ticks.
+
+Each day also has a "key" that its task ids and its notes box are saved under (see day_key).
 """
 import json
 import re
@@ -29,9 +31,24 @@ CHECK_ITEM = re.compile(r"^\[( |x)\]\s+(.*)$")
 CHECKBOX_LINE = re.compile(r"^\s*[-*]\s+\[( |x)\]\s")
 LABEL_ONLY = re.compile(r"^\*\*([^*]+)\*\*$")
 LABEL_TASK = re.compile(r"^\*\*(Review|Optional build|Check yourself):\*\*\s+\S")
-TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+)$")
+TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+(?:, optional)?)$")
 DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^Week \d+: ")
+
+
+def day_key(number):
+    """What a day's ticks and notes are saved under.
+
+    The Databricks course day was added in front of the original Day 1-14, which became Day 2-15.
+    Those days keep the keys they were saved under before (d1 ... d14), so ticks and notes already
+    stored stay on the right content: Day 2 is still "d1", Day 15 "d14". Day 0 is "d0", the course
+    day is "dc".
+    """
+    if number == 0:
+        return "d0"
+    if number == 1:
+        return "dc"
+    return f"d{number - 1}"
 
 
 def blocks_from(lines):
@@ -132,8 +149,9 @@ def main():
         if day_match:
             blocks = blocks_from(body)
             number = int(day_match.group(1))
-            number_tasks(blocks, f"d{number}")
-            days.append({"day": number, "title": day_match.group(2), "week": week, "blocks": blocks})
+            key = day_key(number)
+            number_tasks(blocks, key)
+            days.append({"day": number, "key": key, "title": day_match.group(2), "week": week, "blocks": blocks})
         elif in_trackers and any(CHECKBOX_LINE.match(line) for line in body):
             blocks = blocks_from(body)
             index = len(trackers) + 1

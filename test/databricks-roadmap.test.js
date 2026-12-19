@@ -26,7 +26,7 @@ test('the roadmap has Day 0 to Day N in order, and every day has tasks', () => {
 
 test('task ids are unique across days and trackers and say where they belong', () => {
   const ids = [
-    ...data.days.flatMap(day => dayTasks(day).map(t => [t.id, `d${day.day}-`])),
+    ...data.days.flatMap(day => dayTasks(day).map(t => [t.id, `${day.key}-`])),
     ...data.trackers.flatMap((tracker, i) => tracker.items.map(t => [t.id, `t${i + 1}-`])),
   ];
   assert.equal(new Set(ids.map(([id]) => id)).size, ids.length, 'no id is used twice');
@@ -39,8 +39,15 @@ test('the overview and trackers are present and no line is empty', () => {
   texts.forEach(text => assert.ok(String(text).trim(), 'no empty text'));
 });
 
-test('links in the roadmap text are https only', () => {
+test('links in the roadmap text are https, or a view of the page such as #lessons', () => {
   for (const text of texts) {
-    for (const [, url] of text.matchAll(/\]\(([^)\s]+)\)/g)) assert.match(url, /^https:\/\//, `link ${url}`);
+    for (const [, url] of text.matchAll(/\]\(([^)\s]+)\)/g)) assert.match(url, /^(https:\/\/|#(lessons|roadmap)$)/, `link ${url}`);
   }
+});
+
+test('Day 1 is the Databricks course, and the days that follow keep the keys they were saved under', () => {
+  assert.equal(data.days[1].day, 1);
+  assert.equal(data.days[1].key, 'dc');
+  assert.match(data.days[1].blocks.map(b => b.text || b.items.map(i => i.text).join(' ')).join(' '), /\(#lessons\)/);
+  data.days.slice(2).forEach(day => assert.equal(day.key, `d${day.day - 1}`, `Day ${day.day} keeps key d${day.day - 1}`));
 });
