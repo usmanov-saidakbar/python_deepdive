@@ -1,29 +1,44 @@
 #!/usr/bin/env python3
-"""Build data/databricks-roadmap.json from the 2-week Databricks roadmap (a Markdown file).
+"""Build data/databricks-roadmap.json from the Databricks roadmap (a Markdown file).
 
     python3 scripts/build_databricks_roadmap.py ../databricks-2-week-roadmap.md
 
 The page (public/databricks-roadmap.js) shows the JSON on the Databricks page as the
-"2-week roadmap" view. Nothing is rewritten: every line of the Markdown ends up in the JSON
+"Roadmap" view. Nothing is rewritten: every line of the Markdown ends up in the JSON
 in its own words, split into blocks the page can render and tick off.
 
 Block types inside a day or an overview section:
   {"t": "label", "text": "Learn"}                      a bold label line such as **Learn**
   {"t": "p", "text": "...", "id": "d7-9"}              a paragraph; "id" only if it is a task
   {"t": "list", "ordered": false, "items": [{"text": "...", "id": "d1-1"}]}
+  {"t": "image", "alt": "...", "src": "/roadmap-images/x.png", "pins": [{"n": 1, "x": 26, "y": 44, "text": "..."}]}
+
+An image is a line ![alt](folder/file.png) next to the Markdown file. The file is copied to
+public/roadmap-images/. Lines right after it of the form **Pin 1 (26%, 44%):** text become numbered
+pins on the picture, at that x and y (percent of its width and height): the tip of the pin sits there.
+In a plain Markdown viewer they still read as a caption.
 
 Task ids are numbered per day in reading order (d3-1, d3-2, ...), tracker ids per tracker
 (t1-1, ...). Ticks are stored by id, so reordering lines in the Markdown moves ticks.
 
-Each day also has a "key" that its task ids and its notes box are saved under (see day_key).
+Each day has a "key" that its task ids and its notes box are saved under. It is "d<number>" unless
+the Markdown gives one in a comment under the day's heading:
+
+  ## Day 2: Understand Databricks and set up the project
+  <!-- key: d1 -->
+
+Days added in front of existing ones keep the keys they were saved under, so ticks and notes already
+stored stay on the right content. Keys must be unique.
 """
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "databricks-roadmap.json"
+IMAGES = ROOT / "public" / "roadmap-images"
 
 HEADING = re.compile(r"^(#{1,2}) (.+)$")
 LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
@@ -32,23 +47,11 @@ CHECKBOX_LINE = re.compile(r"^\s*[-*]\s+\[( |x)\]\s")
 LABEL_ONLY = re.compile(r"^\*\*([^*]+)\*\*$")
 LABEL_TASK = re.compile(r"^\*\*(Review|Optional build|Check yourself):\*\*\s+\S")
 TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+(?:, optional)?)$")
+IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
+PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*\*\s+(.+)$")
+KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
 DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^Week \d+: ")
-
-
-def day_key(number):
-    """What a day's ticks and notes are saved under.
-
-    The Databricks course day was added in front of the original Day 1-14, which became Day 2-15.
-    Those days keep the keys they were saved under before (d1 ... d14), so ticks and notes already
-    stored stay on the right content: Day 2 is still "d1", Day 15 "d14". Day 0 is "d0", the course
-    day is "dc".
-    """
-    if number == 0:
-        return "d0"
-    if number == 1:
-        return "dc"
-    return f"d{number - 1}"
 
 
 def blocks_from(lines):
@@ -77,6 +80,11 @@ def blocks_from(lines):
             else:
                 blocks.append({"t": "list", "ordered": ordered, "items": [{"text": text}]})
             continue
+        image = IMAGE_LINE.match(line.strip())
+        if image:
+            flush()
+            blocks.append({"t": "image", "alt": image.group(1), "src": image.group(2), "pins": []})
+            continue
         label = LABEL_ONLY.match(line.strip())
         if label:
             flush()
@@ -84,7 +92,36 @@ def blocks_from(lines):
             continue
         paragraph.append(line.strip())
     flush()
-    return blocks
+    return attach_pins(blocks)
+
+
+def attach_pins(blocks):
+    """Move "**Pin N (x%, y%):** text" paragraphs onto the image above them."""
+    result = []
+    for block in blocks:
+        pin = PIN_LINE.match(block["text"]) if block["t"] == "p" else None
+        if pin:
+            image = next((b for b in reversed(result) if b["t"] == "image"), None)
+            if image is None or result[-1]["t"] not in ("image",):
+                sys.exit(f"A Pin line must come right after its image: {block['text'][:60]}")
+            number, x, y, text = pin.groups()
+            image["pins"].append({"n": int(number), "x": float(x), "y": float(y), "text": text})
+        else:
+            result.append(block)
+    return result
+
+
+def publish_images(blocks, folder):
+    """Copy each image next to the Markdown file into public/roadmap-images/ and point the block at it."""
+    for block in blocks:
+        if block["t"] != "image":
+            continue
+        source = (folder / block["src"]).resolve()
+        if not source.is_file():
+            sys.exit(f"Image not found: {source}")
+        IMAGES.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, IMAGES / source.name)
+        block["src"] = f"/roadmap-images/{source.name}"
 
 
 def number_tasks(blocks, prefix):
@@ -147,9 +184,10 @@ def main():
         # level 2
         day_match = DAY_TITLE.match(heading)
         if day_match:
-            blocks = blocks_from(body)
             number = int(day_match.group(1))
-            key = day_key(number)
+            keys = [m.group(1) for m in (KEY_LINE.match(line.strip()) for line in body) if m]
+            key = keys[0] if keys else f"d{number}"
+            blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip())])
             number_tasks(blocks, key)
             days.append({"day": number, "key": key, "title": day_match.group(2), "week": week, "blocks": blocks})
         elif in_trackers and any(CHECKBOX_LINE.match(line) for line in body):
@@ -171,6 +209,11 @@ def main():
 
     if not days or not trackers:
         sys.exit("No days or trackers found: is this the roadmap file?")
+    keys = [d["key"] for d in days]
+    if len(set(keys)) != len(keys):
+        sys.exit(f"Day keys must be unique: {keys}")
+    for blocks in [d["blocks"] for d in days] + [part["blocks"] for part in overview]:
+        publish_images(blocks, source.resolve().parent)
 
     data = {
         "title": title,

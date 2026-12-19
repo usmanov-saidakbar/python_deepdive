@@ -11,7 +11,7 @@ const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/databricks
 const dayTasks = day => day.blocks.flatMap(b => b.t === 'list' ? b.items : b.id ? [b] : []).filter(t => t.id);
 const texts = [
   ...data.overview.flatMap(s => s.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : b.text ? [b.text] : [])),
-  ...data.days.flatMap(d => d.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : [b.text])),
+  ...data.days.flatMap(d => d.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.text) : b.t === 'image' ? b.pins.map(p => p.text) : [b.text])),
   ...data.trackers.flatMap(t => t.items.map(i => i.text)),
 ];
 
@@ -45,9 +45,32 @@ test('links in the roadmap text are https, or a view of the page such as #lesson
   }
 });
 
-test('Day 1 is the Databricks course, and the days that follow keep the keys they were saved under', () => {
-  assert.equal(data.days[1].day, 1);
-  assert.equal(data.days[1].key, 'dc');
-  assert.match(data.days[1].blocks.map(b => b.text || b.items.map(i => i.text).join(' ')).join(' '), /\(#lessons\)/);
-  data.days.slice(2).forEach(day => assert.equal(day.key, `d${day.day - 1}`, `Day ${day.day} keeps key d${day.day - 1}`));
+test('day keys are unique, so no two days share saved ticks or notes', () => {
+  const keys = data.days.map(day => day.key);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('Day 1 is Databricks\' own course, with a screenshot whose pin points at the course card', () => {
+  const image = data.days[1].blocks.find(b => b.t === 'image');
+  assert.ok(image, 'Day 1 has an image');
+  assert.match(image.src, /^\/roadmap-images\/[\w.-]+$/);
+  assert.ok(fs.existsSync(path.join(__dirname, '../public', image.src)), 'the image file is in public/');
+  assert.ok(image.pins.length >= 1);
+  image.pins.forEach(pin => {
+    assert.ok(pin.x >= 0 && pin.x <= 100 && pin.y >= 0 && pin.y <= 100, `pin ${pin.n} is inside the picture`);
+    assert.ok(pin.text);
+  });
+});
+
+test('the four extra Databricks courses are one day each, after the hands-on days and before the final review', () => {
+  const courses = data.days.filter(day => /^Finish the course /.test(day.title));
+  assert.deepEqual(courses.map(day => day.title.replace('Finish the course ', '')), [
+    'Build data pipelines with Apache Spark Declarative Pipelines',
+    'Data ingestion with Lakeflow Connect',
+    'Deploy workloads with Lakeflow Jobs',
+    'DevOps essentials for data engineering',
+  ]);
+  courses.forEach((day, i) => assert.equal(day.day, courses[0].day + i, 'consecutive days'));
+  assert.ok(data.days[courses[0].day - 1].day < courses[0].day);
+  assert.match(data.days[courses[3].day + 1].title, /Practice explaining/);
 });

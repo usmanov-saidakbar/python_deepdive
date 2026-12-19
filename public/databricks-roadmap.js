@@ -1,4 +1,4 @@
-// The "2-week roadmap" view of the Databricks page (databricks.html): an overview, Day 0 to Day 14
+// The "Roadmap" view of the Databricks page (databricks.html): an overview, Day 0 to the last day
 // with a tickable task list and a notes box each, and three trackers. The content comes from
 // /api/databricks-roadmap (data/databricks-roadmap.json, built from the Markdown roadmap by
 // scripts/build_databricks_roadmap.py). The other view on the page is the video lessons (app.js).
@@ -177,7 +177,10 @@
   // Lists and paragraphs of one section. Items with an id are tasks with a checkbox.
   function renderBlocks(blocks, parent) {
     blocks.forEach((block) => {
-      if (block.t === "label") {
+      if (block.t === "image") {
+        const fig = figure(block);
+        if (fig) parent.appendChild(fig);
+      } else if (block.t === "label") {
         const heading = document.createElement("h4");
         heading.className = "block-heading";
         heading.textContent = block.text;
@@ -209,6 +212,40 @@
   // Notes are saved under the day's stable key ("d3" -> "day-3"), not its number on the page, so they stay
   // with their day if days are added in front (see day_key in scripts/build_databricks_roadmap.py).
   const notesKey = (day) => `day-${day.key.slice(1)}`;
+
+  // A screenshot with numbered pins. A pin's tip sits at its x and y (percent of the picture), so the pins
+  // stay on the right spot at any width. The numbered legend below says what each pin marks.
+  function figure(block) {
+    if (!/^\/roadmap-images\/[\w.-]+$/.test(block.src || "")) return null;
+    const fig = document.createElement("figure");
+    fig.className = "rm-figure";
+    const shot = document.createElement("div");
+    shot.className = "rm-shot";
+    const img = document.createElement("img");
+    img.src = block.src;
+    img.alt = block.alt || "";
+    img.loading = "lazy";
+    shot.appendChild(img);
+    (block.pins || []).forEach((pin) => {
+      const mark = document.createElement("span");
+      mark.className = "rm-pin";
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.left = `${Number(pin.x)}%`;
+      mark.style.top = `${Number(pin.y)}%`;
+      mark.textContent = String(pin.n);
+      shot.appendChild(mark);
+    });
+    fig.appendChild(shot);
+    if ((block.pins || []).length) {
+      const legend = document.createElement("ol");
+      legend.className = "rm-pins";
+      legend.innerHTML = block.pins
+        .map((pin) => `<li><span class="rm-pin-num">${Number(pin.n)}</span><span>${inline(pin.text)}</span></li>`)
+        .join("");
+      fig.appendChild(legend);
+    }
+    return fig;
+  }
 
   function notesBox(key, heading, placeholder) {
     const box = document.createElement("div");
@@ -243,7 +280,7 @@
   function renderOverview(container) {
     const section = document.createElement("section");
     section.className = "part";
-    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "2-week Databricks roadmap")}</h2>`;
+    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "Databricks roadmap")}</h2>`;
     data.overview.forEach((part) => {
       const group = document.createElement("div");
       group.className = "section";

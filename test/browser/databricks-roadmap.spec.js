@@ -1,4 +1,4 @@
-// The Databricks page: the 2-week roadmap (data/databricks-roadmap.json) opens first, next to the video lessons.
+// The Databricks page: the roadmap (data/databricks-roadmap.json) opens first, next to the video lessons.
 // Ticks and notes are saved per account under /api/databricks-roadmap-progress, apart from the lessons' progress.
 const { test, expect, currentEmail } = require('./account-fixture');
 
@@ -8,14 +8,16 @@ test('the Databricks page opens on the roadmap and saves ticks and notes to the 
   await page.goto('/databricks.html');
   await expect(page.locator('#roadmap-view')).toBeVisible();
   await expect(page.locator('#lessons-view')).toBeHidden();
-  // Overview, Day 0 to Day 15, Trackers.
-  await expect(page.locator('#roadmap-tabs .tab')).toHaveCount(18);
-  // Day 1 is the video course itself; its link switches to the Video lessons view.
+  // Overview, Day 0 to Day 19, Trackers.
+  await expect(page.locator('#roadmap-tabs .tab')).toHaveCount(22);
+  // Day 1 is Databricks' own course, with a screenshot and a numbered pin on the course card.
   await page.getByRole('button', { name: 'Day 1', exact: true }).click();
-  await expect(page.locator('#roadmap-day h2')).toContainText('Finish the Databricks course');
-  await page.locator('#roadmap-day a[href="#lessons"]').click();
-  await expect(page.locator('#lessons-view')).toBeVisible();
-  await page.getByRole('button', { name: '2-week roadmap' }).click();
+  await expect(page.locator('#roadmap-day h2')).toContainText('own data engineering course');
+  await expect(page.locator('#roadmap-day .rm-shot img')).toBeVisible();
+  await expect(page.locator('#roadmap-day .rm-shot .rm-pin')).toHaveText('1');
+  // Days 14 to 17 are the four more Databricks courses, one a day.
+  await page.getByRole('button', { name: 'Day 15', exact: true }).click();
+  await expect(page.locator('#roadmap-day h2')).toContainText('Data ingestion with Lakeflow Connect');
   await expect(page.locator('#roadmap-day')).toContainText('What you will build');
 
   await page.getByRole('button', { name: 'Day 4', exact: true }).click();

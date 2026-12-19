@@ -1,5 +1,5 @@
 {
- "title": "2-Week Databricks Learning Roadmap",
+ "title": "Databricks Learning Roadmap",
  "overview": [
   {
    "heading": "",
@@ -10,7 +10,7 @@
     },
     {
      "t": "p",
-     "text": "**Time:** Day 1 is the Databricks course itself, as long as it takes. Days 2–15 are about 4 hours a day (about 56 hours), plus around 30 minutes for setup."
+     "text": "**Time:** 19 days. The 14 hands-on days (Days 2–13 and 18–19) are about 4 hours each (about 56 hours). The five Databricks course days (Days 1 and 14–17) take 4 to 6 hours each (about 24 hours in all). Add around 30 minutes for setup."
     },
     {
      "t": "p",
@@ -18,7 +18,7 @@
     },
     {
      "t": "p",
-     "text": "This plan follows Block D of the Innowise Big Data DE Trainee course. Day 1 is the Databricks Certified Data Engineer Associate video course. Days 2–11 cover the main course work. Days 12–15 add deployment, performance tuning, review, and certification preparation."
+     "text": "This plan follows Block D of the Innowise Big Data DE Trainee course. Day 1 is Databricks' own course, *Get started with Databricks for data engineering*. Days 2–11 cover the main course work. Days 12–13 add deployment and performance tuning. Days 14–17 are four more Databricks courses, one a day. Days 18–19 are review, the demo, and certification preparation."
     }
    ]
   },
@@ -179,7 +179,7 @@
   {
    "day": 1,
    "key": "dc",
-   "title": "Finish the Databricks course",
+   "title": "Finish Databricks' own data engineering course",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -191,16 +191,29 @@
      "ordered": false,
      "items": [
       {
-       "text": "Open the [Video lessons](#lessons) and finish the whole *Databricks Certified Data Engineer Associate* course: all 149 lessons in 26 sections, from the platform and Unity Catalog through Spark, Delta Lake, Lakeflow pipelines and jobs to governance, performance, and the practice exam.",
+       "text": "Open the learning page in your Databricks workspace (Browse learning resources) and finish the course **Get started with Databricks for data engineering**: about 3 hours 55 minutes, 19 steps, level Onboarding. The pin in the picture below shows the course card.",
        "id": "dc-1"
       },
       {
-       "text": "Mark each lesson **Done** as you finish it.",
+       "text": "Do every step in your own workspace instead of only reading it.",
        "id": "dc-2"
       },
       {
-       "text": "Write down what you could not follow. Days 2–15 build the same ideas by hand.",
+       "text": "Write down what you could not follow. Days 2–13 build the same ideas by hand.",
        "id": "dc-3"
+      }
+     ]
+    },
+    {
+     "t": "image",
+     "alt": "The Databricks learning page. Pin 1 marks the course card Get started with Databricks for data engineering.",
+     "src": "/roadmap-images/databricks-learn.png",
+     "pins": [
+      {
+       "n": 1,
+       "x": 26.0,
+       "y": 44.0,
+       "text": "Start here: the course card *Get started with Databricks for data engineering*, 3 hr 55 min, Onboarding. The badge on the card shows how many of its 19 steps you have done."
       }
      ]
     },
@@ -213,11 +226,11 @@
      "ordered": false,
      "items": [
       {
-       "text": "All 149 lessons show **Done** in the Video lessons view.",
+       "text": "The course shows all 19 steps complete.",
        "id": "dc-4"
       },
       {
-       "text": "Which topics were new to you? The roadmap does not practise Lakeflow Connect connectors, row filters, column masks, or attribute-based access control (ABAC), so note what the course said about them.",
+       "text": "Which topics were new to you? Which steps did you have to repeat?",
        "id": "dc-5"
       }
      ]
@@ -1049,6 +1062,198 @@
   },
   {
    "day": 14,
+   "key": "dc2",
+   "title": "Finish the course Build data pipelines with Apache Spark Declarative Pipelines",
+   "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "label",
+     "text": "Learn"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Find the course **Build data pipelines with Apache Spark Declarative Pipelines** on the learning page in your Databricks workspace and finish it: about 4 hours, level Associate.",
+       "id": "dc2-1"
+      },
+      {
+       "text": "Do every step in your own workspace instead of only reading it.",
+       "id": "dc2-2"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "What the course covers: You grow one course pipeline of orders, status, and customer flows from incremental ingestion and medallion transformations to data quality checks, production operations, and change data capture."
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The course shows all its steps complete.",
+       "id": "dc2-3"
+      },
+      {
+       "text": "Which step would improve your own pipeline from Days 9–10?",
+       "id": "dc2-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 15,
+   "key": "dc3",
+   "title": "Finish the course Data ingestion with Lakeflow Connect",
+   "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "label",
+     "text": "Learn"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Find the course **Data ingestion with Lakeflow Connect** on the learning page in your Databricks workspace and finish it: about 5 hours 55 minutes, level Associate.",
+       "id": "dc3-1"
+      },
+      {
+       "text": "Do every step in your own workspace instead of only reading it.",
+       "id": "dc3-2"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "What the course covers: You load Parquet, CSV, JSON, and XML files from cloud storage into Unity Catalog tables with `CREATE TABLE AS`, `COPY INTO`, and Auto Loader, add file metadata, rescue malformed records, flatten JSON, and merge changes into existing tables."
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The course shows all its steps complete.",
+       "id": "dc3-3"
+      },
+      {
+       "text": "Which step would improve the ingestion you built on Day 5?",
+       "id": "dc3-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 16,
+   "key": "dc4",
+   "title": "Finish the course Deploy workloads with Lakeflow Jobs",
+   "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "label",
+     "text": "Learn"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Find the course **Deploy workloads with Lakeflow Jobs** on the learning page in your Databricks workspace and finish it: about 4 hours 40 minutes, level Associate.",
+       "id": "dc4-1"
+      },
+      {
+       "text": "Do every step in your own workspace instead of only reading it.",
+       "id": "dc4-2"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "What the course covers: You build a retail pipeline and a bank loan pipeline as multi-task jobs, automate them with schedules and file arrival triggers, add if/else and for each tasks, repair failed runs, and apply production best practices."
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The course shows all its steps complete.",
+       "id": "dc4-3"
+      },
+      {
+       "text": "Which step would improve the job and report you built on Day 11?",
+       "id": "dc4-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 17,
+   "key": "dc5",
+   "title": "Finish the course DevOps essentials for data engineering",
+   "week": "Week 2: Build a pipeline, run a job, and review",
+   "blocks": [
+    {
+     "t": "label",
+     "text": "Learn"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Find the course **DevOps essentials for data engineering** on the learning page in your Databricks workspace and finish it: about 5 hours, level Associate.",
+       "id": "dc5-1"
+      },
+      {
+       "text": "Do every step in your own workspace instead of only reading it.",
+       "id": "dc5-2"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "What the course covers: You apply software engineering and DevOps practices to a health data pipeline on Databricks: you modularize PySpark code, write `pytest` unit tests, add integration tests with pipeline expectations, isolate dev, stage, and prod catalogs, version code with Git folders, and deploy the project as a job."
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The course shows all its steps complete.",
+       "id": "dc5-3"
+      },
+      {
+       "text": "Which step would improve your project from Day 12?",
+       "id": "dc5-4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "day": 18,
    "key": "d13",
    "title": "Practice explaining the full system",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -1074,7 +1279,7 @@
    ]
   },
   {
-   "day": 15,
+   "day": 19,
    "key": "d14",
    "title": "Polish and demonstrate",
    "week": "Week 2: Build a pipeline, run a job, and review",
@@ -1311,7 +1516,7 @@
     {
      "text": "Write the README and demonstrate the project",
      "id": "t3-12",
-     "when": "Day 15"
+     "when": "Day 19"
     }
    ]
   }

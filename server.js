@@ -142,7 +142,7 @@ app.get("/api/roadmap", (req, res) => {
   }
 });
 
-// The 2-week Databricks roadmap on the Databricks page (data/databricks-roadmap.json, built from the
+// The Databricks roadmap on the Databricks page (data/databricks-roadmap.json, built from the
 // Markdown roadmap by scripts/build_databricks_roadmap.py).
 app.get("/api/databricks-roadmap", (req, res) => {
   try {

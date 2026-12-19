@@ -694,16 +694,20 @@ walkthrough for either.
 `/databricks.html` (the "Databricks Course" tab) has two views, chosen with the
 buttons at the top (`#roadmap`, the default, and `#lessons`):
 
-- **2-week roadmap** (`public/databricks-roadmap.js`): an overview, Day 0 to
-  Day 15 (tickable Learn / Build / Check tasks and a "Write" notes box each) and
-  three trackers. Day 1 is the video course itself (its link opens the Video
-  lessons view); Days 2–15 are the hands-on roadmap. It is not part of the daily plan on Today. The text comes from
+- **Roadmap** (`public/databricks-roadmap.js`): an overview, Day 0 to
+  Day 19 (tickable Learn / Build / Check tasks and a "Write" notes box each) and
+  three trackers. Day 1 and Days 14–17 are Databricks' own courses, one a day
+  (Day 1 shows a screenshot with a numbered pin on the course card); the other
+  days are the hands-on roadmap. It is not part of the daily plan on Today. The text comes from
   `data/databricks-roadmap.json`, served at `GET /api/databricks-roadmap` and built
   from the Markdown roadmap with
   `python3 scripts/build_databricks_roadmap.py <path to databricks-2-week-roadmap.md>`.
   Task ids are numbered per day (`d3-2`, tracker `t1-4`), so reordering lines in the
-  Markdown moves saved ticks. Each day is saved under a stable key (`d1` … `d14` for
-  Days 2–15, `dc` for the course day), so adding a day in front keeps ticks and notes. Ticks and notes are saved per account at
+  Markdown moves saved ticks. Each day is saved under a stable key, `d<number>` unless a
+  `<!-- key: d3 -->` comment under its heading says otherwise (Days 2–13 are `d1`–`d12`,
+  Days 18–19 `d13`–`d14`, the course days `dc`, `dc2`–`dc5`), so adding days keeps ticks
+  and notes. A line `![alt](roadmap-images/x.png)` next to the Markdown file is copied to
+  `public/roadmap-images/`, and `**Pin 1 (26%, 44%):** text` lines under it become numbered pins. Ticks and notes are saved per account at
   `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
   lessons' progress.
 - **Video lessons**: lists the 149 lessons of the
