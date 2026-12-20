@@ -187,7 +187,7 @@ html { background: var(--bg); }
 .path-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
 .path-head h2 { margin: 0; font-size: 15px; }
 .path-head .path-meta { font-size: 13px; color: var(--muted); }
-.path-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
+.path-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; counter-reset: step; }
 .path-step { position: relative; display: grid; align-content: start; gap: 4px; padding: 14px; border-radius: 10px; background: var(--surface-2); border: 1px solid transparent; }
 .path-step.next { background: var(--accent-soft); border-color: var(--accent-line); }
 .path-step.reached { background: var(--success-soft); }
@@ -692,6 +692,9 @@ button.step-title:hover { color: var(--accent); }
 
 /* Deadline project */
 .tag-deadline { background: var(--danger-soft); color: var(--danger-text); }
+.tag-databricks { background: var(--accent-soft); color: var(--primary); }
+.databricks-card > .ai-actions { margin: 8px 0 0; }
+.databricks-card > .topic-actions { margin-top: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
 .deadline-strip { margin: 0 0 14px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border)); border-radius: var(--radius); background: linear-gradient(180deg, var(--danger-soft), var(--surface) 70%); }
 .deadline-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: flex-start; }
 .deadline-strip-head > div:first-child strong { display: block; font-size: 16px; color: var(--text); }

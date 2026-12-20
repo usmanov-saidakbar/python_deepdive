@@ -83,6 +83,7 @@ async function loadProgress() {
     progress = readLocal();
     await loadCourseProgress();
     await loadCompetence();
+    await loadDatabricksPlan();
     return;
   }
   try {
@@ -101,6 +102,7 @@ async function loadProgress() {
   }
   await loadCourseProgress();
   await loadCompetence();
+  await loadDatabricksPlan();
 }
 
 function saveLocal() {

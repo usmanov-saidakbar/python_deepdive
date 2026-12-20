@@ -6,12 +6,14 @@ function selectedLearningGoal() {
   return { track, level: track.levels.find(l => l.id === 'strong-middle') || track.levels.at(-1) };
 }
 
+// The planner sees the Databricks roadmap (DatabricksPlan) through the progress it plans with.
+const withRoadmap = p => databricksPlan ? { ...p, databricks: databricksPlan } : p;
 function learningGoalPlan() {
   const goal = selectedLearningGoal();
-  if (!goal) return { progress, action: competenceState?.nextAction };
+  if (!goal) return { progress: withRoadmap(progress), action: competenceState?.nextAction };
   const level = goal.track.levels.find(l => !l.earned && l.stage <= goal.level.stage) || goal.level;
   return {
-    progress: CareerPlan.goalProgress(progress, level, goal.track.areas, id => skillById(id)?.level),
+    progress: withRoadmap(CareerPlan.goalProgress(progress, level, goal.track.areas, id => skillById(id)?.level)),
     action: level.nextAction,
     milestone: level.title,
   };

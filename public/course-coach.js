@@ -45,6 +45,23 @@ async function loadCourseProgress() {
     progress.courseProgress=Object.fromEntries(Object.entries(data).filter(([,status])=>['done','in_progress','not_watched'].includes(status)));
   } catch { courseSyncError='Course sync is unavailable. Your saved lesson progress is still used.'; }
 }
+// The Databricks roadmap is part of the daily plan (DatabricksPlan): its days from /api/databricks-roadmap,
+// and the ticks saved on the Databricks page. A finished roadmap day is mirrored into progress.checked
+// as "databricks:<key>", which is what the planner and the forecast read.
+let databricksRoadmap=null,databricksPlan=null,databricksTicks={};
+async function loadDatabricksPlan(){
+  databricksRoadmap=null;databricksPlan=null;databricksTicks={};
+  try{
+    const res=await fetch('/api/databricks-roadmap');if(!res.ok)throw new Error('roadmap');
+    databricksRoadmap=await res.json();databricksPlan=DatabricksPlan.fromRoadmap(databricksRoadmap);
+    // Only mirror marks when the ticks really loaded: failing to load them must not clear a mark.
+    if(email&&databricksPlan){
+      const ticks=await fetch(`/api/databricks-roadmap-progress/${encodeURIComponent(email)}`);
+      if(ticks.ok){databricksTicks=(await ticks.json()).checked||{};if(DatabricksPlan.syncMarks(databricksRoadmap,databricksTicks,progress.checked,todayIso()))persistProgress();}
+    }
+  }catch{databricksRoadmap=null;databricksPlan=null;databricksTicks={};}
+}
+function databricksDay(key){return databricksRoadmap?.days.find(d=>d.key===key)||null;}
 function lessonById(id){return (catalog.lessons||[]).find(l=>l.id===id);}
 function getLessonStatus(lesson){return PrepEngine.lessonStatus(progress,lesson);}
 function saveCourseStatus(lesson,status) {
@@ -99,7 +116,7 @@ function tomorrowIso(){return PrepEngine.addDays(todayIso(),1);}
 const ROUTINE_VERSION=3;
 function routineStamp(){return JSON.stringify([ROUTINE_VERSION,progress.profile.target,progress.profile.focus,progress.profile.levelGoal]);}
 function serializeRoutine(daily,stamp){
-  return {stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,projectId:t.projectId,taskId:t.taskId,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false}))};
+  return {stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,projectId:t.projectId,taskId:t.taskId,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false,dayKey:t.dayKey,label:t.label,title:t.type==='databricks'?t.title:undefined}))};
 }
 function deadlineTask(t){
   const project=DeadlinePlan.PROJECTS.find(p=>p.id===t.projectId),task=project?.tasks.find(x=>x.id===t.taskId);
@@ -112,7 +129,7 @@ function previewProgress(base,routine,date){
   const evidence=PrepEngine.knowledge(catalog.skills,plan.problems,sim,date);
   for(const t of routine.tasks){
     if(routineDone(t))continue;
-    if(t.type==='deadline')sim.checked[routineTaskKey(t)]={done:true,on:date};
+    if(t.type==='deadline'||t.type==='databricks')sim.checked[routineTaskKey(t)]={done:true,on:date};
     else if(t.type==='learn'&&t.skill){
       for(const l of t.lessons)sim.lessons[l.id]={status:'done',date};
       const level=evidence.get(t.skill.id)?.level||0;
@@ -156,6 +173,13 @@ function routineFor(date=todayIso()){
       progress.routines[date]=stored;changed=true;
     }
   }
+  // The roadmap day that belongs to today joins a plan that was saved without it (before the roadmap
+  // was loaded, or before it existed). A deadline project day has none.
+  if(date===today&&databricksPlan&&!stored.preview&&!stored.tasks.some(t=>t.type==='databricks'||t.type==='deadline')){
+    const day=DatabricksPlan.nextDay(databricksPlan,progress.checked);
+    if(day){const task=CareerPlan.databricksTask(day);stored={...stored,tasks:[...stored.tasks,{type:task.type,dayKey:task.dayKey,label:task.label,title:task.title,minutes:task.minutes,reason:task.reason}]};
+      stored.minutes=stored.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);progress.routines[date]=stored;changed=true;}
+  }
   // Give short topic exercises stable identities so they can be reviewed too.
   for(const task of stored.tasks.filter(t=>t.type==='apply')){
     const skill=skillById(task.skillId);if(!skill)continue;
@@ -165,8 +189,8 @@ function routineFor(date=todayIso()){
     if(!byId.has(problem.id)){byId.set(problem.id,problem);plan.problems.push(problem);}
   }
   if(changed)persistSoon();
-  return {...stored,date,tasks:stored.tasks.map(t=>({...t,date,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId),deadline:t.type==='deadline'?deadlineTask(t):null}))
-    .filter(t=>t.skill||t.problem||t.action||t.deadline).filter(t=>{
+  return {...stored,date,tasks:stored.tasks.map(t=>({...t,date,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId),deadline:t.type==='deadline'?deadlineTask(t):null,databricks:t.type==='databricks'?databricksDay(t.dayKey):null}))
+    .filter(t=>t.skill||t.problem||t.action||t.deadline||t.databricks).filter(t=>{
     if(!t.problem)return true;
     const st=stateOf(t.problem.id);
     // Keep completed work visible, but do not revive retired problems
@@ -446,6 +470,27 @@ function deadlineCard(task,{compact=false}={}){
   card.appendChild(actions);
   return card;
 }
+// A day of the Databricks roadmap: it is done when all its lines are ticked on the Databricks page.
+function databricksCard(task){
+  const day=task.databricks,done=routineDone(task);
+  const count=DatabricksPlan.tally(databricksRoadmap,databricksTicks)[day.key]||{total:0,ticked:0};
+  const card=html('article','topic-card databricks-card'+(done?' done':''));card.dataset.dayKey=day.key;
+  card.appendChild(html('div','topic-top',`<span class="tag tag-databricks">Databricks · ${escapeHtml(day.label)}</span><span class="stage-chip">${count.ticked} of ${count.total} lines ticked</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
+  card.appendChild(html('h3','',escapeHtml(day.title)));
+  card.appendChild(html('p','topic-why',escapeHtml(day.blocks.find(b=>b.t==='p'&&/^About /.test(b.text))?.text||'A day of the Databricks roadmap.')));
+  const link=AiTutor.roadmapLink(day),box=html('div','ai-actions'),note=html('span','ai-note');note.setAttribute('role','status');
+  const chat=html('a','ai-btn ai-chatgpt',`${SPARK_ICON}<span>Learn with ChatGPT</span>`);
+  chat.href=link.url;chat.target='_blank';chat.rel='noopener';
+  chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
+  box.append(chat,note);card.appendChild(box);
+  const actions=html('div','topic-actions');
+  if(done)actions.appendChild(html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}Done`));
+  const open=html('a',done?'button-quiet':'button-primary',done?'Open the day':count.ticked?`Continue ${escapeHtml(day.label)}`:`Start ${escapeHtml(day.label)}`);open.href=`/databricks.html#day-${day.number}`;
+  actions.appendChild(open);
+  if(!done)actions.appendChild(html('span','muted','Tick its lines on the Databricks page; the day completes when all are ticked.'));
+  card.appendChild(actions);
+  return card;
+}
 function deadlineStrip(project,viewed=todayIso()){
   const today=todayIso(),done=t=>DeadlinePlan.done(progress,project,t);
   const left=Math.max(0,PrepEngine.dayNumber(project.due)-PrepEngine.dayNumber(today));
@@ -473,7 +518,7 @@ function renderDaySwitch(routine){
   const sub=document.getElementById('today-sub');
   sub.textContent=tomorrow
     ? (routine.preview?'A preview, assuming today’s plan gets finished. Do any of it now if you want: tomorrow keeps it.':'You started tomorrow’s plan early. It is saved and opens as it is tomorrow.')
-    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':'One big topic or two small ones, then four problems.';
+    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':routine.tasks.some(t=>t.type==='databricks')?'One big topic or two small ones, four problems, and a day of the Databricks roadmap.':'One big topic or two small ones, then four problems.';
   let bar=document.getElementById('day-switch');
   if(!bar){
     bar=html('div','day-switch');bar.id='day-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Which day');
@@ -511,6 +556,8 @@ function renderRoutineDashboard() {
     const list=html('ol','problem-list');problems.forEach((t,i)=>list.appendChild(problemRow(t,i)));section.appendChild(list);el.appendChild(section);
   }
   if(checkpoints.length){const section=planSection('Checkpoint','',`Earns your next level`);checkpoints.forEach(t=>section.appendChild(checkpointCard(t)));el.appendChild(section);}
+  const roadmapTasks=routine.tasks.filter(t=>t.type==='databricks');
+  if(roadmapTasks.length){const section=planSection('Databricks roadmap','1 day','~'+formatMinutes(roadmapTasks.reduce((n,t)=>n+t.minutes,0)));roadmapTasks.forEach(t=>section.appendChild(databricksCard(t)));el.appendChild(section);}
   if(!routine.tasks.length)el.appendChild(html('p','plan-empty',`Nothing is planned for ${planDay==='next'?'tomorrow':'today'}. Open Local exercises to see what your next level needs.`));
   renderCoachDetails();
 }
