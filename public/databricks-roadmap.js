@@ -477,7 +477,9 @@
       try {
         saved = localStorage.getItem(tabKey()) || "overview";
       } catch {}
-      activeTab = validTab(saved) ? saved : "overview";
+      // Today links to a day as databricks.html#day-3.
+      const linked = (/^#(day-\d+)$/.exec(location.hash) || [])[1];
+      activeTab = validTab(linked) ? linked : validTab(saved) ? saved : "overview";
       refresh();
     } catch {
       status.textContent = "Could not load the roadmap.";
