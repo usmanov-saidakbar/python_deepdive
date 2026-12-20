@@ -717,6 +717,18 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   `public/ai-tutor.js`: "you will be my instructor for today", the day's plan, and how to
   teach; a day with a Course block tells the chat to start with it) and also copies the
   prompt, in case the box stays empty.
+
+  The roadmap is also part of the **daily plan**. Until its 15 days (Day 0 to Day 14, about
+  74 hours; each day has `<!-- minutes: N -->` in the Markdown) are finished, every study day
+  on Today gets the next unfinished roadmap day after the topic and the four problems, as a
+  "Databricks roadmap" card with the day's ticked lines, an Open button
+  (`/databricks.html#day-3`) and its Learn with ChatGPT button (`public/databricks-plan.js`,
+  `CareerPlan.dayPlan`). A roadmap day is done when all its lines are ticked on the Databricks
+  page: Today mirrors that into `progress.checked["databricks:d3"]` (`{done, on, src:"roadmap"}`),
+  and unticking a line takes the mark away. The career forecast plans one roadmap day per
+  study day, so the "Databricks roadmap" step of the path card shows its days left and date.
+  It runs alongside the levels: it does not move Junior, Middle or Strong Middle, and its tasks
+  are left out of the recent-pace figure. A deadline project still owns its days.
 - **Video lessons**: lists the 149 lessons of the
   Databricks Data Engineer Associate course by section, with the same search and
   Not watched / In progress / Done menu as the Python Deep Dive page. Both pages
