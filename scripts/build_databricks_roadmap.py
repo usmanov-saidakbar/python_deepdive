@@ -31,6 +31,9 @@ inside the days it belongs to. Each day has a "key" that its task ids and its no
 
 A day that is renumbered or moved keeps the key it was saved under, so ticks and notes already stored
 stay on the right content. Keys must be unique.
+
+A day also says how long it takes, in a comment under the heading: <!-- minutes: 360 -->. Today's daily plan
+(public/databricks-plan.js) schedules one roadmap day per study day with that many minutes.
 """
 import json
 import re
@@ -52,6 +55,7 @@ TRACKER_DAY = re.compile(r"^(.*\S)\s+—\s+(Days? [\d, and–]+(?:, optional)?)$
 IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
 PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*\*\s+(.+)$")
 KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
+MINUTES_LINE = re.compile(r"^<!-- minutes: (\d+) -->$")
 DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^Week \d+: ")
 
@@ -189,7 +193,10 @@ def main():
             number = int(day_match.group(1))
             keys = [m.group(1) for m in (KEY_LINE.match(line.strip()) for line in body) if m]
             key = keys[0] if keys else f"d{number}"
-            blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip())])
+            minutes = [int(m.group(1)) for m in (MINUTES_LINE.match(line.strip()) for line in body) if m]
+            if not minutes:
+                sys.exit(f"Day {number} needs a <!-- minutes: N --> line under its heading")
+            blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip()) and not MINUTES_LINE.match(line.strip())])
             number_tasks(blocks, key)
             days.append(
                 {
@@ -197,6 +204,7 @@ def main():
                     "label": f"Day {number}",
                     "key": key,
                     "title": day_match.group(2),
+                    "minutes": minutes[0],
                     "week": week,
                     "blocks": blocks,
                 }

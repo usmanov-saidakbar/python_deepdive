@@ -92,3 +92,9 @@ test('Day 1 has the screenshot of the learning page, with a pin on the course ca
     assert.ok(pin.text);
   });
 });
+
+test('every day says how long it takes, for the daily plan: Day 0 half an hour, the rest 3.5 to 6.5 hours', () => {
+  days.forEach(day => assert.ok(Number.isInteger(day.minutes) && day.minutes >= 30 && day.minutes <= 390, `${day.label}: ${day.minutes}`));
+  assert.equal(days[0].minutes, 30);
+  days.slice(1).forEach(day => assert.ok(day.minutes >= 210, `${day.label} is at least 3.5 hours`));
+});

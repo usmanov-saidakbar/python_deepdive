@@ -180,6 +180,7 @@
    "label": "Day 0",
    "key": "d0",
    "title": "Set up",
+   "minutes": 30,
    "week": "",
    "blocks": [
     {
@@ -223,6 +224,7 @@
    "label": "Day 1",
    "key": "d1",
    "title": "Understand Databricks and set up the project",
+   "minutes": 360,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -381,6 +383,7 @@
    "label": "Day 2",
    "key": "d2",
    "title": "Learn Spark, joins, and compute",
+   "minutes": 360,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -538,6 +541,7 @@
    "label": "Day 3",
    "key": "d3",
    "title": "Understand Delta Lake",
+   "minutes": 240,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -653,6 +657,7 @@
    "label": "Day 4",
    "key": "d4",
    "title": "Load streaming data",
+   "minutes": 360,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -786,6 +791,7 @@
    "label": "Day 5",
    "key": "d5",
    "title": "Change schemas, use time travel, and clean data",
+   "minutes": 360,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -943,6 +949,7 @@
    "label": "Day 6",
    "key": "d6",
    "title": "Optimize Delta tables and build gold",
+   "minutes": 240,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -1066,6 +1073,7 @@
    "label": "Day 7",
    "key": "d7",
    "title": "Governance and review",
+   "minutes": 240,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -1187,6 +1195,7 @@
    "label": "Day 8",
    "key": "d8",
    "title": "Create a declarative pipeline",
+   "minutes": 360,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1316,6 +1325,7 @@
    "label": "Day 9",
    "key": "d9",
    "title": "Add gold tables and compare approaches",
+   "minutes": 330,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1437,6 +1447,7 @@
    "label": "Day 10",
    "key": "d10",
    "title": "Orchestrate the work and create a report",
+   "minutes": 330,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1562,6 +1573,7 @@
    "label": "Day 11",
    "key": "d11",
    "title": "Try Git and deployment bundles",
+   "minutes": 300,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1683,6 +1695,7 @@
    "label": "Day 12",
    "key": "d12",
    "title": "Find bottlenecks and choose compute",
+   "minutes": 390,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1808,6 +1821,7 @@
    "label": "Day 13",
    "key": "d13",
    "title": "Practice explaining the full system",
+   "minutes": 330,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1899,6 +1913,7 @@
    "label": "Day 14",
    "key": "d14",
    "title": "Polish and demonstrate",
+   "minutes": 210,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
