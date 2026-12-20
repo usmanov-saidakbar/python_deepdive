@@ -8,7 +8,7 @@ const careerForecast={key:'',report:null,error:'',worker:undefined,pending:0};
 function careerForecastInputs(){
   const problems=plan.problems.map(p=>({id:p.id,platform:p.platform,track:p.track,topic:p.topic,difficulty:p.difficulty,skills:p.skills,minutes:p.minutes,careerStage:p.careerStage,sortKey:p.sortKey}));
   const {notes,...rest}=progress;
-  return {catalog,problems,progress:rest,state:competenceState,today:todayIso()};
+  return {catalog,problems,progress:databricksPlan?{...rest,databricks:databricksPlan}:rest,state:competenceState,today:todayIso()};
 }
 function requestCareerForecast(){
   const inputs=careerForecastInputs();const s=inputs.state;
@@ -61,6 +61,22 @@ function drawCareerPath(el){
     step.innerHTML=`<div class="path-step-top"><span class="path-dot">${reached?'✓':index+1}</span><strong>${title}</strong>${m?.next?'<span class="pill">Now</span>':''}</div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}${pct===null?'':`<div class="path-bar" role="progressbar" aria-label="${title} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct*100)}"><span style="width:${Math.round(pct*100)}%"></span></div>`}`;
     row.appendChild(step);
   });
-  const detail=document.createElement('details');detail.className='level-details';detail.innerHTML='<summary>How the estimates work</summary><p>Each study day has one big topic (an hour or more) or two small ones, plus four problems; due re-solves take at most two of the four. We follow that plan forward, one study day at a time, at your study days per week, and assume every task is finished: each topic’s Learn, Apply and Explain sessions, every problem of the level and the re-solves that bring problems back, and checks, labs and project reviews that pass the first time (projects get an hour each study day).</p><p>The real rules apply: a second knowledge check at least 7 days after the first, checks older than 90 days taken again, and projects in order (about 35, 60, 60 and 80 hours). A level is reached when its requirements are met and all its topics and problems are done. Recent pace replays the same plan at the share of checklists you actually finished over the last two weeks.</p><p>Junior: a tested Python/SQL pipeline. Middle: independent delivery and operations. Strong Middle: reliable distributed delivery, recovery and a defended capstone. These are learning benchmarks, not a job-level certification.</p>';
+  // The Databricks roadmap runs alongside the levels: one roadmap day per study day.
+  if(databricksPlan){
+    const total=databricksPlan.days.length,left=DatabricksPlan.left(databricksPlan,progress.checked),r=report?.roadmap;
+    const finished=left===0;
+    const step=document.createElement('div');step.className='path-step'+(finished?' reached':'');
+    const status=finished?'Done':careerForecast.error?'—':!r?'…':r.days===null?`${years}+ years`:`${r.days} day${r.days===1?'':'s'}`;
+    const lines=[];
+    if(!finished&&r){
+      if(r.date)lines.push(`By ${shortDate(r.date)}`);
+      lines.push(`${left} of ${total} roadmap days left`);
+      if(report.recentPace>0&&r.recentDays!==null)lines.push(`At your recent pace: ${r.recentDays} days`);
+    }else if(finished)lines.push(`All ${total} days done`);
+    const pct=Math.round((total-left)/total*100);
+    step.innerHTML=`<div class="path-step-top"><span class="path-dot">${finished?'✓':'+'}</span><strong>Databricks roadmap</strong></div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}<div class="path-bar" role="progressbar" aria-label="Databricks roadmap progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
+    row.appendChild(step);
+  }
+  const detail=document.createElement('details');detail.className='level-details';detail.innerHTML='<summary>How the estimates work</summary><p>Each study day has one big topic (an hour or more) or two small ones, plus four problems; due re-solves take at most two of the four. The Databricks roadmap adds one roadmap day (4 to 6.5 hours) to each study day until its 15 days are done; it runs alongside the levels and does not move them. We follow that plan forward, one study day at a time, at your study days per week, and assume every task is finished: each topic’s Learn, Apply and Explain sessions, every problem of the level and the re-solves that bring problems back, and checks, labs and project reviews that pass the first time (projects get an hour each study day).</p><p>The real rules apply: a second knowledge check at least 7 days after the first, checks older than 90 days taken again, and projects in order (about 35, 60, 60 and 80 hours). A level is reached when its requirements are met and all its topics and problems are done. Recent pace replays the same plan at the share of checklists you actually finished over the last two weeks.</p><p>Junior: a tested Python/SQL pipeline. Middle: independent delivery and operations. Strong Middle: reliable distributed delivery, recovery and a defended capstone. These are learning benchmarks, not a job-level certification.</p>';
   el.appendChild(detail);
 }
