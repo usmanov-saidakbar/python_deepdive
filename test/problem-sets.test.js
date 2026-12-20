@@ -78,3 +78,21 @@ test('no answers: only the Telegram SQL questions carry their supplied solutions
   assert.doesNotMatch(JSON.stringify(ps),/\/interview-assets\/[^"]*solution/i,ps.id); // no link to a solution notebook
  }
 });
+
+// The Docker image is built from the Dockerfile, not from this folder. A file that lib/ reads at run time
+// but the image lacks makes every /api/problem-sets request fail with HTTP 500 (it did on the live site,
+// where interview/ was excluded), so the files the server reads must be copied and not ignored.
+test('the Docker image carries the interview files that problem sets and local kits read', () => {
+  const fs = require('fs'), path = require('path');
+  const root = path.join(__dirname, '..');
+  const ignored = fs.readFileSync(path.join(root, '.dockerignore'), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+  const isIgnored = file => ignored.some(p => file === p || file.startsWith(p.replace(/\/$/, '') + '/'));
+  const needed = ['interview/northbank-stage1/README.md', 'interview/northbank-stage1/DATASET.md', 'interview/northbank-stage1/TASKS.md',
+    'interview/northbank-stage1/submission/task01.sql', 'interview/northbank-stage1/submission/task07a.sql', 'interview/telegram/card_info.csv'];
+  for (const file of needed) {
+    assert.ok(fs.existsSync(path.join(root, file)), `${file} exists`);
+    assert.ok(!isIgnored(file), `${file} is not in .dockerignore`);
+  }
+  assert.ok(isIgnored('interview/northbank-stage1/dataset/northbank_public.tar.gz.part-aa'), 'the 107 MB dataset stays out of the image');
+  assert.match(fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8'), /^COPY interview \.\/interview$/m);
+});

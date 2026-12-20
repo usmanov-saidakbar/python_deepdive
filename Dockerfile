@@ -9,6 +9,7 @@ COPY server.js sync.js ./
 COPY lib ./lib
 COPY scripts/claim-legacy.js ./scripts/claim-legacy.js
 COPY data ./data
+COPY interview ./interview
 COPY public ./public
 COPY docker/restore-course-assets.sh /usr/local/bin/restore-course-assets
 RUN sh /usr/local/bin/restore-course-assets /app/public/course-materials

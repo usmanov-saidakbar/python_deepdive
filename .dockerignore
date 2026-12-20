@@ -3,7 +3,8 @@
 .env.*
 node_modules
 __pycache__
-interview
+# The player and the exercise kits read the task files in interview/; only the 107 MB dataset stays out.
+interview/northbank-stage1/dataset
 test
 test-results
 playwright-report
