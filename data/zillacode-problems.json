@@ -1,0 +1,609 @@
+{
+ "source": "https://github.com/davidzajac1/zillacode (frontend/src/pages/questions.jsx)",
+ "app": "http://localhost:5173",
+ "problems": [
+  {
+   "number": 1,
+   "title": "Streaming Platform",
+   "industry": "Streaming Technology",
+   "topics": [
+    "Conditional Logic",
+    "Datetime Operations"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/1"
+  },
+  {
+   "number": 5,
+   "title": "E-Commerce Platform",
+   "industry": "E-Commerce",
+   "topics": [
+    "Aggregate Functions",
+    "Complex Joins"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/5"
+  },
+  {
+   "number": 6,
+   "title": "Correcting Social Media Posts",
+   "industry": "Social Media",
+   "topics": [
+    "Regular Expressions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/6"
+  },
+  {
+   "number": 8,
+   "title": "Call Center",
+   "industry": "Information Technology",
+   "topics": [
+    "Aggregate Functions",
+    "Distinct Function"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/8"
+  },
+  {
+   "number": 11,
+   "title": "Movies",
+   "industry": "Sales and Marketing",
+   "topics": [
+    "Null Handling"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/11"
+  },
+  {
+   "number": 12,
+   "title": "Insurance Customers",
+   "industry": "Insurance",
+   "topics": [
+    "Union Statements"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/12"
+  },
+  {
+   "number": 14,
+   "title": "Private Equity Firms",
+   "industry": "Finance",
+   "topics": [
+    "Complex Joins",
+    "Null Handling"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/14"
+  },
+  {
+   "number": 16,
+   "title": "Running Payroll",
+   "industry": "Human Resources",
+   "topics": [
+    "Case When Statements"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/16"
+  },
+  {
+   "number": 17,
+   "title": "Geology Samples",
+   "industry": "Science and Environment",
+   "topics": [
+    "Regular Expressions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/17"
+  },
+  {
+   "number": 25,
+   "title": "Mining Corporation",
+   "industry": "Science and Environment",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/25"
+  },
+  {
+   "number": 34,
+   "title": "User Interactions",
+   "industry": "Software",
+   "topics": [
+    "Union Statements"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/34"
+  },
+  {
+   "number": 35,
+   "title": "Camping Supplies",
+   "industry": "Retail",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/35"
+  },
+  {
+   "number": 36,
+   "title": "Funded Startups",
+   "industry": "Banking",
+   "topics": [
+    "Aggregate Functions",
+    "Conditional Logic"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/36"
+  },
+  {
+   "number": 38,
+   "title": "Customer Cross Join",
+   "industry": "Sales and Marketing",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/38"
+  },
+  {
+   "number": 39,
+   "title": "User Interactions 2",
+   "industry": "Software",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/39"
+  },
+  {
+   "number": 41,
+   "title": "Architectural Points of Interest",
+   "industry": "Science and Environment",
+   "topics": [
+    "Case When Statements"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/41"
+  },
+  {
+   "number": 42,
+   "title": "Zoology",
+   "industry": "Science and Environment",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/42"
+  },
+  {
+   "number": 46,
+   "title": "Thermodynamics",
+   "industry": "Science and Environment",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/46"
+  },
+  {
+   "number": 47,
+   "title": "Materials Engineering",
+   "industry": "Manufacturing",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/47"
+  },
+  {
+   "number": 50,
+   "title": "Archaeology Record Keeping",
+   "industry": "Science and Environment",
+   "topics": [
+    "Conditional Logic"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/50"
+  },
+  {
+   "number": 52,
+   "title": "Space Observatory",
+   "industry": "Science and Environment",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Easy",
+   "minutes": 20,
+   "url": "http://localhost:5173/ide/52"
+  },
+  {
+   "number": 2,
+   "title": "CRM SAAS Company",
+   "industry": "Software",
+   "topics": [
+    "Complex Joins",
+    "String Manipulation"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/2"
+  },
+  {
+   "number": 4,
+   "title": "Social Media PII",
+   "industry": "Social Media",
+   "topics": [
+    "Regular Expressions"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/4"
+  },
+  {
+   "number": 9,
+   "title": "AI Research",
+   "industry": "Artificial Intelligence",
+   "topics": [
+    "Windows Functions"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/9"
+  },
+  {
+   "number": 10,
+   "title": "Food and Beverage Sales",
+   "industry": "Sales and Marketing",
+   "topics": [
+    "Aggregate Functions",
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/10"
+  },
+  {
+   "number": 18,
+   "title": "Factory Duplicates",
+   "industry": "Manufacturing",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/18"
+  },
+  {
+   "number": 19,
+   "title": "VC Firms",
+   "industry": "Finance",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/19"
+  },
+  {
+   "number": 23,
+   "title": "Machine Learning Metrics",
+   "industry": "Artificial Intelligence",
+   "topics": [
+    "Aggregate Functions",
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/23"
+  },
+  {
+   "number": 27,
+   "title": "Mortgage Interest Rates",
+   "industry": "Banking",
+   "topics": [
+    "Aggregate Functions",
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/27"
+  },
+  {
+   "number": 28,
+   "title": "Organizing Manufacturing Parts",
+   "industry": "Manufacturing",
+   "topics": [
+    "Windows Functions"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/28"
+  },
+  {
+   "number": 31,
+   "title": "Ecommerce Datetimes",
+   "industry": "E-Commerce",
+   "topics": [
+    "Datetime Operations",
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/31"
+  },
+  {
+   "number": 32,
+   "title": "Amusement Park Outlier",
+   "industry": "Sales and Marketing",
+   "topics": [
+    "Aggregate Functions",
+    "Conditional Logic"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/32"
+  },
+  {
+   "number": 33,
+   "title": "Aerospace Equipment",
+   "industry": "Science and Environment",
+   "topics": [
+    "Case When Statements"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/33"
+  },
+  {
+   "number": 40,
+   "title": "Background Checks",
+   "industry": "Human Resources",
+   "topics": [
+    "String Manipulation"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/40"
+  },
+  {
+   "number": 44,
+   "title": "PE Portfolio Values",
+   "industry": "Banking",
+   "topics": [
+    "Aggregate Functions"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/44"
+  },
+  {
+   "number": 48,
+   "title": "Floors R Us",
+   "industry": "Retail",
+   "topics": [
+    "String Manipulation"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/48"
+  },
+  {
+   "number": 49,
+   "title": "Busy Airline",
+   "industry": "Travel",
+   "topics": [
+    "Complex Joins"
+   ],
+   "difficulty": "Medium",
+   "minutes": 35,
+   "url": "http://localhost:5173/ide/49"
+  },
+  {
+   "number": 3,
+   "title": "Property Management Company",
+   "industry": "Real Estate",
+   "topics": [
+    "Pivot Function",
+    "Complex Joins",
+    "Aggregate Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/3"
+  },
+  {
+   "number": 7,
+   "title": "Manufacturing Plant",
+   "industry": "Manufacturing",
+   "topics": [
+    "Windows Functions",
+    "Conditional Logic"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/7"
+  },
+  {
+   "number": 13,
+   "title": "Mountain Climbing",
+   "industry": "Science and Environment",
+   "topics": [
+    "Distinct Function",
+    "Complex Joins",
+    "Windows Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/13"
+  },
+  {
+   "number": 15,
+   "title": "SEO Optimization",
+   "industry": "E-Commerce",
+   "topics": [
+    "Windows Functions",
+    "Complex Joins",
+    "Aggregate Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/15"
+  },
+  {
+   "number": 20,
+   "title": "Construction Company",
+   "industry": "Construction",
+   "topics": [
+    "Aggregate Functions",
+    "Complex Joins",
+    "Datetime Operations"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/20"
+  },
+  {
+   "number": 21,
+   "title": "Retail Stores",
+   "industry": "Retail",
+   "topics": [
+    "Windows Functions",
+    "Case When Statements",
+    "String Manipulation"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/21"
+  },
+  {
+   "number": 22,
+   "title": "Video Stream Platform",
+   "industry": "Streaming Technology",
+   "topics": [
+    "Windows Functions",
+    "Datetime Operations"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/22"
+  },
+  {
+   "number": 24,
+   "title": "Customer Churn",
+   "industry": "Sales and Marketing",
+   "topics": [
+    "Windows Functions",
+    "Complex Joins"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/24"
+  },
+  {
+   "number": 26,
+   "title": "Consumer Goods Discount Confusion",
+   "industry": "Retail",
+   "topics": [
+    "Regular Expressions",
+    "Null Handling"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/26"
+  },
+  {
+   "number": 29,
+   "title": "Government Budgeting",
+   "industry": "Finance",
+   "topics": [
+    "Windows Functions",
+    "Mathematical Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/29"
+  },
+  {
+   "number": 30,
+   "title": "Careful Handling Transactional Data",
+   "industry": "Finance",
+   "topics": [
+    "Windows Functions",
+    "Regular Expressions",
+    "Datetime Operations"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/30"
+  },
+  {
+   "number": 37,
+   "title": "Pharmaceutical Equipment",
+   "industry": "Healthcare",
+   "topics": [
+    "Windows Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/37"
+  },
+  {
+   "number": 43,
+   "title": "Herpetology",
+   "industry": "Science and Environment",
+   "topics": [
+    "Windows Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/43"
+  },
+  {
+   "number": 45,
+   "title": "GDP Growth Rate",
+   "industry": "Banking",
+   "topics": [
+    "Windows Functions",
+    "Case When Statements",
+    "Mathematical Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/45"
+  },
+  {
+   "number": 51,
+   "title": "Mathematical Regular Expressions",
+   "industry": "Machine Learning",
+   "topics": [
+    "Regular Expressions",
+    "Mathematical Functions"
+   ],
+   "difficulty": "Hard",
+   "minutes": 50,
+   "url": "http://localhost:5173/ide/51"
+  }
+ ]
+}

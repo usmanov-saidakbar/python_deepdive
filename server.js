@@ -17,6 +17,7 @@ const DATA_FILE = path.join(__dirname, "data", "content.json");
 const SECTIONS_FILE = path.join(__dirname, "data", "sections.json");
 const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const DATABRICKS_ROADMAP_FILE = path.join(__dirname, "data", "databricks-roadmap.json");
+const ZILLACODE_FILE = path.join(__dirname, "data", "zillacode-problems.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
 const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
 const LEETCODE_PLAN_FILE = path.join(__dirname, "data", "leetcode-plan.json");
@@ -149,6 +150,16 @@ app.get("/api/databricks-roadmap", (req, res) => {
     res.json(JSON.parse(fs.readFileSync(DATABRICKS_ROADMAP_FILE, "utf8")));
   } catch {
     res.json({ days: [], trackers: [], overview: [] });
+  }
+});
+
+// Zillacode's 52 problems in the order the daily plan gives them, after the Spark course
+// (data/zillacode-problems.json, built by scripts/build_zillacode_problems.py).
+app.get("/api/zillacode-problems", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(ZILLACODE_FILE, "utf8")));
+  } catch {
+    res.json({ problems: [] });
   }
 });
 
