@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Build data/databricks-roadmap.json from the Databricks roadmap (a Markdown file).
+"""Build a day-by-day roadmap's JSON from its Markdown file.
 
     python3 scripts/build_databricks_roadmap.py ../databricks-2-week-roadmap.md
+    python3 scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json
 
-The page (public/databricks-roadmap.js) shows the JSON on the Databricks page as the
-"Roadmap" view. Nothing is rewritten: every line of the Markdown ends up in the JSON
+The first writes data/databricks-roadmap.json (the default output); a second argument names another
+output file. The page script public/day-roadmap.js shows the JSON: the Databricks roadmap on the
+Databricks page, the Web APIs roadmap on apis.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
 in its own words, split into blocks the page can render and tick off.
 
 Block types inside a day or an overview section:
@@ -33,7 +35,7 @@ A day that is renumbered or moved keeps the key it was saved under, so ticks and
 stay on the right content. Keys must be unique.
 
 A day also says how long it takes, in a comment under the heading: <!-- minutes: 360 -->. Today's daily plan
-(public/databricks-plan.js) schedules one roadmap day per study day with that many minutes.
+(public/track-plan.js) schedules one roadmap day per study day with that many minutes.
 """
 import json
 import re
@@ -161,6 +163,7 @@ def split_sections(lines):
 
 def main():
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT.parent / "databricks-2-week-roadmap.md"
+    out = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else OUT
     lines = source.read_text(encoding="utf-8").splitlines()
 
     overview = []
@@ -241,9 +244,9 @@ def main():
         "trackers": trackers,
         "trackersIntro": [b["text"] for b in trackers_intro if b["t"] == "p"],
     }
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     tasks = sum(1 for d in days for b in d["blocks"] for _ in (b["items"] if b["t"] == "list" else [b] if b.get("id") else []))
-    print(f"{OUT.relative_to(ROOT)}: {len(days)} days, {tasks} day tasks, {sum(len(t['items']) for t in trackers)} tracker items")
+    print(f"{out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}: {len(days)} days, {tasks} day tasks, {sum(len(t['items']) for t in trackers)} tracker items")
 
 
 if __name__ == "__main__":
