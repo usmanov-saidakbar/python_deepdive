@@ -645,6 +645,19 @@ function refresh() {
   window.scrollTo(0, scrollY);
 }
 
+// A link such as /roadmap.html#day-3 (from Today's plan) opens that day, also when only the hash changes.
+function linkedDay() {
+  const n = Number(/^#day-(\d+)$/.exec(location.hash)?.[1]);
+  return days.some((d) => d.day === n) ? n : 0;
+}
+window.addEventListener("hashchange", () => {
+  const n = linkedDay();
+  if (n && n !== activeDay) {
+    selectDay(n);
+    refresh();
+  }
+});
+
 async function main() {
   const statusEl = document.getElementById("status");
   const account=await LMSAuth.init();if(!account)return;
@@ -668,9 +681,8 @@ async function main() {
     }
     const today = todayDayNumber();
     const saved = Number(localStorage.getItem(DAY_KEY));
-    // A link such as /roadmap.html#day-3 (from Today's plan) opens that day.
-    const linked = Number(/^#day-(\d+)$/.exec(location.hash)?.[1]);
-    activeDay = days.some((d) => d.day === linked) ? linked : today >= 1 && today <= days.length ? today : saved || 1;
+    const linked = linkedDay();
+    activeDay = linked || (today >= 1 && today <= days.length ? today : saved || 1);
     activePart = firstOpenPart(days.find((d) => d.day === activeDay) || days[0]);
     refresh();
     if (progressError) statusEl.textContent = progressError;
