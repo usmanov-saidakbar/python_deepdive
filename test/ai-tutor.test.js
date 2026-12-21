@@ -60,7 +60,7 @@ test('a roadmap day prompt makes the chat the instructor and carries the whole p
   const day = entry('Day 3');
   const text = AiTutor.roadmapPrompt(day);
   for (const part of ['You will be my instructor for today', 'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Check yourself:',
-    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Fix one clone with `RESTORE` and see that the good write is lost.',
+    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Fix one clone with `RESTORE` and see that the good write is lost.', 'act as my team lead',
     'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:', 'Say what to do and why', "Don't give the full solution",
     'official Databricks documentation', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
@@ -74,6 +74,7 @@ test('a day with a Course part starts with the course and asks which step I am o
   assert.match(day, /1\. Start with the Course part\./);
   assert.match(day, /2\. Then go through the Learn items one at a time/);
   assert.match(day, /3\. Then guide me through the Build steps/);
+  assert.match(day, /4\. The Build part is a ticket from a real data team/);
   assert.match(day, /which step of the course I'm on/);
   assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Academy courses|Course part/);
   const tasks = AiTutor.roadmapPrompt({ label: 'Day 99', title: 'Extra', blocks: [{ t: 'list', ordered: true, items: [{ text: 'Do the thing' }] }] });

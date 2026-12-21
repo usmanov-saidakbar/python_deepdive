@@ -87,12 +87,15 @@
     const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
     const has=name=>labels.some(l=>l===name||l.startsWith(name+' '));
     const course=has('course'),learn=has('learn'),build=has('build'),check=has('check yourself');
+    // A Build or Practice part written as a job ticket ("Build — job task, ...").
+    const ticket=labels.some(l=>/^(build|practice) — (job task|on-call drill)/.test(l));
     const how=[];
     if(course){
       how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short questions and tell me honestly what I missed.");
     }
     if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Explain each in simple words with a small example, then ask me one short question before you move on.`);
     how.push(`${learn||course?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
+    if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
     if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
     how.push('Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.');
     return [
