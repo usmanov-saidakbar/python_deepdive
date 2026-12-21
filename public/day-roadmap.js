@@ -1,13 +1,22 @@
-// The "2-week roadmap" view of the Databricks page (databricks.html): an overview, the 14 hands-on days
-// (Day 0 to Day 14, the five Databricks courses are parts of those days), each with a tickable task list and a
-// notes box, and four trackers. The content comes from
-// /api/databricks-roadmap (data/databricks-roadmap.json, built from the Markdown roadmap by
-// scripts/build_databricks_roadmap.py). The other view on the page is the video lessons (app.js).
+// A day-by-day roadmap page: an overview, the days (Day 0 is the setup), each with a tickable task list,
+// a notes box and a "Learn with ChatGPT" button, and the trackers. The same script runs two pages, set up
+// by data attributes on #roadmap-view:
+//  - databricks.html: data-source /api/databricks-roadmap (data/databricks-roadmap.json), saved under
+//    /api/databricks-roadmap-progress; a second view on that page is the video lessons (app.js);
+//  - apis.html: the Web APIs roadmap, /api/apis-roadmap (data/apis-roadmap.json) and /api/apis-roadmap-progress.
+// Both JSON files are built from Markdown by scripts/build_databricks_roadmap.py.
 (function () {
   "use strict";
 
-  // ---- Roadmap or video lessons: decided now, before anything loads, so the page never flashes ----
   const roadmapView = document.getElementById("roadmap-view");
+  const config = {
+    source: roadmapView.dataset.source || "/api/databricks-roadmap",
+    progress: roadmapView.dataset.progress || "/api/databricks-roadmap-progress",
+    store: roadmapView.dataset.store || "databricks-roadmap",
+    tutor: roadmapView.dataset.tutor || "databricks",
+  };
+
+  // ---- Roadmap or video lessons (Databricks page only): decided now, before anything loads, so the page never flashes ----
   const lessonsView = document.getElementById("lessons-view");
   const switchEl = document.getElementById("view-switch");
 
@@ -16,6 +25,7 @@
   }
 
   function showView() {
+    if (!switchEl || !lessonsView) return;
     const view = currentView();
     roadmapView.hidden = view !== "roadmap";
     lessonsView.hidden = view !== "lessons";
@@ -26,7 +36,7 @@
     });
   }
 
-  switchEl.addEventListener("click", (event) => {
+  switchEl?.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-view]");
     if (!button) return;
     history.replaceState(null, "", `#${button.dataset.view}`);
@@ -45,9 +55,9 @@
   let noteTimer = null;
 
   const el = (id) => document.getElementById(id);
-  const progressUrl = () => `/api/databricks-roadmap-progress/${encodeURIComponent(email)}`;
-  const localKey = () => LMSAuth.key("databricks-roadmap-progress");
-  const tabKey = () => LMSAuth.key("databricks-roadmap-tab");
+  const progressUrl = () => `${config.progress}/${encodeURIComponent(email)}`;
+  const localKey = () => LMSAuth.key(`${config.store}-progress`);
+  const tabKey = () => LMSAuth.key(`${config.store}-tab`);
 
   function emptyProgress() {
     return { checked: {}, notes: {} };
@@ -213,7 +223,7 @@
   }
 
   // Notes are saved under the day's stable key ("d3" -> "day-3"), not its number on the page, so they stay
-  // with their day if days are added in front (see day_key in scripts/build_databricks_roadmap.py).
+  // with their day if days are added in front (see the key comments in scripts/build_databricks_roadmap.py).
   const notesKey = (day) => `day-${day.key.slice(1)}`;
 
   // A screenshot with numbered pins. A pin's tip sits at its x and y (percent of the picture), so the pins
@@ -257,7 +267,7 @@
 
   function chatGptButton(entry) {
     if (typeof AiTutor === "undefined") return null;
-    const link = AiTutor.roadmapLink(entry);
+    const link = AiTutor.roadmapLink(entry, config.tutor);
     const box = document.createElement("div");
     box.className = "ai-actions";
     const a = document.createElement("a");
@@ -314,7 +324,7 @@
   function renderOverview(container) {
     const section = document.createElement("section");
     section.className = "part";
-    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "2-week Databricks roadmap")}</h2>`;
+    section.innerHTML = `<h2 class="part-heading">${escapeHtml(data.title || "Roadmap")}</h2>`;
     data.overview.forEach((part) => {
       const group = document.createElement("div");
       group.className = "section";
@@ -467,7 +477,7 @@
     email = account.email;
     try {
       const [roadmap, problem] = await Promise.all([
-        fetch("/api/databricks-roadmap").then((response) => response.json()),
+        fetch(config.source).then((response) => response.json()),
         loadProgress(),
       ]);
       data = { ...data, ...roadmap };
@@ -477,7 +487,7 @@
       try {
         saved = localStorage.getItem(tabKey()) || "overview";
       } catch {}
-      // Today links to a day as databricks.html#day-3.
+      // Today links to a day as databricks.html#day-3 or apis.html#day-3.
       const linked = (/^#(day-\d+)$/.exec(location.hash) || [])[1];
       activeTab = validTab(linked) ? linked : validTab(saved) ? saved : "overview";
       refresh();
@@ -485,6 +495,12 @@
       status.textContent = "Could not load the roadmap.";
     }
   }
+
+  // A link such as apis.html#day-3 opens that day, also when only the hash changes on an open page.
+  window.addEventListener("hashchange", () => {
+    const linked = (/^#(day-\d+)$/.exec(location.hash) || [])[1];
+    if (linked && linked !== activeTab && validTab(linked)) selectTab(linked);
+  });
 
   main();
 })();
