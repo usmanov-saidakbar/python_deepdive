@@ -1,4 +1,4 @@
-(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'),require('./level-rules'),require('./deadline-plan'),require('./databricks-plan'));else root.CareerPlan=factory(root.PrepEngine,root.LevelRules,root.DeadlinePlan,root.DatabricksPlan);})(globalThis,function(engine,rules,deadlines,databricks){
+(function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory(require('./prep-engine'),require('./level-rules'),require('./deadline-plan'),require('./track-plan'));else root.CareerPlan=factory(root.PrepEngine,root.LevelRules,root.DeadlinePlan,root.TrackPlan);})(globalThis,function(engine,rules,deadlines,trackPlan){
   function phase(state){return state?.levels?.tracks.find(t=>t.id==='data-engineering')?.levels.find(l=>!l.earned)?.id||'strong-middle';}
   const DAY_MS=86400000;
   const between=(v,min,max,fallback)=>Math.max(min,Math.min(max,Number.isFinite(Number(v))&&Number(v)>0?Number(v):fallback));
@@ -26,8 +26,9 @@
   // A deadline project (DeadlinePlan) comes first: while it has work left and its
   // deadline hasn't passed, the day is that project's tasks and nothing else.
   //
-  // Otherwise, while the Databricks roadmap (DatabricksPlan, passed as planning.databricks)
-  // has unfinished days, the next one is added after the topic and the problems.
+  // Otherwise, while the data engineering track (TrackPlan, passed as planning.track: the Spark
+  // course, then Zillacode, then the Databricks roadmap) has unfinished days, the next one is added
+  // after the topic and the problems.
   function deadlineTask(p,t){
     return {type:'deadline',projectId:p.id,taskId:t.id,minutes:t.minutes,
       reason:`${p.short} comes first: due ${p.dueText}. The regular plan resumes when it is done.`};
@@ -47,12 +48,17 @@
       const tasks=[{type:'checkpoint',action,minutes,reason:action.reason},...base.tasks];
       plan={...base,tasks,minutes:base.minutes+minutes};
     }
-    const day=databricks?.nextDay(planning.databricks,planning.checked);
-    return day?{...plan,tasks:[...plan.tasks,databricksTask(day)],minutes:plan.minutes+day.minutes}:plan;
+    const day=trackPlan?.nextDay(planning.track,planning.checked);
+    return day?{...plan,tasks:[...plan.tasks,trackTask(day)],minutes:plan.minutes+day.minutes}:plan;
   }
-  function databricksTask(day){
-    return {type:'databricks',dayKey:day.key,label:day.label,title:day.title,minutes:day.minutes,
-      reason:`The Databricks roadmap runs alongside the plan: one roadmap day per study day, ${day.label} next.`};
+  const TRACK_REASONS={
+    spark:'The Spark course comes first in the data engineering track: one course day per study day, then Zillacode, then the Databricks roadmap.',
+    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Databricks roadmap.',
+    databricks:'After the Spark course and Zillacode: one Databricks roadmap day per study day.',
+  };
+  function trackTask(day){
+    return {type:'track',track:day.track,dayKey:day.key,label:day.label,title:day.title,minutes:day.minutes,
+      ...(day.problems?{problems:[...day.problems]}:{}),reason:TRACK_REASONS[day.track]};
   }
 
   // A data engineering level's content: its topics (catalog level up to the
@@ -110,6 +116,7 @@
     const scopes=new Map(track.levels.map(l=>[l.id,levelScope(catalog,problems,l)]));
     const reached=new Map(),start=new Map(),projectLeft=new Map();
     let lastOffset=0,roadmapStart=null,roadmapEnd=null;
+    const partStart={},partEnd={};
     for(let k=0;;k++){
       const offset=Math.floor(k*7/perWeek);
       const date=engine.addDays(today,offset),now=k?(engine.dayNumber(date)+0.5)*DAY_MS:state.serverTime;
@@ -119,11 +126,12 @@
       const left=id=>{const s=scopes.get(id);return {topics:s.topics.filter(t=>(evidence.get(t)?.level||0)<3),problems:s.problems.filter(p=>!solved(prog.log[p.id]))};};
       if(!k){
         for(const l of levels){const r=left(l.id);start.set(l.id,{topics:r.topics.length,problems:r.problems.length});}
-        roadmapStart=databricks?.left(prog.databricks,prog.checked)||0;
+        roadmapStart=trackPlan?.left(prog.track,prog.checked)||0;
+        for(const part of trackPlan?.TRACKS||[])partStart[part]=trackPlan.left(prog.track,prog.checked,part);
       }
       for(const l of levels){if(reached.has(l.id))continue;const r=left(l.id);if(l.earned&&!r.topics.length&&!r.problems.length)reached.set(l.id,k?lastOffset:0);else break;}
-      // The Databricks days run alongside the levels: keep planning until they are done too.
-      const roadmapLeft=databricks?.left(prog.databricks,prog.checked)||0;
+      // The track's days run alongside the levels: keep planning until they are done too.
+      const roadmapLeft=trackPlan?.left(prog.track,prog.checked)||0;
       if((reached.size===levels.length&&!roadmapLeft)||offset>horizon)break;
       const goal=levels.find(l=>!reached.has(l.id))||levels[levels.length-1],r=left(goal.id);
       // Plan toward the whole level: its unfinished topics and problems stay in scope.
@@ -131,9 +139,10 @@
       const plan=dayPlan(catalog,pool,planning,goal.nextAction,date);
       for(const t of plan.tasks){
         if(t.type==='deadline'){prog.checked[taskKey(date,t)]={done:true,on:date};continue;}
-        if(t.type==='databricks'){
-          prog.checked[taskKey(date,t)]={done:true,on:date};
-          if(!databricks.left(prog.databricks,prog.checked))roadmapEnd=offset;
+        if(t.type==='track'){
+          trackPlan.markDone(prog.checked,t,{done:true,on:date});
+          if(partEnd[t.track]===undefined&&!trackPlan.left(prog.track,prog.checked,t.track))partEnd[t.track]=offset;
+          if(!trackPlan.left(prog.track,prog.checked))roadmapEnd=offset;
           continue;
         }
         if(t.type==='checkpoint'){
@@ -155,14 +164,18 @@
       }
       lastOffset=offset;
     }
-    // Databricks roadmap: its unfinished days now, and the calendar day the last one is planned.
-    const roadmap=roadmapStart?{left:roadmapStart,days:roadmapEnd}:null;
+    // The track: its unfinished days now, and the calendar day the last one is planned, in all and per
+    // part (Spark course, Zillacode, Databricks roadmap; days 0 for a part already finished).
+    const parts=Object.fromEntries(Object.entries(partStart).map(([part,left])=>[part,{left,days:left?partEnd[part]??null:0}]));
+    const roadmap=roadmapStart?{left:roadmapStart,days:roadmapEnd,parts}:null;
     return {levels:track.levels.map(l=>({id:l.id,days:reached.has(l.id)?reached.get(l.id):null,...start.get(l.id)})),roadmap,daysPerWeek:perWeek,horizon};
   }
 
   // Is a saved checklist task finished? Shared by the pace estimate and Today.
   // A project task is done once, whichever day it was planned for.
-  function taskKey(date,t){return t.type==='deadline'?`deadline:${t.projectId}:${t.taskId}`:t.type==='databricks'?databricks.markKey(t.dayKey):`routine:${date}:${t.type}:${t.action?.id||t.lessonId||t.skillId||t.problemId}`;}
+  // A track task's key is its day's mark ("spark:d3", "databricks:d3"); a Zillacode set is done when
+  // its problems are ticked (TrackPlan.isDone). Old saved plans have "databricks" tasks keyed "d3".
+  function taskKey(date,t){return t.type==='deadline'?`deadline:${t.projectId}:${t.taskId}`:t.type==='track'?t.dayKey:t.type==='databricks'?'databricks:'+t.dayKey:`routine:${date}:${t.type}:${t.action?.id||t.lessonId||t.skillId||t.problemId}`;}
   function estimates(catalog,progress,state,today,problems=catalog.problems){
     const days=Math.round(between(progress.profile?.daysPerWeek,1,7,5));
     // Recent pace needs a week of history: days since the first saved checklist.
@@ -180,8 +193,8 @@
       const age=engine.dayNumber(today)-engine.dayNumber(date);if(age<1||age>window)continue;
       let planned=0,done=0;
       for(const t of routine.tasks||[]){
-        // The Databricks roadmap runs alongside the levels; it doesn't count toward the pace that reaches them.
-        if(t.type==='databricks')continue;
+        // The track runs alongside the levels; it doesn't count toward the pace that reaches them.
+        if(t.type==='track'||t.type==='databricks')continue;
         const minutes=Math.max(0,Number(t.minutes)||0);planned+=minutes;
         // Any rating completes a problem (as on Today), including "Needed help": the time was spent.
         const checked=progress.checked?.[taskKey(date,t)]||t.lessonId&&progress.lessons?.[t.lessonId]?.status==='done'&&progress.lessons[t.lessonId].date===date||t.problemId&&(progress.log?.[t.problemId]||[]).some(e=>e[0]===date)
@@ -203,9 +216,11 @@
       return {...m,earned:!!level?.earned,days:p?p.days:null,date:p&&p.days!==null?engine.addDays(today,p.days):null,topicsLeft:p?.topics??null,problemsLeft:p?.problems??null,
         recentDays:r?r.days:null,next:phase(state)===m.id};
     });
-    // The Databricks roadmap alongside the levels: days left, the date of its last day, and at the recent pace.
-    const roadmap=planned?.roadmap?{left:planned.roadmap.left,days:planned.roadmap.days,date:planned.roadmap.days===null?null:engine.addDays(today,planned.roadmap.days),
-      recentDays:pace?.roadmap?pace.roadmap.days:null}:null;
+    // The track alongside the levels: days left, the date of its last day, and at the recent pace; the
+    // same for each of its parts.
+    const dated=r=>({left:r.left,days:r.days,date:r.days===null?null:engine.addDays(today,r.days)});
+    const roadmap=planned?.roadmap?{...dated(planned.roadmap),recentDays:pace?.roadmap?pace.roadmap.days:null,
+      parts:Object.fromEntries(Object.entries(planned.roadmap.parts).map(([part,r])=>[part,dated(r)]))}:null;
     return {days,window,recentPace:recent,horizon:planned?.horizon??null,milestones,roadmap};
   }
   function readyForCheck(action,catalog,progress,problems,today){
@@ -214,5 +229,5 @@
     const skills=action.skills||[];
     return skills.length>0&&skills.every(id=>evidence.get(id)?.level>=1);
   }
-  return {phase,goalProgress,dayPlan,deadlineTask,databricksTask,levelScope,forecast,estimates,readyForCheck,taskKey,PROJECT_BLOCK_MINUTES};
+  return {phase,goalProgress,dayPlan,deadlineTask,trackTask,levelScope,forecast,estimates,readyForCheck,taskKey,PROJECT_BLOCK_MINUTES};
 });
