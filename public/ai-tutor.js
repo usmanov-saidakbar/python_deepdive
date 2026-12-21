@@ -60,9 +60,9 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
-  // The Databricks roadmap (data/databricks-roadmap.json): one prompt for a day. The learner's
-  // plan for the day goes in as written and the chat becomes the instructor for that day. The roadmap
-  // text is Markdown, so strip the marks; a chat shows them as stray asterisks.
+  // A day-by-day roadmap (data/databricks-roadmap.json or data/apis-roadmap.json): one prompt for a day.
+  // The learner's plan for the day goes in as written and the chat becomes the instructor for that day.
+  // The roadmap text is Markdown, so strip the marks; a chat shows them as stray asterisks.
   function plain(text){
     return String(text)
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'$1 ($2)')
@@ -82,7 +82,22 @@
     }
     return out.join('\n').trim();
   }
-  function roadmapPrompt(entry){
+  // What each roadmap tells the chat about the learner, the project and where answers must come from.
+  const ROADMAPS={
+    databricks:{
+      who:"I'm a trainee data engineer following a Databricks learning roadmap, and I use Databricks Free Edition (serverless compute only).",
+      project:'The roadmap builds one project: bronze, silver and gold Delta tables from taxi, user and driver data, then a declarative pipeline, a job and a JSON report.',
+      docs:'Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.',
+    },
+    apis:{
+      who:"I'm a trainee data engineer following a hands-on roadmap on web APIs: official REST APIs, binary feeds, the hidden APIs behind websites, scraping and streams. I work in Python 3.12 on a Mac with curl, jq and Chrome DevTools.",
+      project:'The roadmap builds one repository, api-ingestion-lab: an MBTA (Boston transit) client and a bus-position collector, a GitHub issues loader, hidden-API extractors and a Scrapy spider on practice sites, stream readers, a dlt pipeline, tests and alerts, and a capstone that collects Tashkent buses from the Yandex Maps web API, which Yandex gave me written permission to use.',
+      rules:"Only help with official APIs within their terms, sites built for scraping practice, and the Yandex endpoints within my permission. Keep me polite (about 1 request per second to a website at most). If I hit a captcha or a block, tell me to stop instead of getting around it, and never let me put a key in code.",
+      docs:'Base everything on official documentation (MDN, the API\'s own docs, the Python library docs), link the exact pages you use, and keep your answers short.',
+    },
+  };
+  function roadmapPrompt(entry,roadmap='databricks'){
+    const about=ROADMAPS[roadmap]||ROADMAPS.databricks;
     // A label such as "Learn — about 1 hour" or "Course 3, part 1 of 3 — ..." counts as "learn" / "course".
     const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
     const has=name=>labels.some(l=>l===name||l.startsWith(name+' '));
@@ -97,17 +112,18 @@
     how.push(`${learn||course?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
     if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
     if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
-    how.push('Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.');
+    if(about.rules)how.push(about.rules);
+    how.push(about.docs);
     return [
-      "You will be my instructor for today. I'm a trainee data engineer following a Databricks learning roadmap, and I use Databricks Free Edition (serverless compute only).",
-      'The roadmap builds one project: bronze, silver and gold Delta tables from taxi, user and driver data, then a declarative pipeline, a job and a JSON report.'
+      `You will be my instructor for today. ${about.who}`,
+      about.project
         +(course?" Part of today is one of the five Databricks Academy courses; I take it on Databricks' own learning page, which shows its steps.":''),
       `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry)}`,
       'How to teach me:\n'+how.map((line,i)=>`${i+1}. ${line}`).join('\n'),
       course?"Start with the Course part: ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
     ].join('\n\n');
   }
-  function roadmapLink(entry){const prompt=roadmapPrompt(entry);return {id:'chatgpt',name:TOOLS.chatgpt.name,url:TOOLS.chatgpt.url(prompt),prompt};}
+  function roadmapLink(entry,roadmap){const prompt=roadmapPrompt(entry,roadmap);return {id:'chatgpt',name:TOOLS.chatgpt.name,url:TOOLS.chatgpt.url(prompt),prompt};}
   function links(kind,context){const text=context.task?taskPrompt(kind,context):prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
   return {prompt,taskPrompt,roadmapPrompt,roadmapLink,links,docLinks,TOOLS};
 });

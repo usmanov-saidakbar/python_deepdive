@@ -94,3 +94,28 @@ test('every day gets a ChatGPT link that carries its prompt and stays a safe len
     assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
   }
 });
+
+// ---- Web APIs roadmap: the same button, with its own learner, project and scraping rules ----
+const apisRoadmap = require('../data/apis-roadmap.json');
+
+test('a Web APIs roadmap day prompt is about that roadmap, not Databricks, and keeps the scraping rules', () => {
+  const day = apisRoadmap.days.find(d => d.label === 'Day 7');
+  const text = AiTutor.roadmapPrompt(day, 'apis');
+  for (const part of ['You will be my instructor for today', 'roadmap on web APIs', 'api-ingestion-lab', 'written permission',
+    'Day 7: Tokens, sessions, hidden fields and signatures', 'Learn — about 1 hour 15 minutes:', 'Ticket: "Three sources need more than a plain GET',
+    'act as my team lead', 'If I hit a captcha or a block, tell me to stop', 'official documentation (MDN', 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /Databricks/);
+  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
+  assert.match(AiTutor.roadmapPrompt(apisRoadmap.days.find(d => d.label === 'Day 11'), 'apis'), /act as my team lead/, 'the on-call drill is a ticket too');
+  assert.equal(AiTutor.roadmapPrompt(entry('Day 3'), 'no-such-roadmap'), AiTutor.roadmapPrompt(entry('Day 3')), 'an unknown roadmap falls back to Databricks');
+});
+
+test('every Web APIs day gets a ChatGPT link that carries its prompt and stays a safe length', () => {
+  for (const e of apisRoadmap.days) {
+    const link = AiTutor.roadmapLink(e, 'apis');
+    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
+    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
+    assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
+  }
+});
