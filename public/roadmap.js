@@ -668,7 +668,9 @@ async function main() {
     }
     const today = todayDayNumber();
     const saved = Number(localStorage.getItem(DAY_KEY));
-    activeDay = today >= 1 && today <= days.length ? today : saved || 1;
+    // A link such as /roadmap.html#day-3 (from Today's plan) opens that day.
+    const linked = Number(/^#day-(\d+)$/.exec(location.hash)?.[1]);
+    activeDay = days.some((d) => d.day === linked) ? linked : today >= 1 && today <= days.length ? today : saved || 1;
     activePart = firstOpenPart(days.find((d) => d.day === activeDay) || days[0]);
     refresh();
     if (progressError) statusEl.textContent = progressError;
