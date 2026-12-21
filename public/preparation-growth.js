@@ -78,7 +78,7 @@ function makeSelect(id, label, options, value, onChange) {
 // study day is fixed: one big topic or two small ones, then four problems.
 function renderGrowth() {
   const el = document.getElementById('growth');
-  el.innerHTML = `<h2>Study schedule</h2><p>Every study day has the same shape: <strong>one big topic</strong> (an hour or more) <strong>or two small ones</strong>, then <strong>four problems</strong>. Due re-solves take at most two of the four. Until it is finished, each study day also has one day of the <strong>Databricks roadmap</strong> (4 to 6.5 hours). Your days per week set the estimated dates on Today.</p>`;
+  el.innerHTML = `<h2>Study schedule</h2><p>Every study day has the same shape: <strong>one big topic</strong> (an hour or more) <strong>or two small ones</strong>, then <strong>four problems</strong>. Due re-solves take at most two of the four. Until they are finished, each study day also has one step of the data engineering track, in this order: a day of the <strong>Spark course</strong> (1 to 4 hours), then <strong>four Zillacode problems</strong> (easiest first), then a day of the <strong>Databricks roadmap</strong> (4 to 7 hours). Your days per week set the estimated dates on Today.</p>`;
   const controls = document.createElement('div'); controls.className = 'prep-controls';
   controls.append(makeSelect('prep-days', 'Study days per week', [2,3,4,5,6,7].map(n=>[n,n+' days']), progress.profile.daysPerWeek||5, v=>{ progress.profile.daysPerWeek=Number(v); persistProgress(); refresh(); }));
   el.appendChild(controls);

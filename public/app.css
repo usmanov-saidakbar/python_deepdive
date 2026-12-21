@@ -693,8 +693,19 @@ button.step-title:hover { color: var(--accent); }
 /* Deadline project */
 .tag-deadline { background: var(--danger-soft); color: var(--danger-text); }
 .tag-databricks { background: var(--accent-soft); color: var(--primary); }
-.databricks-card > .ai-actions { margin: 8px 0 0; }
-.databricks-card > .topic-actions { margin-top: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tag-zillacode { background: var(--violet-soft); color: var(--violet-text); }
+.track-card > .ai-actions { margin: 8px 0 0; }
+.track-card > .topic-actions { margin-top: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
+.zillacode-list { list-style: none; margin: 12px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.zillacode-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.zillacode-row:last-child { border-bottom: 0; }
+.zillacode-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-width: 0; }
+.zillacode-check input { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--success); }
+.zillacode-title { min-width: 0; overflow-wrap: anywhere; }
+.zillacode-title small { display: block; color: var(--muted); }
+.zillacode-row.done .zillacode-title { color: var(--muted); text-decoration: line-through; }
+.zillacode-row .button-quiet { padding: 6px 12px; }
+@media (max-width: 560px) { .zillacode-row { grid-template-columns: minmax(0, 1fr) auto; } .zillacode-row .diff { display: none; } }
 .deadline-strip { margin: 0 0 14px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border)); border-radius: var(--radius); background: linear-gradient(180deg, var(--danger-soft), var(--surface) 70%); }
 .deadline-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: flex-start; }
 .deadline-strip-head > div:first-child strong { display: block; font-size: 16px; color: var(--text); }

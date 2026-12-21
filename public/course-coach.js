@@ -45,23 +45,37 @@ async function loadCourseProgress() {
     progress.courseProgress=Object.fromEntries(Object.entries(data).filter(([,status])=>['done','in_progress','not_watched'].includes(status)));
   } catch { courseSyncError='Course sync is unavailable. Your saved lesson progress is still used.'; }
 }
-// The Databricks roadmap is part of the daily plan (DatabricksPlan): its days from /api/databricks-roadmap,
-// and the ticks saved on the Databricks page. A finished roadmap day is mirrored into progress.checked
-// as "databricks:<key>", which is what the planner and the forecast read.
-let databricksRoadmap=null,databricksPlan=null,databricksTicks={};
-async function loadDatabricksPlan(){
-  databricksRoadmap=null;databricksPlan=null;databricksTicks={};
+// The data engineering track is part of the daily plan (TrackPlan): the Spark course (/api/roadmap, ticked
+// on the Spark roadmap page), then Zillacode's problems (/api/zillacode-problems, ticked here on Today),
+// then the Databricks roadmap (/api/databricks-roadmap, ticked on the Databricks page). A day finished on
+// its page is mirrored into progress.checked ("spark:d3", "databricks:d3"), which is what the planner
+// and the forecast read.
+let trackSources={},trackPlan=null,trackTicks={spark:{},databricks:{}};
+async function loadTrackPlan(){
+  trackSources={};trackPlan=null;trackTicks={spark:{},databricks:{}};
   try{
-    const res=await fetch('/api/databricks-roadmap');if(!res.ok)throw new Error('roadmap');
-    databricksRoadmap=await res.json();databricksPlan=DatabricksPlan.fromRoadmap(databricksRoadmap);
-    // Only mirror marks when the ticks really loaded: failing to load them must not clear a mark.
-    if(email&&databricksPlan){
-      const ticks=await fetch(`/api/databricks-roadmap-progress/${encodeURIComponent(email)}`);
-      if(ticks.ok){databricksTicks=(await ticks.json()).checked||{};if(DatabricksPlan.syncMarks(databricksRoadmap,databricksTicks,progress.checked,todayIso()))persistProgress();}
+    const get=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.json();});
+    const [spark,zillacode,databricks]=await Promise.all([get('/api/roadmap'),get('/api/zillacode-problems'),get('/api/databricks-roadmap')]);
+    // All three or none: planning a later part because an earlier one did not load would skip it.
+    if(!spark?.length||!zillacode?.problems?.length||!databricks?.days?.length)throw new Error('track');
+    trackSources={spark,zillacode,databricks};trackPlan=TrackPlan.build(trackSources);
+    if(email&&trackPlan){
+      // Only mirror marks when a page's ticks really loaded: failing to load them must not clear a mark.
+      const pages=[['spark','/api/roadmap-progress/'],['databricks','/api/databricks-roadmap-progress/']];
+      const ticks=await Promise.all(pages.map(([,url])=>fetch(url+encodeURIComponent(email)).then(r=>r.ok?r.json():null).catch(()=>null)));
+      let changed=false;
+      pages.forEach(([track],i)=>{if(!ticks[i])return;trackTicks[track]=ticks[i].checked||{};if(TrackPlan.syncMarks(track,trackSources[track],trackTicks[track],progress.checked,todayIso()))changed=true;});
+      if(changed)persistProgress();
     }
-  }catch{databricksRoadmap=null;databricksPlan=null;databricksTicks={};}
+  }catch{trackSources={};trackPlan=null;trackTicks={spark:{},databricks:{}};}
 }
-function databricksDay(key){return databricksRoadmap?.days.find(d=>d.key===key)||null;}
+// A planned track task's day, from its source: a Spark or Databricks day, or a Zillacode set's problems.
+function trackDayOf(t){
+  if(t.track==='spark')return trackSources.spark?.find(d=>'spark:d'+d.day===t.dayKey)||null;
+  if(t.track==='databricks')return trackSources.databricks?.days.find(d=>'databricks:'+d.key===t.dayKey)||null;
+  if(t.track==='zillacode'){const problems=(t.problems||[]).map(n=>trackSources.zillacode?.problems.find(p=>p.number===n));return problems.length&&problems.every(Boolean)?{problems}:null;}
+  return null;
+}
 function lessonById(id){return (catalog.lessons||[]).find(l=>l.id===id);}
 function getLessonStatus(lesson){return PrepEngine.lessonStatus(progress,lesson);}
 function saveCourseStatus(lesson,status) {
@@ -115,8 +129,12 @@ function tomorrowIso(){return PrepEngine.addDays(todayIso(),1);}
 // change from any path (another device, settings) replans. Ticks are kept by key.
 const ROUTINE_VERSION=3;
 function routineStamp(){return JSON.stringify([ROUTINE_VERSION,progress.profile.target,progress.profile.focus,progress.profile.levelGoal]);}
+function serializeTask(t){
+  return {type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,projectId:t.projectId,taskId:t.taskId,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false,
+    track:t.track,dayKey:t.dayKey,label:t.label,title:t.type==='track'?t.title:undefined,problems:t.problems};
+}
 function serializeRoutine(daily,stamp){
-  return {stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(t=>({type:t.type,skillId:t.skill?.id,lessonIds:t.lessons?.map(l=>l.id),stage:t.stage,size:t.size,problemId:t.problem?.id,action:t.action,projectId:t.projectId,taskId:t.taskId,minutes:t.minutes,reason:t.reason,exercise:t.exercise,revisit:t.revisit||false,dayKey:t.dayKey,label:t.label,title:t.type==='databricks'?t.title:undefined}))};
+  return {stamp,minutes:daily.minutes,createdAt:Date.now(),tasks:daily.tasks.map(serializeTask)};
 }
 function deadlineTask(t){
   const project=DeadlinePlan.PROJECTS.find(p=>p.id===t.projectId),task=project?.tasks.find(x=>x.id===t.taskId);
@@ -129,7 +147,8 @@ function previewProgress(base,routine,date){
   const evidence=PrepEngine.knowledge(catalog.skills,plan.problems,sim,date);
   for(const t of routine.tasks){
     if(routineDone(t))continue;
-    if(t.type==='deadline'||t.type==='databricks')sim.checked[routineTaskKey(t)]={done:true,on:date};
+    if(t.type==='deadline')sim.checked[routineTaskKey(t)]={done:true,on:date};
+    else if(t.type==='track')TrackPlan.markDone(sim.checked,t,{done:true,on:date});
     else if(t.type==='learn'&&t.skill){
       for(const l of t.lessons)sim.lessons[l.id]={status:'done',date};
       const level=evidence.get(t.skill.id)?.level||0;
@@ -146,6 +165,8 @@ function routineFor(date=todayIso()){
   let stored=progress.routines[date];
   let changed=false;
   if(stored&&stored.stamp!==stamp)stored=null;
+  // Plans saved before the Spark course and Zillacode joined the track have "databricks" tasks.
+  if(stored?.tasks.some(t=>t.type==='databricks')){stored={...stored,tasks:stored.tasks.map(TrackPlan.fromLegacy)};if(!stored.preview){progress.routines[date]=stored;changed=true;}}
   if(!stored){
     if(date===today){
       stored=serializeRoutine(buildCompetenceRoutine(),stamp);
@@ -173,12 +194,19 @@ function routineFor(date=todayIso()){
       progress.routines[date]=stored;changed=true;
     }
   }
-  // The roadmap day that belongs to today joins a plan that was saved without it (before the roadmap
-  // was loaded, or before it existed). A deadline project day has none.
-  if(date===today&&databricksPlan&&!stored.preview&&!stored.tasks.some(t=>t.type==='databricks'||t.type==='deadline')){
-    const day=DatabricksPlan.nextDay(databricksPlan,progress.checked);
-    if(day){const task=CareerPlan.databricksTask(day);stored={...stored,tasks:[...stored.tasks,{type:task.type,dayKey:task.dayKey,label:task.label,title:task.title,minutes:task.minutes,reason:task.reason}]};
-      stored.minutes=stored.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);progress.routines[date]=stored;changed=true;}
+  // Today's track day: a plan saved without it (before the track loaded, or before it existed) gets it,
+  // and an unfinished one that is no longer next (its day was finished elsewhere, or the order changed)
+  // is swapped for the next. A finished one stays: one track day per study day. A deadline project day
+  // has none.
+  if(date===today&&trackPlan&&!stored.preview&&!stored.tasks.some(t=>t.type==='deadline')){
+    const have=stored.tasks.find(t=>t.type==='track');
+    if(!have||!TrackPlan.isDone(progress.checked,have)){
+      const day=TrackPlan.nextDay(trackPlan,progress.checked),want=day?serializeTask(CareerPlan.trackTask(day)):null;
+      if((have?.dayKey||null)!==(want?.dayKey||null)){
+        stored={...stored,tasks:[...stored.tasks.filter(t=>t.type!=='track'),...(want?[want]:[])]};
+        stored.minutes=stored.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);progress.routines[date]=stored;changed=true;
+      }
+    }
   }
   // Give short topic exercises stable identities so they can be reviewed too.
   for(const task of stored.tasks.filter(t=>t.type==='apply')){
@@ -189,8 +217,8 @@ function routineFor(date=todayIso()){
     if(!byId.has(problem.id)){byId.set(problem.id,problem);plan.problems.push(problem);}
   }
   if(changed)persistSoon();
-  return {...stored,date,tasks:stored.tasks.map(t=>({...t,date,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId),deadline:t.type==='deadline'?deadlineTask(t):null,databricks:t.type==='databricks'?databricksDay(t.dayKey):null}))
-    .filter(t=>t.skill||t.problem||t.action||t.deadline||t.databricks).filter(t=>{
+  return {...stored,date,tasks:stored.tasks.map(t=>({...t,date,skill:skillById(t.skillId),lessons:(t.lessonIds||[]).map(lessonById).filter(Boolean),problem:byId.get(t.problemId),deadline:t.type==='deadline'?deadlineTask(t):null,trackDay:t.type==='track'?trackDayOf(t):null}))
+    .filter(t=>t.skill||t.problem||t.action||t.deadline||t.trackDay).filter(t=>{
     if(!t.problem)return true;
     const st=stateOf(t.problem.id);
     // Keep completed work visible, but do not revive retired problems
@@ -209,6 +237,7 @@ function keepRoutine(date){
 }
 function routineDone(task) {
   if(task.action&&task.action.kind!=='project')return competenceActionDone(task.action);
+  if(task.type==='track')return TrackPlan.isDone(progress.checked,task);
   if(progress.checked[routineTaskKey(task)])return true;
   if(task.problem)return stateOf(task.problem.id).last?.[0]===(task.date||todayIso());
   return false;
@@ -470,11 +499,62 @@ function deadlineCard(task,{compact=false}={}){
   card.appendChild(actions);
   return card;
 }
+// A day of the data engineering track: a Spark course day, a set of Zillacode problems, or a Databricks
+// roadmap day.
+function trackCard(task){return task.track==='zillacode'?zillacodeCard(task):task.track==='spark'?sparkCard(task):databricksCard(task);}
+const DONE_NOTE=()=>html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}Done`);
+// A Spark course day: done when its required items are ticked on the Spark roadmap page.
+function sparkCard(task){
+  const day=task.trackDay,done=routineDone(task);
+  const count=TrackPlan.tally('spark',trackSources.spark,trackTicks.spark)[task.dayKey]||{total:0,ticked:0};
+  const card=html('article','topic-card track-card'+(done?' done':''));card.dataset.dayKey=task.dayKey;
+  card.appendChild(html('div','topic-top',`<span class="tag tag-spark">Spark course · Day ${day.day} of ${trackSources.spark.length}</span><span class="stage-chip">${count.ticked} of ${count.total} items ticked</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
+  card.appendChild(html('h3','',escapeHtml(day.title)));
+  card.appendChild(html('p','topic-why',escapeHtml(day.goal||'A day of the Spark course.')));
+  const actions=html('div','topic-actions');
+  if(done)actions.appendChild(DONE_NOTE());
+  const open=html('a',done?'button-quiet':'button-primary',done?'Open the day':count.ticked?`Continue Day ${day.day}`:`Start Day ${day.day}`);open.href=`/roadmap.html#day-${day.day}`;
+  actions.appendChild(open);
+  if(!done)actions.appendChild(html('span','muted','Tick its items on the Spark roadmap page; the day completes when all are ticked (optional ones are not needed).'));
+  card.appendChild(actions);
+  return card;
+}
+// Four Zillacode problems, easiest first: solved in the local Zillacode app and ticked here.
+function zillacodeCard(task){
+  const problems=task.trackDay.problems,done=routineDone(task),date=task.date||todayIso();
+  const solved=problems.filter(p=>progress.checked[TrackPlan.problemKey(p.number)]).length;
+  const sets=TrackPlan.total(trackPlan,'zillacode');
+  const card=html('article','topic-card track-card zillacode-card'+(done?' done':''));card.dataset.dayKey=task.dayKey;
+  card.appendChild(html('div','topic-top',`<span class="tag tag-zillacode">Zillacode · ${escapeHtml(task.label)} of ${sets}</span><span class="stage-chip">${solved} of ${problems.length} solved</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
+  card.appendChild(html('h3','',escapeHtml(task.title)));
+  card.appendChild(html('p','topic-why',`Solve each one in PySpark in your local Zillacode until its tests pass, then tick it. Not running? In your zillacode folder: <code>docker compose up</code>, then open <a href="${escapeHtml(trackSources.zillacode.app)}" target="_blank" rel="noopener">localhost:5173</a>.`));
+  const list=html('ul','zillacode-list');
+  for(const p of problems){
+    const key=TrackPlan.problemKey(p.number),ticked=!!progress.checked[key];
+    const row=html('li','zillacode-row'+(ticked?' done':''));
+    const label=html('label','zillacode-check');
+    const box=html('input');box.type='checkbox';box.checked=ticked;box.setAttribute('aria-label',`Solved: problem ${p.number}, ${p.title}`);
+    box.addEventListener('change',()=>{
+      if(task.date)keepRoutine(task.date);
+      if(box.checked)progress.checked[key]={done:true,on:todayIso()};else delete progress.checked[key];
+      persistProgress();refresh();
+    });
+    label.append(box,html('span','zillacode-title',`<strong>#${p.number}</strong> ${escapeHtml(p.title)}<small>${escapeHtml(p.topics.join(' · '))}</small>`));
+    row.appendChild(label);
+    row.appendChild(html('span',`diff diff-${p.difficulty.toLowerCase()}`,escapeHtml(p.difficulty)));
+    const open=html('a','button-quiet','Open');open.href=p.url;open.target='_blank';open.rel='noopener';open.setAttribute('aria-label',`Open problem ${p.number} in Zillacode`);
+    row.appendChild(open);
+    list.appendChild(row);
+  }
+  card.appendChild(list);
+  if(done){const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());card.appendChild(actions);}
+  return card;
+}
 // A day of the Databricks roadmap: it is done when all its lines are ticked on the Databricks page.
 function databricksCard(task){
-  const day=task.databricks,done=routineDone(task);
-  const count=DatabricksPlan.tally(databricksRoadmap,databricksTicks)[day.key]||{total:0,ticked:0};
-  const card=html('article','topic-card databricks-card'+(done?' done':''));card.dataset.dayKey=day.key;
+  const day=task.trackDay,done=routineDone(task);
+  const count=TrackPlan.tally('databricks',trackSources.databricks,trackTicks.databricks)[task.dayKey]||{total:0,ticked:0};
+  const card=html('article','topic-card track-card databricks-card'+(done?' done':''));card.dataset.dayKey=task.dayKey;
   card.appendChild(html('div','topic-top',`<span class="tag tag-databricks">Databricks · ${escapeHtml(day.label)}</span><span class="stage-chip">${count.ticked} of ${count.total} lines ticked</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
   card.appendChild(html('h3','',escapeHtml(day.title)));
   card.appendChild(html('p','topic-why',escapeHtml(day.blocks.find(b=>b.t==='p'&&/^About /.test(b.text))?.text||'A day of the Databricks roadmap.')));
@@ -484,7 +564,7 @@ function databricksCard(task){
   chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
   box.append(chat,note);card.appendChild(box);
   const actions=html('div','topic-actions');
-  if(done)actions.appendChild(html('span','done-note',`${SVG.check.replace('<svg','<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"')}Done`));
+  if(done)actions.appendChild(DONE_NOTE());
   const open=html('a',done?'button-quiet':'button-primary',done?'Open the day':count.ticked?`Continue ${escapeHtml(day.label)}`:`Start ${escapeHtml(day.label)}`);open.href=`/databricks.html#day-${day.number}`;
   actions.appendChild(open);
   if(!done)actions.appendChild(html('span','muted','Tick its lines on the Databricks page; the day completes when all are ticked.'));
@@ -518,7 +598,7 @@ function renderDaySwitch(routine){
   const sub=document.getElementById('today-sub');
   sub.textContent=tomorrow
     ? (routine.preview?'A preview, assuming today’s plan gets finished. Do any of it now if you want: tomorrow keeps it.':'You started tomorrow’s plan early. It is saved and opens as it is tomorrow.')
-    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':routine.tasks.some(t=>t.type==='databricks')?'One big topic or two small ones, four problems, and a day of the Databricks roadmap.':'One big topic or two small ones, then four problems.';
+    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':({spark:'One big topic or two small ones, four problems, and a day of the Spark course.',zillacode:'One big topic or two small ones, four problems, and four Zillacode problems.',databricks:'One big topic or two small ones, four problems, and a day of the Databricks roadmap.'})[routine.tasks.find(t=>t.type==='track')?.track]||'One big topic or two small ones, then four problems.';
   let bar=document.getElementById('day-switch');
   if(!bar){
     bar=html('div','day-switch');bar.id='day-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Which day');
@@ -556,8 +636,11 @@ function renderRoutineDashboard() {
     const list=html('ol','problem-list');problems.forEach((t,i)=>list.appendChild(problemRow(t,i)));section.appendChild(list);el.appendChild(section);
   }
   if(checkpoints.length){const section=planSection('Checkpoint','',`Earns your next level`);checkpoints.forEach(t=>section.appendChild(checkpointCard(t)));el.appendChild(section);}
-  const roadmapTasks=routine.tasks.filter(t=>t.type==='databricks');
-  if(roadmapTasks.length){const section=planSection('Databricks roadmap','1 day','~'+formatMinutes(roadmapTasks.reduce((n,t)=>n+t.minutes,0)));roadmapTasks.forEach(t=>section.appendChild(databricksCard(t)));el.appendChild(section);}
+  // The data engineering track: one Spark course day, four Zillacode problems or one Databricks day.
+  for(const t of routine.tasks.filter(t=>t.type==='track')){
+    const section=planSection(TrackPlan.NAMES[t.track],t.track==='zillacode'?`${t.problems.length} problems`:'1 day','~'+formatMinutes(t.minutes));
+    section.appendChild(trackCard(t));el.appendChild(section);
+  }
   if(!routine.tasks.length)el.appendChild(html('p','plan-empty',`Nothing is planned for ${planDay==='next'?'tomorrow':'today'}. Open Local exercises to see what your next level needs.`));
   renderCoachDetails();
 }
@@ -567,7 +650,7 @@ function studyCounts(){
   for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))add(date);
   for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)add(entry.date);
   for(const [date,day]of Object.entries(progress.activity||{}))for(const key of Object.keys(day||{}))if(key.startsWith('topic:'))add(date);
-  for(const [key,tick]of Object.entries(progress.checked||{}))if(key.startsWith('deadline:')&&tick?.on)add(tick.on);
+  for(const [key,tick]of Object.entries(progress.checked||{}))if((key.startsWith('deadline:')||/^zillacode:\d+$/.test(key))&&tick?.on)add(tick.on);
   return counts;
 }
 function renderCoachDetails() {
