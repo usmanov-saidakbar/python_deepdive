@@ -17,6 +17,7 @@ const DATA_FILE = path.join(__dirname, "data", "content.json");
 const SECTIONS_FILE = path.join(__dirname, "data", "sections.json");
 const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const DATABRICKS_ROADMAP_FILE = path.join(__dirname, "data", "databricks-roadmap.json");
+const APIS_ROADMAP_FILE = path.join(__dirname, "data", "apis-roadmap.json");
 const ZILLACODE_FILE = path.join(__dirname, "data", "zillacode-problems.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
 const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
@@ -148,6 +149,16 @@ app.get("/api/roadmap", (req, res) => {
 app.get("/api/databricks-roadmap", (req, res) => {
   try {
     res.json(JSON.parse(fs.readFileSync(DATABRICKS_ROADMAP_FILE, "utf8")));
+  } catch {
+    res.json({ days: [], trackers: [], overview: [] });
+  }
+});
+
+// The Web APIs roadmap on apis.html (data/apis-roadmap.json, built from ../web-apis-roadmap.md by the
+// same script: scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json).
+app.get("/api/apis-roadmap", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(APIS_ROADMAP_FILE, "utf8")));
   } catch {
     res.json({ days: [], trackers: [], overview: [] });
   }
@@ -335,6 +346,7 @@ app.use("/api/anki", (req, res, next) => {
 progressRoutes("/api/progress", "progress");
 progressRoutes("/api/databricks-progress", "databricks");
 progressRoutes("/api/databricks-roadmap-progress", "databricks-roadmap");
+progressRoutes("/api/apis-roadmap-progress", "apis-roadmap");
 progressRoutes("/api/roadmap-progress", "roadmap");
 progressRoutes("/api/russian-progress", "russian");
 progressRoutes("/api/leetcode-progress", "leetcode");

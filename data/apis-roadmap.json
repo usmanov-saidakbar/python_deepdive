@@ -1,0 +1,1782 @@
+{
+ "title": "Web APIs and Hidden APIs Roadmap",
+ "overview": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "**Goal:** Learn to get data out of any web source the way data engineers do: official REST APIs, binary feeds, the hidden APIs behind websites, HTML pages and live streams. You build one ingestion project and finish with live Tashkent bus data."
+    },
+    {
+     "t": "p",
+     "text": "**Time:** About 6 to 7 hours a day for 12 days (about 80 hours), plus 45 minutes of setup. Almost all of it is hands-on: the Learn parts are short and the Build parts are long."
+    },
+    {
+     "t": "p",
+     "text": "**Before you start:** In the daily plan this roadmap comes after the Databricks roadmap. You need Python, a terminal and Git."
+    },
+    {
+     "t": "p",
+     "text": "**The practice is a real job.** Every Build part is written like a ticket from a data team: flaky networks, rate limits, tokens that expire, reruns and outages. A step is done when its proof passes, not when the code runs once."
+    }
+   ]
+  },
+  {
+   "heading": "Rules for scraping",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Use only official APIs within their terms, sites built for scraping practice (quotes.toscrape.com, books.toscrape.com, scrapethissite.com), and sites that gave you written permission (your Yandex permission, Day 12)."
+      },
+      {
+       "text": "Read `robots.txt` and the terms before you start, and keep your written permission."
+      },
+      {
+       "text": "Be gentle: at most 1 request per second to a website, cache while you develop, and send a User-Agent that says who you are."
+      },
+      {
+       "text": "If you see a captcha or a block, stop. Don't try to get around it."
+      },
+      {
+       "text": "Never put a key or a token in code or in Git. Keys live in `.env`, and `.env` is in `.gitignore` from the first commit."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What you will build",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "One repository, `api-ingestion-lab`:"
+    },
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "text": "**`clients/`:** API clients for MBTA (Boston transit) and GitHub, with paging, retries and rate limits."
+      },
+      {
+       "text": "**`collector/`:** a poller that saves Boston bus positions every 15 seconds, all day, as raw files, then turns each hour into Parquet."
+      },
+      {
+       "text": "**`scrapers/` and `streams/`:** hidden-API extractors, a Scrapy spider and stream readers."
+      },
+      {
+       "text": "**`tashkent/`:** the capstone: Tashkent buses from the Yandex Maps web API."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Plus tests, Docker, and an alert when data stops arriving."
+    }
+   ]
+  },
+  {
+   "heading": "How to study each day",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Every line below is a checkbox. Tick it when it is done."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Learn — 45 to 75 minutes:** Read the linked page and try each idea in the terminal right away. One idea per line."
+      },
+      {
+       "text": "**Build — job task, 4.5 to 5.5 hours:** A ticket from a data team. Type the code yourself. Each line is one action with a proof: a count, a file, a status code, or an error you caused on purpose."
+      },
+      {
+       "text": "**Check yourself — 20 minutes:** Answer without your notes."
+      },
+      {
+       "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
+      },
+      {
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "days": [
+  {
+   "number": 0,
+   "label": "Day 0",
+   "key": "d0",
+   "title": "Set up",
+   "minutes": 45,
+   "week": "",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create a GitHub repository `api-ingestion-lab`. Add a `.gitignore` with `.env`, `.venv/`, `raw/`, `lake/` and `logs/` in the first commit, before any code.",
+       "id": "d0-1"
+      },
+      {
+       "text": "Create a Python 3.12 virtual environment and install `httpx requests tenacity pydantic pyarrow duckdb gtfs-realtime-bindings pytest respx vcrpy scrapy playwright \"dlt[duckdb]\"`. Then run `playwright install chromium`.",
+       "id": "d0-2"
+      },
+      {
+       "text": "Install `jq` with `brew install jq`, and check that `curl --version` and `docker --version` work.",
+       "id": "d0-3"
+      },
+      {
+       "text": "Register for a free MBTA V3 API key on the [MBTA V3 API portal](https://api-v3.mbta.com/register) and put it in `.env` as `MBTA_API_KEY`.",
+       "id": "d0-4"
+      },
+      {
+       "text": "Create a GitHub fine-grained token with read-only access to public repositories and put it in `.env` as `GITHUB_TOKEN`.",
+       "id": "d0-5"
+      },
+      {
+       "text": "Open Chrome DevTools with Cmd + Option + I and find the Network panel.",
+       "id": "d0-6"
+      },
+      {
+       "text": "Find your Yandex permission email and keep a copy somewhere safe, outside any public repository.",
+       "id": "d0-7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "label": "Day 1",
+   "key": "d1",
+   "title": "Speak HTTP from the terminal",
+   "minutes": 360,
+   "week": "Week 1: Official APIs and a real collector",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6 hours: HTTP basics, then curl and jq against a test server and the MBTA API."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What happens in one request and one response. [An overview of HTTP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview)",
+       "id": "d1-1"
+      },
+      {
+       "text": "Methods: GET reads, POST sends data, and a GET should never change anything. [HTTP request methods](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods)",
+       "id": "d1-2"
+      },
+      {
+       "text": "Status codes by family: 2xx fine, 3xx go elsewhere, 4xx your mistake (401, 403, 404, 429), 5xx their problem. [HTTP response status codes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status)",
+       "id": "d1-3"
+      },
+      {
+       "text": "The headers you will use every day: `Accept`, `User-Agent`, `Authorization`, `Content-Type`, `Retry-After` and `ETag`. [HTTP headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers)",
+       "id": "d1-4"
+      },
+      {
+       "text": "curl options: `-i`, `-v`, `-L`, `-H`, `-d`, `-g`, `--max-time` and `-o`. [Everything curl: HTTP](https://everything.curl.dev/http/)",
+       "id": "d1-5"
+      },
+      {
+       "text": "jq: `.`, `.data[]`, `select()`, `length` and `-r`. [jq manual](https://jqlang.org/manual/)",
+       "id": "d1-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Before we build anything on the MBTA API, the team wants a one-page cheat sheet of how it behaves: a good answer, an error, a slow answer and a rate limit, each with the exact command.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Run `curl -i https://httpbin.org/get` and label each part of the output: status line, headers and body.",
+       "id": "d1-7"
+      },
+      {
+       "text": "Request `https://httpbin.org/status/404`, `/status/429` and `/status/503`. For each, write who is at fault and whether a pipeline should retry.",
+       "id": "d1-8"
+      },
+      {
+       "text": "Call `https://httpbin.org/delay/5` with `--max-time 2`. Write down the exit code and the error, and why every pipeline call needs a timeout.",
+       "id": "d1-9"
+      },
+      {
+       "text": "Follow `https://httpbin.org/redirect/3` with and without `-L`, and write what changes.",
+       "id": "d1-10"
+      },
+      {
+       "text": "Send your own `User-Agent` and `Accept: application/json` to `https://httpbin.org/headers`, and show that the server saw both.",
+       "id": "d1-11"
+      },
+      {
+       "text": "Count Boston's bus routes: `curl -s -g \"https://api-v3.mbta.com/routes?filter[type]=3\" | jq '.data | length'`. Write the number down; you check it in Python tomorrow. Then write why the URL needs `-g`.",
+       "id": "d1-12"
+      },
+      {
+       "text": "Show the headers `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` with and without your key (header `x-api-key`). Write both limits.",
+       "id": "d1-13"
+      },
+      {
+       "text": "Make 25 quick calls without a key in a shell loop and catch the first `429`. Work out how long it lasts from `x-ratelimit-reset`.",
+       "id": "d1-14"
+      },
+      {
+       "text": "Make one call with a wrong key and write the status and the error body.",
+       "id": "d1-15"
+      },
+      {
+       "text": "List the live buses on route 1 with jq: vehicle id, latitude, longitude and `updated_at`. Use the [MBTA V3 API reference](https://api-v3.mbta.com/docs/swagger/index.html) to find the filter.",
+       "id": "d1-16"
+      },
+      {
+       "text": "Save one response as `raw/mbta/vehicles/<UTC time>.json`, with the request URL, the status and the time in a `.meta.json` file next to it.",
+       "id": "d1-17"
+      },
+      {
+       "text": "Write the cheat sheet in `docs/mbta-cheatsheet.md`: one command and one real output for each case above.",
+       "id": "d1-18"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "If httpbin.org is down, run it on your Mac with `docker run -p 8080:80 kennethreitz/httpbin` and use `http://localhost:8080` instead."
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Which status codes should a pipeline retry, and which should make it stop?",
+       "id": "d1-19"
+      },
+      {
+       "text": "What is the difference between 401 and 403?",
+       "id": "d1-20"
+      },
+      {
+       "text": "Why does curl need `-g` for the MBTA filter URL?",
+       "id": "d1-21"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "label": "Day 2",
+   "key": "d2",
+   "title": "Write an API client in Python",
+   "minutes": 390,
+   "week": "Week 1: Official APIs and a real collector",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6.5 hours: httpx, the JSON:API format, paging by offset and typed rows."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "One `httpx.Client` for many calls: connection reuse, `base_url`, `params`, `headers` and `timeout`. [HTTPX quickstart](https://www.python-httpx.org/quickstart/) and [Clients](https://www.python-httpx.org/advanced/clients/)",
+       "id": "d2-1"
+      },
+      {
+       "text": "`raise_for_status()`, and why a 200 can still carry wrong data. [HTTPX exceptions](https://www.python-httpx.org/exceptions/)",
+       "id": "d2-2"
+      },
+      {
+       "text": "Keys come from the environment, never from the code. [The Twelve-Factor App: Config](https://12factor.net/config)",
+       "id": "d2-3"
+      },
+      {
+       "text": "The MBTA answer shape: `data`, `attributes`, `relationships`, `included` and `links`. [JSON:API format](https://jsonapi.org/format/)",
+       "id": "d2-4"
+      },
+      {
+       "text": "MBTA paging with `page[limit]`, `page[offset]` and `links.next`. [MBTA V3 best practices](https://www.mbta.com/developers/v3-api/best-practices)",
+       "id": "d2-5"
+      },
+      {
+       "text": "Check every row with a model. [Pydantic models](https://pydantic.dev/docs/validation/latest/concepts/models/)",
+       "id": "d2-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Analysts keep copying curl commands. Give us `clients/mbta.py`: one client we can import that returns clean, typed rows, pages through everything and never hangs.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create `MbtaClient` with one `httpx.Client`, `base_url=\"https://api-v3.mbta.com\"`, the key from `MBTA_API_KEY` in the `x-api-key` header, and a 10-second timeout.",
+       "id": "d2-7"
+      },
+      {
+       "text": "Add `routes(route_type)`, which follows `links.next` with `page[limit]=50` until there is no next page. Prove: the bus route count equals yesterday's curl count, and the log shows how many pages it took.",
+       "id": "d2-8"
+      },
+      {
+       "text": "Add `vehicles(route_ids)`, which returns pydantic `Vehicle` rows: id, `route_id`, `trip_id` and `stop_id` from `relationships`, and latitude, longitude, bearing, `current_status` and `updated_at` (a time-zone-aware datetime) from `attributes`.",
+       "id": "d2-9"
+      },
+      {
+       "text": "Ask for routes 1, 15 and 22 in one call with `filter[route]=1,15,22`. Compare the time and request count with three separate calls.",
+       "id": "d2-10"
+      },
+      {
+       "text": "Add `include=trip` and read each bus's trip headsign from `included`. Write how `include` saves requests.",
+       "id": "d2-11"
+      },
+      {
+       "text": "Break it on purpose with a wrong key. Your error must say 403 and show the URL, without the key in it.",
+       "id": "d2-12"
+      },
+      {
+       "text": "Break it on purpose with a 0.001-second timeout. Your error must say \"timeout\" in one line, not a long traceback.",
+       "id": "d2-13"
+      },
+      {
+       "text": "Feed the model a vehicle record with no latitude. Show that the validation error names the field and the vehicle id.",
+       "id": "d2-14"
+      },
+      {
+       "text": "Write `vehicles_to_csv()` to `data/vehicles_<UTC time>.csv` with a header. Prove: the rows in the file equal the rows returned.",
+       "id": "d2-15"
+      },
+      {
+       "text": "Log one line per request: method, path, status, time in ms and `x-ratelimit-remaining`. Search the log for your key and prove it is not there.",
+       "id": "d2-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why reuse one `httpx.Client` instead of calling `httpx.get()` each time?",
+       "id": "d2-17"
+      },
+      {
+       "text": "What goes wrong if you page by offset while the data changes?",
+       "id": "d2-18"
+      },
+      {
+       "text": "Where does the key live, and how did you prove it never reaches the log?",
+       "id": "d2-19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "label": "Day 3",
+   "key": "d3",
+   "title": "Paging, rate limits, retries and incremental loads",
+   "minutes": 420,
+   "week": "Week 1: Official APIs and a real collector",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: the GitHub REST API, the `Link` header, 429s, backoff, ETags and a watermark."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Paging with the `Link` header and `rel=\"next\"`. [Using pagination in the REST API](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api)",
+       "id": "d3-1"
+      },
+      {
+       "text": "Rate limit headers, and primary and secondary limits. [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)",
+       "id": "d3-2"
+      },
+      {
+       "text": "Conditional requests: `ETag`, `If-None-Match` and `304 Not Modified`. [Best practices for using the REST API](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api)",
+       "id": "d3-3"
+      },
+      {
+       "text": "Retry only what can succeed later (timeouts, 429 and 5xx), with exponential backoff and jitter. [Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)",
+       "id": "d3-4"
+      },
+      {
+       "text": "`Retry-After` beats your own guess. [Retry-After](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After)",
+       "id": "d3-5"
+      },
+      {
+       "text": "Retries in code. [Tenacity](https://tenacity.readthedocs.io/en/latest/)",
+       "id": "d3-6"
+      },
+      {
+       "text": "An incremental load keeps a watermark (the newest `updated_at` loaded), asks only for newer rows and upserts them by id. [Incremental loading](https://dlthub.com/docs/general-usage/incremental-loading)",
+       "id": "d3-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"We want every issue and pull request of `duckdb/duckdb` in our lake, refreshed every hour. GitHub limits us, the network is flaky, and a rerun must never create duplicates.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `clients/github.py` with the token from `GITHUB_TOKEN` in `Authorization: Bearer`. Show `x-ratelimit-limit` with and without the token.",
+       "id": "d3-8"
+      },
+      {
+       "text": "Page through `/repos/duckdb/duckdb/issues?state=all&per_page=100` by following the `Link` header, never by building page numbers yourself. Stop after 5 pages for now.",
+       "id": "d3-9"
+      },
+      {
+       "text": "Save each page as it came to `raw/github/issues/run=<UTC time>/page=<n>.json`.",
+       "id": "d3-10"
+      },
+      {
+       "text": "Add a Tenacity retry: retry timeouts, 429 and 5xx with exponential backoff and jitter, use `Retry-After` when it is there, and stop after 5 tries. A 403 with `x-ratelimit-remaining: 0` is a rate limit too; any other 401, 403 or 404 must fail at once.",
+       "id": "d3-11"
+      },
+      {
+       "text": "Prove the retries with `https://httpbin.org/status/503` and `https://httpbin.org/status/429`: the log shows the waits growing, then one clear final error.",
+       "id": "d3-12"
+      },
+      {
+       "text": "Load the pages into a DuckDB table `issues` with an upsert by `id` that keeps the newest `updated_at`. Prove: three runs in a row leave the same row count and no duplicate ids.",
+       "id": "d3-13"
+      },
+      {
+       "text": "Store the newest `updated_at` in `state/github_issues.json` and send `since=<watermark>` on the next run. Prove: the second run fetches only the issues that changed.",
+       "id": "d3-14"
+      },
+      {
+       "text": "Pull requests also appear in this list. Count the rows that have a `pull_request` field and split them into two tables.",
+       "id": "d3-15"
+      },
+      {
+       "text": "Send `If-None-Match` with the last `ETag` for `/repos/duckdb/duckdb` and get a `304`. Compare `x-ratelimit-remaining` before and after, with and without the token, and write what you found.",
+       "id": "d3-16"
+      },
+      {
+       "text": "Get the 10 newest issues with one query to the [GitHub GraphQL API](https://docs.github.com/en/graphql/guides/forming-calls-with-graphql). Compare the number of requests and the size of the answer with REST.",
+       "id": "d3-17"
+      },
+      {
+       "text": "Write a 5-line runbook: what happens when the token expires, when GitHub returns 5xx for an hour, and when you hit the limit.",
+       "id": "d3-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why follow the `Link` header instead of counting pages yourself?",
+       "id": "d3-19"
+      },
+      {
+       "text": "Which errors do you retry, and why never a 404?",
+       "id": "d3-20"
+      },
+      {
+       "text": "How does a watermark make a rerun safe, and what does it miss?",
+       "id": "d3-21"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "label": "Day 4",
+   "key": "d4",
+   "title": "Binary feeds: GTFS Realtime to Parquet",
+   "minutes": 390,
+   "week": "Week 1: Official APIs and a real collector",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6.5 hours: protobuf, the GTFS Realtime vehicle feed, Parquet and DuckDB."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What Protocol Buffers are and why feeds use them: small, fast and typed. [Protocol Buffers overview](https://protobuf.dev/overview/)",
+       "id": "d4-1"
+      },
+      {
+       "text": "The GTFS Realtime feed: `FeedMessage`, `header.timestamp`, `entity` and `vehicle`. [GTFS Realtime reference](https://gtfs.org/documentation/realtime/reference/)",
+       "id": "d4-2"
+      },
+      {
+       "text": "Reading it in Python. [gtfs-realtime-bindings for Python](https://github.com/MobilityData/gtfs-realtime-bindings/tree/master/python)",
+       "id": "d4-3"
+      },
+      {
+       "text": "MBTA's realtime feeds and their enhanced JSON versions. [MBTA GTFS Realtime documentation](https://github.com/mbta/gtfs-documentation/blob/master/reference/gtfs-realtime.md)",
+       "id": "d4-4"
+      },
+      {
+       "text": "Why Parquet for analytics: columns, compression and types. [Parquet overview](https://parquet.apache.org/docs/overview/)",
+       "id": "d4-5"
+      },
+      {
+       "text": "Querying files directly. [DuckDB: reading Parquet](https://duckdb.org/docs/stable/data/parquet/overview)",
+       "id": "d4-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The transit team gets `VehiclePositions.pb` every few seconds and can't open it. Turn it into a typed table they can query, and tell them which rows they can't trust.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Download `https://cdn.mbta.com/realtime/VehiclePositions.pb` three times, 20 seconds apart, into `raw/mbta/vp/`, named by the feed's `header.timestamp`, not by your clock.",
+       "id": "d4-7"
+      },
+      {
+       "text": "Parse each file with the bindings and print the header timestamp, the number of entities and the file size.",
+       "id": "d4-8"
+      },
+      {
+       "text": "Download `https://cdn.mbta.com/realtime/VehiclePositions_enhanced.json` at the same moment and prove both have the same number of vehicles. Write what the JSON has that the `.pb` doesn't.",
+       "id": "d4-9"
+      },
+      {
+       "text": "Flatten to rows: `feed_ts`, `vehicle_id`, `label`, `trip_id`, `route_id`, `direction_id`, `lat`, `lon`, `bearing`, `speed`, `current_status`, `stop_id`, `current_stop_sequence` and `vehicle_ts`.",
+       "id": "d4-10"
+      },
+      {
+       "text": "Write Parquet with explicit types (timestamps in UTC, whole numbers as integers) to `lake/mbta/vehicle_positions/date=<d>/hour=<h>/<feed_ts>.parquet`.",
+       "id": "d4-11"
+      },
+      {
+       "text": "Compare the size of one snapshot as `.pb`, JSON and Parquet, and put the three numbers in your notes.",
+       "id": "d4-12"
+      },
+      {
+       "text": "Query all your files with DuckDB: vehicles per route, and the 5 routes with the most vehicles right now.",
+       "id": "d4-13"
+      },
+      {
+       "text": "Add quality rules: flag rows with no `trip_id`, a position outside a box around Boston, or a `vehicle_ts` more than 5 minutes older than `feed_ts`. Count each kind.",
+       "id": "d4-14"
+      },
+      {
+       "text": "Write flagged rows to a `quarantine` folder instead of dropping them. Prove: clean rows + quarantined rows = all rows.",
+       "id": "d4-15"
+      },
+      {
+       "text": "Convert the same snapshot twice. Prove: the second run overwrites the same file name with the same row count instead of adding a copy.",
+       "id": "d4-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why name files by `header.timestamp` and not by the time you downloaded them?",
+       "id": "d4-17"
+      },
+      {
+       "text": "What does a `vehicle_ts` much older than `feed_ts` tell you about a bus?",
+       "id": "d4-18"
+      },
+      {
+       "text": "When would you choose JSON over protobuf?",
+       "id": "d4-19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "label": "Day 5",
+   "key": "d5",
+   "title": "Build a collector that runs all day",
+   "minutes": 420,
+   "week": "Week 1: Official APIs and a real collector",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: polling without drift, atomic files, deduplication, heartbeats and an hourly compaction."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The raw zone comes first: keep the original bytes, never edit them, and partition them by time. [Medallion architecture](https://www.databricks.com/blog/what-is-medallion-architecture)",
+       "id": "d5-1"
+      },
+      {
+       "text": "Write files atomically: write to a temporary name, then rename it. [os.replace](https://docs.python.org/3/library/os.html#os.replace)",
+       "id": "d5-2"
+      },
+      {
+       "text": "Poll on a schedule that doesn't drift: work out each next tick from a fixed start time instead of sleeping 15 seconds after the work. [time.monotonic](https://docs.python.org/3/library/time.html#time.monotonic)",
+       "id": "d5-3"
+      },
+      {
+       "text": "Stop cleanly on Ctrl + C and `kill`. [signal](https://docs.python.org/3/library/signal.html)",
+       "id": "d5-4"
+      },
+      {
+       "text": "Log in a form you can query later. [Logging HOWTO](https://docs.python.org/3/howto/logging.html)",
+       "id": "d5-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Collect MBTA vehicle positions every 15 seconds, all day. We must tell 'MBTA's feed was down' apart from 'our collector was down', and a crash must never leave a broken file.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `collector/poll.py`: every 15 seconds on a fixed schedule, download `VehiclePositions.pb` with a timeout and your Day 3 retries.",
+       "id": "d5-6"
+      },
+      {
+       "text": "Skip a snapshot whose `header.timestamp` you already saved, and count the skips. Explain the count with how often the feed changes (Day 4).",
+       "id": "d5-7"
+      },
+      {
+       "text": "Save each new snapshot atomically to `raw/mbta/vp/date=<d>/hour=<h>/<feed_ts>.pb`: a temporary file, then `os.replace`.",
+       "id": "d5-8"
+      },
+      {
+       "text": "Write one heartbeat line per poll to `logs/heartbeat.jsonl`: poll time, result (new, same or error), HTTP status, latency in ms, bytes and `feed_ts`.",
+       "id": "d5-9"
+      },
+      {
+       "text": "Stop on Ctrl + C or `kill` after finishing the current file. Prove: `kill -9` in the middle of a write leaves no half file in `raw/`, only a temporary file that the next start deletes.",
+       "id": "d5-10"
+      },
+      {
+       "text": "Run it for 2 hours. From the heartbeat, count polls, new snapshots, repeats and errors, and list every gap over 60 seconds between new snapshots.",
+       "id": "d5-11"
+      },
+      {
+       "text": "Turn Wi-Fi off for 2 minutes during the run. Show the gap in the heartbeat as your side (errors), not MBTA's side (the same timestamp for a long time).",
+       "id": "d5-12"
+      },
+      {
+       "text": "Write `collector/compact.py <date> <hour>`: every `.pb` of that hour becomes one Parquet file with Day 4's rows, deduplicated on `vehicle_id` and `vehicle_ts`.",
+       "id": "d5-13"
+      },
+      {
+       "text": "Compact the same hour twice and prove the result is replaced, not doubled.",
+       "id": "d5-14"
+      },
+      {
+       "text": "Estimate one full day from your 2 hours: files per day, and megabytes per day as raw files and as Parquet.",
+       "id": "d5-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why does sleeping 15 seconds after each poll drift, and why does it matter?",
+       "id": "d5-16"
+      },
+      {
+       "text": "How do you tell a feed outage from a collector outage?",
+       "id": "d5-17"
+      },
+      {
+       "text": "What makes the compaction safe to rerun?",
+       "id": "d5-18"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "label": "Day 6",
+   "key": "d6",
+   "title": "Find the API behind a website",
+   "minutes": 390,
+   "week": "Week 2: Find hidden APIs and scrape responsibly",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6.5 hours: the Chrome Network panel, Copy as cURL, `robots.txt` and two hidden APIs."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The Network panel: the Fetch/XHR filter, and the Headers, Payload, Preview, Response and Initiator tabs. [Inspect network activity](https://developer.chrome.com/docs/devtools/network) and [Network features reference](https://developer.chrome.com/docs/devtools/network/reference)",
+       "id": "d6-1"
+      },
+      {
+       "text": "How scrapers use DevTools to find a page's data requests. [Using your browser's Developer Tools for scraping](https://docs.scrapy.org/en/latest/topics/developer-tools.html)",
+       "id": "d6-2"
+      },
+      {
+       "text": "Where dynamic data comes from, and how to get it without a browser. [Selecting dynamically-loaded content](https://docs.scrapy.org/en/latest/topics/dynamic-content.html)",
+       "id": "d6-3"
+      },
+      {
+       "text": "What `robots.txt` allows, and what it doesn't promise. [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309.html) and [urllib.robotparser](https://docs.python.org/3/library/urllib.robotparser.html)",
+       "id": "d6-4"
+      },
+      {
+       "text": "A HAR file saves a whole session of requests, so you can study it later.",
+       "id": "d6-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Marketing wants every quote from quotes.toscrape.com/scroll and every Oscar film from scrapethissite.com's AJAX page, as clean JSON. Parsing HTML is not allowed: find the APIs the pages use.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Open `https://quotes.toscrape.com/scroll`, filter Fetch/XHR and scroll. Write down the request URL, method, parameters and JSON keys.",
+       "id": "d6-6"
+      },
+      {
+       "text": "Right-click the request, choose Copy → Copy as cURL, and run it in the terminal. Delete headers one at a time until it stops working, and write which ones it really needs.",
+       "id": "d6-7"
+      },
+      {
+       "text": "Write `scrapers/quotes_api.py`: page through the API until `has_next` is false, at 1 request per second. Prove: 100 quotes over 10 pages, with no repeated text.",
+       "id": "d6-8"
+      },
+      {
+       "text": "Save the quotes as JSON lines with author, tags and page number, plus a run file with the start time, the number of requests and the count.",
+       "id": "d6-9"
+      },
+      {
+       "text": "Open `https://www.scrapethissite.com/pages/ajax-javascript/`, click the years, and find the request that loads the films.",
+       "id": "d6-10"
+      },
+      {
+       "text": "Get every year from that API. Prove: the films per year in your file equal the rows the page shows for that year.",
+       "id": "d6-11"
+      },
+      {
+       "text": "Find the field that marks the Best Picture winner, and list each year's winner.",
+       "id": "d6-12"
+      },
+      {
+       "text": "Check `robots.txt` on both sites with `urllib.robotparser`. Write what it says, including what a 404 means for you.",
+       "id": "d6-13"
+      },
+      {
+       "text": "Save a HAR file of the scroll session and list every request URL in it with `jq`.",
+       "id": "d6-14"
+      },
+      {
+       "text": "Pick a site you use every day (news, weather or a shop), find one data request in its Network panel, and write down its URL pattern and JSON keys. Only look; don't build a scraper for it.",
+       "id": "d6-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why is a hidden JSON API better than parsing the HTML?",
+       "id": "d6-16"
+      },
+      {
+       "text": "How do you find which headers a request really needs?",
+       "id": "d6-17"
+      },
+      {
+       "text": "What does a missing `robots.txt` mean, and what still applies?",
+       "id": "d6-18"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "label": "Day 7",
+   "key": "d7",
+   "title": "Tokens, sessions, hidden fields and signatures",
+   "minutes": 420,
+   "week": "Week 2: Find hidden APIs and scrape responsibly",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: cookies, login tokens, ASP.NET hidden state, browser headers and rebuilding a request signature."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Cookies and sessions: how a server remembers you. [Using HTTP cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies)",
+       "id": "d7-1"
+      },
+      {
+       "text": "CSRF tokens: why a form carries a hidden value that changes. [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)",
+       "id": "d7-2"
+      },
+      {
+       "text": "A client keeps cookies between requests for you. [HTTPX clients](https://www.python-httpx.org/advanced/clients/)",
+       "id": "d7-3"
+      },
+      {
+       "text": "Tokens inside the page: many sites put a token or a session id in the first HTML, and every API call must send it back.",
+       "id": "d7-4"
+      },
+      {
+       "text": "Request signatures: a short hash of the parameters that the page's JavaScript computes. To call the API from Python, you compute the same hash. Example: the `s` parameter of the Yandex Maps API, rebuilt in [aioymaps](https://github.com/devbis/aioymaps/blob/master/aioymaps.py).",
+       "id": "d7-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Three sources need more than a plain GET: a login form, an old ASP.NET search form and a page that only answers browsers. Get the data from all three from Python, and get the request signature ready for Day 12.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Log in at `https://quotes.toscrape.com/login` from Python: get the page, read `csrf_token` from the hidden input, and post it with any username and password in the same client. Prove: the home page now shows `Logout` and the \"Goodreads page\" links.",
+       "id": "d7-6"
+      },
+      {
+       "text": "Log in with two new clients and show that the token differs each time. Then post without the token, find out whether this server really checks it, and write what a stricter server would do.",
+       "id": "d7-7"
+      },
+      {
+       "text": "Open `https://quotes.toscrape.com/search.aspx` with DevTools open, choose an author, then a tag. Write down each POST, its form fields and the hidden `__VIEWSTATE`.",
+       "id": "d7-8"
+      },
+      {
+       "text": "Do the same in Python: get the page, post the author with its `__VIEWSTATE`, read the new `__VIEWSTATE` and the tag list, then post the author and the tag. Prove: your quote count for Albert Einstein and one tag equals the browser's.",
+       "id": "d7-9"
+      },
+      {
+       "text": "Send the last POST without `__VIEWSTATE` and write down what the server returns.",
+       "id": "d7-10"
+      },
+      {
+       "text": "Collect every author, tag and quote combination into one JSON lines file at 1 request per second. Write how many requests it took and how long.",
+       "id": "d7-11"
+      },
+      {
+       "text": "Open `https://www.scrapethissite.com/pages/advanced/?gotcha=headers` with plain curl, read the error, and add headers until the page says the request looks like a browser. Write the smallest set that works.",
+       "id": "d7-12"
+      },
+      {
+       "text": "On `https://yandex.uz/maps/10335/tashkent/` with the Transport layer on, copy 3 `getVehiclesInfoWithRegion` URLs from DevTools.",
+       "id": "d7-13"
+      },
+      {
+       "text": "Write a Python `signature(params)` from the code in aioymaps and prove it gives the same `s` as the browser for all 3 URLs. This is an offline check: it sends no requests.",
+       "id": "d7-14"
+      },
+      {
+       "text": "Write a 10-line note: where each token comes from, how long it lives, and what your code does when it expires.",
+       "id": "d7-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the difference between a session cookie and a CSRF token?",
+       "id": "d7-16"
+      },
+      {
+       "text": "Why does the ASP.NET form fail without `__VIEWSTATE`?",
+       "id": "d7-17"
+      },
+      {
+       "text": "When is copying browser headers fine, and when is it a sign to stop?",
+       "id": "d7-18"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "label": "Day 8",
+   "key": "d8",
+   "title": "When there is no API: Scrapy and the browser",
+   "minutes": 420,
+   "week": "Week 2: Find hidden APIs and scrape responsibly",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a polite Scrapy spider, data hidden inside the page, and Playwright that reads the network."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Scrapy: spiders, selectors, items, pipelines and following links. [Scrapy tutorial](https://docs.scrapy.org/en/latest/intro/tutorial.html)",
+       "id": "d8-1"
+      },
+      {
+       "text": "CSS selectors and XPath. [Selectors](https://docs.scrapy.org/en/latest/topics/selectors.html)",
+       "id": "d8-2"
+      },
+      {
+       "text": "Being polite: `ROBOTSTXT_OBEY`, `DOWNLOAD_DELAY`, `AUTOTHROTTLE_ENABLED` and `HTTPCACHE_ENABLED`. [AutoThrottle extension](https://docs.scrapy.org/en/latest/topics/autothrottle.html)",
+       "id": "d8-3"
+      },
+      {
+       "text": "Data inside a `<script>` tag as JSON: get it with a regular expression and `json.loads`, with no browser.",
+       "id": "d8-4"
+      },
+      {
+       "text": "Playwright opens a page like a user and lets you read its network responses. [Playwright for Python: Network](https://playwright.dev/python/docs/network)",
+       "id": "d8-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The catalogue team wants a daily snapshot of books.toscrape.com: every book with price, stock, rating and category. Then compare three ways to get quotes.toscrape.com/js and recommend one.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Do the official Scrapy tutorial on quotes.toscrape.com yourself, up to following the next page.",
+       "id": "d8-6"
+      },
+      {
+       "text": "Write a `books` spider that follows all 50 pages and every book page. Items: title, `upc`, price as a decimal, stock as an integer, rating from 1 to 5, category and URL.",
+       "id": "d8-7"
+      },
+      {
+       "text": "Set `ROBOTSTXT_OBEY = True`, `AUTOTHROTTLE_ENABLED = True`, `CONCURRENT_REQUESTS_PER_DOMAIN = 2`, and `HTTPCACHE_ENABLED = True` while you develop. Write what each one protects.",
+       "id": "d8-8"
+      },
+      {
+       "text": "Prove: 1,000 books, 50 categories, no repeated `upc` and no empty price.",
+       "id": "d8-9"
+      },
+      {
+       "text": "Add an item pipeline that drops and counts bad items (no price, or a rating outside 1 to 5), and show the count in the spider's final stats.",
+       "id": "d8-10"
+      },
+      {
+       "text": "Run the spider a second time. Show from the stats that it came from the HTTP cache, and how much faster it was.",
+       "id": "d8-11"
+      },
+      {
+       "text": "Fetch `https://quotes.toscrape.com/js/` with plain curl: the quotes are not in the HTML. Find them in the `<script>` tag and load them with a regular expression and `json.loads`. Prove: 10 quotes on page 1.",
+       "id": "d8-12"
+      },
+      {
+       "text": "Get the same page with Playwright and read the quotes from the page. Compare the run time and memory with the regular expression way.",
+       "id": "d8-13"
+      },
+      {
+       "text": "With Playwright, open `https://quotes.toscrape.com/scroll`, scroll to the end, and catch every `/api/quotes` response with `page.on(\"response\")`. Prove: the same 100 quotes as on Day 6.",
+       "id": "d8-14"
+      },
+      {
+       "text": "Write a 5-line recommendation: an API, JSON inside the page, HTML or a browser — which to try first, and why.",
+       "id": "d8-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why is a headless browser the last choice, not the first?",
+       "id": "d8-16"
+      },
+      {
+       "text": "What does AutoThrottle do?",
+       "id": "d8-17"
+      },
+      {
+       "text": "How do you test a spider without hitting the site every time?",
+       "id": "d8-18"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "label": "Day 9",
+   "key": "d9",
+   "title": "Streams: Server-Sent Events instead of polling",
+   "minutes": 390,
+   "week": "Week 2: Find hidden APIs and scrape responsibly",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6.5 hours: Server-Sent Events, resuming without losing events, and MBTA's streaming API."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Polling and push: Server-Sent Events, WebSockets and MQTT, and when each is used. [Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)",
+       "id": "d9-1"
+      },
+      {
+       "text": "The event format: `event:`, `data:` and `id:`, and `Last-Event-ID` to resume after a disconnect.",
+       "id": "d9-2"
+      },
+      {
+       "text": "Wikimedia's public event streams and their rules, such as sending a User-Agent. [EventStreams](https://wikitech.wikimedia.org/wiki/Event_Platform/EventStreams_HTTP_Service)",
+       "id": "d9-3"
+      },
+      {
+       "text": "MBTA streaming: the `reset`, `add`, `update` and `remove` events. [MBTA V3 streaming](https://www.mbta.com/developers/v3-api/streaming)",
+       "id": "d9-4"
+      },
+      {
+       "text": "WebSockets in Python, for sites that use them. [websockets](https://websockets.readthedocs.io/en/stable/)",
+       "id": "d9-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Product wants a live count of Wikipedia edits per wiki per minute, and the transit team asks whether MBTA's stream beats our 15-second poller.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Read `https://stream.wikimedia.org/v2/stream/recentchange` with `curl -N` and a User-Agent that names your project. Label the `event`, `id` and `data` lines.",
+       "id": "d9-6"
+      },
+      {
+       "text": "Write `streams/wiki.py` with httpx streaming: parse the events and write JSON lines, one file per minute.",
+       "id": "d9-7"
+      },
+      {
+       "text": "Save the last event `id` after every write. Stop the reader, restart it with `Last-Event-ID`, and prove there is no gap and no repeat, using each event's `meta.id`.",
+       "id": "d9-8"
+      },
+      {
+       "text": "Run it for 1 hour. With DuckDB, count edits per wiki per minute and list the top 10 wikis.",
+       "id": "d9-9"
+      },
+      {
+       "text": "Count bot and human edits with the `bot` field, and the share of edits on Wikidata.",
+       "id": "d9-10"
+      },
+      {
+       "text": "Connect to MBTA's streaming `/vehicles?filter[route]=1` with `Accept: text/event-stream` and your key. Handle `reset`, `add`, `update` and `remove` to keep a live list of buses.",
+       "id": "d9-11"
+      },
+      {
+       "text": "Run it next to your Day 5 poller on the same route for 30 minutes. Compare updates per bus per minute, and the delay from `updated_at` to when you got each update.",
+       "id": "d9-12"
+      },
+      {
+       "text": "Write which one you would use for the Boston project and why: cost, freshness, complexity and recovery.",
+       "id": "d9-13"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does `Last-Event-ID` give you that polling doesn't?",
+       "id": "d9-14"
+      },
+      {
+       "text": "What is in MBTA's `reset` event, and when do you get one?",
+       "id": "d9-15"
+      },
+      {
+       "text": "How can a stream still lose data?",
+       "id": "d9-16"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "label": "Day 10",
+   "key": "d10",
+   "title": "Load APIs with a framework: dlt",
+   "minutes": 390,
+   "week": "Week 3: Make it production-ready and finish the capstone",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 6.5 hours: a REST API source written as a config, incremental loads and schema changes, compared with your own code."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What dlt does: extract, normalize and load, with a schema and saved state. [dlt introduction](https://dlthub.com/docs/intro)",
+       "id": "d10-1"
+      },
+      {
+       "text": "The REST API source: a config instead of a loop. [REST API source](https://dlthub.com/docs/dlt-ecosystem/verified-sources/rest_api/basic)",
+       "id": "d10-2"
+      },
+      {
+       "text": "Incremental loading with a cursor field. [Incremental loading](https://dlthub.com/docs/general-usage/incremental-loading)",
+       "id": "d10-3"
+      },
+      {
+       "text": "What happens when the API adds or changes a field. [Schema evolution](https://dlthub.com/docs/general-usage/schema-evolution)",
+       "id": "d10-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Your hand-written GitHub loader works, but the team wants less custom code. Rebuild it with dlt into DuckDB and show what we gain and what we lose.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Build a dlt REST API source for the `duckdb/duckdb` issues with your token, paging by the `Link` header, loading into DuckDB.",
+       "id": "d10-5"
+      },
+      {
+       "text": "Make it incremental on `updated_at`. Prove: the second run loads only the changed rows, and the row count matches your Day 3 table.",
+       "id": "d10-6"
+      },
+      {
+       "text": "Add MBTA routes and vehicles as two more resources in the same source. Prove: the route count matches Day 2.",
+       "id": "d10-7"
+      },
+      {
+       "text": "Find dlt's tables `_dlt_loads` and `_dlt_pipeline_state` and explain what one row of each means.",
+       "id": "d10-8"
+      },
+      {
+       "text": "Change a field on purpose in a transform and show how dlt changes the schema. Then set a schema contract that fails instead, and show the failure.",
+       "id": "d10-9"
+      },
+      {
+       "text": "Compare with your own code: lines of code, run time, and what you can no longer control. Write 5 lines.",
+       "id": "d10-10"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "When would you choose a framework over your own client?",
+       "id": "d10-11"
+      },
+      {
+       "text": "Where does dlt keep the incremental cursor?",
+       "id": "d10-12"
+      },
+      {
+       "text": "What is a schema contract, and when do you want it to fail?",
+       "id": "d10-13"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "label": "Day 11",
+   "key": "d11",
+   "title": "Tests, secrets, containers and alerts",
+   "minutes": 420,
+   "week": "Week 3: Make it production-ready and finish the capstone",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: fake APIs in tests, keys kept out of Git, a collector that runs unattended, and an alert when data stops."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Fake httpx calls in tests. [RESPX guide](https://lundberg.github.io/respx/guide/)",
+       "id": "d11-1"
+      },
+      {
+       "text": "Record real answers once and replay them in tests. [VCR.py](https://vcrpy.readthedocs.io/en/latest/)",
+       "id": "d11-2"
+      },
+      {
+       "text": "Find secrets in Git history before someone else does. [Gitleaks](https://github.com/gitleaks/gitleaks) and [pre-commit](https://pre-commit.com/)",
+       "id": "d11-3"
+      },
+      {
+       "text": "When a key leaks, revoke and rotate it first, then clean the history. [Removing sensitive data from a repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)",
+       "id": "d11-4"
+      },
+      {
+       "text": "Restart a container automatically. [Start containers automatically](https://docs.docker.com/engine/containers/start-containers-automatically/)",
+       "id": "d11-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — on-call drill, about 5 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The collector goes on a server next week and must run for a week with nobody watching. Add tests, prove no key is in Git, put it in Docker, and alert us when the data stops.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write pytest tests with RESPX for your MBTA client: a 200, an empty list, a 429 with `Retry-After`, a 500 then a 200, a timeout and broken JSON. Prove: all pass with Wi-Fi off.",
+       "id": "d11-6"
+      },
+      {
+       "text": "Record one real `routes` answer with VCR.py and replay it in a test.",
+       "id": "d11-7"
+      },
+      {
+       "text": "Add a schema test: a pydantic model that fails loudly if MBTA drops or renames a field you use.",
+       "id": "d11-8"
+      },
+      {
+       "text": "Run `gitleaks` on every repository you have pushed to GitHub. If it finds a real key, revoke and rotate that key first, then clean the history.",
+       "id": "d11-9"
+      },
+      {
+       "text": "Add a pre-commit hook that runs gitleaks. Prove: committing a fake key is blocked.",
+       "id": "d11-10"
+      },
+      {
+       "text": "Write a `Dockerfile` for the collector and a `compose.yaml` with `restart: unless-stopped`, the key from `.env`, and `raw/` and `logs/` as volumes.",
+       "id": "d11-11"
+      },
+      {
+       "text": "Add a `CRASH_AFTER` setting that makes the collector exit with an error after that many polls. Prove that Docker restarts it: `docker inspect` shows the restart count going up, and the heartbeat goes on.",
+       "id": "d11-12"
+      },
+      {
+       "text": "Write `checks/freshness.py`: it fails when the newest raw file is older than 5 minutes or the last 20 heartbeats are all errors. Run it every minute.",
+       "id": "d11-13"
+      },
+      {
+       "text": "Send the alert where you will see it: a Telegram bot message or an email, with the bot token in `.env`.",
+       "id": "d11-14"
+      },
+      {
+       "text": "Drill: stop the collector for 7 minutes. Prove the alert fires once, not every minute, and that a \"recovered\" message comes when data is back.",
+       "id": "d11-15"
+      },
+      {
+       "text": "Write a 5-line incident note for the drill: what happened, how you noticed, how long it lasted, what data is missing and what you will change.",
+       "id": "d11-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What do faked tests catch, and what can only a real call catch?",
+       "id": "d11-17"
+      },
+      {
+       "text": "Why rotate a leaked key before cleaning Git history?",
+       "id": "d11-18"
+      },
+      {
+       "text": "What should a freshness alert check besides \"the process is running\"?",
+       "id": "d11-19"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "label": "Day 12",
+   "key": "d12",
+   "title": "Capstone: live Tashkent buses",
+   "minutes": 420,
+   "week": "Week 3: Make it production-ready and finish the capstone",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: find and document the Yandex Maps transport API yourself, then collect Tashkent buses politely and within your written permission."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Re-read your Yandex permission: which data, how many requests, and whether you may store and publish it. Write those limits at the top of `tashkent/README.md`.",
+       "id": "d12-1"
+      },
+      {
+       "text": "Tashkent's official route list, with planned intervals, is open data. [data.egov.uz: city bus routes](https://data.egov.uz/eng/data/610246512a2e256d868e82a6)",
+       "id": "d12-2"
+      },
+      {
+       "text": "How the Yandex page gets its session: the first HTML holds `csrfToken` and `sessionId`, and every API call sends them back with the cookies and the Day 7 `s` signature.",
+       "id": "d12-3"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 5 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Our Tashkent project needs live bus positions and route stops. Yandex allowed us to use its public web endpoints but won't build anything for us. Collect two hours of data for all routes, stay inside the permission, and compare what runs with the official plan.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "In DevTools on `https://yandex.uz/maps/10335/tashkent/` with the Transport layer, find `getVehiclesInfoWithRegion`, `getLine` and `getStopInfo` yourself. Write each one's parameters and meaning in `tashkent/API.md`.",
+       "id": "d12-4"
+      },
+      {
+       "text": "Write `tashkent/session.py`: load the map page, read `csrfToken` and `sessionId`, keep the cookies, and sign every call with your Day 7 `signature()`. If an answer is a captcha, stop and log it. Never try to solve or get around it.",
+       "id": "d12-5"
+      },
+      {
+       "text": "Find the vehicle limit yourself: ask for the whole city and count the buses, then ask for one route with `lineId` and `type=bus`.",
+       "id": "d12-6"
+      },
+      {
+       "text": "Find the routes: ask for a grid of small map windows for 30 minutes and collect every `lineId` and route number. Compare them with the 164 routes in the data.egov.uz list and write down which are missing.",
+       "id": "d12-7"
+      },
+      {
+       "text": "Call `getLine` once per route and build a `stops` table (route, stop id, name, longitude, latitude and order) and a `shapes` table.",
+       "id": "d12-8"
+      },
+      {
+       "text": "Poll every route by `lineId` at the rate your permission allows; if it names no rate, stay under 1 request per second in total. Save raw JSON the way your Day 5 collector does, with a heartbeat.",
+       "id": "d12-9"
+      },
+      {
+       "text": "Flatten the trajectories into `positions`: vehicle id, route, segment time, longitude and latitude. Quality rules: drop segments longer than 1 hour, flag times in the future, and deduplicate on vehicle id and time.",
+       "id": "d12-10"
+      },
+      {
+       "text": "Run it for 2 hours at a busy time, and count buses running per route per 10 minutes.",
+       "id": "d12-11"
+      },
+      {
+       "text": "For 5 routes, estimate the real gap between buses at one stop and compare it with the planned interval in the data.egov.uz list.",
+       "id": "d12-12"
+      },
+      {
+       "text": "Write a 10-line summary: data volume, gaps, how many routes look on plan, and what you would need from Yandex or the Ministry of Transport to do this properly.",
+       "id": "d12-13"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Explain — 30 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explain the whole repository out loud in 3 minutes: sources, raw zone, compaction, tests and alerts. Record yourself and listen once.",
+       "id": "d12-14"
+      },
+      {
+       "text": "Answer as in an interview: \"Tell me about a time your pipeline broke.\" Use your Day 5 or Day 11 drill.",
+       "id": "d12-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What would you do if Yandex changed the API tomorrow?",
+       "id": "d12-16"
+      },
+      {
+       "text": "How can you prove you stayed inside the permission?",
+       "id": "d12-17"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "trackers": [
+  {
+   "title": "Skills",
+   "items": [
+    {
+     "text": "HTTP status codes, headers and timeouts",
+     "id": "t1-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "curl and jq",
+     "id": "t1-2",
+     "when": "Day 1"
+    },
+    {
+     "text": "An API client with httpx and pydantic",
+     "id": "t1-3",
+     "when": "Day 2"
+    },
+    {
+     "text": "Offset and `Link` header paging",
+     "id": "t1-4",
+     "when": "Days 2 and 3"
+    },
+    {
+     "text": "Rate limits, retries with backoff, and `Retry-After`",
+     "id": "t1-5",
+     "when": "Day 3"
+    },
+    {
+     "text": "Incremental loads with a watermark and ETags",
+     "id": "t1-6",
+     "when": "Day 3"
+    },
+    {
+     "text": "Protobuf feeds to Parquet",
+     "id": "t1-7",
+     "when": "Day 4"
+    },
+    {
+     "text": "A polling collector with atomic files and heartbeats",
+     "id": "t1-8",
+     "when": "Day 5"
+    },
+    {
+     "text": "Finding a hidden API in DevTools",
+     "id": "t1-9",
+     "when": "Day 6"
+    },
+    {
+     "text": "Cookies, CSRF tokens, hidden form state and signatures",
+     "id": "t1-10",
+     "when": "Day 7"
+    },
+    {
+     "text": "Scrapy spiders and JSON inside pages",
+     "id": "t1-11",
+     "when": "Day 8"
+    },
+    {
+     "text": "Playwright network capture",
+     "id": "t1-12",
+     "when": "Day 8"
+    },
+    {
+     "text": "Server-Sent Events with resume",
+     "id": "t1-13",
+     "when": "Day 9"
+    },
+    {
+     "text": "dlt REST API pipelines",
+     "id": "t1-14",
+     "when": "Day 10"
+    },
+    {
+     "text": "Faked API tests",
+     "id": "t1-15",
+     "when": "Day 11"
+    },
+    {
+     "text": "Keeping keys out of Git, and rotating a leaked one",
+     "id": "t1-16",
+     "when": "Day 11"
+    },
+    {
+     "text": "Docker restart policies and freshness alerts",
+     "id": "t1-17",
+     "when": "Day 11"
+    },
+    {
+     "text": "Working out a real web API, with permission",
+     "id": "t1-18",
+     "when": "Day 12"
+    }
+   ]
+  },
+  {
+   "title": "Practice project",
+   "items": [
+    {
+     "text": "MBTA cheat sheet: errors, timeouts and rate limits",
+     "id": "t2-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "`clients/mbta.py` with paging and typed rows",
+     "id": "t2-2",
+     "when": "Day 2"
+    },
+    {
+     "text": "GitHub issues loader with retries, a watermark and upserts",
+     "id": "t2-3",
+     "when": "Day 3"
+    },
+    {
+     "text": "Vehicle positions as Parquet, with a quarantine",
+     "id": "t2-4",
+     "when": "Day 4"
+    },
+    {
+     "text": "A 2-hour collector run with a heartbeat and compaction",
+     "id": "t2-5",
+     "when": "Day 5"
+    },
+    {
+     "text": "Quotes and Oscar films from hidden APIs",
+     "id": "t2-6",
+     "when": "Day 6"
+    },
+    {
+     "text": "Login, ASP.NET search and the Yandex signature check",
+     "id": "t2-7",
+     "when": "Day 7"
+    },
+    {
+     "text": "A polite books spider: 1,000 books",
+     "id": "t2-8",
+     "when": "Day 8"
+    },
+    {
+     "text": "The Wikipedia edits stream and the MBTA stream comparison",
+     "id": "t2-9",
+     "when": "Day 9"
+    },
+    {
+     "text": "A dlt pipeline for GitHub and MBTA",
+     "id": "t2-10",
+     "when": "Day 10"
+    },
+    {
+     "text": "Tests, gitleaks, Docker and the alert drill",
+     "id": "t2-11",
+     "when": "Day 11"
+    },
+    {
+     "text": "Two hours of Tashkent buses compared with the plan",
+     "id": "t2-12",
+     "when": "Day 12"
+    }
+   ]
+  }
+ ],
+ "trackersIntro": [
+  "Change `[ ]` to `[x]` when you finish an item. A skill is done when you can show it working."
+ ]
+}
