@@ -722,17 +722,8 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   teach; a day with a Course block tells the chat to start with it) and also copies the
   prompt, in case the box stays empty.
 
-  The roadmap is also part of the **daily plan**. Until its 15 days (Day 0 to Day 14, about
-  81 hours; each day has `<!-- minutes: N -->` in the Markdown) are finished, every study day
-  on Today gets the next unfinished roadmap day after the topic and the four problems, as a
-  "Databricks roadmap" card with the day's ticked lines, an Open button
-  (`/databricks.html#day-3`) and its Learn with ChatGPT button (`public/databricks-plan.js`,
-  `CareerPlan.dayPlan`). A roadmap day is done when all its lines are ticked on the Databricks
-  page: Today mirrors that into `progress.checked["databricks:d3"]` (`{done, on, src:"roadmap"}`),
-  and unticking a line takes the mark away. The career forecast plans one roadmap day per
-  study day, so the "Databricks roadmap" step of the path card shows its days left and date.
-  It runs alongside the levels: it does not move Junior, Middle or Strong Middle, and its tasks
-  are left out of the recent-pace figure. A deadline project still owns its days.
+  The roadmap is also part of the **daily plan**, as the last part of the data engineering
+  track (see "Data engineering track on Today" below).
 - **Video lessons**: lists the 149 lessons of the
   Databricks Data Engineer Associate course by section, with the same search and
   Not watched / In progress / Done menu as the Python Deep Dive page. Both pages
@@ -745,6 +736,35 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
 - `data-progress="/api/databricks-progress"` is the page's progress route.
   Progress is saved under `databricks:<email>` in Upstash via `GET`/`PUT
   /api/databricks-progress/:email`, separate from the Python page's.
+
+## Data engineering track on Today
+
+Every study day on Today gets one more task after the topic and the four problems: the next
+unfinished step of the **data engineering track**, in this order (`public/track-plan.js`,
+`TrackPlan`; `CareerPlan.dayPlan` adds it as a `type: "track"` task):
+
+1. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
+   day's `time`). A day is done when every item of it is ticked on `/roadmap.html` (items titled
+   "optional" are not needed); Today mirrors that into `progress.checked["spark:d3"]`. The card
+   links to `/roadmap.html#day-3`.
+2. **Zillacode**: the 52 problems of `data/zillacode-problems.json`, built from Zillacode's own
+   problem table by `python3 scripts/build_zillacode_problems.py <zillacode clone>` and served at
+   `GET /api/zillacode-problems`. They come four a day, easiest first (Easy, Medium, Hard, each
+   by number; 20, 35 and 50 minutes), as 13 sets. Each problem opens in the local Zillacode app
+   (`http://localhost:5173/ide/<n>`, `docker compose up` in the clone) and is ticked on Today
+   (`progress.checked["zillacode:12"]`); a set is done when its four are ticked.
+3. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
+   `/databricks.html` (`progress.checked["databricks:d3"]`).
+
+A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
+the mark away again. Today loads all three sources or none: a later part is never planned because
+an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
+an unfinished one that is no longer next is swapped for the next, and old saved plans with a
+`databricks` task are read as track tasks. The career forecast plans one track step per study day,
+so the "Spark → Zillacode → Databricks" step of the path card shows the days left and the date for
+the whole track and for each part. The track runs alongside the levels: it does not move Junior,
+Middle or Strong Middle, and its tasks are left out of the recent-pace figure. A deadline project
+still owns its days.
 
 ## Spark Roadmap tab
 
