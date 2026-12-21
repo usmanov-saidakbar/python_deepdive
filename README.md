@@ -343,9 +343,10 @@ will be if today's gets finished. Anything done from it (a topic step, a problem
 rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
-The Python, Databricks, Spark, Russian, Question library and Online workspace pages
-share the same shell. Databricks is the fourth item of the sidebar (and of the mobile
-bar), after Today and Local exercises; the other pages sit under **More pages**. The design system
+The Python, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
+share the same shell. Databricks and Web APIs are the third and fourth items of the sidebar (and of
+the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
+**More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
 
@@ -694,7 +695,7 @@ walkthrough for either.
 `/databricks.html` (the "Databricks Course" tab) has two views, chosen with the
 buttons at the top (`#roadmap`, the default, and `#lessons`):
 
-- **2-week roadmap** (`public/databricks-roadmap.js`): an overview, Day 0 (setup) and
+- **2-week roadmap** (`public/day-roadmap.js`, shared with the Web APIs page): an overview, Day 0 (setup) and
   Day 1 to Day 14 (tickable Learn / Build / Check lines, one concept or action per line, and a
   "Write" notes box each), and four trackers. The five Databricks Academy courses are taken
   inside the 14 days: a day that has one starts with a **Course** block ("Course 3, part 2
@@ -737,6 +738,32 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   Progress is saved under `databricks:<email>` in Upstash via `GET`/`PUT
   /api/databricks-progress/:email`, separate from the Python page's.
 
+## Web APIs tab
+
+`/apis.html` is a hands-on roadmap on getting data from the web: official REST APIs (MBTA, GitHub),
+the GTFS Realtime protobuf feed, a polling collector, the hidden APIs behind websites (DevTools,
+cookies, CSRF tokens, ASP.NET hidden state, request signatures), Scrapy and Playwright on practice
+sites, Server-Sent Events, dlt, tests, secrets and alerts, and a capstone with Tashkent buses from the
+Yandex Maps web API (used with Yandex's written permission). It is Day 0 (setup, 45 minutes) and
+Days 1 to 12 (6 to 7 hours each, about 80 hours): each study day is a short **Learn** list with one
+official link per line, a **Build** job ticket with 6 or more steps that each name a proof, and
+**Check yourself**. The overview has the scraping rules (practice sites, official APIs or written
+permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys in Git).
+
+- Source: `../web-apis-roadmap.md` (next to the Databricks one), built into `data/apis-roadmap.json`
+  with `python3 scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json`
+  (the same script and format: `## Day N:` headings, `<!-- minutes: N -->`, `# Week N:` headings,
+  and trackers under `# Progress trackers`). Served at `GET /api/apis-roadmap`.
+- Page: the same `public/day-roadmap.js` as the Databricks roadmap, configured by data attributes on
+  `#roadmap-view` (`data-source`, `data-progress`, `data-store`, `data-tutor`). There are no video
+  lessons, so the page has no `app.js`.
+- Ticks and notes: `/api/apis-roadmap-progress/:email` (`{checked, notes}`), saved under
+  `apis-roadmap:<email>`; the route is in `public/auth.js`'s synced progress routes.
+- **Learn with ChatGPT** at the end of every day: `AiTutor.roadmapLink(day, 'apis')` uses the Web
+  APIs learner, project and scraping rules (`ROADMAPS` in `public/ai-tutor.js`) instead of the
+  Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
+- Daily plan: the last part of the data engineering track (below).
+
 ## Data engineering track on Today
 
 Every study day on Today gets one more task after the topic and the four problems: the next
@@ -755,13 +782,15 @@ unfinished step of the **data engineering track**, in this order (`public/track-
    (`progress.checked["zillacode:12"]`); a set is done when its four are ticked.
 3. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
    `/databricks.html` (`progress.checked["databricks:d3"]`).
+4. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
+   `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
 
 A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
-the mark away again. Today loads all three sources or none: a later part is never planned because
+the mark away again. Today loads all four sources or none: a later part is never planned because
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
 `databricks` task are read as track tasks. The career forecast plans one track step per study day,
-so the "Spark → Zillacode → Databricks" step of the path card shows the days left and the date for
+so the "Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
 the whole track and for each part. The track runs alongside the levels: it does not move Junior,
 Middle or Strong Middle, and its tasks are left out of the recent-pace figure. A deadline project
 still owns its days.
