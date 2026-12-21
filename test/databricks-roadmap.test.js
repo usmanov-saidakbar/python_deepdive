@@ -93,8 +93,19 @@ test('Day 1 has the screenshot of the learning page, with a pin on the course ca
   });
 });
 
-test('every day says how long it takes, for the daily plan: Day 0 half an hour, the rest 3.5 to 6.5 hours', () => {
-  days.forEach(day => assert.ok(Number.isInteger(day.minutes) && day.minutes >= 30 && day.minutes <= 390, `${day.label}: ${day.minutes}`));
+test('every day says how long it takes, for the daily plan: Day 0 half an hour, the rest 4 to 7 hours', () => {
+  days.forEach(day => assert.ok(Number.isInteger(day.minutes) && day.minutes >= 30 && day.minutes <= 420, `${day.label}: ${day.minutes}`));
   assert.equal(days[0].minutes, 30);
-  days.slice(1).forEach(day => assert.ok(day.minutes >= 210, `${day.label} is at least 3.5 hours`));
+  days.slice(1).forEach(day => assert.ok(day.minutes >= 240, `${day.label} is at least 4 hours`));
+});
+
+test('every day from 1 to 14 has a job task: a Build (or the Day 13 on-call drill) with a ticket and steps you can prove', () => {
+  for (const day of days.filter(d => d.number >= 1)) {
+    const i = day.blocks.findIndex(b => b.t === 'label' && /^(Build|Practice) — (job task|on-call drill), about /.test(b.text));
+    assert.ok(i >= 0, `${day.label} has a job task`);
+    const ticket = day.blocks[i + 1], steps = day.blocks[i + 2];
+    assert.ok(ticket.t === 'p' && /^Ticket: "/.test(ticket.text) && !ticket.id, `${day.label}: the ticket comes first and is not a checkbox`);
+    assert.ok(steps.t === 'list' && steps.items.length >= 7, `${day.label}: ${steps.items?.length} steps`);
+  }
+  assert.ok(!days.some(d => d.blocks.some(b => b.t === 'label' && b.text === 'Optional build')), 'no build is optional any more');
 });

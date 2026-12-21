@@ -59,8 +59,8 @@ const entry = label => roadmap.days.find(e => e.label === label);
 test('a roadmap day prompt makes the chat the instructor and carries the whole plan of that day', () => {
   const day = entry('Day 3');
   const text = AiTutor.roadmapPrompt(day);
-  for (const part of ['You will be my instructor for today', 'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'Build:', 'Check yourself:',
-    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Run `DESCRIBE DETAIL` on `bronze.taxi`.',
+  for (const part of ['You will be my instructor for today', 'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Check yourself:',
+    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Fix one clone with `RESTORE` and see that the good write is lost.',
     'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:', 'Say what to do and why', "Don't give the full solution",
     'official Databricks documentation', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
@@ -89,6 +89,7 @@ test('every day gets a ChatGPT link that carries its prompt and stays a safe len
     assert.ok(link.url.startsWith('https://chatgpt.com/?q='), e.label);
     assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
     assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
-    assert.ok(link.url.length < 6000, `${e.label}: the link is ${link.url.length} characters`);
+    // The job tickets make the plans long; the prompt is also copied to the clipboard in case a link is cut.
+    assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
   }
 });

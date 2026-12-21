@@ -16,11 +16,11 @@ const learner = () => ({ profile: { daysPerWeek: 5 }, skills: {}, lessons: {}, l
 const finish = (p, ...keys) => { for (const key of keys) p.checked[Plan.markKey(key)] = { done: true, on: '2026-12-21' }; return p; };
 const today = '2026-12-22';
 
-test('the roadmap gives the planner 15 days (Day 0 to Day 14) with their minutes, about 74 hours in all', () => {
+test('the roadmap gives the planner 15 days (Day 0 to Day 14) with their minutes, about 81 hours in all', () => {
   assert.equal(plan.days.length, 15);
   assert.deepEqual(plan.days.map(d => d.number), Array.from({ length: 15 }, (_, i) => i));
-  assert.ok(plan.days.every(d => d.minutes >= 30 && d.minutes <= 400 && d.title && d.label));
-  assert.equal(plan.days.reduce((n, d) => n + d.minutes, 0), 4440);
+  assert.ok(plan.days.every(d => d.minutes >= 30 && d.minutes <= 420 && d.title && d.label));
+  assert.equal(plan.days.reduce((n, d) => n + d.minutes, 0), 4860);
   assert.equal(Plan.fromRoadmap({ days: [] }), null);
 });
 

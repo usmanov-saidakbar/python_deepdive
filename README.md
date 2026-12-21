@@ -701,7 +701,11 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   of 3 — ..., about 2 hours") whose lines follow what the course covers; Day 1 is all of
   Course 1 and shows a screenshot of the learning page with a numbered pin on the course
   card. The overview and the "Databricks courses" tracker list which days belong to which
-  course. It is not part of the daily plan on Today. The text comes from
+  course. Every Build of Days 1 to 14 (Day 13: the on-call drill) is a **job task**: a
+  `**Build — job task, about N hours**` label, a `Ticket: "..."` paragraph saying what the team
+  needs (dirty and late files, reruns, audits, incidents, access rules, backfills, slow jobs), then
+  one step per line, each with something to prove (a count, an exact error, before-and-after
+  numbers); the ChatGPT prompt then tells the chat to act as a team lead. The text comes from
   `data/databricks-roadmap.json`, served at `GET /api/databricks-roadmap` and built
   from the Markdown roadmap with
   `python3 scripts/build_databricks_roadmap.py <path to databricks-2-week-roadmap.md>`.
@@ -719,7 +723,7 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   prompt, in case the box stays empty.
 
   The roadmap is also part of the **daily plan**. Until its 15 days (Day 0 to Day 14, about
-  74 hours; each day has `<!-- minutes: N -->` in the Markdown) are finished, every study day
+  81 hours; each day has `<!-- minutes: N -->` in the Markdown) are finished, every study day
   on Today gets the next unfinished roadmap day after the topic and the four problems, as a
   "Databricks roadmap" card with the day's ticked lines, an Open button
   (`/databricks.html#day-3`) and its Learn with ChatGPT button (`public/databricks-plan.js`,

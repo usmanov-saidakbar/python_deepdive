@@ -10,11 +10,15 @@
     },
     {
      "t": "p",
-     "text": "**Time:** About 4 to 6.5 hours a day for 14 days (about 75 hours), plus around 30 minutes for setup. About 24 of those hours are the five Databricks courses. Each course is split over the days whose topic it matches, so the whole plan, courses included, fits in the 14 days."
+     "text": "**Time:** About 4 to 7 hours a day for 14 days (about 81 hours), plus around 30 minutes for setup. About 24 of those hours are the five Databricks courses. Each course is split over the days whose topic it matches, so the whole plan, courses included, fits in the 14 days."
     },
     {
      "t": "p",
-     "text": "**Before you start:** You should already know basic Python, SQL, and PySpark."
+     "text": "**Before you start:** Finish the Spark course and the 52 Zillacode problems first. The daily plan gives you them in that order: the Spark course, then Zillacode, then this roadmap."
+    },
+    {
+     "t": "p",
+     "text": "**The practice is a real job.** Every Build part is written like a ticket from a data team: dirty data, reruns, late files, audits, incidents, and numbers you must prove. A step is done when its check passes, not when the code runs once. If Free Edition blocks a step, write what you would do and why, and move on."
     },
     {
      "t": "p",
@@ -98,7 +102,7 @@
        "text": "**Learn — 30–75 minutes:** Read the relevant documentation. One concept per line."
       },
       {
-       "text": "**Build — about 2 hours:** Complete the lab or project step. Type the code yourself so you understand it. One action per line."
+       "text": "**Build — 2 to 3 hours:** A job task on your project, with a ticket that says what the team needs. Type the code yourself. Each line is one action with a check you can prove: a row count, a query result, an error you caused on purpose, or a before-and-after number."
       },
       {
        "text": "**Check — 20–30 minutes:** Answer the day's questions without looking at your notes. Review weak areas at the start of the next day."
@@ -224,12 +228,12 @@
    "label": "Day 1",
    "key": "d1",
    "title": "Understand Databricks and set up the project",
-   "minutes": 360,
+   "minutes": 390,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
      "t": "p",
-     "text": "About 6 hours: Course 1 (3 hours 55 minutes), then the concepts and the project setup."
+     "text": "About 6.5 hours: Course 1 (3 hours 55 minutes), then the concepts and a project setup a platform team would accept."
     },
     {
      "t": "label",
@@ -326,31 +330,47 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 1 hour 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Set up the taxi project so that another engineer can find every file and table and see where each one came from.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Create the `raw_files` schema in a catalog you can use.",
+       "text": "Create the schemas `raw_files`, `bronze`, `silver`, `gold`, and `ops` in one catalog. `ops` will hold run logs, audits, and quarantined rows.",
        "id": "d1-16"
       },
       {
-       "text": "Create the `bronze`, `silver`, and `gold` schemas in the same catalog.",
+       "text": "Add a `COMMENT` to every schema that says what lives there and who owns it. Check them with `DESCRIBE SCHEMA EXTENDED`.",
        "id": "d1-17"
       },
       {
-       "text": "Create a volume in `raw_files`.",
+       "text": "Create the volume `raw_files.landing` with the folders `taxi/`, `users/`, `drivers/`, and `_archive/`.",
        "id": "d1-18"
       },
       {
-       "text": "Upload the course's taxi Parquet file to the volume through Catalog Explorer. This avoids relying on outbound internet from a notebook.",
+       "text": "Upload the course's taxi Parquet file to `landing/taxi/` through Catalog Explorer. This avoids relying on outbound internet from a notebook.",
        "id": "d1-19"
       },
       {
-       "text": "Upload the course's users Avro file to the volume the same way.",
+       "text": "Upload the course's users Avro file to `landing/users/` the same way.",
        "id": "d1-20"
+      },
+      {
+       "text": "Write a notebook `00_config` that holds the catalog, schema names, and paths in one place. Every later notebook loads it with `%run`, so no path is typed twice.",
+       "id": "d1-21"
+      },
+      {
+       "text": "Create `ops.source_files` (file path, size, modification time, row count) and fill it for both files from the volume listing and a read of each file.",
+       "id": "d1-22"
+      },
+      {
+       "text": "Write the project's naming rules in a README draft: snake_case names, timestamps in UTC ending in `_ts`, and one sentence on what bronze, silver, and gold may contain.",
+       "id": "d1-23"
       }
      ]
     },
@@ -364,15 +384,15 @@
      "items": [
       {
        "text": "Where does notebook code run? Where does the web interface run?",
-       "id": "d1-21"
+       "id": "d1-24"
       },
       {
        "text": "Why use a volume for raw files?",
-       "id": "d1-22"
+       "id": "d1-25"
       },
       {
        "text": "What problem does Delta Lake solve?",
-       "id": "d1-23"
+       "id": "d1-26"
       }
      ]
     }
@@ -476,39 +496,51 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 2 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The orders report is slow, and nobody trusts that bronze matches the source files. Load bronze so a rerun never doubles it, and prove the counts.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Join `samples.tpch.orders` and `samples.tpch.customer`.",
+       "text": "Join `samples.tpch.orders` and `samples.tpch.customer`, and compute revenue by market segment and order year.",
        "id": "d2-17"
       },
       {
-       "text": "Use `.explain()` to inspect the join plan.",
+       "text": "Read the plan with `.explain(\"formatted\")`: name the join algorithm, find every Exchange (shuffle), and say why Spark chose that join.",
        "id": "d2-18"
       },
       {
-       "text": "Try a broadcast hint. Compare its plan with the first one.",
+       "text": "Run it three ways: no hint, a broadcast hint, and a merge hint. For each, record the time and the bytes shuffled from the query profile in a small table.",
        "id": "d2-19"
       },
       {
-       "text": "Try a merge join hint. Compare its plan too.",
+       "text": "Write two sentences: which plan you would ship, and at what size of `customer` your choice would stop being right.",
        "id": "d2-20"
       },
       {
-       "text": "Read the taxi Parquet file from your volume.",
+       "text": "Load the taxi Parquet into `bronze.taxi` and the users Avro into `bronze.users` with `spark.read.format(\"avro\")`. Keep the source columns as they are.",
        "id": "d2-21"
       },
       {
-       "text": "Read the users Avro file from your volume. Use `spark.read.format(\"avro\")`.",
+       "text": "Add `_source_file` (from `_metadata.file_path`), `_ingested_at`, and `_batch_id` to both bronze tables.",
        "id": "d2-22"
       },
       {
-       "text": "Write the two datasets as Delta tables `bronze.taxi` and `bronze.users`, keeping the source data as-is.",
+       "text": "Make the load idempotent: run it twice and show that the row counts do not change. Say which method you used (`COPY INTO`, replace by batch, or `MERGE`) and why.",
        "id": "d2-23"
+      },
+      {
+       "text": "Reconcile: rows in the source file, rows loaded, and distinct rows. Write them to `ops.load_audit` (table, batch id, source rows, loaded rows, run time).",
+       "id": "d2-24"
+      },
+      {
+       "text": "Compare the source schema with the bronze schema and write down every type that changed, for example timestamps, decimals, or nullability.",
+       "id": "d2-25"
       }
      ]
     },
@@ -522,15 +554,15 @@
      "items": [
       {
        "text": "Why is a 50 GB table usually a poor choice for a broadcast join?",
-       "id": "d2-24"
+       "id": "d2-26"
       },
       {
        "text": "What compute would you consider for an exploratory notebook, a nightly job, and a BI dashboard?",
-       "id": "d2-25"
+       "id": "d2-27"
       },
       {
        "text": "What happens when Spark loses a task?",
-       "id": "d2-26"
+       "id": "d2-28"
       }
      ]
     }
@@ -541,12 +573,12 @@
    "label": "Day 3",
    "key": "d3",
    "title": "Understand Delta Lake",
-   "minutes": 240,
+   "minutes": 270,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
      "t": "p",
-     "text": "About 4 hours."
+     "text": "About 4.5 hours: Delta Lake theory, then a production incident you fix from the transaction log."
     },
     {
      "t": "label",
@@ -588,47 +620,59 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 2 hours 45 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Someone ran a bad UPDATE on the trips table and then a job appended the same batch twice. Find out what happened from the Delta log alone, repair the table without losing later good writes, and stop it from happening again.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Run `DESCRIBE HISTORY` on `bronze.taxi`.",
+       "text": "Copy `bronze.taxi` into a practice table `bronze.taxi_incident` with `CREATE TABLE ... DEEP CLONE` or `CREATE TABLE AS SELECT`.",
        "id": "d3-8"
       },
       {
-       "text": "Run `DESCRIBE DETAIL` on `bronze.taxi`.",
+       "text": "Cause the incident: an `UPDATE` that sets `fare_amount = 0` for one whole day of trips, then an append of a batch that is already in the table.",
        "id": "d3-9"
       },
       {
-       "text": "For learning only, write a small Delta dataset to a folder in your volume.",
+       "text": "Add one good write after the incident, such as a few new trips, so the fix cannot simply go back in time.",
        "id": "d3-10"
       },
       {
-       "text": "List the `_delta_log` folder of that dataset.",
+       "text": "Use only `DESCRIBE HISTORY` to find the bad versions: the operation, the user, and the rows and files changed (`operationMetrics`).",
        "id": "d3-11"
       },
       {
-       "text": "Read a JSON commit with `spark.read.json` if your workspace permits it. Otherwise, use table history.",
+       "text": "Find the damaged rows by comparing the current table with the version before the incident (`EXCEPT` between `VERSION AS OF` reads).",
        "id": "d3-12"
       },
       {
-       "text": "Append data to a Delta table.",
+       "text": "Fix one clone with `RESTORE` and see that the good write is lost.",
        "id": "d3-13"
       },
       {
-       "text": "Update data in the table.",
+       "text": "Fix another clone with a targeted `MERGE` from the old version that repairs only the damaged rows and removes the duplicate batch, so the good write stays. Prove it with counts and fare totals.",
        "id": "d3-14"
       },
       {
-       "text": "Try a write with an incompatible schema.",
+       "text": "Add a constraint `CHECK (fare_amount >= 0)` and show that a bad write is now rejected. Write down the exact error.",
        "id": "d3-15"
       },
       {
-       "text": "Check which operations appear in the history.",
+       "text": "Write a small Delta dataset to a folder in your volume, list its `_delta_log`, and read one JSON commit with `spark.read.json` if your workspace permits it. Name its actions: `commitInfo`, `metaData`, `add`, `remove`.",
        "id": "d3-16"
+      },
+      {
+       "text": "Write a string into a double column, record the exact error, and say which check rejected it.",
+       "id": "d3-17"
+      },
+      {
+       "text": "Write a five-line postmortem: what happened, how you found it, how you fixed it, what it cost, and how to prevent it.",
+       "id": "d3-18"
       }
      ]
     },
@@ -642,11 +686,11 @@
      "items": [
       {
        "text": "How does the transaction log prevent readers from seeing a partially committed write?",
-       "id": "d3-17"
+       "id": "d3-19"
       },
       {
        "text": "What kinds of actions can a commit record?",
-       "id": "d3-18"
+       "id": "d3-20"
       }
      ]
     }
@@ -730,35 +774,59 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 2 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The driver system drops JSON files into the landing folder every hour. Files come late, some records repeat, and some are broken. Load them so that nothing is lost and nothing is counted twice.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Use Faker to write a generator of driver records. Include a stable `driver_id`, name, car number, experience, rating, and timestamp.",
+       "text": "Use Faker to write a generator of driver records: a stable `driver_id`, name, car number, experience, rating, and `updated_at`.",
        "id": "d4-12"
       },
       {
-       "text": "Write one small batch of driver records as JSON files in your volume.",
+       "text": "Make the data dirty on purpose: about 2% repeated records, about 1% ratings written as text such as `\"4,5\"`, a few records with no `driver_id`, records whose `updated_at` is up to two days old, and one file that is not valid JSON.",
        "id": "d4-13"
       },
       {
-       "text": "Read the files with Auto Loader using `trigger(availableNow=True)`.",
+       "text": "Write batch 1 to `landing/drivers/` and load it with Auto Loader (`cloudFiles`, `trigger(availableNow=True)`) into `bronze.drivers`, with schema hints for the columns you know and the checkpoint in the volume.",
        "id": "d4-14"
       },
       {
-       "text": "Append them to `bronze.drivers`. Store the checkpoint in the volume.",
+       "text": "Confirm that the text ratings land in `_rescued_data` instead of failing the stream, and count them.",
        "id": "d4-15"
       },
       {
-       "text": "Generate another batch of JSON files.",
+       "text": "Find out what happened to the broken file, and write down where you would see it in production.",
        "id": "d4-16"
       },
       {
-       "text": "Run the stream again and confirm that the row count increases.",
+       "text": "Add `_source_file` and `_ingested_at` from the file metadata.",
        "id": "d4-17"
+      },
+      {
+       "text": "Write batches 2 and 3 and run again. Prove that every file was loaded exactly once by counting rows per `_source_file`.",
+       "id": "d4-18"
+      },
+      {
+       "text": "Run again with no new files and show that nothing changes.",
+       "id": "d4-19"
+      },
+      {
+       "text": "Copy an already-loaded file under a new name and run again. Explain the result (Auto Loader tracks file paths, not contents) and how silver must defend against it.",
+       "id": "d4-20"
+      },
+      {
+       "text": "On a copy of the setup, delete the checkpoint and run again. Record what happens to the row count, and write what you would do in production if a checkpoint is lost.",
+       "id": "d4-21"
+      },
+      {
+       "text": "Read the query progress (`lastProgress` or `recentProgress`): input rows and batch duration for each run.",
+       "id": "d4-22"
       }
      ]
     },
@@ -772,15 +840,15 @@
      "items": [
       {
        "text": "What does a checkpoint help a stream remember?",
-       "id": "d4-18"
+       "id": "d4-23"
       },
       {
        "text": "What might happen if you delete the checkpoint and restart?",
-       "id": "d4-19"
+       "id": "d4-24"
       },
       {
        "text": "Why use `availableNow` for this lab?",
-       "id": "d4-20"
+       "id": "d4-25"
       }
      ]
     }
@@ -791,12 +859,12 @@
    "label": "Day 5",
    "key": "d5",
    "title": "Change schemas, use time travel, and clean data",
-   "minutes": 360,
+   "minutes": 390,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
      "t": "p",
-     "text": "About 6 hours: about 2 hours of Course 3, then schemas and silver tables."
+     "text": "About 6.5 hours: about 2 hours of Course 3, then a schema change nobody announced and silver tables you can rerun."
     },
     {
      "t": "label",
@@ -876,47 +944,63 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The driver app added a `phone` field without telling anyone. Ingestion must keep running, and silver must show every driver once, with the newest data, even when old records arrive late.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Add a `phone` field to your driver generator.",
+       "text": "Add `phone` to the generator for new batches only; the old files stay without it.",
        "id": "d5-15"
       },
       {
-       "text": "Run ingestion with schema evolution enabled. Depending on the Auto Loader setting, the stream may stop after detecting the new column; restart it if required.",
+       "text": "Run Auto Loader with `schemaEvolutionMode` set to `addNewColumns`. Watch the stream stop on the new column, restart it, and confirm that old rows have `phone` as NULL.",
        "id": "d5-16"
       },
       {
-       "text": "Use `DESCRIBE HISTORY` to find the version before `phone`.",
+       "text": "On a copy, try `rescue` mode instead and write down where `phone` ends up.",
        "id": "d5-17"
       },
       {
-       "text": "Query that version with `VERSION AS OF`.",
+       "text": "Find the version before `phone` with `DESCRIBE HISTORY`, query it with `VERSION AS OF`, and `RESTORE` it on a clone, not on the real table.",
        "id": "d5-18"
       },
       {
-       "text": "Restore that version.",
+       "text": "Build `silver.drivers` with `MERGE` as an SCD type 1 upsert: the newest `updated_at` per `driver_id` wins.",
        "id": "d5-19"
       },
       {
-       "text": "Create `silver.taxi`, `silver.drivers`, and `silver.users` from the bronze tables.",
+       "text": "Test the late-data case: send an older record for a driver after a newer one and prove that it does not overwrite the newer data.",
        "id": "d5-20"
       },
       {
-       "text": "Apply the course's filters and payment-type mapping.",
+       "text": "Send bad driver rows (no `driver_id`, rating outside 1–5, rating that cannot be parsed) to `ops.quarantine_drivers` with a `reason` column instead of dropping them silently.",
        "id": "d5-21"
       },
       {
-       "text": "Add `ingest_time` to the silver tables.",
+       "text": "Build `silver.taxi` with the course's payment-type mapping. Send impossible trips to `ops.quarantine_taxi` with a reason: negative fare, zero distance with a fare, drop-off before pick-up, and trips longer than 24 hours.",
        "id": "d5-22"
       },
       {
-       "text": "Remove duplicates from the silver tables.",
+       "text": "Build `silver.users` and protect personal data: hash or mask email and phone with `sha2` and a salt kept in your config, and keep the raw values in bronze only.",
        "id": "d5-23"
+      },
+      {
+       "text": "Add `ingest_time` to the silver tables.",
+       "id": "d5-24"
+      },
+      {
+       "text": "Prove that silver can be rerun: run the notebook twice and show the same row counts.",
+       "id": "d5-25"
+      },
+      {
+       "text": "Write the run's numbers to `ops.dq_results`: rows in, rows out, and rows quarantined per reason, for each table.",
+       "id": "d5-26"
       }
      ]
     },
@@ -930,15 +1014,15 @@
      "items": [
       {
        "text": "What is the difference between schema enforcement and schema evolution?",
-       "id": "d5-24"
+       "id": "d5-27"
       },
       {
        "text": "What does table history show after `RESTORE`?",
-       "id": "d5-25"
+       "id": "d5-28"
       },
       {
        "text": "Can you still query the version with `phone`? Test it.",
-       "id": "d5-26"
+       "id": "d5-29"
       }
      ]
     }
@@ -949,12 +1033,12 @@
    "label": "Day 6",
    "key": "d6",
    "title": "Optimize Delta tables and build gold",
-   "minutes": 240,
+   "minutes": 300,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
      "t": "p",
-     "text": "About 4 hours."
+     "text": "About 5 hours: Delta performance, then a slow dashboard you make fast and prove it with numbers."
     },
     {
      "t": "label",
@@ -1000,51 +1084,59 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The trips dashboard takes 40 seconds to load, and the driver report shows more trips than really happened. Make the dashboard fast, make the numbers right, and show proof.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Create `gold.taxi_metrics` with liquid clustering.",
+       "text": "Build `gold.taxi_metrics`: per day and pick-up zone, the trips, revenue, average fare, and the median and 95th percentile trip duration. Use liquid clustering on the columns the dashboard filters on, and write why you chose them.",
        "id": "d6-9"
       },
       {
-       "text": "Create `gold.driver_metrics` and use Z-order on it.",
+       "text": "Build `gold.driver_metrics` with Z-order on `driver_id`, and `gold.user_metrics`.",
        "id": "d6-10"
       },
       {
-       "text": "Create `gold.user_metrics`.",
+       "text": "Make the small-file problem on purpose: append to a copy of a gold table many times with `repartition(200)`, then run a typical dashboard query and record the files read, the bytes read, and the time from the query profile.",
        "id": "d6-11"
       },
       {
-       "text": "Run the appropriate `OPTIMIZE` command on each of the three tables.",
+       "text": "Run `OPTIMIZE` (with `ZORDER BY` only where it applies), rerun the same query, and put the before and after numbers in one table.",
        "id": "d6-12"
       },
       {
-       "text": "Assign synthetic `driver_id` values to trips using the IDs in your driver data.",
+       "text": "Show data skipping: filter on a clustered column and on a column that is not clustered, and compare the files pruned.",
        "id": "d6-13"
       },
       {
-       "text": "Left join the trips to driver profiles and save `gold.enriched_trips`.",
+       "text": "Assign synthetic `driver_id` values to trips from your driver data and build `gold.enriched_trips` with a left join.",
        "id": "d6-14"
       },
       {
-       "text": "Compare the enriched table's row count with the trips table.",
+       "text": "Reproduce the wrong report: add one duplicate driver profile and show that the trip count grows. Fix it with deduplication upstream, not with `distinct()` at the end.",
        "id": "d6-15"
       },
       {
-       "text": "Investigate any difference, including duplicate driver IDs.",
+       "text": "Add an assertion that fails the notebook when `gold.enriched_trips` has a different number of rows than `silver.taxi`.",
        "id": "d6-16"
       },
       {
-       "text": "Enable CDF for `silver.drivers`.",
+       "text": "Enable CDF on `silver.drivers`, update a few drivers, and read the changes with `table_changes()`.",
        "id": "d6-17"
       },
       {
-       "text": "Update a few rows and read the changes.",
+       "text": "Use those changes to update only the affected rows of `gold.driver_metrics` with `MERGE` instead of rebuilding the whole table. Compare the result with a full rebuild.",
        "id": "d6-18"
+      },
+      {
+       "text": "On a clone, run `VACUUM` with a short retention (turn the retention safety check off only for that clone) and show that time travel to an old version now fails. Write the retention you would choose in production and why.",
+       "id": "d6-19"
       }
      ]
     },
@@ -1058,11 +1150,11 @@
      "items": [
       {
        "text": "How can Z-order help a query that filters on multiple columns?",
-       "id": "d6-19"
+       "id": "d6-20"
       },
       {
        "text": "What does `VACUUM` remove, and how can that affect time travel?",
-       "id": "d6-20"
+       "id": "d6-21"
       }
      ]
     }
@@ -1073,12 +1165,12 @@
    "label": "Day 7",
    "key": "d7",
    "title": "Governance and review",
-   "minutes": 240,
+   "minutes": 270,
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
      "t": "p",
-     "text": "About 4 hours."
+     "text": "About 4.5 hours: Unity Catalog, then access rules a real team asks for, then review."
     },
     {
      "t": "label",
@@ -1120,35 +1212,51 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 2 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Finance analysts need to read gold but must not see driver phone numbers. Data engineers write to silver and gold only. The nightly job runs as its own identity, not as a person.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "If your workspace permits it, create the course's `innowise` group.",
+       "text": "On paper first, draw an access matrix: groups (`analysts`, `data_engineers`, the job's service principal) against schemas, with the least privilege each one needs.",
        "id": "d7-8"
       },
       {
-       "text": "If your workspace permits it, create the `innowise@innowise.com` user.",
+       "text": "If your workspace permits it, create the groups (or the course's `innowise` group and the `innowise@innowise.com` user).",
        "id": "d7-9"
       },
       {
-       "text": "Grant the required access to the gold schema and its tables.",
+       "text": "Apply the matrix with SQL `GRANT` statements: analysts get `USE CATALOG`, `USE SCHEMA` on `gold`, and `SELECT` on gold only.",
        "id": "d7-10"
       },
       {
-       "text": "Revoke one privilege.",
+       "text": "Mask the phone column of the driver data for everyone outside `data_engineers`, with a column mask or a dynamic view that uses `is_account_group_member`.",
        "id": "d7-11"
       },
       {
-       "text": "Inspect the result with `SHOW GRANTS`.",
+       "text": "Add a row filter so one group sees only some pick-up zones, if your workspace supports it. Otherwise, write the SQL you would run.",
        "id": "d7-12"
       },
       {
-       "text": "If Free Edition does not allow the user or group setup, document the limitation and ask your mentor whether to use a company or trial workspace.",
+       "text": "Revoke one privilege and prove the effect with `SHOW GRANTS` and the `information_schema` privilege views.",
        "id": "d7-13"
+      },
+      {
+       "text": "For each group, write one query that must succeed and one that must fail, with the reason. Run them if you can act as that identity.",
+       "id": "d7-14"
+      },
+      {
+       "text": "Decide managed or external for the landing, bronze, and gold data of your project, with one reason each.",
+       "id": "d7-15"
+      },
+      {
+       "text": "If Free Edition does not allow the user or group setup, document the limitation and ask your mentor whether to use a company or trial workspace.",
+       "id": "d7-16"
       }
      ]
     },
@@ -1162,11 +1270,11 @@
      "items": [
       {
        "text": "Explain all six Delta Lake phases without notes.",
-       "id": "d7-14"
+       "id": "d7-17"
       },
       {
        "text": "Update the tracker below.",
-       "id": "d7-15"
+       "id": "d7-18"
       }
      ]
     },
@@ -1180,11 +1288,11 @@
      "items": [
       {
        "text": "What is the difference between a managed and an external table?",
-       "id": "d7-16"
+       "id": "d7-19"
       },
       {
        "text": "What privileges does someone need to reach and read a gold table?",
-       "id": "d7-17"
+       "id": "d7-20"
       }
      ]
     }
@@ -1268,22 +1376,26 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 2 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Replace the hand-run notebooks with a pipeline that has data quality gates the on-call engineer can trust: warn on odd data, drop bad rows into quarantine, and stop on a broken contract.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Create a pipeline in Jobs & Pipelines.",
+       "text": "Check your workspace's pipeline limits before starting the pipeline.",
        "id": "d8-12"
       },
       {
-       "text": "Add bronze streaming tables that use Auto Loader to read the taxi files from the volume.",
+       "text": "Create a pipeline in Jobs & Pipelines, with its code in source files in a Git folder, not in one large notebook.",
        "id": "d8-13"
       },
       {
-       "text": "Add bronze streaming tables for the driver and user files in the same way.",
+       "text": "Add bronze streaming tables that use Auto Loader for the taxi, driver, and user files, with `_source_file` and `_ingested_at`.",
        "id": "d8-14"
       },
       {
@@ -1291,16 +1403,24 @@
        "id": "d8-15"
       },
       {
-       "text": "Add an expectation that drops trips with zero distance or fare.",
+       "text": "Add expectations at three levels: warn (a tip larger than the fare), drop (zero distance or fare, an invalid rating), and fail (a trip with no ID, which breaks the contract).",
        "id": "d8-16"
       },
       {
-       "text": "Add an expectation that drops drivers with invalid ratings.",
+       "text": "Keep the dropped rows: add a quarantine table that selects the rows the drop rules remove, with the rule that caught each one.",
        "id": "d8-17"
       },
       {
-       "text": "Check your workspace's pipeline limits before starting the pipeline.",
+       "text": "Drop a file with about 10% bad rows into the landing folder, run an update, and check the passed and failed counts per expectation.",
        "id": "d8-18"
+      },
+      {
+       "text": "Drop a file that breaks the fail rule, confirm that the update stops, read the error, fix the data, and run again.",
+       "id": "d8-19"
+      },
+      {
+       "text": "Query the pipeline event log with SQL (`event_log()`) for the expectation counts, and save the query for the on-call runbook.",
+       "id": "d8-20"
       }
      ]
     },
@@ -1314,7 +1434,7 @@
      "items": [
       {
        "text": "Where can you see how many rows an expectation dropped?",
-       "id": "d8-19"
+       "id": "d8-21"
       }
      ]
     }
@@ -1325,12 +1445,12 @@
    "label": "Day 9",
    "key": "d9",
    "title": "Add gold tables and compare approaches",
-   "minutes": 330,
+   "minutes": 360,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 5.5 hours: 2 hours of Course 2, then gold tables."
+     "text": "About 6 hours: 2 hours of Course 2, then driver history (SCD type 2) and gold tables you reconcile to the cent."
     },
     {
      "t": "label",
@@ -1394,35 +1514,43 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Driver profiles change: rating, car, and phone. Analysts need each trip joined to the driver profile as it was at the time of the trip, and the pipeline's gold numbers must match the old notebooks.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Add zone-level trip aggregates to the pipeline.",
+       "text": "Build `silver.drivers_history` as SCD type 2 with AUTO CDC (`create_auto_cdc_flow`, or `APPLY CHANGES` in older material), keyed by `driver_id` and sequenced by `updated_at`.",
        "id": "d9-11"
       },
       {
-       "text": "Add zone-level revenue aggregates to the pipeline.",
+       "text": "Send changes out of order (an older update after a newer one) and one delete. Check that `__START_AT` and `__END_AT` are right for every version.",
        "id": "d9-12"
       },
       {
-       "text": "Add the trips-to-drivers join to the pipeline.",
+       "text": "Join each trip to the driver version that was valid at pick-up time (a point-in-time join) in gold.",
        "id": "d9-13"
       },
       {
-       "text": "Compare the results and row counts with your notebook gold tables.",
+       "text": "Add zone-level trip and revenue aggregates as materialized views.",
        "id": "d9-14"
       },
       {
-       "text": "Investigate any differences.",
+       "text": "Reconcile pipeline gold with notebook gold: row counts and revenue per day. Explain every difference down to the cent.",
        "id": "d9-15"
       },
       {
-       "text": "Write a short comparison of the notebook and declarative versions: code size, retries, data quality, and lineage.",
+       "text": "Run a normal update and a full refresh. Write what each recomputes, and why a full refresh of a streaming table can lose data when the source files were already archived.",
        "id": "d9-16"
+      },
+      {
+       "text": "Write a one-page comparison of the notebook and pipeline versions: code size, retries, data quality, lineage, and how to backfill one day.",
+       "id": "d9-17"
       }
      ]
     },
@@ -1436,7 +1564,7 @@
      "items": [
       {
        "text": "Why might gold aggregates be materialized views while bronze ingestion uses streaming tables?",
-       "id": "d9-17"
+       "id": "d9-18"
       }
      ]
     }
@@ -1447,12 +1575,12 @@
    "label": "Day 10",
    "key": "d10",
    "title": "Orchestrate the work and create a report",
-   "minutes": 330,
+   "minutes": 390,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 5.5 hours: about 2 hours 20 minutes of Course 4, then your job."
+     "text": "About 6.5 hours: about 2 hours 20 minutes of Course 4, then a nightly job with retries, alerts, backfills, and a report."
     },
     {
      "t": "label",
@@ -1516,35 +1644,59 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours 30 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Run the pipeline every night at 02:00, retry flaky steps, alert someone when it fails, let us reload any past day, and leave a JSON report the ops team can parse.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Create a job with a task that runs your ingestion.",
+       "text": "Create a multi-task job: ingest, pipeline refresh, data quality check, and report.",
        "id": "d10-11"
       },
       {
-       "text": "Add a task that refreshes the pipeline.",
+       "text": "Add job parameters `run_date` and `catalog`, with no dates or catalogs written in the code. The same job must load any day, for example `run_date=2026-12-01`.",
        "id": "d10-12"
       },
       {
-       "text": "Add a report task that runs last.",
+       "text": "Add retries with a wait between them to the ingest task only, and write why the quality check should not be retried.",
        "id": "d10-13"
       },
       {
-       "text": "Write a JSON report to your volume with table row counts and task results. Use task values and dynamic value references where appropriate.",
+       "text": "Make the quality check fail the job when quarantined rows are over 5% or the day's gold revenue is 0. Pass its numbers on as task values.",
        "id": "d10-14"
       },
       {
-       "text": "Configure the report task so it can run when an upstream task fails.",
+       "text": "Make the report task run after everything else with the run-if condition `ALL_DONE`.",
        "id": "d10-15"
       },
       {
-       "text": "Test it: make an upstream task fail and check that the report describes the failure.",
+       "text": "The report writes `reports/run_date=<date>/report.json` to your volume: run ID, run date, each task's state, row counts, quality numbers, and duration. Use dynamic value references such as `{{job.run_id}}` and `{{tasks.<task>.values.<key>}}`.",
        "id": "d10-16"
+      },
+      {
+       "text": "Run the same date twice and show that the report is replaced, not duplicated.",
+       "id": "d10-17"
+      },
+      {
+       "text": "Make the ingest task fail on purpose and check that the report names the failed task and its error.",
+       "id": "d10-18"
+      },
+      {
+       "text": "Backfill three past dates with a For each task over a list of dates. Check each date's gold numbers and report.",
+       "id": "d10-19"
+      },
+      {
+       "text": "Add an email notification on failure and a warning when a run takes longer than you expect.",
+       "id": "d10-20"
+      },
+      {
+       "text": "Add a schedule for 02:00 in your time zone (keep it paused) and try a file arrival trigger on the landing folder. Write which one you would use and why.",
+       "id": "d10-21"
       }
      ]
     },
@@ -1558,11 +1710,11 @@
      "items": [
       {
        "text": "If the silver step fails, what should the report say?",
-       "id": "d10-17"
+       "id": "d10-22"
       },
       {
        "text": "Which run-if condition lets the reporting task still run?",
-       "id": "d10-18"
+       "id": "d10-23"
       }
      ]
     }
@@ -1573,12 +1725,12 @@
    "label": "Day 11",
    "key": "d11",
    "title": "Try Git and deployment bundles",
-   "minutes": 300,
+   "minutes": 360,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 5 hours: about 2 hours 20 minutes of Course 4, then Git and bundles."
+     "text": "About 6 hours: about 2 hours 20 minutes of Course 4, then code review and repeatable deployments."
     },
     {
      "t": "label",
@@ -1658,19 +1810,43 @@
     },
     {
      "t": "label",
-     "text": "Optional build"
+     "text": "Build — job task, about 2 hours 15 minutes"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Nothing goes to production by hand any more. Every change is reviewed, and the same code deploys to development and production with different catalogs.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Package the job and pipeline as a bundle.",
+       "text": "Put the project in a GitHub repository through a Git folder. Make a change on a feature branch, open a pull request with a clear description, and merge it.",
        "id": "d11-15"
       },
       {
-       "text": "Deploy the bundle to a development target.",
+       "text": "Package the job and the pipeline as a bundle: `databricks.yml` with `dev` and `prod` targets and variables for the catalog and the alert email.",
        "id": "d11-16"
+      },
+      {
+       "text": "Run `databricks bundle validate`, then `databricks bundle deploy -t dev`, then `databricks bundle run`.",
+       "id": "d11-17"
+      },
+      {
+       "text": "Make the `dev` target write to its own catalog or schema prefix, and prove that a dev run never touches the production tables.",
+       "id": "d11-18"
+      },
+      {
+       "text": "Break the bundle on purpose (a wrong variable, a missing file) and read the validate errors.",
+       "id": "d11-19"
+      },
+      {
+       "text": "Add a GitHub Actions workflow that runs `databricks bundle validate` on every pull request, or write the workflow and the secrets it would need if you cannot run it.",
+       "id": "d11-20"
+      },
+      {
+       "text": "Make a job run fail, then use Repair run to rerun only the failed task. Write why that is cheaper than rerunning the whole job.",
+       "id": "d11-21"
       }
      ]
     },
@@ -1684,7 +1860,7 @@
      "items": [
       {
        "text": "How can one codebase deploy to development and production using different catalogs?",
-       "id": "d11-17"
+       "id": "d11-22"
       }
      ]
     }
@@ -1695,12 +1871,12 @@
    "label": "Day 12",
    "key": "d12",
    "title": "Find bottlenecks and choose compute",
-   "minutes": 390,
+   "minutes": 420,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 6.5 hours: about 2 hours 30 minutes of Course 5, then performance."
+     "text": "About 7 hours: about 2 hours 30 minutes of Course 5, then a slow nightly job you must speed up and prove it."
     },
     {
      "t": "label",
@@ -1764,31 +1940,51 @@
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The nightly job went from 10 to 45 minutes after a big client's data arrived. Find the cause, fix it, and show the numbers. Then make the code testable so this is caught before release.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Make a join with a skewed key: one key should occur far more often than the others.",
+       "text": "Generate about 10 million trips in which one zone (or one driver) has about 40% of the rows.",
        "id": "d12-11"
       },
       {
-       "text": "Inspect its query profile.",
+       "text": "Join them to a dimension that is too big to broadcast, so the plan uses a shuffle join. If serverless lets you, turn off AQE skew handling for the first run; otherwise, write down what you could not change.",
        "id": "d12-12"
       },
       {
-       "text": "Apply a suitable fix such as broadcasting a small side or salting.",
+       "text": "Find the evidence in the query profile: one task much slower than the rest, shuffle bytes per task, and any spill.",
        "id": "d12-13"
       },
       {
-       "text": "Compare the result and runtime with the first run.",
+       "text": "Try the fixes one at a time and measure each: AQE skew join, broadcasting a small side, salting the hot key, and handling the hot key separately with a union.",
        "id": "d12-14"
       },
       {
-       "text": "If you have access to classic compute, explore the Spark UI and cluster settings. Otherwise, document what you could not practice in Free Edition.",
+       "text": "Put the time and shuffle bytes of every attempt in one table, pick a fix, and justify it by cost, complexity, and maintenance.",
        "id": "d12-15"
+      },
+      {
+       "text": "Replace a Python UDF (write one that cleans zone names if your project has none) with built-in functions, and measure both.",
+       "id": "d12-16"
+      },
+      {
+       "text": "Find a `collect()` or `toPandas()` on a big DataFrame in your notebooks and replace it.",
+       "id": "d12-17"
+      },
+      {
+       "text": "Move one silver transformation into a module function and write three `pytest` tests for it: normal rows, NULLs, and duplicates. Run them in the workspace.",
+       "id": "d12-18"
+      },
+      {
+       "text": "If you have access to classic compute, explore the Spark UI and cluster settings. Otherwise, document what you could not practice in Free Edition.",
+       "id": "d12-19"
       }
      ]
     },
@@ -1802,15 +1998,15 @@
      "items": [
       {
        "text": "Describe a symptom and a possible fix for skew.",
-       "id": "d12-16"
+       "id": "d12-20"
       },
       {
        "text": "Describe a symptom and a possible fix for spill.",
-       "id": "d12-17"
+       "id": "d12-21"
       },
       {
        "text": "Describe a symptom and a possible fix for a stage with only one task.",
-       "id": "d12-18"
+       "id": "d12-22"
       }
      ]
     }
@@ -1821,12 +2017,12 @@
    "label": "Day 13",
    "key": "d13",
    "title": "Practice explaining the full system",
-   "minutes": 330,
+   "minutes": 360,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 5.5 hours: about 2 hours 30 minutes of Course 5, then the explanation practice."
+     "text": "About 6 hours: about 2 hours 30 minutes of Course 5, then an on-call drill and the explanation practice."
     },
     {
      "t": "label",
@@ -1864,23 +2060,47 @@
     },
     {
      "t": "label",
-     "text": "Practice"
+     "text": "Practice — on-call drill, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Three incidents in one morning. Find each cause from your own tables and logs, fix it, and write it up.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project.",
+       "text": "Incident 1: a driver file arrives with `driverId` instead of `driver_id`. Find how your pipeline reacts and where those rows went, fix the load, and reload that day.",
        "id": "d13-7"
       },
       {
-       "text": "Mark weak topics as in progress.",
+       "text": "Incident 2: yesterday's gold revenue is 30% lower than usual. Decide whether it is real or lost data by comparing row counts per layer, the quarantine tables, and table history.",
        "id": "d13-8"
       },
       {
-       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
+       "text": "Incident 3: the job's report says success, but one gold table is empty. Find the gap in your checks and add a check that catches it.",
        "id": "d13-9"
+      },
+      {
+       "text": "Write a five-line postmortem for each incident: impact, cause, how you found it, the fix, and how to prevent it.",
+       "id": "d13-10"
+      },
+      {
+       "text": "Write an integration test: run the deployed bundle in `dev` on a small fixed dataset and assert the exact gold row counts and revenue.",
+       "id": "d13-11"
+      },
+      {
+       "text": "For each Databricks topic in the tracker, give a two-minute explanation using an example from your project.",
+       "id": "d13-12"
+      },
+      {
+       "text": "Mark weak topics as in progress.",
+       "id": "d13-13"
+      },
+      {
+       "text": "Draw the architecture from raw files through bronze, silver, gold, the pipeline, the job, and the report.",
+       "id": "d13-14"
       }
      ]
     },
@@ -1894,15 +2114,15 @@
      "items": [
       {
        "text": "Explore a SQL warehouse.",
-       "id": "d13-10"
+       "id": "d13-15"
       },
       {
        "text": "Build an AI/BI dashboard on your gold tables.",
-       "id": "d13-11"
+       "id": "d13-16"
       },
       {
        "text": "Try a Genie feature for questions about the data.",
-       "id": "d13-12"
+       "id": "d13-17"
       }
      ]
     }
@@ -1913,36 +2133,56 @@
    "label": "Day 14",
    "key": "d14",
    "title": "Polish and demonstrate",
-   "minutes": 210,
+   "minutes": 240,
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
      "t": "p",
-     "text": "About 3.5 hours."
+     "text": "About 4 hours: hand the project over as if you were leaving the team, then demonstrate it."
     },
     {
      "t": "label",
-     "text": "Build"
+     "text": "Build — job task, about 3 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Hand the project over so that another engineer can deploy it, run it, and support it without asking you.\""
     },
     {
      "t": "list",
      "ordered": false,
      "items": [
       {
-       "text": "Write a README explaining the architecture and how to run the project.",
+       "text": "Write a README with the architecture diagram and how to deploy and run the project with the bundle commands.",
        "id": "d14-1"
       },
       {
-       "text": "Explain in the README the serverless streaming design.",
+       "text": "Explain in the README how to reload one past day and how to repair a failed run.",
        "id": "d14-2"
       },
       {
-       "text": "Explain in the README why you used liquid clustering and Z-order on different tables.",
+       "text": "Explain in the README the serverless streaming design.",
        "id": "d14-3"
       },
       {
-       "text": "Include evidence: table row counts, quality checks, and an example JSON report.",
+       "text": "Explain in the README why you used liquid clustering and Z-order on different tables.",
        "id": "d14-4"
+      },
+      {
+       "text": "Write a runbook from your Day 13 incidents: the symptom, the queries that find the cause, and the fix.",
+       "id": "d14-5"
+      },
+      {
+       "text": "Write a data contract for each gold table: grain, columns and types, freshness target, owner, and quality rules.",
+       "id": "d14-6"
+      },
+      {
+       "text": "Include evidence: row counts per layer, quality results, an example JSON report, and the before-and-after tables from Days 6 and 12.",
+       "id": "d14-7"
+      },
+      {
+       "text": "Write a cost note: which compute each part uses and one change that would make it cheaper.",
+       "id": "d14-8"
       }
      ]
     },
@@ -1956,15 +2196,15 @@
      "items": [
       {
        "text": "Give a 15-minute demo to your mentor or record one for yourself.",
-       "id": "d14-5"
+       "id": "d14-9"
       },
       {
        "text": "Review your weak topics.",
-       "id": "d14-6"
+       "id": "d14-10"
       },
       {
        "text": "Compare your knowledge with the current certification guide and your company's internal guide.",
-       "id": "d14-7"
+       "id": "d14-11"
       }
      ]
     }
@@ -2126,58 +2366,73 @@
      "when": "Day 1"
     },
     {
-     "text": "Load `bronze.taxi` and `bronze.users`",
+     "text": "Load `bronze.taxi` and `bronze.users` idempotently and reconcile the counts",
      "id": "t3-2",
      "when": "Day 2"
     },
     {
-     "text": "Generate and ingest driver files into `bronze.drivers` with a checkpoint",
+     "text": "Repair the bad UPDATE incident from the Delta log",
      "id": "t3-3",
+     "when": "Day 3"
+    },
+    {
+     "text": "Ingest dirty, late, and repeated driver files into `bronze.drivers` exactly once",
+     "id": "t3-4",
      "when": "Day 4"
     },
     {
      "text": "Add `phone`, query an earlier version, and restore it",
-     "id": "t3-4",
-     "when": "Day 5"
-    },
-    {
-     "text": "Create and clean the three silver tables",
      "id": "t3-5",
      "when": "Day 5"
     },
     {
-     "text": "Create and optimize the three gold metrics tables",
+     "text": "Create the three silver tables with quarantine, late-data upserts, and masked personal data",
      "id": "t3-6",
-     "when": "Day 6"
+     "when": "Day 5"
     },
     {
-     "text": "Join trips to drivers and validate the result",
+     "text": "Create the three gold tables and prove the speed-up with before-and-after numbers",
      "id": "t3-7",
      "when": "Day 6"
     },
     {
-     "text": "Practice grants and revokes where workspace permissions allow",
+     "text": "Join trips to drivers and validate the result",
      "id": "t3-8",
+     "when": "Day 6"
+    },
+    {
+     "text": "Apply the access matrix, column mask, and row filter where workspace permissions allow",
+     "id": "t3-9",
      "when": "Day 7"
     },
     {
-     "text": "Rebuild bronze, silver, and gold as a declarative pipeline",
-     "id": "t3-9",
+     "text": "Rebuild bronze, silver, and gold as a declarative pipeline with quality gates and SCD type 2",
+     "id": "t3-10",
      "when": "Days 8–9"
     },
     {
-     "text": "Create a job and JSON report",
-     "id": "t3-10",
+     "text": "Create a parameterized nightly job with backfills, alerts, and a JSON report",
+     "id": "t3-11",
      "when": "Day 10"
     },
     {
-     "text": "Package and deploy a bundle",
-     "id": "t3-11",
-     "when": "Day 11, optional"
+     "text": "Review changes in pull requests and deploy a bundle to dev",
+     "id": "t3-12",
+     "when": "Day 11"
     },
     {
-     "text": "Write the README and demonstrate the project",
-     "id": "t3-12",
+     "text": "Fix the skewed nightly job and test a module with `pytest`",
+     "id": "t3-13",
+     "when": "Day 12"
+    },
+    {
+     "text": "Handle the three on-call incidents and write the postmortems",
+     "id": "t3-14",
+     "when": "Day 13"
+    },
+    {
+     "text": "Write the README, runbook, and data contracts, and demonstrate the project",
+     "id": "t3-15",
      "when": "Day 14"
     }
    ]
