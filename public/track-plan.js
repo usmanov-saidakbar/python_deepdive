@@ -1,6 +1,7 @@
 // The data engineering track of the daily plan, in this order: the Spark course (data/roadmap.json,
 // the Spark roadmap page), then Zillacode's 52 problems (data/zillacode-problems.json, four a day,
-// easiest first), then the Databricks roadmap (data/databricks-roadmap.json). While the track has
+// easiest first), then the Databricks roadmap (data/databricks-roadmap.json), then the Web APIs
+// roadmap (data/apis-roadmap.json, the apis.html page). While the track has
 // unfinished days, every study day gets its next one as one more task after the topic and the four
 // problems (CareerPlan.dayPlan), so Today and the career forecast both count it.
 //
@@ -8,12 +9,15 @@
 //  - a Spark course day: "spark:d3", mirrored by syncMarks() when every required item of the day is
 //    ticked on the Spark roadmap page (items titled "optional" are not required);
 //  - a Databricks roadmap day: "databricks:d3", mirrored the same way from the Databricks page;
+//  - a Web APIs roadmap day: "apis:d3", mirrored the same way from apis.html;
 //  - a set of Zillacode problems: each of its problems, "zillacode:12", ticked on Today.
 // A mark made by syncMarks carries src "roadmap", so unticking a line on its page takes it away again.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.TrackPlan=factory();})(globalThis,function(){
   const ZILLACODE_PER_DAY=4;
-  const TRACKS=['spark','zillacode','databricks'];
-  const NAMES={spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap'};
+  const TRACKS=['spark','zillacode','databricks','apis'];
+  const NAMES={spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
+  // Tracks whose days come from a day-by-day roadmap JSON (scripts/build_databricks_roadmap.py).
+  const ROADMAP_TRACKS=['databricks','apis'];
   const problemKey=number=>'zillacode:'+number;
   // "≈ 1 h 25 min", "≈ 3 h", "≈ 45 min" → minutes.
   function minutesOf(text){
@@ -36,12 +40,12 @@
     }
     return days;
   }
-  function databricksDays(roadmap){
-    return (roadmap?.days||[]).filter(d=>Number(d.minutes)>0).map(d=>({key:'databricks:'+d.key,track:'databricks',number:d.number,label:d.label,title:d.title,minutes:Number(d.minutes)}));
+  function roadmapDays(track,roadmap){
+    return (roadmap?.days||[]).filter(d=>Number(d.minutes)>0).map(d=>({key:track+':'+d.key,track,number:d.number,label:d.label,title:d.title,minutes:Number(d.minutes)}));
   }
   // The whole track, or null when there is nothing to plan.
-  function build({spark,zillacode,databricks}={}){
-    const days=[...sparkDays(spark),...zillacodeDays(zillacode),...databricksDays(databricks)];
+  function build({spark,zillacode,databricks,apis}={}){
+    const days=[...sparkDays(spark),...zillacodeDays(zillacode),...roadmapDays('databricks',databricks),...roadmapDays('apis',apis)];
     return days.length?{days}:null;
   }
 
@@ -69,7 +73,7 @@
   function pageDays(track,source){
     if(track==='spark')return (Array.isArray(source)?source:[]).map(d=>['spark:d'+d.day,
       (d.parts||[]).flatMap(p=>(p.activities||[]).flatMap(a=>(a.blocks||[]).flatMap(b=>b.items||[]))).filter(i=>i.id&&!OPTIONAL.test(i.title||'')).map(i=>i.id)]);
-    if(track==='databricks')return (source?.days||[]).map(d=>['databricks:'+d.key,
+    if(ROADMAP_TRACKS.includes(track))return (source?.days||[]).map(d=>[track+':'+d.key,
       d.blocks.flatMap(b=>b.t==='list'?b.items.map(i=>i.id):b.id?[b.id]:[])]);
     return [];
   }
@@ -90,5 +94,5 @@
     }
     return changed;
   }
-  return {ZILLACODE_PER_DAY,TRACKS,NAMES,problemKey,minutesOf,sparkDays,zillacodeDays,databricksDays,build,isDone,nextDay,left,total,markDone,fromLegacy,tally,syncMarks};
+  return {ZILLACODE_PER_DAY,TRACKS,NAMES,ROADMAP_TRACKS,problemKey,minutesOf,sparkDays,zillacodeDays,roadmapDays,build,isDone,nextDay,left,total,markDone,fromLegacy,tally,syncMarks};
 });

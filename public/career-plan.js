@@ -52,9 +52,10 @@
     return day?{...plan,tasks:[...plan.tasks,trackTask(day)],minutes:plan.minutes+day.minutes}:plan;
   }
   const TRACK_REASONS={
-    spark:'The Spark course comes first in the data engineering track: one course day per study day, then Zillacode, then the Databricks roadmap.',
-    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Databricks roadmap.',
-    databricks:'After the Spark course and Zillacode: one Databricks roadmap day per study day.',
+    spark:'The Spark course comes first in the data engineering track: one course day per study day, then Zillacode, then the Databricks and Web APIs roadmaps.',
+    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Databricks and Web APIs roadmaps.',
+    databricks:'After the Spark course and Zillacode: one Databricks roadmap day per study day, then the Web APIs roadmap.',
+    apis:'After the Spark course, Zillacode and Databricks: one Web APIs roadmap day per study day.',
   };
   function trackTask(day){
     return {type:'track',track:day.track,dayKey:day.key,label:day.label,title:day.title,minutes:day.minutes,

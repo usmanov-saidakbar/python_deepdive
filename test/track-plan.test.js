@@ -1,8 +1,8 @@
 'use strict';
 // The data engineering track of the daily plan (public/track-plan.js): the Spark course first, then
-// Zillacode's 52 problems four a day, then the Databricks roadmap. One track day per study day, after
-// the topic and the four problems. These checks cover the order, the plan, the forecast, the pace and
-// the mirror of days finished on the Spark and Databricks pages.
+// Zillacode's 52 problems four a day, then the Databricks roadmap, then the Web APIs roadmap. One track
+// day per study day, after the topic and the four problems. These checks cover the order, the plan, the
+// forecast, the pace and the mirror of days finished on the Spark, Databricks and Web APIs pages.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Track = require('../public/track-plan');
@@ -14,16 +14,17 @@ const catalog = require('../data/preparation-catalog.json');
 const spark = require('../data/roadmap.json');
 const zillacode = require('../data/zillacode-problems.json');
 const databricks = require('../data/databricks-roadmap.json');
+const apis = require('../data/apis-roadmap.json');
 
-const plan = Track.build({ spark, zillacode, databricks });
+const plan = Track.build({ spark, zillacode, databricks, apis });
 const learner = () => ({ profile: { daysPerWeek: 5 }, skills: {}, lessons: {}, log: {}, routines: {}, checked: {}, track: plan });
 const mark = { done: true, on: '2026-12-21' };
 const finishPart = (p, part) => { for (const d of plan.days.filter(d => d.track === part)) Track.markDone(p.checked, d, mark); return p; };
 const today = '2026-12-22';
 const trackTaskOf = day => day.tasks.filter(t => t.type === 'track');
 
-test('the track is the Spark course (15 days), then Zillacode (13 sets of 4, easiest first), then the Databricks roadmap (15 days)', () => {
-  assert.deepEqual(plan.days.map(d => d.track), [...Array(15).fill('spark'), ...Array(13).fill('zillacode'), ...Array(15).fill('databricks')]);
+test('the track is the Spark course (15 days), then Zillacode (13 sets of 4, easiest first), then the Databricks roadmap (15 days), then the Web APIs roadmap (13 days)', () => {
+  assert.deepEqual(plan.days.map(d => d.track), [...Array(15).fill('spark'), ...Array(13).fill('zillacode'), ...Array(15).fill('databricks'), ...Array(13).fill('apis')]);
   assert.deepEqual(plan.days.slice(0, 15).map(d => d.key), Array.from({ length: 15 }, (_, i) => 'spark:d' + (i + 1)));
   assert.equal(plan.days[0].minutes, 85, 'Spark Day 1 is "≈ 1 h 25 min"');
   assert.equal(plan.days[11].minutes, 180, 'Spark Day 12 is "≈ 3 h"');
@@ -32,13 +33,15 @@ test('the track is the Spark course (15 days), then Zillacode (13 sets of 4, eas
   assert.ok(sets.every(s => s.problems.length === 4));
   assert.deepEqual([sets[0].title, sets[5].title, sets[12].title], ['4 Easy problems', '1 Easy and 3 Medium problems', '4 Hard problems']);
   assert.equal(sets[0].minutes, 80);
-  assert.equal(plan.days.at(-1).key, 'databricks:d14');
+  assert.equal(plan.days.filter(d => d.track === 'databricks').at(-1).key, 'databricks:d14');
+  assert.deepEqual([plan.days.at(-13).key, plan.days.at(-1).key], ['apis:d0', 'apis:d12']);
+  assert.equal(plan.days.at(-1).minutes, 420);
   assert.equal(Track.build({}), null);
   assert.equal(Track.minutesOf('≈ 2 h 30 min'), 150);
   assert.equal(Track.minutesOf('≈ 1 h'), 60);
 });
 
-test('every study day gets the next unfinished track day after the topic and the problems: Spark, then Zillacode, then Databricks', () => {
+test('every study day gets the next unfinished track day after the topic and the problems: Spark, then Zillacode, then Databricks, then Web APIs', () => {
   const p = learner();
   let day = Career.dayPlan(catalog, catalog.problems, p, null, today);
   const last = day.tasks.at(-1);
@@ -67,6 +70,10 @@ test('every study day gets the next unfinished track day after the topic and the
   task = trackTaskOf(Career.dayPlan(catalog, catalog.problems, p, null, today))[0];
   assert.equal(task.dayKey, 'databricks:d1', 'then the Databricks roadmap, from its first unfinished day');
   finishPart(p, 'databricks');
+  task = trackTaskOf(Career.dayPlan(catalog, catalog.problems, p, null, today))[0];
+  assert.deepEqual([task.dayKey, task.minutes], ['apis:d0', 45], 'then the Web APIs roadmap, from its setup day');
+  assert.match(task.reason, /Web APIs roadmap/);
+  finishPart(p, 'apis');
   assert.equal(trackTaskOf(Career.dayPlan(catalog, catalog.problems, p, null, today)).length, 0, 'all done: the plan is the regular plan again');
 });
 
@@ -85,17 +92,17 @@ test('a deadline project still comes first and has no track day; task keys do no
   assert.equal(Track.isDone({ 'zillacode:1': mark, 'zillacode:5': mark }, set), true);
 });
 
-test('the forecast puts one track day on each study day: 43 study days, with an end date for each part', () => {
+test('the forecast puts one track day on each study day: 56 study days, with an end date for each part', () => {
   const state = summary({});
   const r = Career.forecast(catalog, catalog.problems, learner(), state, today);
   const at = k => Math.floor(k * 7 / 5);
-  assert.equal(r.roadmap.left, 43);
-  assert.equal(r.roadmap.days, at(42), 'the last day is the 43rd study day');
-  assert.deepEqual(r.roadmap.parts, { spark: { left: 15, days: at(14) }, zillacode: { left: 13, days: at(27) }, databricks: { left: 15, days: at(42) } });
+  assert.equal(r.roadmap.left, 56);
+  assert.equal(r.roadmap.days, at(55), 'the last day is the 56th study day');
+  assert.deepEqual(r.roadmap.parts, { spark: { left: 15, days: at(14) }, zillacode: { left: 13, days: at(27) }, databricks: { left: 15, days: at(42) }, apis: { left: 13, days: at(55) } });
   const seven = Career.forecast(catalog, catalog.problems, { ...learner(), profile: { daysPerWeek: 7 } }, state, today);
-  assert.equal(seven.roadmap.days, 42);
+  assert.equal(seven.roadmap.days, 55);
   const sparkDone = Career.forecast(catalog, catalog.problems, finishPart(learner(), 'spark'), state, today);
-  assert.equal(sparkDone.roadmap.left, 28);
+  assert.equal(sparkDone.roadmap.left, 41);
   assert.deepEqual(sparkDone.roadmap.parts.spark, { left: 0, days: 0 });
   assert.equal(sparkDone.roadmap.parts.zillacode.days, at(12));
   const none = Career.forecast(catalog, catalog.problems, { ...learner(), track: null }, state, today);
@@ -112,7 +119,7 @@ test('the track runs alongside the levels: it never moves the days left to Junio
 test('estimates report the track and its parts, and track tasks do not count toward the pace that reaches the levels', () => {
   const state = summary({});
   const e = Career.estimates(catalog, learner(), state, today);
-  assert.equal(e.roadmap.left, 43);
+  assert.equal(e.roadmap.left, 56);
   assert.equal(e.roadmap.date, Engine.addDays(today, e.roadmap.days));
   assert.equal(e.roadmap.parts.zillacode.date, Engine.addDays(today, e.roadmap.parts.zillacode.days));
   assert.equal(Career.estimates(catalog, { ...learner(), track: null }, state, today).roadmap, null);
@@ -164,4 +171,19 @@ test('a Databricks roadmap day is mirrored the same way, and a mark that did not
   Track.syncMarks('databricks', databricks, {}, checked, '2026-12-23');
   assert.ok(checked['databricks:d2']);
   assert.deepEqual(Track.tally('databricks', databricks, partial)['databricks:d1'], { total: ids.length, ticked: ids.length - 1, complete: false });
+});
+
+test('a Web APIs roadmap day is mirrored from its own page under "apis:" keys, apart from the Databricks days', () => {
+  const day = apis.days.find(d => d.key === 'd5');
+  const ids = day.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.id) : b.id ? [b.id] : []);
+  assert.ok(ids.length > 10 && ids.every(id => id.startsWith('d5-')));
+  const ticks = Object.fromEntries(ids.map(id => [id, true]));
+  const checked = {};
+  assert.equal(Track.syncMarks('apis', apis, ticks, checked, today), true);
+  assert.deepEqual(checked, { 'apis:d5': { done: true, on: today, src: 'roadmap' } }, 'the same tick ids on the Databricks page would not count here');
+  assert.deepEqual(Track.tally('databricks', databricks, ticks)['databricks:d5'].complete, false);
+  const partial = { ...ticks }; delete partial[ids.at(-1)];
+  Track.syncMarks('apis', apis, partial, checked, '2026-12-23');
+  assert.deepEqual(checked, {});
+  assert.deepEqual(Track.roadmapDays('apis', apis).map(d => d.key).slice(0, 2), ['apis:d0', 'apis:d1']);
 });
