@@ -84,7 +84,8 @@ test('a roadmap day prompt teaches the theory short, to a middle level, then gui
     '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a middle data engineer needs it, then ask me one short interview question about it; after my answer, tell me what I missed and give a short model answer the way a strong candidate would say it in an interview before you move on.',
     '2. Then guide me through the Build steps in order', 'give one hint per step, and let me type the code myself',
     'Don\'t give the full solution unless I ask for it', '3. The Build part is a ticket from a real data team, so act as my team lead',
-    '4. At the end, ask me the Check yourself questions one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and give a short model answer the way a strong candidate would say it in an interview.', '5. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
+    '4. At the end, give me an interview round: the Check yourself questions, then your own questions on today\'s topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones.',
+    'Ask them one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and give a short model answer the way a strong candidate would say it in an interview. When the round is done, list what I should review.', '5. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /in depth|long, detailed|line by line/, 'no wording that invites long answers');
 });

@@ -728,8 +728,9 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
     scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
     done. A day with a Course block starts with the course.
   - **The hands-on part:** the Build steps in order (what to do and why, one hint per step, the learner
-    types the code, the full solution only when asked), then the Check yourself questions, asked like an
-    interviewer. Every check (a short question, a say-back, Check yourself) ends with a short model answer
+    types the code, the full solution only when asked), then an interview round: the Check yourself
+    questions plus the chat's own, as many as the day's topics need (more for important, long or deep
+    ones). Every check (a short question, a say-back, Check yourself) ends with a short model answer
     the way a strong candidate would say it in an interview; on graded days a question about the
     learner's own task work gets only what a strong answer must cover. Job tickets
     make the chat a team lead; on graded days it gives hints only and goes through the task's checklist
