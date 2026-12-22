@@ -18,6 +18,7 @@ const SECTIONS_FILE = path.join(__dirname, "data", "sections.json");
 const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const DATABRICKS_ROADMAP_FILE = path.join(__dirname, "data", "databricks-roadmap.json");
 const APIS_ROADMAP_FILE = path.join(__dirname, "data", "apis-roadmap.json");
+const BLOCKM_ROADMAP_FILE = path.join(__dirname, "data", "block-m-roadmap.json");
 const ZILLACODE_FILE = path.join(__dirname, "data", "zillacode-problems.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
 const COURSE_LINKS_FILE = path.join(__dirname, "data", "course-links.json");
@@ -159,6 +160,16 @@ app.get("/api/databricks-roadmap", (req, res) => {
 app.get("/api/apis-roadmap", (req, res) => {
   try {
     res.json(JSON.parse(fs.readFileSync(APIS_ROADMAP_FILE, "utf8")));
+  } catch {
+    res.json({ days: [], trackers: [], overview: [] });
+  }
+});
+
+// The Block M roadmap on block-m.html, the one-month plan for Block M of the Innowise course
+// (data/block-m-roadmap.json: scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json).
+app.get("/api/block-m-roadmap", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(BLOCKM_ROADMAP_FILE, "utf8")));
   } catch {
     res.json({ days: [], trackers: [], overview: [] });
   }
@@ -347,6 +358,7 @@ progressRoutes("/api/progress", "progress");
 progressRoutes("/api/databricks-progress", "databricks");
 progressRoutes("/api/databricks-roadmap-progress", "databricks-roadmap");
 progressRoutes("/api/apis-roadmap-progress", "apis-roadmap");
+progressRoutes("/api/block-m-roadmap-progress", "block-m-roadmap");
 progressRoutes("/api/roadmap-progress", "roadmap");
 progressRoutes("/api/russian-progress", "russian");
 progressRoutes("/api/leetcode-progress", "leetcode");

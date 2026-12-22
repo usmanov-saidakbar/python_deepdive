@@ -1,0 +1,438 @@
+1. Architectural Paradigms: SQL vs. NoSQL
+1.1. Core Differences
+1.1.1. What is the fundamental difference between SQL and NoSQL architectures?
+1.1.2. How does the concept of schema-on-write (SQL) differ from a flexible schema (NoSQL)?
+1.1.3. What is the trade-off between strict ACID consistency and eventual consistency (CAP theorem)?
+1.2. Types of NoSQL Databases
+1.2.1. What are Document Stores (e.g., MongoDB) and when are they ideal?
+1.2.2. What are Key-Value Stores (e.g., Redis) and why are they heavily used for caching?
+1.2.3. What are Wide-Column Stores and what data types are they optimized for?
+1.2.4. What are Graph Databases and how do they avoid expensive relational JOINs?
+2. Relational Data Modeling & Integrity
+2.1. Database Constraints
+2.1.1. What are database constraints?
+2.1.2. What is the difference between a PRIMARY KEY and a UNIQUE constraint?
+2.1.3. How does a FOREIGN KEY enforce referential integrity between tables?
+2.1.4. What is a CHECK constraint and how does it validate boolean logic?
+2.2. Table Relationships
+2.2.1. What are the logical mappings that connect disparate normalized tables?
+2.2.2. What is a 1:1 (One-to-One) relationship and why is it sometimes used for security or performance?
+2.2.3. What is a 1:N (One-to-Many) relationship?
+2.2.4. How do you mathematically resolve a Many-to-Many (M:N) relationship in an RDBMS?
+3. Indexing & Performance Mechanics
+3.1. Index Fundamentals
+3.1.1. What is an index?
+3.1.2. What is the "Write Penalty" associated with indexing, and why does over-indexing degrade write throughput?
+3.2. Types of Indexes
+3.2.1. How does a B-Tree (Balanced Tree) index work under the hood?
+3.2.2. When is a B-Tree index the best choice for a query?
+3.2.3. Why is a Hash Index completely useless for range queries or sorting?
+3.2.4. What is a Bitmap Index?
+3.2.5. Why should you avoid using a Bitmap Index in highly concurrent write systems?
+4. Transactions & ACID Principles
+4.1. Transaction Fundamentals
+4.1.1. What is a database transaction?
+4.2. The ACID Acronym
+4.2.1. What does Atomicity mean in the context of the "all-or-nothing" rule?
+4.2.2. How does Consistency ensure domain integrity during a transaction transition?
+4.2.3. What does Isolation guarantee for concurrent transactions?
+4.2.4. How does Durability protect committed changes from a subsequent system crash?
+5. Isolation Levels & Concurrency
+5.1. The Mechanics of Isolation
+5.1.1. How is isolation physically achieved using locks on computational resources?
+5.1.2. What is the trade-off between higher isolation levels and database concurrency?
+5.2. Standard Isolation Levels
+5.2.1. What is a "Dirty Read" and which isolation level permits it?
+5.2.2. What is the difference between Read Committed and Repeatable Read?
+5.2.3. What is a "Phantom Read" and how can it occur even when read locks are held?
+5.2.4. Why avoid using the Serializable isolation level for general applications?
+1. What is a table in PostgreSQL at the physical level, and what is a Page? Deep Dive 1: If a single row (e.g., with a long text field) weighs 20 KB, but a page is only 8 KB, how does Postgres store it?
+2. What are the components of a Page structure, and what are they used for? Deep Dive 1: Why do indexes point to the Item Pointer number rather than the physical byte offset at the bottom of the page?
+3. What is PostgreSQL memory architecture at the highest level? Deep Dive 1 (Session vs. Connection): What constitutes a "session" in Postgres? Is local memory allocated per query or per connection?
+4. What is shared_buffers? Deep Dive 1: Why don't we allocate 90% of the server's RAM to shared_buffers (like Oracle might)?
+5. What is the page eviction algorithm (Clock Sweep)? Deep Dive 1: What happens if the algorithm tries to evict a "dirty" (modified) page that hasn't been saved to disk yet?
+6. What is WAL (Write-Ahead Log) and WAL buffers? Deep Dive 1: Flushing WAL on every commit guarantees data safety. Can we disable this synchronicity for speed?
+7. What is a clustered vs. non-clustered index? How is it implemented in Postgres? Deep Dive 1: But Postgres has a CLUSTER command. What does it do?
+8. What is a B-Tree index?
+9. What is a BRIN index (Block Range Index)? Deep Dive 1: What happens to BRIN performance if we start updating old log rows or inserting random historical dates?
+10. What are GIN (Generalized Inverted Index) and GiST?
+11. What is a composite index and how does column order matter? Deep Dive 1: Will the index (last_name, first_name) speed up a search for everyone named "Alex"?
+12. What is a covering index (INCLUDE clause)?
+13. Index impact on writes (HOT updates) Deep Dive 1: We have a table with 5 indexes. We run UPDATE ... SET status = 'done', and the status column is not part of any index. What does Postgres do to the 5 indexes?
+Introduction
+The main purpose of this task is to gain knowledge of Snowflake as a columnar database and its main features.
+Task Description
+Creation of small DWH (5-10 tables) 5 with several layer, which will be based on input data and creatine ETL pipeline of processing data into target layer using Alrflow
+Acceptance Criteria
+1. Data is processed into DWH through several stages of storage:
+2. Data should be loaded in several ways using Airflow:
+3. Additional required tasks from the Task Steps section are done
+Task Steps
+1. Creation of free-trial account (working solution):
+2. Create a procedure and run with Airflow, which loads 1-1 data into DWH 1 stage from the stage. You can choose the following ways :
+(Optional) If you use External Stage, create Snowpipe, which will be triggered by message service or by Rest to load data into your DWH
+1. Create a main pipeline (1 Stage → 2 Stage → 3 Stage), which should be based on procedures, streams and orchestrated by Airflow
+2. Create a logging process, which will log the number of affected rows(insert, update) into a separate audit table.
+3. Write 2 DDL and 2 DML queries using time-travel feature of Snowflake
+4. Create Secure View for any fact table and attach Row Level Security policy
+5. (Optional) Connect any BI tool with Snowflake and create 1 simple report
+Potential Challenges
+Design of DWH, design of ELT/ETL pipeline
+Resources and Training
+Snowflake Guides | Snowflake Documentation
+Appendices
+Determine if it is possible to replace following code with a kind of cycle in SQL procedure. (i.e how to do it in Postgres and Snowflake)? Result would be a separate SQL file with a Postgres solution, and second file with a Snowflake solution.
+call test_2('2025-02-06','2025-02-12 09:38:25.999982000','2025-01-28');
+call test_2('2025-02-14','2025-02-14 16:17:14.095384000','2025-02-06');
+call test_2('2025-02-20','2025-02-21 08:41:53.643244000','2025-02-14');
+call test_2('2025-02-25','2025-03-11 15:52:28.575590000','2025-02-20');
+call test_2('2025-03-06','2025-03-13 15:35:21.729785000','2025-02-25');
+call test_2('2025-03-13','2025-03-13 16:32:27.178218000','2025-03-06');
+call test_2('2025-03-20','2025-03-26 08:35:19.585812000','2025-03-13');
+call test_2('2025-03-27','2025-03-28 07:23:03.611707000','2025-03-20');
+call test_2('2025-04-07','2025-04-08 18:57:03.804270000','2025-03-27');
+call test_2('2025-04-10','2025-04-15 11:19:51.275211000','2025-04-07');
+call test_2('2025-04-14','2025-04-15 14:34:32.097939000','2025-04-10');
+call test_2('2025-04-24','2025-04-24 14:41:48.705573000','2025-04-14');
+call test_2('2025-05-02','2025-05-08 11:05:44.640510000','2025-04-24');
+call test_2('2025-05-15','2025-05-21 10:00:08.361011000','2025-05-02');
+call test_2('2025-05-22','2025-05-28 08:07:06.096731000','2025-05-15');
+call test_2('2025-05-29','2025-05-30 10:01:45.906511000','2025-05-22');
+call test_2('2025-06-05','2025-06-09 09:22:04.668390000','2025-05-29');
+call test_2('2025-06-19','2025-07-03 08:27:40.115104000','2025-06-05');
+call test_2('2025-06-26','2025-07-03 09:15:38.292950000','2025-06-19');
+call test_2('2025-07-03','2025-07-07 10:53:30.915895000','2025-06-26');
+Streamlit task
+Create a streamlit app that would clone a database with the right permisions for development and readonly role.
+Deliverables:
+1. Streamlit app is working
+2. You can reason why did you use every of GRANT
+Example is on the screenshot. Grants are blured
+1. Snowflake Architecture, Storage & Caching (Under the Hood)
+1. What are the three main layers of Snowflake's architecture? Briefly describe the role of each.
+2. Why is Snowflake's architecture called "multi-cluster shared data"?
+3. What are micro-partitions, how do they differ from traditional partitioning, and why are they immutable?
+4. How does the Metadata Layer in Cloud Services help Snowflake avoid scanning physical files from the disk (Query Pruning)?
+5. What is table clustering (Clustering Keys), how does automatic clustering work, and when do you need to configure it manually?
+6. In what format does Snowflake physically store data on disk, and can you deploy a single Snowflake database across multiple clouds (e.g., AWS and Azure) simultaneously?
+7. How does caching work in Snowflake? What are the three main caching levels, and what happens to them when a warehouse is stopped/started (Suspend/Resume)?
+2. Virtual Warehouses (Compute) and Cost Optimization
+1. What is a Virtual Warehouse in Snowflake, and how is it related to the storage layer?
+2. What is the difference between scaling a warehouse "up" (Scaling Up) and "out" (Scaling Out / Multi-cluster)?
+3. If a warehouse is configured as a Multi-cluster, what is the difference between the Standard and Economy scaling policies?
+4. What happens to a running query if you resize the warehouse (Resize) while the query is executing?
+5. What are Auto-Suspend and Auto-Resume, and why are they critical for cost savings?
+6. What are Resource Monitors, and how do they protect a company from accidental overspending?
+7. If you see "Spilling to bytes (local/remote)" in the Query Profile, what does it mean, and how can you fix it?
+8. What are the main components that make up the final bill for using Snowflake?
+3. The Complete Table Matrix & Views
+1. Name the main editions of Snowflake. What is the minimum edition required to use Time Travel up to 90 days and data masking features?
+2. Compare Permanent, Transient, and Temporary tables in Snowflake. Fill out their differences in terms of lifecycle, Time Travel, Fail-Safe, and use cases.
+3. What is an External Table, and what is its fundamental difference from a native Snowflake table?
+4. What are Apache Iceberg Tables in Snowflake, and why are they replacing traditional external tables?
+5. What are Hybrid Tables (unistore), and what tasks are they designed for?
+6. What are Event Tables, and how are they used for monitoring pipelines?
+7. What is a Secure View, and how does it differ from a regular view?
+8. Compare regular Views, Materialized Views, and Dynamic Tables. Why can materialized views be expensive to maintain?
+4. Data Ingestion (Loading, Unloading, and Inserting)
+1. What is a Stage in Snowflake? What types of stages exist?
+2. What is the difference between COPY INTO and a regular INSERT INTO command when loading large volumes of data? Why does file size matter?
+3. How does Snowflake know if a file from a stage has already been loaded with COPY INTO to avoid duplicates?
+4. What file formats can Snowflake parse "out of the box" during loading?
+5. What does the ON_ERROR parameter do in the COPY INTO command? Provide examples of its values.
+6. How does the File Format concept work in Snowflake, and why is creating a Named File Format considered a best practice?
+7. What is Snowpipe, how does it automate data loading, and in what scenarios is it used?
+8. What is the MERGE INTO command? In what scenarios is it superior to DELETE + INSERT operations, and how does Snowflake handle concurrent MERGE requests?
+9. What are Streams & Tasks in Snowflake? Why is the SYSTEM$STREAM_HAS_DATA function needed when configuring them?
+5. SQL, Data Types & Constraints
+1. Which data type is used in Snowflake to work with JSON, and how does Snowflake optimize its performance under the hood?
+2. How do you extract a value from a JSON column in Snowflake, and what is the purpose of the FLATTEN function?
+3. How do you write a query in Snowflake that removes duplicates from a table using window functions?
+4. What is the default transaction isolation level in Snowflake? Are multi-table transactions supported?
+5. What integrity constraints (PK, FK, Unique) are supported in Snowflake? Are they enforced when inserting data?
+6. What is the Search Optimization Service (SOS), and what types of queries is it designed for?
+6. Data Recovery & Lifecycle
+1. What is Time Travel, and what is the maximum retention period for Transient and Permanent tables?
+2. What is the difference between Time Travel and Fail-Safe?
+3. How do you restore an accidentally dropped table using Time Travel?
+4. How does Time Travel handle metadata changes (e.g., dropping a column via DDL)? Can you read a dropped column that existed 5 days ago?
+5. How does Zero-Copy Cloning (CREATE ... CLONE) work? Are you charged for storage when a clone is created?
+7. Governance & RBAC (Security, Roles, and Masking)
+1. Describe the system role hierarchy in Snowflake. Which role should be used for an engineer's daily tasks, and which one is strictly reserved for global account settings?
+2. What is Role Hierarchy, and why is it recommended to grant privileges to roles rather than directly to users?
+3. Explain the difference between primary and secondary roles in a Snowflake user session.
+4. How does Row Access Policy (RLS) work in Snowflake? Provide a conceptual example.
+5. What is the difference between Dynamic Data Masking and Tag-based Masking?
+8. Data Sharing & Collaboration
+1. How does Data Sharing work in Snowflake? How do Reader Accounts allow you to share data with clients who do not have their own Snowflake account?
+2. What is a Data Clean Room, and how does it prevent the exposure of raw confidential data during collaborative analysis with partners?
+9. Ecosystem Integration (dbt, Git, SnowSQL, Stored Procedures)
+1. What is SnowSQL? Name two commands that can be executed exclusively through the SnowSQL CLI but cannot be executed via the web interface (Snowsight). Answer: This is the official CLI client for working with Snowflake. Commands: PUT (upload a local file to a Snowflake stage) and GET (download files from a stage to a local machine).
+2. What is the difference between User-Defined Functions (UDF) and Stored Procedures (SP) in Snowflake? What languages can they be written in?
+3. What is Snowpark, and how does it change the traditional ETL pipeline for engineers writing in Python/Scala?
+4. How does native integration with Git (e.g., GitHub/GitLab) work in Snowflake?
+5. How does dbt interact with Snowflake under the hood? What default materialization strategies are used in dbt for Snowflake?
+6. What are Data Metric Functions (DMF), and how are they used for Data Quality control?
+10. Modern AI Capabilities: Cortex AI
+1. What is Snowflake Cortex? What is the difference between Cortex ML Functions and Cortex LLM Functions? Provide examples.
+2. How do the VECTOR data type and vector cosine similarity (VECTOR_COSINE_SIMILARITY) in Cortex enable building RAG (Retrieval-Augmented Generation) systems directly inside Snowflake?
+MPP (Massively Parallel Processing) Technical Study Checklist
+1. System Architecture & Fundamentals
+1.1. Core Concepts
+1.1.1. What is the primary function of Massively Parallel Processing (MPP)?
+1.1.2. What is a "Shared-Nothing Architecture," and what specific bottleneck does it eliminate compared to traditional databases?
+1.1.3. What is the division of labor between the Control Plane (Leader node) and Compute (Worker) nodes?
+1.1.4. Can you name 3 major cloud MPP platforms (e.g., Snowflake, Redshift, BigQuery)?
+1.2. Cloud Economics
+1.2.1. What is the benefit of a "Disaggregated Architecture" (Separation of Compute & Storage)?
+1.2.2. How does the independent scaling of compute and storage fundamentally change cloud data warehousing economics?
+2. Distribution Styles & Data Movement
+2.1. Distributing the Data
+2.1.1. How does an MPP engine mathematically decide which worker node gets which row?
+2.1.2. What is Hash Distribution, and when should it be the primary choice for a table?
+2.1.3. What is Round Robin Distribution, and why is it usually a fallback or used strictly for staging tables?
+2.1.4. What is Replicated (ALL) Distribution, and why is it ideal for small dimension tables?
+2.2. Network Shuffle & Joins
+2.2.1. What is a Network Shuffle, and why is it considered the most expensive operation in an MPP system?
+2.2.2. What is a Broadcast Join (Small + Large table), and why is it drastically faster than a Shuffle Join?
+2.2.3. How does a Shuffle/Hash Join (Large + Large table) physically move data across the network to match keys?
+3. Partitioning, Clustering, & Storage
+3.1. Pruning Data
+3.1.1. What is Logical Partitioning (e.g., partitioning a massive table by date)?
+3.1.2. What is "Partition Pruning," and how does it save both query execution time and compute costs?
+3.1.3. What is Metadata Skipping (using Min/Max stats or Bloom Filters), and how does it accelerate reads at the file level?
+3.2. Physical Layout
+3.2.1. How does Physical Clustering (Sorting) differ from Logical Partitioning?
+3.2.2. Why is Z-Ordering superior to traditional linear sorting when users frequently query using multiple different column filters?
+3.2.3. How does Columnar Storage (like Parquet or ORC) feed data into MPP engines more efficiently than row-based storage?
+4. Concurrency, Performance, & Bottlenecks
+4.1. Concurrency Management
+4.1.1. What is OCC (Optimistic Concurrency Control), and how does it handle two people writing to the same table simultaneously?
+4.1.2. What is MVCC (Multi-Version Concurrency Control)?
+4.1.3. How does MVCC naturally enable "Time Travel" features in modern data warehouses without corrupting active reads?
+4.2. Troubleshooting the Engine
+4.2.1. What is "Data Skew" (The Straggler Problem), and how do you detect it in a query's Explain Plan?
+4.2.2. What happens to a query when the join or aggregation size exceeds a worker node's available RAM?
+4.2.3. What is "Spill to Disk," and why does it cause query performance to drop off a cliff?
+4.2.4. What is Predicate Pushdown, and how does it reduce the amount of data sent from storage to the compute nodes?
+4.2.5. What is Resource Contention in a multi-tenant MPP environment?
+Study Note: To truly understand MPP, search for visual diagrams of a Broadcast Join versus a Shuffle Join. Seeing how data moves across the network wires between worker nodes will instantly make sense of why data engineers obsess over Distribution Styles and minimizing shuffles.
+Data Modeling Technical Study Checklist
+1. The Foundations & The Modeling Process
+1.1. Core Concepts
+1.1.1. What is Data Modeling?
+1.1.2. Why do we need to organize data using formalized models?
+1.1.3. What is an Entity?
+1.1.4. What is an Attribute?
+1.1.5. What is the fundamental difference between a Conceptual, Logical, and Physical data model?
+1.2. The Modeling Lifecycle
+1.2.1. What occurs during the Requirements Gathering phase?
+1.2.2. What occurs during the Conceptual modeling phase?
+1.2.3. What occurs during the Logical modeling phase?
+1.2.4. What occurs during the Physical modeling phase?
+1.2.5. What occurs during the Implementation and testing phase?
+1.2.6. Why is a strict top-down or bottom-up approach to modeling dangerous?
+1.2.7. How do you balance business needs with developer feasibility during requirements gathering?
+2. Structuring the Data: Normalization & Denormalization
+2.1. Normalization Mechanics
+2.1.1. What is Normalization?
+2.1.2. Which specific anomalies (insertion, update, deletion) does normalization aim to prevent?
+2.1.3. What is the defining rule for 1NF?
+2.1.4. What is the defining rule for 2NF?
+2.1.5. What is the defining rule for 3NF?
+2.1.6. When is 3NF not enough?
+2.1.7. Why might you need BCNF (Boyce-Codd Normal Form)?
+2.1.8. Conceptually, what do the advanced normal forms (4NF, 5NF, 6NF) address?
+2.1.9. What is database decomposition?
+2.1.10. How do we use database decomposition to achieve these normal forms?
+2.2. Denormalization & Workloads
+2.2.1. What is Denormalization?
+2.2.2. What are the pros of Denormalization?
+2.2.3. What are the cons of Denormalization?
+2.2.4. How does the choice between Normalization and Denormalization connect directly to the difference between OLTP and OLAP systems?
+3. Dimensional Modeling (The Kimball Approach)
+3.1. Kimball Fundamentals
+3.1.1. What is Dimensional Modeling?
+3.1.2. How does Dimensional Modeling's focus on business processes differ from traditional ER modeling?
+3.1.3. How does a top-to-bottom approach differ from a bottom-to-top approach in building a data warehouse?
+3.1.4. What is a Fact?
+3.1.5. What is a Dimension?
+3.1.6. Between a Fact table and a Dimension table, which table would generally be larger and why?
+3.2. The 4-Step Design Process
+3.2.1. Step 1: How do we define the business process when starting to build a DWH?
+3.2.2. Step 2: What is the "Grain"?
+3.2.3. Step 2: Why must we define the atomic unit of the process before moving forward?
+3.2.4. Step 3: How do we define our Dimensions?
+3.2.5. Step 3: What are Surrogate Keys?
+3.2.6. Step 3: What is a Conformed dimension?
+3.2.7. Step 3: What is a Degenerate dimension?
+3.2.8. Step 3: What is a Role-Playing dimension?
+3.2.9. Step 3: What is a Junk dimension?
+3.2.10. Step 3: What is a Bridge dimension?
+3.2.11. Step 4: How do we define our Fact table?
+3.2.12. Step 4: When exactly do we use a Transactional fact table?
+3.2.13. Step 4: When exactly do we use a Periodic Snapshot fact table?
+3.2.14. Step 4: When exactly do we use an Accumulating Snapshot fact table?
+4. Handling Change (Slowly Changing Dimensions)
+4.1. SCD Strategies
+4.1.1. What specific business problem do Slowly Changing Dimensions (SCD) solve?
+4.1.2. How does Retain Original (Type 0) work?
+4.1.3. How does Overwrite (Type 1) work?
+4.1.4. What historical context is lost when using Type 1?
+4.1.5. How does Add a New Row (Type 2) work using effective/expiration dates and active flags?
+4.1.6. How does Type 3 function?
+4.1.7. How does Type 4 function?
+4.1.8. How does Type 5 function?
+4.2. Strategy Trade-offs
+4.2.1. Why is adding a new attribute column (Type 3) often considered a "band-aid"?
+4.2.2. When is separating fast-changing attributes into a "mini-dimension" (Type 4) absolutely necessary for query performance?
+5. Schema Design & DW/BI Architectures
+5.1. Schema Topologies
+5.1.1. What is a Star Schema?
+5.1.2. What are the pros and cons of the Star Schema's maximum denormalization approach?
+5.1.3. What is a Snowflake Schema?
+5.1.4. How does a Snowflake Schema normalize the Star Schema's dimension tables?
+5.1.5. What trade-offs (e.g., SQL JOIN complexity) does a Snowflake schema introduce?
+5.1.6. Why do real-world systems often compromise between these schemas?
+5.2. Enterprise Architectures
+5.2.1. Why should you avoid an Independent Data Mart architecture?
+5.2.2. What happens to the "single source of truth" when independent data marts are used?
+5.2.3. What is the core difference between the Kimball methodology and the Inmon methodology?
+5.2.4. How does Kimball's bottom-up, business-process focus contrast with Inmon's 3NF, top-down enterprise focus?
+5.2.5. How does a Hybrid Architecture combine Inmon's ETL enterprise storage (CIF) with Kimball's dimensional presentation area?
+6. Advanced Modeling: Data Vault & Anchor Modeling
+6.1. Data Vault Components & Mechanics
+6.1.1. What is Data Vault modeling?
+6.1.2. How does Data Vault provide an agile method for storing historical data across multiple disparate source systems?
+6.1.3. What is the specific function of a Hub?
+6.1.4. What is the specific function of a Link?
+6.1.5. What is the specific function of a Satellite?
+6.1.6. Can a Link connect directly to another Link without passing through a Hub, and what are the implications of doing so?
+6.1.7. What is a Multi-Active Satellite?
+6.2. Data Vault Evolution & Performance
+6.2.1. How did the introduction of Hash keys in Data Vault 2.0 change the loading paradigm compared to sequence numbers in DV 1.0?
+6.2.2. Why did DV 1.0 struggle with streaming data?
+6.2.3. How does DV 2.0 solve the streaming and parallel-loading issues of its predecessor?
+6.2.4. What is a Point-in-Time (PIT) Table?
+6.2.5. How does a PIT table drastically improve query performance when joining multiple Satellites with different timelines?
+6.2.6. What is a Bridge Table in the context of Data Vault?
+6.3. Tricky Data Vault Concepts (Deep Dive)
+6.3.1. If the Raw Vault stores data normalized into Hubs, Links, and Satellites, in which exact architectural layer (or process) does occur the actual splitting of the RAW file into Hubs, Links, and Satellites?
+6.3.2. Why do we compute a "Hash Diff" (a hash of all descriptive attributes) in the staging area before attempting to load a Satellite?
+6.3.3. If a source system accidentally recycles a business key (e.g., reassigning an old customer ID to a new customer), how does the Data Vault architecture handle this without corrupting the historical record?
+6.3.4. If we find bad or corrupted data in a Satellite, why is it strictly against Data Vault principles to run a SQL UPDATE to fix it?
+6.4. Vault Conceptual Layers
+6.4.1. How do conceptual layers manage complexity in this architecture?
+6.4.2. Why do we use a Stage Area with no constraints before moving data to the Raw Data Vault?
+6.4.3. Which exact type of data (and at what level of cleansing) is stored in the Raw Vault?
+6.4.4. If the Raw Vault strictly applies "hard rules" (no transformations), why do we need a Business Vault?
+6.4.5. What kind of "soft rules" or calculations are applied in the Business Vault?
+6.4.6. What is the specific purpose of the Integration Vault?
+6.4.7. What is the specific purpose of the Presentation Vault?
+6.5. Anchor Modeling
+6.5.1. What is Anchor Modeling?
+6.5.2. How does it handle highly volatile data structures?
+6.5.3. Why does it rely on extreme normalization (6th Normal Form)?
+6.5.4. How do Anchor, Tie, and Attribute tables interact in this model?
+6.5.5. How does Anchor modeling natively handle Slowly Changing Dimensions?
+6.5.6. Why is Anchor Modeling rarely used in its pure form as a practical DWH solution?
+7. Data Management & Visibility
+7.1. Governance & Compliance
+7.1.1. What is Data Governance?
+7.1.2. Why do we need overall data management for transparency and security?
+7.1.3. How do governance rules dictate modeling choices regarding GDPR (right to be forgotten)?
+7.1.4. How do governance rules dictate modeling choices regarding HIPAA (PII masking)?
+7.2. Data Lineage
+7.2.1. What is Data Lineage?
+7.2.2. How do enterprise tools (like dwh.dev, Alation, Atlan, Collibra, and Informatica) solve the lineage tracking problem?
+Study Note: When studying Data Vault, draw out a scenario where a Customer buys a Product. Map the CustomerID and ProductID to Hubs, the purchase event to a Link, and the CustomerName and ProductPrice to Satellites. Then, challenge yourself: What happens to your drawing if the Customer changes their name a week later?
+1. Is it modular? (Layers: Staging → Marts).
+2. Is it dynamic? (Using ref() and Macros).
+3. Is it tested? (Generic + Singular tests).
+4. Is it documented? (YAML descriptions).
+SADA - Snowflake Airflow DBT Airbyte
+Set up git repository
+Add your mentor as a collaborator.
+Ask as many clarifying questions as you can.
+After repo is ready, commit readme or gitignore to master (that would create 1st commit in master, so branch would be created).
+Then create the development branch and make any minor update, then create a PR dev to master and merge. These would set up development and master all good. (ask AI what might go wrong if you don't set master commit first and start dev branch and feature branches before master)
+Create separate Pull Requests for some steps in the task (e.g. steps 1 and 2 are one PR, then do 3, etc.).
+Always add a mentor as a reviewer to PR.
+Always ping a mentor in a chat and attach a link to PR, that's best practice.
+Task description
+Use pagila database from SQL task 1 (LMS)
+1. You should automate Pagila set up with Apache Airflow
+2. Do the same for Sakila db.
+3. Configure Airbyte and replicate all tables from Pagila and Sakila to Snowflake (separate schemas).
+4. Configure development role for Airflow to operate with Snowflake. Admin role should not be used by Alrflow. Implement this configuration change into Airflow and test replication again.
+5. Configure DBT and Snowflake setup.
+6. After replication to Snowflake is done critically review following requirements and work on ways to:
+1. clarify it
+2. Make it more clear to you and to "business side" (mentor)
+3. Agree on changes to requirements
+4. Perform DBT tool implementation
+Part 6 Requirements:
+4.1 dbt Setup
+Install dbt-snowflake
+Initialize dbt project: pagila_analytics
+Configure profiles.yml with Snowflake connection
+Test connection: dbt debug
+4.2 Project Structure
+Create the following layer structure:
+Staging Layer (models/staging/)
+stg_film.sql
+stg_actor.sql
+stg_category.sql
+stg_rental.sql
+stg_customer.sql
+stg_inventory.sql
+stg_payment.sql
+stg_address.sql
+stg_city.sql
+Purpose: Clean, rename, type cast raw data
+Intermediate Layer (models/intermediate/)
+int_film_actor_bridge.sql
+int_rental_facts.sql
+int_customer_enriched.sql
+Purpose: Business logic, joins, calculations
+Mart Layer (models/marts/)
+Create dimensional models:
+dim_film.sql - Film dimension with category
+dim_actor.sql - Actor dimension
+dim_customer.sql - Customer dimension with location
+dim_date.sql - Date dimension
+fact_rental.sql - Rental transactions fact table
+fact_revenue.sql - Revenue fact table
+Analytics Layer (models/analytics/)
+Recreate Stage 1 queries as dbt models:
+film_category_distribution.sql
+top_rented_actors.sql
+highest_revenue_category.sql
+films_not_in_inventory.sql
+top_children_actors.sql
+customer_distribution_by_city.sql
+category_rental_hours_analysis.sql
+4.3 dbt Features to Implement
+Sources
+Define all raw tables in models/staging/sources.yml
+Add data freshness checks
+1.1 The Core Philosophy: dbt is a Compiler
+1.2 The Anatomy of a dbt Project
+1.3. The DAG: The Nervous System of dbt
+1.4. Why dbt is "Software Engineering for Data"
+2.1. The Hierarchy of Models
+2.2. Materialization: How the Model is Stored
+3.1. Types of dbt Tests
+3.2. Advanced: Creating Custom Generic Tests
+3.3 The "Fail Fast" Philosophy
+3.4. Key Differences: Generic vs. Singular Tests
+4.1. Macros: The "Functions" of dbt
+4.2. Seeds: Static Data Loaders
+4.3. Snapshots: Time-Travel for Data
+5.1. dbt Cloud (The Managed SaaS Service)
+5.2. dbt Core (The Local CLI)
+6.1. Project Organization: The Layered Approach
+6.2. Code Quality & Modularity
+6.3. The "Fail Fast" Data Quality Strategy
+6.4. Documentation & Governance
+6.5. Deployment & Configuration

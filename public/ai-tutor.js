@@ -60,7 +60,7 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
-  // A day-by-day roadmap (data/databricks-roadmap.json or data/apis-roadmap.json): one prompt for a day.
+  // A day-by-day roadmap (data/databricks-roadmap.json, data/apis-roadmap.json or data/block-m-roadmap.json): one prompt for a day.
   // The learner's plan for the day goes in as written and the chat becomes the instructor for that day.
   // The roadmap text is Markdown, so strip the marks; a chat shows them as stray asterisks.
   function plain(text){
@@ -96,6 +96,15 @@
       rules:"Only help with official APIs within their terms, sites built for scraping practice, and the Yandex endpoints within my permission. Keep me polite (about 1 request per second to a website at most). If I hit a captcha or a block, tell me to stop instead of getting around it, and never let me put a key in code.",
       docs:'Base everything on official documentation (MDN, the API\'s own docs, the Python library docs), link the exact pages you use, and keep your answers short.',
     },
+    blockm:{
+      who:"I'm a trainee data engineer on the Innowise Big Data DE Trainee course, doing Block M: databases (PostgreSQL), data modeling and Data Vault, MPP, Snowflake, dbt, Airflow and Airbyte. I work on a Mac with Docker, Python 3.12 and a Snowflake trial (Enterprise edition).",
+      project:'The labs use Pagila in PostgreSQL 18 and the Airline Dataset (98,619 passenger rows). The graded tasks are a Snowflake DWH loaded by Airflow (task 1), a loop procedure in Postgres and Snowflake (task 2), a Streamlit database-clone tool with grants (task 3), and SADA: Airflow sets up Pagila and Sakila, Airbyte replicates them to Snowflake, and dbt builds staging, marts and analytics models.',
+      rules:"The Checklist questions and the task texts are copied word for word from my course, so don't reword them. My mentor grades the tasks and I must defend every line, so never write a task's solution, code, SQL or GRANT list: give concepts, small examples on other data, hints and reviews.",
+      docs:'Base everything on official documentation (PostgreSQL, Snowflake, dbt, Airflow, Airbyte, the Kimball Group), link the exact pages you use, and keep your answers short.',
+      // "Build — task work, ..." marks a day of graded work; red Checklist questions are quizzed on the other days.
+      graded:/^build — task work/,
+      quiz:/^(checklist|quick summary checklist|study note)\b/,
+    },
   };
   function roadmapPrompt(entry,roadmap='databricks'){
     const about=ROADMAPS[roadmap]||ROADMAPS.databricks;
@@ -105,12 +114,17 @@
     const course=has('course'),learn=has('learn'),build=has('build'),check=has('check yourself');
     // A Build or Practice part written as a job ticket ("Build — job task, ...").
     const ticket=labels.some(l=>/^(build|practice) — (job task|on-call drill)/.test(l));
+    // Block M: a graded task day gets hints only, and a theory day quizzes the LMS checklist questions.
+    const graded=Boolean(about.graded)&&labels.some(l=>about.graded.test(l));
+    const quiz=Boolean(about.quiz)&&!graded&&labels.some(l=>about.quiz.test(l));
     const how=[];
     if(course){
       how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short questions and tell me honestly what I missed.");
     }
     if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Explain each in simple words with a small example, then ask me one short question before you move on.`);
-    how.push(`${learn||course?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
+    if(quiz)how.push('Then quiz me on the Checklist questions one at a time. I answer in my own words first; then score my answer 1–5, say what was missing or wrong, and give a short model answer.');
+    if(graded)how.push(`${learn?'Then guide':'Guide'} me through the Build steps in order. This is graded work: never give the solution, even if I ask. Say what each step needs and why, explain the concepts with small examples on other data, give one hint per step, ask for the proof each step names, and review what I paste like a pull request without rewriting it. When I'm stuck, ask what I tried first.`);
+    else how.push(`${learn||course?'Then guide':'Guide'} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
     if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
     if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
     if(about.rules)how.push(about.rules);

@@ -1,7 +1,7 @@
 (function(){
   const nativeFetch=window.fetch.bind(window);let user=null;
   const snapshots=new Map(),chains=new Map();
-  const progressRoute=/^\/api\/(progress|databricks-progress|databricks-roadmap-progress|apis-roadmap-progress|roadmap-progress|russian-progress|leetcode-progress|interview-progress|anki)\//;
+  const progressRoute=/^\/api\/(progress|databricks-progress|databricks-roadmap-progress|apis-roadmap-progress|block-m-roadmap-progress|roadmap-progress|russian-progress|leetcode-progress|interview-progress|anki)\//;
   const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}};
   const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));}catch{}};
   const outbox=url=>'lms-outbox:'+user.id+':'+url;

@@ -119,3 +119,41 @@ test('every Web APIs day gets a ChatGPT link that carries its prompt and stays a
     assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
   }
 });
+
+// ---- Block M roadmap: the LMS checklist is quizzed, graded tasks get hints only ----
+const blockM = require('../data/block-m-roadmap.json');
+const blockMDay = n => blockM.days.find(d => d.number === n);
+
+test('a Block M theory day quizzes the LMS questions word for word, with the course as the context', () => {
+  const text = AiTutor.roadmapPrompt(blockMDay(3), 'blockm');
+  for (const part of ['You will be my instructor for today', 'Innowise Big Data DE Trainee course, doing Block M', 'Pagila in PostgreSQL 18',
+    'Checklist — Databases theory - basics', 'quiz me on the Checklist questions one at a time', 'I answer in my own words first',
+    "Don't give the full solution unless I ask for it", 'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /Databricks|This is graded work/);
+  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
+});
+
+test('a Block M graded task day carries the task text and gives hints only, even when asked for the solution', () => {
+  const text = AiTutor.roadmapPrompt(blockMDay(19), 'blockm');
+  assert.match(text, /^> Determine if it is possible to replace following code with a kind of cycle in SQL procedure\./m, 'the task text, word for word');
+  assert.match(text, /^> `call test_2\('2025-02-06','2025-02-12 09:38:25\.999982000','2025-01-28'\);`$/m);
+  assert.match(text, /This is graded work: never give the solution, even if I ask\./);
+  assert.doesNotMatch(text, /Don't give the full solution unless I ask for it|quiz me on the Checklist/);
+  // SADA days are graded too; the setup day and the dbt lab are not.
+  assert.match(AiTutor.roadmapPrompt(blockMDay(28), 'blockm'), /This is graded work/);
+  assert.doesNotMatch(AiTutor.roadmapPrompt(blockMDay(21), 'blockm'), /This is graded work/);
+  assert.doesNotMatch(AiTutor.roadmapPrompt(blockMDay(0), 'blockm'), /This is graded work|quiz me/);
+});
+
+test('every Block M day gets a ChatGPT link that carries its prompt and stays under 16,000 characters', () => {
+  // Block M days carry 25 to 35 LMS questions word for word, so their links are longer than the other
+  // roadmaps'. chatgpt.com answered 200 to a 32,000-character ?q= link (checked 2026-12-22); the prompt is
+  // also copied to the clipboard in case a browser or the site cuts it.
+  for (const e of blockM.days) {
+    const link = AiTutor.roadmapLink(e, 'blockm');
+    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
+    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
+    assert.ok(link.url.length < 16000, `${e.label}: the link is ${link.url.length} characters`);
+  }
+});
