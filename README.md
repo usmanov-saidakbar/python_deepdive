@@ -722,13 +722,16 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   in case the box stays empty. The prompt carries the whole plan of the day and asks for short answers
   ("keep your answers short", one item or step per message), explained in simple words to the depth a
   middle data engineer needs (how things work and why, not only what to type), in this order:
-  - **The theory:** each Learn item explained with a small example, then one short question. Where an
-    item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one (the
-    question word for word and a short answer to give the mentor), has the learner say it back and
+  - **The theory:** each Learn item explained with a small example, then one short interview question.
+    Where an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one
+    (the question word for word and a short answer to give the mentor), has the learner say it back and
     scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
     done. A day with a Course block starts with the course.
   - **The hands-on part:** the Build steps in order (what to do and why, one hint per step, the learner
-    types the code, the full solution only when asked), then the Check yourself questions. Job tickets
+    types the code, the full solution only when asked), then the Check yourself questions, asked like an
+    interviewer. Every check (a short question, a say-back, Check yourself) ends with a short model answer
+    the way a strong candidate would say it in an interview; on graded days a question about the
+    learner's own task work gets only what a strong answer must cover. Job tickets
     make the chat a team lead; on graded days it gives hints only and goes through the task's checklist
     as what the work must meet.
 

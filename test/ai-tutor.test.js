@@ -81,10 +81,10 @@ test('a roadmap day prompt teaches the theory short, to a middle level, then gui
     'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'A Delta table uses Parquet data files and a transaction log in `_delta_log`.',
     'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Fix one clone with `RESTORE` and see that the good write is lost.',
     'Check yourself:', 'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:',
-    '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a middle data engineer needs it, then ask me one short question before you move on.',
+    '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a middle data engineer needs it, then ask me one short interview question about it; after my answer, tell me what I missed and give a short model answer the way a strong candidate would say it in an interview before you move on.',
     '2. Then guide me through the Build steps in order', 'give one hint per step, and let me type the code myself',
     'Don\'t give the full solution unless I ask for it', '3. The Build part is a ticket from a real data team, so act as my team lead',
-    '4. At the end, ask me the Check yourself questions one at a time', '5. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
+    '4. At the end, ask me the Check yourself questions one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and give a short model answer the way a strong candidate would say it in an interview.', '5. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /in depth|long, detailed|line by line/, 'no wording that invites long answers');
 });
@@ -98,6 +98,7 @@ test('a day with a Course part starts with the course and asks which step I am o
   assert.match(day, /3\. Then guide me through the Build steps/);
   assert.match(day, /4\. The Build part is a ticket from a real data team/);
   assert.match(day, /which step of the course I'm on/);
+  assert.match(day, /ask me 2–3 short interview questions; after each answer, tell me honestly what I missed and give a short model answer the way a strong candidate would say it in an interview\./);
   assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Academy courses|Course part/);
   const tasks = AiTutor.roadmapPrompt({ label: 'Day 99', title: 'Extra', blocks: [{ t: 'list', ordered: true, items: [{ text: 'Do the thing' }] }] });
   assert.match(tasks, /Tasks:/);
@@ -139,12 +140,12 @@ test('a Data Warehouse theory day answers each topic\'s LMS questions word for w
     'BEGIN, COMMIT, ROLLBACK and SAVEPOINT. PostgreSQL tutorial: Transactions (https://www.postgresql.org/docs/current/tutorial-transactions.html) → Answers checklist: 4.1.1',
         '1. Go through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on.',
     'Explain each in simple words with a small example, as deep as a middle data engineer needs it, and answer each of its Checklist questions: quote it word for word and give a short answer I can say to my mentor.',
-    'Then ask me to say those answers back in my own words, one at a time; score each 1–5 and correct what was missing or wrong.',
+    'Then ask me to say those answers back in my own words, one at a time; score each 1–5, say what was missing or wrong, and give a short model answer the way a strong candidate would say it in an interview.',
     'Then move on to the next item.', '2. When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer',
     '3. Then guide me through the Build steps in order', 'Build — lab', 'Don\'t give the full solution unless I ask for it', 'Check yourself:',
     'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
-  assert.doesNotMatch(text, /Databricks|This is graded work/);
+  assert.doesNotMatch(text, /Databricks|This is graded work|about my own task work/);
 });
 
 test('a Data Warehouse graded task day carries the task text and gives hints only, even when asked for the solution', () => {
@@ -152,6 +153,8 @@ test('a Data Warehouse graded task day carries the task text and gives hints onl
   assert.match(text, /^> Determine if it is possible to replace following code with a kind of cycle in SQL procedure\./m, 'the task text, word for word');
   assert.match(text, /^> `call test_2\('2025-02-06','2025-02-12 09:38:25\.999982000','2025-01-28'\);`$/m);
   assert.match(text, /This is graded work: never give the solution, even if I ask\./);
+  // Check yourself still gets interview answers, but a question about the learner's own task work does not.
+  assert.match(text, /like an interviewer\. .*When a question is about my own task work, don't write the answer for me: tell me what a strong interview answer must cover\./);
   assert.doesNotMatch(text, /Don't give the full solution unless I ask for it|answer each of its Checklist questions|review sheet/);
   // On a graded day the LMS checklist is what the work must meet.
   const sada = AiTutor.roadmapPrompt(blockMDay(28), 'blockm');

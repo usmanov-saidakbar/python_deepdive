@@ -127,14 +127,16 @@
     // A Learn item that ends with "Answers checklist: 4.1.1, 4.2.1" names the red questions it answers.
     const answers=checklist&&!graded&&entry.blocks.some(b=>b.t==='list'&&b.items.some(i=>/Answers checklist:/.test(i.text)));
     const answer='quote it word for word and give a short answer I can say to my mentor';
-    const sayBack='Then ask me to say those answers back in my own words, one at a time; score each 1–5 and correct what was missing or wrong.';
+    // Whenever the chat checks the learner, it also shows the answer a strong candidate would give in an interview.
+    const interview='give a short model answer the way a strong candidate would say it in an interview';
+    const sayBack=`Then ask me to say those answers back in my own words, one at a time; score each 1–5, say what was missing or wrong, and ${interview}.`;
     const how=[];
     if(course){
-      how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short questions and tell me honestly what I missed.");
+      how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short interview questions; after each answer, tell me honestly what I missed and "+interview+".");
     }
     const explain='Explain each in simple words with a small example, as deep as a middle data engineer needs it';
     if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on. ${explain}, and answer each of its Checklist questions: ${answer}. ${sayBack} Then move on to the next item.`);
-    else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. ${explain}, then ask me one short question before you move on.`);
+    else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. ${explain}, then ask me one short interview question about it; after my answer, tell me what I missed and ${interview} before you move on.`);
     if(checklist&&!graded&&!(learn&&answers))how.push(`Then go through the Checklist questions one at a time, because my mentor checks me on them: for each, ${answer}. ${sayBack}`);
     if(checklist&&!graded)how.push('When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer, so I can revise before my mentor checks me.');
     const then=learn||course?'Then guide':'Guide';
@@ -142,7 +144,7 @@
     else how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
     if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
     if(checklist&&graded)how.push('The Checklist lines are what my work must meet: before I finish, go through them with me one by one and ask for the proof of each.');
-    if(check)how.push('At the end, ask me the Check yourself questions one at a time and tell me honestly what I missed.');
+    if(check)how.push(`At the end, ask me the Check yourself questions one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and ${interview}.`+(graded?' When a question is about my own task work, don\'t write the answer for me: tell me what a strong interview answer must cover.':''));
     how.push('One item or step per message; wait for me to say "next" (or for my code or output) before you move on.');
     if(about.rules)how.push(about.rules);
     how.push(about.docs);
