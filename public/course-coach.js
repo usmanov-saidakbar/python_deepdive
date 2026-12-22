@@ -45,24 +45,25 @@ async function loadCourseProgress() {
     progress.courseProgress=Object.fromEntries(Object.entries(data).filter(([,status])=>['done','in_progress','not_watched'].includes(status)));
   } catch { courseSyncError='Course sync is unavailable. Your saved lesson progress is still used.'; }
 }
-// The data engineering track is part of the daily plan (TrackPlan): the Spark course (/api/roadmap, ticked
-// on the Spark roadmap page), then Zillacode's problems (/api/zillacode-problems, ticked here on Today),
-// then the Databricks roadmap (/api/databricks-roadmap, ticked on the Databricks page), then the Web APIs
-// roadmap (/api/apis-roadmap, ticked on apis.html). A day finished on its page is mirrored into
-// progress.checked ("spark:d3", "databricks:d3", "apis:d3"), which is what the planner and the forecast read.
-const emptyTicks=()=>({spark:{},databricks:{},apis:{}});
+// The data engineering track is part of the daily plan (TrackPlan): the Block M roadmap (/api/block-m-roadmap,
+// ticked on block-m.html), then the Spark course (/api/roadmap, ticked on the Spark roadmap page), then
+// Zillacode's problems (/api/zillacode-problems, ticked here on Today), then the Databricks roadmap
+// (/api/databricks-roadmap, ticked on the Databricks page), then the Web APIs roadmap (/api/apis-roadmap,
+// ticked on apis.html). A day finished on its page is mirrored into progress.checked ("blockm:d3",
+// "spark:d3", "databricks:d3", "apis:d3"), which is what the planner and the forecast read.
+const emptyTicks=()=>({blockm:{},spark:{},databricks:{},apis:{}});
 let trackSources={},trackPlan=null,trackTicks=emptyTicks();
 async function loadTrackPlan(){
   trackSources={};trackPlan=null;trackTicks=emptyTicks();
   try{
     const get=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.json();});
-    const [spark,zillacode,databricks,apis]=await Promise.all([get('/api/roadmap'),get('/api/zillacode-problems'),get('/api/databricks-roadmap'),get('/api/apis-roadmap')]);
+    const [blockm,spark,zillacode,databricks,apis]=await Promise.all([get('/api/block-m-roadmap'),get('/api/roadmap'),get('/api/zillacode-problems'),get('/api/databricks-roadmap'),get('/api/apis-roadmap')]);
     // All or none: planning a later part because an earlier one did not load would skip it.
-    if(!spark?.length||!zillacode?.problems?.length||!databricks?.days?.length||!apis?.days?.length)throw new Error('track');
-    trackSources={spark,zillacode,databricks,apis};trackPlan=TrackPlan.build(trackSources);
+    if(!blockm?.days?.length||!spark?.length||!zillacode?.problems?.length||!databricks?.days?.length||!apis?.days?.length)throw new Error('track');
+    trackSources={blockm,spark,zillacode,databricks,apis};trackPlan=TrackPlan.build(trackSources);
     if(email&&trackPlan){
       // Only mirror marks when a page's ticks really loaded: failing to load them must not clear a mark.
-      const pages=[['spark','/api/roadmap-progress/'],['databricks','/api/databricks-roadmap-progress/'],['apis','/api/apis-roadmap-progress/']];
+      const pages=[['blockm','/api/block-m-roadmap-progress/'],['spark','/api/roadmap-progress/'],['databricks','/api/databricks-roadmap-progress/'],['apis','/api/apis-roadmap-progress/']];
       const ticks=await Promise.all(pages.map(([,url])=>fetch(url+encodeURIComponent(email)).then(r=>r.ok?r.json():null).catch(()=>null)));
       let changed=false;
       pages.forEach(([track],i)=>{if(!ticks[i])return;trackTicks[track]=ticks[i].checked||{};if(TrackPlan.syncMarks(track,trackSources[track],trackTicks[track],progress.checked,todayIso()))changed=true;});
@@ -70,7 +71,7 @@ async function loadTrackPlan(){
     }
   }catch{trackSources={};trackPlan=null;trackTicks=emptyTicks();}
 }
-// A planned track task's day, from its source: a Spark, Databricks or Web APIs day, or a Zillacode set's problems.
+// A planned track task's day, from its source: a Block M, Spark, Databricks or Web APIs day, or a Zillacode set's problems.
 function trackDayOf(t){
   if(t.track==='spark')return trackSources.spark?.find(d=>'spark:d'+d.day===t.dayKey)||null;
   if(TrackPlan.ROADMAP_TRACKS.includes(t.track))return trackSources[t.track]?.days.find(d=>t.track+':'+d.key===t.dayKey)||null;
@@ -551,8 +552,9 @@ function zillacodeCard(task){
   if(done){const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());card.appendChild(actions);}
   return card;
 }
-// A day of the Databricks or Web APIs roadmap: it is done when all its lines are ticked on its page.
+// A day of the Block M, Databricks or Web APIs roadmap: it is done when all its lines are ticked on its page.
 const ROADMAP_CARDS={
+  blockm:{name:'Block M',page:'/block-m.html',where:'the Block M page'},
   databricks:{name:'Databricks',page:'/databricks.html',where:'the Databricks page'},
   apis:{name:'Web APIs',page:'/apis.html',where:'the Web APIs page'},
 };
@@ -603,7 +605,7 @@ function renderDaySwitch(routine){
   const sub=document.getElementById('today-sub');
   sub.textContent=tomorrow
     ? (routine.preview?'A preview, assuming today’s plan gets finished. Do any of it now if you want: tomorrow keeps it.':'You started tomorrow’s plan early. It is saved and opens as it is tomorrow.')
-    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':({spark:'One big topic or two small ones, four problems, and a day of the Spark course.',zillacode:'One big topic or two small ones, four problems, and four Zillacode problems.',databricks:'One big topic or two small ones, four problems, and a day of the Databricks roadmap.',apis:'One big topic or two small ones, four problems, and a day of the Web APIs roadmap.'})[routine.tasks.find(t=>t.type==='track')?.track]||'One big topic or two small ones, then four problems.';
+    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':({blockm:'One big topic or two small ones, four problems, and a day of the Block M roadmap.',spark:'One big topic or two small ones, four problems, and a day of the Spark course.',zillacode:'One big topic or two small ones, four problems, and four Zillacode problems.',databricks:'One big topic or two small ones, four problems, and a day of the Databricks roadmap.',apis:'One big topic or two small ones, four problems, and a day of the Web APIs roadmap.'})[routine.tasks.find(t=>t.type==='track')?.track]||'One big topic or two small ones, then four problems.';
   let bar=document.getElementById('day-switch');
   if(!bar){
     bar=html('div','day-switch');bar.id='day-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Which day');

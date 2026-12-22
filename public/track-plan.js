@@ -1,11 +1,13 @@
-// The data engineering track of the daily plan, in this order: the Spark course (data/roadmap.json,
-// the Spark roadmap page), then Zillacode's 52 problems (data/zillacode-problems.json, four a day,
-// easiest first), then the Databricks roadmap (data/databricks-roadmap.json), then the Web APIs
-// roadmap (data/apis-roadmap.json, the apis.html page). While the track has
+// The data engineering track of the daily plan, in this order: the Block M roadmap (data/block-m-roadmap.json,
+// the block-m.html page: Block M of the Innowise course, due within a month, so it comes first), then the
+// Spark course (data/roadmap.json, the Spark roadmap page), then Zillacode's 52 problems
+// (data/zillacode-problems.json, four a day, easiest first), then the Databricks roadmap
+// (data/databricks-roadmap.json), then the Web APIs roadmap (data/apis-roadmap.json, the apis.html page). While the track has
 // unfinished days, every study day gets its next one as one more task after the topic and the four
 // problems (CareerPlan.dayPlan), so Today and the career forecast both count it.
 //
 // What marks a track day done, in progress.checked:
+//  - a Block M roadmap day: "blockm:d3", mirrored from block-m.html like the other roadmap days below;
 //  - a Spark course day: "spark:d3", mirrored by syncMarks() when every required item of the day is
 //    ticked on the Spark roadmap page (items titled "optional" are not required);
 //  - a Databricks roadmap day: "databricks:d3", mirrored the same way from the Databricks page;
@@ -14,10 +16,10 @@
 // A mark made by syncMarks carries src "roadmap", so unticking a line on its page takes it away again.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.TrackPlan=factory();})(globalThis,function(){
   const ZILLACODE_PER_DAY=4;
-  const TRACKS=['spark','zillacode','databricks','apis'];
-  const NAMES={spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
+  const TRACKS=['blockm','spark','zillacode','databricks','apis'];
+  const NAMES={blockm:'Block M roadmap',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
   // Tracks whose days come from a day-by-day roadmap JSON (scripts/build_databricks_roadmap.py).
-  const ROADMAP_TRACKS=['databricks','apis'];
+  const ROADMAP_TRACKS=['blockm','databricks','apis'];
   const problemKey=number=>'zillacode:'+number;
   // "≈ 1 h 25 min", "≈ 3 h", "≈ 45 min" → minutes.
   function minutesOf(text){
@@ -44,8 +46,8 @@
     return (roadmap?.days||[]).filter(d=>Number(d.minutes)>0).map(d=>({key:track+':'+d.key,track,number:d.number,label:d.label,title:d.title,minutes:Number(d.minutes)}));
   }
   // The whole track, or null when there is nothing to plan.
-  function build({spark,zillacode,databricks,apis}={}){
-    const days=[...sparkDays(spark),...zillacodeDays(zillacode),...roadmapDays('databricks',databricks),...roadmapDays('apis',apis)];
+  function build({blockm,spark,zillacode,databricks,apis}={}){
+    const days=[...roadmapDays('blockm',blockm),...sparkDays(spark),...zillacodeDays(zillacode),...roadmapDays('databricks',databricks),...roadmapDays('apis',apis)];
     return days.length?{days}:null;
   }
 

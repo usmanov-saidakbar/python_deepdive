@@ -4,13 +4,14 @@ test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
-const plan=p=>p.locator('#daily-plan :is(.topic-card h3, .problem-title)').allTextContents();
+// The topic and the problems; a track day (Block M, Spark, ...) is a card of its own after them.
+const plan=p=>p.locator('#daily-plan :is(.topic-card:not(.track-card) h3, .problem-title)').allTextContents();
 const step=(p,title)=>p.locator('#daily-plan .topic-steps li').filter({has:p.getByRole('button',{name:title,exact:true})});
 
 test('Today opens the supplied lesson, records completion and keeps a stable daily routine',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/preparation.html');
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Block M roadmap']);
   const lesson=step(page,'Conditionals');
   await expect(lesson).toBeVisible();
   await expect(lesson.getByRole('link',{name:'Watch Conditionals video'})).toHaveAttribute('href','https://t.me/sm1523/62');
@@ -26,7 +27,7 @@ test('Today opens the supplied lesson, records completion and keeps a stable dai
   await expect(lesson).toHaveClass(/done/);
   expect(await plan(page)).toEqual(titles);
   // Finishing the topic marks its lessons and the stage; Undo restores both.
-  const card=page.locator('#daily-plan .topic-card');
+  const card=page.locator('#daily-plan .topic-card:not(.track-card)');
   await card.getByRole('button',{name:'Mark as learned'}).click();
   await expect(card).toHaveClass(/done/);await expect(step(page,'Functions')).toHaveClass(/done/);
   await card.getByRole('button',{name:'Undo'}).click();
@@ -74,7 +75,7 @@ test('local exercises: topic exercises rate and filter, interview tasks keep cla
 
 test('study buttons open ChatGPT and Claude with a prompt on the topic that cites the official docs',async({page})=>{
   await page.goto('/preparation.html');
-  const card=page.locator('#daily-plan .topic-card');
+  const card=page.locator('#daily-plan .topic-card:not(.track-card)');
   const gpt=card.getByRole('link',{name:'Learn with ChatGPT'}),claude=card.getByRole('link',{name:'Learn with Claude'});
   const href=await gpt.getAttribute('href');expect(href).toMatch(/^https:\/\/chatgpt\.com\/\?q=/);
   const prompt=new URL(href).searchParams.get('q');
@@ -140,7 +141,7 @@ test('a simple checklist opens a real scored diagnostic without awarding a job l
   const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
   await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','Block M','Databricks','Web APIs','Settings']);
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Block M roadmap']);
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();
   const attempt=await(await pending).json();await expect(page.locator('#competence-session')).toBeVisible();
