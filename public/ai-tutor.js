@@ -97,7 +97,7 @@
       docs:'Base everything on official documentation (MDN, the API\'s own docs, the Python library docs), link the exact pages you use, and keep your answers short.',
     },
     blockm:{
-      who:"I'm a trainee data engineer on the Innowise Big Data DE Trainee course, doing Block M: databases (PostgreSQL), data modeling and Data Vault, MPP, Snowflake, dbt, Airflow and Airbyte. I work on a Mac with Docker, Python 3.12 and a Snowflake trial (Enterprise edition).",
+      who:"I'm a trainee data engineer on the Innowise Big Data DE Trainee course, doing its data warehouse module: databases (PostgreSQL), data modeling and Data Vault, MPP, Snowflake, dbt, Airflow and Airbyte. I work on a Mac with Docker, Python 3.12 and a Snowflake trial (Enterprise edition).",
       project:'The labs use Pagila in PostgreSQL 18 and the Airline Dataset (98,619 passenger rows). The graded tasks are a Snowflake DWH loaded by Airflow (task 1), a loop procedure in Postgres and Snowflake (task 2), a Streamlit database-clone tool with grants (task 3), and SADA: Airflow sets up Pagila and Sakila, Airbyte replicates them to Snowflake, and dbt builds staging, marts and analytics models.',
       rules:"The Checklist questions and the task texts are copied word for word from my course, so don't reword them. My mentor grades the tasks and I must defend every line, so never write a task's solution, code, SQL or GRANT list: give concepts, small examples on other data, hints and reviews.",
       docs:'Base everything on official documentation (PostgreSQL, Snowflake, dbt, Airflow, Airbyte, the Kimball Group), link the exact pages you use, and keep your answers short.',
@@ -114,7 +114,7 @@
     const course=has('course'),learn=has('learn'),build=has('build'),check=has('check yourself');
     // A Build or Practice part written as a job ticket ("Build — job task, ...").
     const ticket=labels.some(l=>/^(build|practice) — (job task|on-call drill)/.test(l));
-    // Block M: a graded task day gets hints only, and a theory day quizzes the LMS checklist questions.
+    // Data Warehouse roadmap (blockm): a graded task day gets hints only, and a theory day quizzes the LMS checklist questions.
     const graded=Boolean(about.graded)&&labels.some(l=>about.graded.test(l));
     const quiz=Boolean(about.quiz)&&!graded&&labels.some(l=>about.quiz.test(l));
     const how=[];

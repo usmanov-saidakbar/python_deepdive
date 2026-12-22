@@ -4,7 +4,7 @@
 //  - databricks.html: data-source /api/databricks-roadmap (data/databricks-roadmap.json), saved under
 //    /api/databricks-roadmap-progress; a second view on that page is the video lessons (app.js);
 //  - apis.html: the Web APIs roadmap, /api/apis-roadmap (data/apis-roadmap.json) and /api/apis-roadmap-progress;
-//  - block-m.html: the Block M roadmap, /api/block-m-roadmap (data/block-m-roadmap.json) and
+//  - data-warehouse.html: the Data Warehouse roadmap, /api/block-m-roadmap (data/block-m-roadmap.json) and
 //    /api/block-m-roadmap-progress.
 // All three JSON files are built from Markdown by scripts/build_databricks_roadmap.py. A day may hold quotes (a text
 // copied word for word, shown as written) and LMS checklists (shown in red); see renderBlocks.

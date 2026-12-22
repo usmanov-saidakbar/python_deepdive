@@ -45,8 +45,8 @@ async function loadCourseProgress() {
     progress.courseProgress=Object.fromEntries(Object.entries(data).filter(([,status])=>['done','in_progress','not_watched'].includes(status)));
   } catch { courseSyncError='Course sync is unavailable. Your saved lesson progress is still used.'; }
 }
-// The data engineering track is part of the daily plan (TrackPlan): the Block M roadmap (/api/block-m-roadmap,
-// ticked on block-m.html), then the Spark course (/api/roadmap, ticked on the Spark roadmap page), then
+// The data engineering track is part of the daily plan (TrackPlan): the Data Warehouse roadmap (/api/block-m-roadmap,
+// ticked on data-warehouse.html), then the Spark course (/api/roadmap, ticked on the Spark roadmap page), then
 // Zillacode's problems (/api/zillacode-problems, ticked here on Today), then the Databricks roadmap
 // (/api/databricks-roadmap, ticked on the Databricks page), then the Web APIs roadmap (/api/apis-roadmap,
 // ticked on apis.html). A day finished on its page is mirrored into progress.checked ("blockm:d3",
@@ -71,7 +71,7 @@ async function loadTrackPlan(){
     }
   }catch{trackSources={};trackPlan=null;trackTicks=emptyTicks();}
 }
-// A planned track task's day, from its source: a Block M, Spark, Databricks or Web APIs day, or a Zillacode set's problems.
+// A planned track task's day, from its source: a Data Warehouse, Spark, Databricks or Web APIs day, or a Zillacode set's problems.
 function trackDayOf(t){
   if(t.track==='spark')return trackSources.spark?.find(d=>'spark:d'+d.day===t.dayKey)||null;
   if(TrackPlan.ROADMAP_TRACKS.includes(t.track))return trackSources[t.track]?.days.find(d=>t.track+':'+d.key===t.dayKey)||null;
@@ -552,9 +552,9 @@ function zillacodeCard(task){
   if(done){const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());card.appendChild(actions);}
   return card;
 }
-// A day of the Block M, Databricks or Web APIs roadmap: it is done when all its lines are ticked on its page.
+// A day of the Data Warehouse, Databricks or Web APIs roadmap: it is done when all its lines are ticked on its page.
 const ROADMAP_CARDS={
-  blockm:{name:'Block M',page:'/block-m.html',where:'the Block M page'},
+  blockm:{name:'Data Warehouse',page:'/data-warehouse.html',where:'the Data Warehouse page'},
   databricks:{name:'Databricks',page:'/databricks.html',where:'the Databricks page'},
   apis:{name:'Web APIs',page:'/apis.html',where:'the Web APIs page'},
 };
@@ -605,7 +605,7 @@ function renderDaySwitch(routine){
   const sub=document.getElementById('today-sub');
   sub.textContent=tomorrow
     ? (routine.preview?'A preview, assuming today’s plan gets finished. Do any of it now if you want: tomorrow keeps it.':'You started tomorrow’s plan early. It is saved and opens as it is tomorrow.')
-    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':({blockm:'One big topic or two small ones, four problems, and a day of the Block M roadmap.',spark:'One big topic or two small ones, four problems, and a day of the Spark course.',zillacode:'One big topic or two small ones, four problems, and four Zillacode problems.',databricks:'One big topic or two small ones, four problems, and a day of the Databricks roadmap.',apis:'One big topic or two small ones, four problems, and a day of the Web APIs roadmap.'})[routine.tasks.find(t=>t.type==='track')?.track]||'One big topic or two small ones, then four problems.';
+    : routine.tasks.some(t=>t.type==='deadline')?'Your deadline project comes first, task by task.':({blockm:'One big topic or two small ones, four problems, and a day of the Data Warehouse roadmap.',spark:'One big topic or two small ones, four problems, and a day of the Spark course.',zillacode:'One big topic or two small ones, four problems, and four Zillacode problems.',databricks:'One big topic or two small ones, four problems, and a day of the Databricks roadmap.',apis:'One big topic or two small ones, four problems, and a day of the Web APIs roadmap.'})[routine.tasks.find(t=>t.type==='track')?.track]||'One big topic or two small ones, then four problems.';
   let bar=document.getElementById('day-switch');
   if(!bar){
     bar=html('div','day-switch');bar.id='day-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Which day');

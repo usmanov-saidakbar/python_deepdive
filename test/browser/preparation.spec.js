@@ -4,14 +4,14 @@ test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
-// The topic and the problems; a track day (Block M, Spark, ...) is a card of its own after them.
+// The topic and the problems; a track day (Data Warehouse, Spark, ...) is a card of its own after them.
 const plan=p=>p.locator('#daily-plan :is(.topic-card:not(.track-card) h3, .problem-title)').allTextContents();
 const step=(p,title)=>p.locator('#daily-plan .topic-steps li').filter({has:p.getByRole('button',{name:title,exact:true})});
 
 test('Today opens the supplied lesson, records completion and keeps a stable daily routine',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/preparation.html');
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Block M roadmap']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Data Warehouse roadmap']);
   const lesson=step(page,'Conditionals');
   await expect(lesson).toBeVisible();
   await expect(lesson.getByRole('link',{name:'Watch Conditionals video'})).toHaveAttribute('href','https://t.me/sm1523/62');
@@ -114,7 +114,7 @@ test('all progress namespaces persist through the frontend proxy and validate in
 test('all mobile views fit the viewport, old URL redirects and packed slides are restored',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/leetcode.html');await expect(page).toHaveURL(/preparation\.html$/);
   await expect(page.locator('#daily-plan .topic-card').first()).toBeVisible();
-  await expect(page.locator('.mobile-navigation a')).toHaveText(['Today','Exercises','Block M','Databricks','Web APIs','Settings']);
+  await expect(page.locator('.mobile-navigation a')).toHaveText(['Today','Exercises','Warehouse','Databricks','Web APIs','Settings']);
   for(const view of ['exercises','settings','today']){
     await page.locator(`.mobile-navigation [data-view="${view}"]`).click();await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
@@ -140,8 +140,8 @@ test('the named Today dashboard is home and existing course pages share the work
 test('a simple checklist opens a real scored diagnostic without awarding a job level',async({page,request})=>{
   const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
-  await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','Block M','Databricks','Web APIs','Settings']);
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Block M roadmap']);
+  await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','Data Warehouse','Databricks','Web APIs','Settings']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Data Warehouse roadmap']);
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();
   const attempt=await(await pending).json();await expect(page.locator('#competence-session')).toBeVisible();

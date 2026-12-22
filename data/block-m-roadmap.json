@@ -1,16 +1,16 @@
 {
- "title": "Block M Roadmap: Databases, Snowflake, Data Modeling and dbt",
+ "title": "Data Warehouse Roadmap: Databases, Snowflake, Data Modeling and dbt",
  "overview": [
   {
    "heading": "",
    "blocks": [
     {
      "t": "p",
-     "text": "**Goal:** Finish Block M of the Innowise Big Data DE Trainee course in one month. You answer every checklist question in your own words, and you finish Snowflake tasks 1, 2 and 3 and the SADA task."
+     "text": "**Goal:** Finish the data warehouse module of the Innowise Big Data DE Trainee course in one month. You answer every checklist question in your own words, and you finish Snowflake tasks 1, 2 and 3 and the SADA task."
     },
     {
      "t": "p",
-     "text": "**Time:** 30 study days of about 7 hours (about 210 hours), plus a 90-minute Day 0. The LMS estimate for Block M is about 300 hours. This plan fits it into a month by pairing every topic with a lab and by reusing the same data across days: Pagila for databases, the Airline Dataset for modeling and Snowflake task 1, and Pagila and Sakila for SADA."
+     "text": "**Time:** 30 study days of about 7 hours (about 210 hours), plus a 90-minute Day 0. The LMS estimate for this module is about 300 hours. This plan fits it into a month by pairing every topic with a lab and by reusing the same data across days: Pagila for databases, the Airline Dataset for modeling and Snowflake task 1, and Pagila and Sakila for SADA."
     },
     {
      "t": "p",
@@ -151,15 +151,15 @@
        "id": "d0-3"
       },
       {
-       "text": "Create a Git repository `block-m-labs` with a folder per day. Put `.env`, `*.p8`, `data/` and `.venv/` in `.gitignore` in the first commit.",
+       "text": "Create a Git repository `dwh-labs` with a folder per day. Put `.env`, `*.p8`, `data/` and `.venv/` in `.gitignore` in the first commit.",
        "id": "d0-4"
       },
       {
-       "text": "Create a Python 3.12 environment for Block M with uv: `uv venv --python 3.12`, then `uv pip install \"psycopg[binary]\" pandas`. [uv](https://docs.astral.sh/uv/)",
+       "text": "Create a Python 3.12 environment for the labs with uv: `uv venv --python 3.12`, then `uv pip install \"psycopg[binary]\" pandas`. [uv](https://docs.astral.sh/uv/)",
        "id": "d0-5"
       },
       {
-       "text": "Copy `Airline Dataset.csv` from Downloads into `block-m-labs/data/`. It is the input for Days 6–8 and Snowflake task 1. It stays out of Git.",
+       "text": "Copy `Airline Dataset.csv` from Downloads into `dwh-labs/data/`. It is the input for Days 6–8 and Snowflake task 1. It stays out of Git.",
        "id": "d0-6"
       },
       {
@@ -167,7 +167,7 @@
        "id": "d0-7"
       },
       {
-       "text": "Open the Block M lessons in the LMS and keep them in one browser tab group.",
+       "text": "Open the module's lessons in the LMS and keep them in one browser tab group.",
        "id": "d0-8"
       }
      ]
@@ -3502,7 +3502,7 @@
     },
     {
      "t": "p",
-     "text": "The Airline Dataset is already in your `block-m-labs/data/` folder (Day 0). The LMS link is [Airline Dataset on Google Drive](https://drive.google.com/file/d/1IzIRc8zC49sQs8vEUw2k4zV37DIu5rkU/view)."
+     "text": "The Airline Dataset is already in your `dwh-labs/data/` folder (Day 0). The LMS link is [Airline Dataset on Google Drive](https://drive.google.com/file/d/1IzIRc8zC49sQs8vEUw2k4zV37DIu5rkU/view)."
     },
     {
      "t": "label",
@@ -5723,13 +5723,13 @@
    "number": 30,
    "label": "Day 30",
    "key": "d30",
-   "title": "SADA end to end, the final PR, and Block M wrap-up",
+   "title": "SADA end to end, the final PR, and the module wrap-up",
    "minutes": 420,
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
      "t": "p",
-     "text": "About 7 hours: one DAG runs the whole chain, master gets the final version, and every Block M lesson gets closed in the LMS."
+     "text": "About 7 hours: one DAG runs the whole chain, master gets the final version, and every lesson of the module gets closed in the LMS."
     },
     {
      "t": "label",
@@ -5792,7 +5792,7 @@
        "id": "d30-8"
       },
       {
-       "text": "Block M wrap-up: open every Block M lesson in the LMS, check each red question here is ticked, and press \"Complete & Continue\". Proof: every lesson shows as complete.",
+       "text": "Module wrap-up: open every lesson of the module in the LMS, check each red question here is ticked, and press \"Complete & Continue\". Proof: every lesson shows as complete.",
        "id": "d30-9"
       }
      ]

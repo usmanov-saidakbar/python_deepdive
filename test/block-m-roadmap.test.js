@@ -1,6 +1,6 @@
 'use strict';
-// data/block-m-roadmap.json feeds block-m.html, the one-month plan for Block M of the Innowise Big Data DE
-// Trainee course. It is built from ../block-m-roadmap.md by scripts/build_databricks_roadmap.py. The LMS
+// data/block-m-roadmap.json feeds data-warehouse.html, the one-month plan for the data warehouse module (Block M in
+// the LMS) of the Innowise Big Data DE Trainee course. It is built from ../block-m-roadmap.md by scripts/build_databricks_roadmap.py. The LMS
 // checklists must stay word for word: test/fixtures/block-m-lms-lines.txt holds every line of them as the
 // LMS writes it (copied from the LMS screenshots), and each must be in the JSON unchanged and shown in red.
 // The other checks catch a lost day, a repeated task id, a changed day key, a non-https link, and a
@@ -34,7 +34,7 @@ function redItems(entry) {
 }
 
 test('the plan is Day 0 and 30 study days of 7 hours, in order, each with tasks', () => {
-  assert.equal(data.title, 'Block M Roadmap: Databases, Snowflake, Data Modeling and dbt');
+  assert.equal(data.title, 'Data Warehouse Roadmap: Databases, Snowflake, Data Modeling and dbt');
   assert.deepEqual(days.map(d => d.number), Array.from({ length: 31 }, (_, i) => i));
   days.forEach(d => {
     assert.equal(d.label, `Day ${d.number}`);
@@ -53,7 +53,7 @@ test('the plan is Day 0 and 30 study days of 7 hours, in order, each with tasks'
 });
 
 test('every LMS checklist line is in the plan word for word', () => {
-  assert.ok(lmsLines.length > 400, 'the fixture holds the whole Block M checklist');
+  assert.ok(lmsLines.length > 400, 'the fixture holds the whole LMS checklist of the module');
   const have = new Set();
   for (const d of days) for (const b of d.blocks) {
     if (b.t === 'list') b.items.forEach(i => have.add(words(i.text)));

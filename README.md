@@ -343,9 +343,9 @@ will be if today's gets finished. Anything done from it (a topic step, a problem
 rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
-The Python, Block M, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
-share the same shell. Block M, Databricks and Web APIs are the third to fifth items of the sidebar (and
-of the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
+The Python, Data Warehouse, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
+share the same shell. Data Warehouse ("Warehouse" in the mobile bar), Databricks and Web APIs are the third to
+fifth items of the sidebar (and of the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
 **More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
@@ -738,9 +738,10 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   Progress is saved under `databricks:<email>` in Upstash via `GET`/`PUT
   /api/databricks-progress/:email`, separate from the Python page's.
 
-## Block M tab
+## Data Warehouse tab
 
-`/block-m.html` is a one-month plan for Block M of the Innowise Big Data DE Trainee course: databases
+`/data-warehouse.html` is a one-month plan for the data warehouse module of the Innowise Big Data DE Trainee
+course (Block M in the course LMS; the old address `/block-m.html` redirects here): databases
 (PostgreSQL internals on Pagila), data modeling and Data Vault (on the Airline Dataset), MPP, Snowflake
 theory, Snowflake tasks 1 to 3, dbt and SADA (Snowflake, Airflow, dbt, Airbyte). It is Day 0 (setup,
 90 minutes) and Days 1 to 30 (7 hours each, about 210 hours), in an order chosen so each topic is
@@ -759,8 +760,10 @@ ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts t
 - Source: `../block-m-roadmap.md`, built with
   `python3 scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json`.
   The LMS text it copies is kept in `../block-m-checklists.md`. Served at `GET /api/block-m-roadmap`.
-- Ticks and notes: `/api/block-m-roadmap-progress/:email`, saved under `block-m-roadmap:<email>`.
-- **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`. Block M links are up to about
+- Ticks and notes: `/api/block-m-roadmap-progress/:email`, saved under `block-m-roadmap:<email>`. The data
+  file, the API, the progress namespace and the internal track key `blockm` keep their old names, so ticks
+  saved before the rename still count.
+- **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`. Its links are up to about
   14,400 characters, because they carry the day's LMS questions; chatgpt.com accepted a 32,000-character
   `?q=` link when this was checked, and the prompt is copied to the clipboard as well.
 - Daily plan: the first part of the data engineering track (below).
@@ -789,7 +792,7 @@ permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys 
 - **Learn with ChatGPT** at the end of every day: `AiTutor.roadmapLink(day, 'apis')` uses the Web
   APIs learner, project and scraping rules (`ROADMAPS` in `public/ai-tutor.js`) instead of the
   Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
-- Daily plan: the last part of the data engineering track (below), after Block M.
+- Daily plan: the last part of the data engineering track (below), after the Data Warehouse roadmap.
 
 ## Data engineering track on Today
 
@@ -797,9 +800,9 @@ Every study day on Today gets one more task after the topic and the four problem
 unfinished step of the **data engineering track**, in this order (`public/track-plan.js`,
 `TrackPlan`; `CareerPlan.dayPlan` adds it as a `type: "track"` task):
 
-1. **Block M roadmap**: its 31 days (Day 0 to Day 30), done when all their lines, red LMS questions
-   included, are ticked on `/block-m.html` (`progress.checked["blockm:d3"]`). It comes first because
-   Block M of the Innowise course is due within a month. The card links to `/block-m.html#day-3`.
+1. **Data Warehouse roadmap**: its 31 days (Day 0 to Day 30), done when all their lines, red LMS questions
+   included, are ticked on `/data-warehouse.html` (`progress.checked["blockm:d3"]`). It comes first because
+   the module is due within a month. The card links to `/data-warehouse.html#day-3`.
 2. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
    day's `time`). A day is done when every item of it is ticked on `/roadmap.html` (items titled
    "optional" are not needed); Today mirrors that into `progress.checked["spark:d3"]`. The card
@@ -820,7 +823,7 @@ the mark away again. Today loads all five sources or none: a later part is never
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
 `databricks` task are read as track tasks. The career forecast plans one track step per study day,
-so the "Block M → Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
+so the "Data Warehouse → Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
 the whole track and for each part. The track runs alongside the levels: it does not move Junior,
 Middle or Strong Middle, and its tasks are left out of the recent-pace figure. A deadline project
 still owns its days.

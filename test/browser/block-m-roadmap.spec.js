@@ -1,16 +1,20 @@
-// The Block M page: the one-month plan for Block M of the Innowise course (data/block-m-roadmap.json), Day 0 to
+// The Data Warehouse page: the one-month plan for the data warehouse module of the Innowise course (Block M in its
+// LMS; data/block-m-roadmap.json), Day 0 to
 // Day 30. LMS checklist questions show in red, word for word; graded task texts show as grey quotes with no
 // checkboxes. Ticks and notes are saved per account under /api/block-m-roadmap-progress.
 const { test, expect, currentEmail } = require('./account-fixture');
 
-test('the Block M page shows red LMS questions and word-for-word task quotes, and saves ticks and notes', async ({ page, request }) => {
+test('the Data Warehouse page shows red LMS questions and word-for-word task quotes, and saves ticks and notes', async ({ page, request }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const email = await currentEmail(request);
+  // The old address still works.
   await page.goto('/block-m.html');
+  await expect(page).toHaveURL(/\/data-warehouse\.html$/);
   await expect(page.locator('#roadmap-view')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText('Data Warehouse: Databases, Snowflake, Data Modeling and dbt');
   // Overview, Day 0 to Day 30, Trackers.
   await expect(page.locator('#roadmap-tabs .tab')).toHaveCount(33);
-  await expect(page.getByRole('link', { name: 'Block M' }).first()).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Data Warehouse' }).first()).toHaveAttribute('aria-current', 'page');
 
   await page.getByRole('button', { name: 'Day 1', exact: true }).click();
   const red = page.locator('#roadmap-day .list.rm-checklist');
@@ -51,11 +55,11 @@ test('the Block M page shows red LMS questions and word-for-word task quotes, an
   expect(errors).toEqual([]);
 });
 
-test('the Block M page fits a phone: six items in the bottom bar and no sideways scrolling', async ({ page }) => {
+test('the Data Warehouse page fits a phone: six items in the bottom bar and no sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/block-m.html');
+  await page.goto('/data-warehouse.html');
   await page.getByRole('button', { name: 'Day 27', exact: true }).click();
   await expect(page.locator('.mobile-navigation a')).toHaveCount(6);
-  await expect(page.locator('.mobile-navigation a.active')).toHaveText('Block M');
+  await expect(page.locator('.mobile-navigation a.active')).toHaveText('Warehouse');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

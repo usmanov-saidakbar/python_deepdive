@@ -1,5 +1,5 @@
-// The data engineering track of the daily plan, in this order: the Block M roadmap (data/block-m-roadmap.json,
-// the block-m.html page: Block M of the Innowise course, due within a month, so it comes first), then the
+// The data engineering track of the daily plan, in this order: the Data Warehouse roadmap (data/block-m-roadmap.json,
+// the data-warehouse.html page: a module of the Innowise course, due within a month, so it comes first), then the
 // Spark course (data/roadmap.json, the Spark roadmap page), then Zillacode's 52 problems
 // (data/zillacode-problems.json, four a day, easiest first), then the Databricks roadmap
 // (data/databricks-roadmap.json), then the Web APIs roadmap (data/apis-roadmap.json, the apis.html page). While the track has
@@ -7,7 +7,8 @@
 // problems (CareerPlan.dayPlan), so Today and the career forecast both count it.
 //
 // What marks a track day done, in progress.checked:
-//  - a Block M roadmap day: "blockm:d3", mirrored from block-m.html like the other roadmap days below;
+//  - a Data Warehouse roadmap day: "blockm:d3", mirrored from data-warehouse.html like the other roadmap days below
+//    ("blockm" is its internal key: the module is Block M in the course LMS, and saved marks use it);
 //  - a Spark course day: "spark:d3", mirrored by syncMarks() when every required item of the day is
 //    ticked on the Spark roadmap page (items titled "optional" are not required);
 //  - a Databricks roadmap day: "databricks:d3", mirrored the same way from the Databricks page;
@@ -17,7 +18,7 @@
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.TrackPlan=factory();})(globalThis,function(){
   const ZILLACODE_PER_DAY=4;
   const TRACKS=['blockm','spark','zillacode','databricks','apis'];
-  const NAMES={blockm:'Block M roadmap',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
+  const NAMES={blockm:'Data Warehouse roadmap',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
   // Tracks whose days come from a day-by-day roadmap JSON (scripts/build_databricks_roadmap.py).
   const ROADMAP_TRACKS=['blockm','databricks','apis'];
   const problemKey=number=>'zillacode:'+number;

@@ -1,8 +1,8 @@
 'use strict';
-// The data engineering track of the daily plan (public/track-plan.js): the Block M roadmap first, then the
+// The data engineering track of the daily plan (public/track-plan.js): the Data Warehouse roadmap first, then the
 // Spark course, then Zillacode's 52 problems four a day, then the Databricks roadmap, then the Web APIs
 // roadmap. One track day per study day, after the topic and the four problems. These checks cover the order,
-// the plan, the forecast, the pace and the mirror of days finished on the Block M, Spark, Databricks and Web
+// the plan, the forecast, the pace and the mirror of days finished on the Data Warehouse, Spark, Databricks and Web
 // APIs pages.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -25,7 +25,7 @@ const finishPart = (p, part) => { for (const d of plan.days.filter(d => d.track 
 const today = '2026-12-22';
 const trackTaskOf = day => day.tasks.filter(t => t.type === 'track');
 
-test('the track is the Block M roadmap (31 days), then the Spark course (15 days), Zillacode (13 sets of 4, easiest first), the Databricks roadmap (15 days) and the Web APIs roadmap (13 days)', () => {
+test('the track is the Data Warehouse roadmap (31 days), then the Spark course (15 days), Zillacode (13 sets of 4, easiest first), the Databricks roadmap (15 days) and the Web APIs roadmap (13 days)', () => {
   assert.deepEqual(plan.days.map(d => d.track), [...Array(31).fill('blockm'), ...Array(15).fill('spark'), ...Array(13).fill('zillacode'), ...Array(15).fill('databricks'), ...Array(13).fill('apis')]);
   assert.deepEqual(plan.days.slice(0, 31).map(d => d.key), Array.from({ length: 31 }, (_, i) => 'blockm:d' + i));
   assert.deepEqual([plan.days[0].minutes, plan.days[1].minutes, plan.days[30].minutes], [90, 420, 420], 'a 90-minute setup, then 7-hour days');
@@ -45,12 +45,12 @@ test('the track is the Block M roadmap (31 days), then the Spark course (15 days
   assert.equal(Track.minutesOf('≈ 1 h'), 60);
 });
 
-test('every study day gets the next unfinished track day after the topic and the problems: Block M, then Spark, Zillacode, Databricks and Web APIs', () => {
+test('every study day gets the next unfinished track day after the topic and the problems: Data Warehouse, then Spark, Zillacode, Databricks and Web APIs', () => {
   const p = learner();
   let day = Career.dayPlan(catalog, catalog.problems, p, null, today);
   const last = day.tasks.at(-1);
   assert.deepEqual([last.type, last.track, last.dayKey, last.label], ['track', 'blockm', 'blockm:d0', 'Day 0']);
-  assert.match(last.reason, /^Block M of the Innowise course comes first/);
+  assert.match(last.reason, /^The Data Warehouse module of the Innowise course comes first/);
   assert.equal(trackTaskOf(day).length, 1, 'one track day per study day');
   assert.ok(day.tasks.some(t => t.type === 'learn') && day.tasks.filter(t => t.problem).length === 4, 'the regular plan is still there');
   const without = Career.dayPlan(catalog, catalog.problems, { ...p, track: null }, null, today);
@@ -59,7 +59,7 @@ test('every study day gets the next unfinished track day after the topic and the
 
   p.checked['blockm:d0'] = mark;
   assert.equal(trackTaskOf(Career.dayPlan(catalog, catalog.problems, p, null, today))[0].dayKey, 'blockm:d1', 'finished days are skipped');
-  // Days of later parts finished early don't jump the queue: Block M still comes first.
+  // Days of later parts finished early don't jump the queue: the Data Warehouse roadmap still comes first.
   p.checked['spark:d1'] = mark;
   p.checked['databricks:d0'] = mark;
   assert.equal(trackTaskOf(Career.dayPlan(catalog, catalog.problems, p, null, today))[0].track, 'blockm');
@@ -110,7 +110,7 @@ test('the forecast puts one track day on each study day: 87 study days, with an 
   assert.deepEqual(r.roadmap.parts, { blockm: { left: 31, days: at(30) }, spark: { left: 15, days: at(45) }, zillacode: { left: 13, days: at(58) }, databricks: { left: 15, days: at(73) }, apis: { left: 13, days: at(86) } });
   const seven = Career.forecast(catalog, catalog.problems, { ...learner(), profile: { daysPerWeek: 7 } }, state, today);
   assert.equal(seven.roadmap.days, 86);
-  assert.equal(seven.roadmap.parts.blockm.days, 30, 'Block M fits in a month at 7 study days a week');
+  assert.equal(seven.roadmap.parts.blockm.days, 30, 'The Data Warehouse roadmap fits in a month at 7 study days a week');
   const blockmDone = Career.forecast(catalog, catalog.problems, finishPart(learner(), 'blockm'), state, today);
   assert.equal(blockmDone.roadmap.left, 56);
   assert.deepEqual(blockmDone.roadmap.parts.blockm, { left: 0, days: 0 });
@@ -198,7 +198,7 @@ test('a Web APIs roadmap day is mirrored from its own page under "apis:" keys, a
   assert.deepEqual(Track.roadmapDays('apis', apis).map(d => d.key).slice(0, 2), ['apis:d0', 'apis:d1']);
 });
 
-test('a Block M roadmap day is mirrored from block-m.html under "blockm:" keys, apart from the other roadmaps', () => {
+test('a Data Warehouse roadmap day is mirrored from data-warehouse.html under "blockm:" keys, apart from the other roadmaps', () => {
   const day = blockm.days.find(d => d.key === 'd3');
   const ids = day.blocks.flatMap(b => b.t === 'list' ? b.items.map(i => i.id) : b.id ? [b.id] : []);
   assert.ok(ids.length > 20 && ids.every(id => id.startsWith('d3-')), 'red LMS questions are ticks of the day too');

@@ -37,6 +37,8 @@ function normalizeEmail(raw) {
 
 app.get("/", (req, res) => res.redirect(302, "/preparation.html"));
 app.get("/leetcode.html", (req, res) => res.redirect(301, "/preparation.html"));
+// The Data Warehouse page was block-m.html (Block M is its name in the course LMS).
+app.get("/block-m.html", (req, res) => res.redirect(301, "/data-warehouse.html"));
 app.use(express.static(path.join(__dirname, "public")));
 // Local exercise kits: each exercise as a ZIP (task, starter files, data), built from the
 // course files on request. Public, like the static files above.
@@ -165,7 +167,8 @@ app.get("/api/apis-roadmap", (req, res) => {
   }
 });
 
-// The Block M roadmap on block-m.html, the one-month plan for Block M of the Innowise course
+// The Data Warehouse roadmap on data-warehouse.html, the one-month plan for the data warehouse module of the
+// Innowise course (Block M in its LMS; the file, API and progress names keep "block-m" so saved ticks stay)
 // (data/block-m-roadmap.json: scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json).
 app.get("/api/block-m-roadmap", (req, res) => {
   try {
