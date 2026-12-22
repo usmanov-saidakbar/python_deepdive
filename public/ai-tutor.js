@@ -123,9 +123,9 @@
   //    are quizzed one at a time.
   //  - do: the hands-on part. The chat walks through the Build steps, explains each in depth, lets the
   //    learner write the code, reviews it, and ends with the Check yourself questions.
-  // Both carry the plan of the day, so either chat knows what the other part covers, minus what only the other
-  // chat needs: Learn leaves out Check yourself, and Do leaves out the theory Checklist (kept on graded days,
-  // where it lists what the work must meet).
+  // Each carries the part of the day's plan its chat needs: Learn leaves out Check yourself and, on a day that is
+  // not graded, the Build steps; Do leaves out the theory Checklist (kept on graded days, where it lists what the
+  // work must meet). On graded days Learn keeps the Build steps, so it can teach the ideas they need.
   const DEPTH="what it is and which problem it solves; how it works under the hood, step by step; a small runnable example with its real output; the trade-offs, limits and edge cases; the common mistakes and the follow-up questions an interviewer would ask; and how it is used in real data engineering work. Use a table or a text diagram when it makes the idea clearer.";
   const PACE="Take the space you need: long, detailed answers are fine, and don't skip the \"how it works\" part. Teach one item per message, and wait for me to say \"next\" before you move on.";
   const MODES={
@@ -149,14 +149,17 @@
     const how=[];
     if(!doing){
       if(course)how.push("Start with the Course part. Before it, tell me what it covers, why it matters and what to watch for. When I tell you which step I'm on, explain in depth the concepts it uses, with an example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 questions and tell me honestly what I missed.");
-      // A Learn item that ends with "Answers checklist: 4.1.1, 4.2.1" names the red questions it answers: those
-      // are quizzed right after the item, so the day goes topic by topic.
+      // A Learn item that ends with "Answers checklist: 4.1.1, 4.2.1" names the red questions it answers. A mentor
+      // checks the learner on exactly those questions, so the chat answers each one while it teaches the item, has
+      // the learner say it back, and ends the day with a sheet of all the answers.
       const answers=checklist&&!graded&&entry.blocks.some(b=>b.t==='list'&&b.items.some(i=>/Answers checklist:/.test(i.text)));
-      const grade='I answer in my own words first; then score my answer 1–5, say what was missing or wrong, and give a full model answer: how it works, an example, and the trap behind the question.';
-      if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time, in order, and teach each one in depth: ${DEPTH} Each Learn item ends with "Answers checklist: ...", the Checklist questions it answers. After you teach an item, quiz me on exactly those Checklist questions, one at a time. ${grade} Then move on to the next Learn item.`);
+      const answer='quote the question word for word, then give the answer I should give my mentor: first a clear spoken answer in 3–6 sentences, then the details behind it (how it works, a small example with its output, and the follow-up question a mentor is likely to ask, with its answer)';
+      const sayBack='Then ask me to say each of those answers back in my own words, one at a time; score each 1–5, say what was missing or wrong, and correct it.';
+      if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time, in order. Each Learn item ends with "Answers checklist: ...", the Checklist questions it answers; my mentor checks me on exactly these questions. For each item, first teach the topic in depth: ${DEPTH} While you teach it, answer each of its Checklist questions: ${answer}. ${sayBack} Then move on to the next Learn item. Teach an item with "No checklist question" the same way, without the answers.`);
       else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time and teach each one in depth: ${DEPTH} Then ask me one or two questions that check real understanding (why, what if), wait for my answer, and correct it before we go on.`);
       else if(!course)how.push(`Teach me in depth the concepts behind today's ${steps}, one at a time: ${DEPTH} Then ask me one or two questions that check real understanding, wait for my answer, and correct it before we go on.`);
-      if(checklist&&!graded&&!(learn&&answers))how.push(`Then quiz me on the Checklist questions one at a time. ${grade}`);
+      if(checklist&&!graded&&!(learn&&answers))how.push(`Then answer the Checklist questions one at a time, because my mentor checks me on them: for each, ${answer}. ${sayBack}`);
+      if(checklist&&!graded)how.push('When all items are done, give me a review sheet: every Checklist question of the day, word for word, with its short answer, so I can revise before my mentor checks me.');
       how.push(graded
         ?`Today's ${steps} are graded work that I do myself in a separate chat, so teach the ideas the task needs on other data, and never write the task's solution, even if I ask.`
         :`I do today's ${steps} in a separate chat, so stay on the theory here.`);
@@ -180,7 +183,7 @@
       `You will be my instructor for today's ${MODES[doing?'do':'learn'].title}, and I want it explained in depth. ${about.who}`,
       about.project
         +(course?" Part of today is one of the five Databricks Academy courses; I take it on Databricks' own learning page, which shows its steps.":''),
-      `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry,{checklist:about.quiz,skip:doing?(graded?[]:['checklist']):['check yourself']})}`,
+      `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry,{checklist:about.quiz,skip:doing?(graded?[]:['checklist']):(graded?['check yourself']:['check yourself','build','practice'])})}`,
       `How to ${doing?'work with me today':'teach me'}:\n`+how.map((line,i)=>`${i+1}. ${line}`).join('\n'),
       start,
     ].join('\n\n');

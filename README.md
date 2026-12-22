@@ -723,8 +723,12 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   the day's plan and ask for depth:
   - **Learn** is the theory: each Learn item taught one at a time (the problem it solves, how it works
     under the hood, a runnable example with output, trade-offs, mistakes, interview follow-ups, real
-    use), then the LMS Checklist questions quizzed with full model answers where a day has them. A day
-    with a Course block starts with the course. The Check yourself lines are left to the Do chat.
+    use). Where an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each
+    one while it teaches the item (the question word for word, a 3–6 sentence answer to give the mentor,
+    then the details and the mentor's likely follow-up), has the learner say it back and scores it, and
+    ends the day with a review sheet of every question and its short answer. A day with a Course block
+    starts with the course. Build and Check yourself are left to the Do chat (on graded days Learn keeps
+    the Build steps, to teach the ideas they need).
   - **Do** is the hands-on part: the Build steps in order, each explained in depth before the learner
     writes the code, one hint at a time, a review of what they paste, and the Check yourself questions
     at the end. Job tickets make the chat a team lead. The theory Checklist is left out, except on
