@@ -59,7 +59,7 @@
        "text": "Snowflake tasks 1, 2, 3 and SADA are graded by your mentor. This plan gives the steps, the docs and the questions to ask, never the solution. Type every line yourself: you will defend each one."
       },
       {
-       "text": "On task days the \"Learn with ChatGPT\" and \"Do with ChatGPT\" buttons ask ChatGPT for hints and reviews, not for finished code."
+       "text": "On task days the \"Learn with ChatGPT\" button asks ChatGPT for hints and reviews, not for finished code."
       },
       {
        "text": "Ask your mentor early. A question on Day 14 is cheap; a wrong design on Day 18 is expensive."
@@ -106,10 +106,10 @@
        "text": "**Read the red Checklist (5 minutes).** Don't answer yet: it shows what you must know by the end of the day."
       },
       {
-       "text": "**Learn, topic by topic.** Each Learn topic ends with \"Answers checklist: …\", the red questions it answers. Study the topic (press \"Learn with ChatGPT\" for an in-depth lesson), then answer those red questions in your own words and tick them. Then go to the next topic. Tick a red question only when you can answer it out loud in 1–2 minutes without notes."
+       "text": "**Learn, topic by topic.** Each Learn topic ends with \"Answers checklist: …\", the red questions it answers. Study the topic (press \"Learn with ChatGPT\": one chat teaches the day's topics with the red answers, then the Build), then answer those red questions in your own words and tick them. Then go to the next topic. Tick a red question only when you can answer it out loud in 1–2 minutes without notes."
       },
       {
-       "text": "**Build.** A lab or a task step; press \"Do with ChatGPT\" for a step-by-step guide. Each line is one action with a proof: a query result, a plan, a count, a screenshot or an error you caused on purpose."
+       "text": "**Build.** A lab or a task step; in the same chat, say \"next\" for a step-by-step guide. Each line is one action with a proof: a query result, a plan, a count, a screenshot or an error you caused on purpose."
       },
       {
        "text": "**Check yourself.** Answer without your notes."
