@@ -154,7 +154,9 @@ const blockMDay = n => blockM.days.find(d => d.number === n);
 test('a Data Warehouse theory day: Learn teaches and quizzes the LMS questions word for word, Do runs the lab', () => {
   const learn = learnOf(blockMDay(3), 'blockm');
   for (const part of ["today's theory, and I want it explained in depth", 'Innowise Big Data DE Trainee course, doing its data warehouse module', 'Pagila in PostgreSQL 18',
-    'Checklist — Databases theory - basics', '4.1.1. What is a database transaction?', 'teach each one in depth', 'quiz me on the Checklist questions one at a time',
+    'Checklist — Databases theory - basics', '4.1.1. What is a database transaction?', 'teach each one in depth',
+    'BEGIN, COMMIT, ROLLBACK and SAVEPOINT. PostgreSQL tutorial: Transactions (https://www.postgresql.org/docs/current/tutorial-transactions.html) → Answers checklist: 4.1.1',
+    'Each Learn item ends with "Answers checklist: ...", the Checklist questions it answers', 'After you teach an item, quiz me on exactly those Checklist questions, one at a time.', 'Then move on to the next Learn item.',
     'I answer in my own words first', 'give a full model answer: how it works, an example, and the trap behind the question',
     'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
     assert.ok(learn.includes(part), part);
@@ -181,7 +183,7 @@ test('a Data Warehouse graded task day carries the task text and gives hints onl
   assert.match(sada, /The Checklist lines are what my work must meet/);
   // The setup day and the dbt lab are not graded.
   assert.doesNotMatch(doOf(blockMDay(21), 'blockm'), /This is graded work/);
-  assert.match(learnOf(blockMDay(21), 'blockm'), /quiz me on the Checklist questions/);
+  assert.match(learnOf(blockMDay(21), 'blockm'), /quiz me on exactly those Checklist questions/);
   for (const text of [learnOf(blockMDay(0), 'blockm'), doOf(blockMDay(0), 'blockm')]) assert.doesNotMatch(text, /This is graded work|quiz me/);
 });
 

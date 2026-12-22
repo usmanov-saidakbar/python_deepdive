@@ -149,9 +149,14 @@
     const how=[];
     if(!doing){
       if(course)how.push("Start with the Course part. Before it, tell me what it covers, why it matters and what to watch for. When I tell you which step I'm on, explain in depth the concepts it uses, with an example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 questions and tell me honestly what I missed.");
-      if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time and teach each one in depth: ${DEPTH} Then ask me one or two questions that check real understanding (why, what if), wait for my answer, and correct it before we go on.`);
+      // A Learn item that ends with "Answers checklist: 4.1.1, 4.2.1" names the red questions it answers: those
+      // are quizzed right after the item, so the day goes topic by topic.
+      const answers=checklist&&!graded&&entry.blocks.some(b=>b.t==='list'&&b.items.some(i=>/Answers checklist:/.test(i.text)));
+      const grade='I answer in my own words first; then score my answer 1–5, say what was missing or wrong, and give a full model answer: how it works, an example, and the trap behind the question.';
+      if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time, in order, and teach each one in depth: ${DEPTH} Each Learn item ends with "Answers checklist: ...", the Checklist questions it answers. After you teach an item, quiz me on exactly those Checklist questions, one at a time. ${grade} Then move on to the next Learn item.`);
+      else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time and teach each one in depth: ${DEPTH} Then ask me one or two questions that check real understanding (why, what if), wait for my answer, and correct it before we go on.`);
       else if(!course)how.push(`Teach me in depth the concepts behind today's ${steps}, one at a time: ${DEPTH} Then ask me one or two questions that check real understanding, wait for my answer, and correct it before we go on.`);
-      if(checklist&&!graded)how.push('Then quiz me on the Checklist questions one at a time. I answer in my own words first; then score my answer 1–5, say what was missing or wrong, and give a full model answer: how it works, an example, and the trap behind the question.');
+      if(checklist&&!graded&&!(learn&&answers))how.push(`Then quiz me on the Checklist questions one at a time. ${grade}`);
       how.push(graded
         ?`Today's ${steps} are graded work that I do myself in a separate chat, so teach the ideas the task needs on other data, and never write the task's solution, even if I ask.`
         :`I do today's ${steps} in a separate chat, so stay on the theory here.`);
