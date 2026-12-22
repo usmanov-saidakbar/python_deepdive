@@ -343,9 +343,9 @@ will be if today's gets finished. Anything done from it (a topic step, a problem
 rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
-The Python, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
-share the same shell. Databricks and Web APIs are the third and fourth items of the sidebar (and of
-the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
+The Python, Block M, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
+share the same shell. Block M, Databricks and Web APIs are the third to fifth items of the sidebar (and
+of the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
 **More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
@@ -738,6 +738,33 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   Progress is saved under `databricks:<email>` in Upstash via `GET`/`PUT
   /api/databricks-progress/:email`, separate from the Python page's.
 
+## Block M tab
+
+`/block-m.html` is a one-month plan for Block M of the Innowise Big Data DE Trainee course: databases
+(PostgreSQL internals on Pagila), data modeling and Data Vault (on the Airline Dataset), MPP, Snowflake
+theory, Snowflake tasks 1 to 3, dbt and SADA (Snowflake, Airflow, dbt, Airbyte). It is Day 0 (setup,
+90 minutes) and Days 1 to 30 (7 hours each, about 210 hours), in an order chosen so each topic is
+ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts to the end of SADA.
+
+- **LMS text word for word.** Every checklist question of the LMS is a tick line under a
+  `**Checklist — ... (from the LMS, word for word)**` label, and the page shows those lists in red
+  (`renderBlocks` in `public/day-roadmap.js`). Graded task texts are quotes: Markdown lines that start
+  with `> ` become `{"t": "quote", "lines": [...]}` blocks, shown as written with their spaces and
+  never as ticks. `test/fixtures/block-m-lms-lines.txt` holds the 438 LMS lines as the LMS writes
+  them; `test/block-m-roadmap.test.js` fails if one of them changes or is lost.
+- **Graded work stays the learner's.** Task days give steps, docs and the proof each step needs,
+  never the solution. Their Build label is `Build — task work, ...`; on those days the ChatGPT
+  prompt says "never give the solution, even if I ask". On theory days it quizzes the red questions
+  one at a time.
+- Source: `../block-m-roadmap.md`, built with
+  `python3 scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json`.
+  The LMS text it copies is kept in `../block-m-checklists.md`. Served at `GET /api/block-m-roadmap`.
+- Ticks and notes: `/api/block-m-roadmap-progress/:email`, saved under `block-m-roadmap:<email>`.
+- **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`. Block M links are up to about
+  14,400 characters, because they carry the day's LMS questions; chatgpt.com accepted a 32,000-character
+  `?q=` link when this was checked, and the prompt is copied to the clipboard as well.
+- Daily plan: the first part of the data engineering track (below).
+
 ## Web APIs tab
 
 `/apis.html` is a hands-on roadmap on getting data from the web: official REST APIs (MBTA, GitHub),
@@ -762,7 +789,7 @@ permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys 
 - **Learn with ChatGPT** at the end of every day: `AiTutor.roadmapLink(day, 'apis')` uses the Web
   APIs learner, project and scraping rules (`ROADMAPS` in `public/ai-tutor.js`) instead of the
   Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
-- Daily plan: the last part of the data engineering track (below).
+- Daily plan: the last part of the data engineering track (below), after Block M.
 
 ## Data engineering track on Today
 
@@ -770,27 +797,30 @@ Every study day on Today gets one more task after the topic and the four problem
 unfinished step of the **data engineering track**, in this order (`public/track-plan.js`,
 `TrackPlan`; `CareerPlan.dayPlan` adds it as a `type: "track"` task):
 
-1. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
+1. **Block M roadmap**: its 31 days (Day 0 to Day 30), done when all their lines, red LMS questions
+   included, are ticked on `/block-m.html` (`progress.checked["blockm:d3"]`). It comes first because
+   Block M of the Innowise course is due within a month. The card links to `/block-m.html#day-3`.
+2. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
    day's `time`). A day is done when every item of it is ticked on `/roadmap.html` (items titled
    "optional" are not needed); Today mirrors that into `progress.checked["spark:d3"]`. The card
    links to `/roadmap.html#day-3`.
-2. **Zillacode**: the 52 problems of `data/zillacode-problems.json`, built from Zillacode's own
+3. **Zillacode**: the 52 problems of `data/zillacode-problems.json`, built from Zillacode's own
    problem table by `python3 scripts/build_zillacode_problems.py <zillacode clone>` and served at
    `GET /api/zillacode-problems`. They come four a day, easiest first (Easy, Medium, Hard, each
    by number; 20, 35 and 50 minutes), as 13 sets. Each problem opens in the local Zillacode app
    (`http://localhost:5173/ide/<n>`, `docker compose up` in the clone) and is ticked on Today
    (`progress.checked["zillacode:12"]`); a set is done when its four are ticked.
-3. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
+4. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
    `/databricks.html` (`progress.checked["databricks:d3"]`).
-4. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
+5. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
 
 A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
-the mark away again. Today loads all four sources or none: a later part is never planned because
+the mark away again. Today loads all five sources or none: a later part is never planned because
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
 `databricks` task are read as track tasks. The career forecast plans one track step per study day,
-so the "Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
+so the "Block M → Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
 the whole track and for each part. The track runs alongside the levels: it does not move Junior,
 Middle or Strong Middle, and its tasks are left out of the recent-pace figure. A deadline project
 still owns its days.
