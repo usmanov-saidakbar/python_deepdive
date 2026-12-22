@@ -3,10 +3,11 @@
 
     python3 scripts/build_databricks_roadmap.py ../databricks-2-week-roadmap.md
     python3 scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json
+    python3 scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json
 
 The first writes data/databricks-roadmap.json (the default output); a second argument names another
 output file. The page script public/day-roadmap.js shows the JSON: the Databricks roadmap on the
-Databricks page, the Web APIs roadmap on apis.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
+Databricks page, the Web APIs roadmap on apis.html, the Block M roadmap on block-m.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
 in its own words, split into blocks the page can render and tick off.
 
 Block types inside a day or an overview section:
@@ -14,6 +15,10 @@ Block types inside a day or an overview section:
   {"t": "p", "text": "...", "id": "d7-9"}              a paragraph; "id" only if it is a task
   {"t": "list", "ordered": false, "items": [{"text": "...", "id": "d1-1"}]}
   {"t": "image", "alt": "...", "src": "/roadmap-images/x.png", "pins": [{"n": 1, "x": 26, "y": 44, "text": "..."}]}
+  {"t": "quote", "lines": ["...", "..."]}               lines that start with "> ", never a task
+
+A quote holds a text copied word for word, such as a graded task from the Innowise LMS. Each "> " line
+stays its own line, with its spaces, and nothing in it becomes a task or a list.
 
 An image is a line ![alt](folder/file.png) next to the Markdown file. The file is copied to
 public/roadmap-images/. Lines right after it of the form **Pin 1 (26%, 44%):** text become numbered
@@ -48,6 +53,7 @@ OUT = ROOT / "data" / "databricks-roadmap.json"
 IMAGES = ROOT / "public" / "roadmap-images"
 
 HEADING = re.compile(r"^(#{1,2}) (.+)$")
+QUOTE_LINE = re.compile(r"^> ?(.*)$")
 LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
 CHECK_ITEM = re.compile(r"^\[( |x)\]\s+(.*)$")
 CHECKBOX_LINE = re.compile(r"^\s*[-*]\s+\[( |x)\]\s")
@@ -66,17 +72,29 @@ def blocks_from(lines):
     """Turn the lines of one section into blocks (labels, paragraphs, lists)."""
     blocks = []
     paragraph = []
+    quote = []
 
     def flush():
         if paragraph:
             blocks.append({"t": "p", "text": " ".join(paragraph)})
             paragraph.clear()
+        if quote:
+            blocks.append({"t": "quote", "lines": list(quote)})
+            quote.clear()
 
     for raw in lines:
         line = raw.rstrip()
         if not line.strip() or line.strip() == "---":
             flush()
             continue
+        quoted = QUOTE_LINE.match(line)
+        if quoted:
+            if paragraph:
+                flush()
+            quote.append(quoted.group(1))
+            continue
+        if quote:
+            flush()
         item = LIST_ITEM.match(line)
         if item:
             flush()

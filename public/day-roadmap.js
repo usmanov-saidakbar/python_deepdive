@@ -4,7 +4,8 @@
 //  - databricks.html: data-source /api/databricks-roadmap (data/databricks-roadmap.json), saved under
 //    /api/databricks-roadmap-progress; a second view on that page is the video lessons (app.js);
 //  - apis.html: the Web APIs roadmap, /api/apis-roadmap (data/apis-roadmap.json) and /api/apis-roadmap-progress.
-// Both JSON files are built from Markdown by scripts/build_databricks_roadmap.py.
+// Both JSON files are built from Markdown by scripts/build_databricks_roadmap.py. A day may hold quotes (a text
+// copied word for word, shown as written) and LMS checklists (shown in red); see renderBlocks.
 (function () {
   "use strict";
 
@@ -187,17 +188,32 @@
     return li;
   }
 
+  // A label that starts a checklist copied from the LMS ("Checklist — ...", "Quick Summary Checklist ...",
+  // "Study Note ...") turns its lists red, through the LMS's own section labels below it, until a label of the
+  // plan itself (Learn, Build, Check yourself, Task) comes.
+  const CHECKLIST_START = /^Checklist\b|\bChecklist \(from the LMS|^Study Note\b/;
+  const CHECKLIST_END = /^(Learn|Build|Check yourself|Task)\b/;
+
   // Lists and paragraphs of one section. Items with an id are tasks with a checkbox.
   function renderBlocks(blocks, parent) {
+    let checklist = false;
     blocks.forEach((block) => {
       if (block.t === "image") {
         const fig = figure(block);
         if (fig) parent.appendChild(fig);
       } else if (block.t === "label") {
+        if (CHECKLIST_START.test(block.text)) checklist = true;
+        else if (CHECKLIST_END.test(block.text)) checklist = false;
         const heading = document.createElement("h4");
         heading.className = "block-heading";
         heading.textContent = block.text;
         parent.appendChild(heading);
+      } else if (block.t === "quote") {
+        // A text copied word for word (a graded task): each line as written, never a task.
+        const quote = document.createElement("blockquote");
+        quote.className = "rm-quote";
+        quote.innerHTML = block.lines.map((line) => `<p>${inline(line)}</p>`).join("");
+        parent.appendChild(quote);
       } else if (block.t === "p" && block.id) {
         const ul = document.createElement("ul");
         ul.className = "list";
@@ -210,7 +226,7 @@
         parent.appendChild(p);
       } else if (block.t === "list" && block.items.some((item) => item.id)) {
         const ul = document.createElement("ul");
-        ul.className = "list";
+        ul.className = checklist ? "list rm-checklist" : "list";
         block.items.forEach((item) => ul.appendChild(taskItem(item.id, inline(item.text))));
         parent.appendChild(ul);
       } else if (block.t === "list") {

@@ -927,4 +927,13 @@ button.step-title:hover { color: var(--accent); }
 .growth-app .rm-pins li { display: flex; gap: 10px; align-items: flex-start; }
 .growth-app .rm-pin-num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #ef4444; color: #fff; font: 700 12px/22px system-ui, sans-serif; text-align: center; }
 .growth-app .list + .rm-text { margin-top: 14px; }
+/* A text copied word for word (a graded task from the Innowise LMS): each line as written, spaces kept. */
+.growth-app .rm-quote { margin: 4px 0 16px; padding: 12px 16px; border-left: 3px solid var(--border-strong); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--surface-2); font-size: 14px; line-height: 1.55; color: var(--text); max-width: 860px; }
+.growth-app .rm-quote p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.growth-app .rm-quote p + p { margin-top: 3px; }
+.growth-app .rm-quote a { color: var(--accent); }
+.growth-app .rm-quote code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+/* LMS checklist questions, word for word, in red like the checklists on Today. */
+.growth-app .list.rm-checklist { border-left: 3px solid var(--danger); padding-left: 12px; }
+.growth-app .rm-checklist .check-text { color: var(--danger-text); }
 .growth-app .part > .ai-actions { margin: 16px 0 12px; }

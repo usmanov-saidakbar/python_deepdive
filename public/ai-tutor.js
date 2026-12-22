@@ -79,6 +79,7 @@
         b.items.forEach((item,i)=>out.push(b.ordered?`${i+1}. ${plain(item.text)}`:`- ${plain(item.text)}`));
       }
       else if(b.t==='p')out.push('',plain(b.text));
+      else if(b.t==='quote')out.push('',...b.lines.map(line=>'> '+plain(line)));
     }
     return out.join('\n').trim();
   }
