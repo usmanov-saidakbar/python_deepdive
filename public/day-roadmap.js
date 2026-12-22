@@ -1,5 +1,5 @@
 // A day-by-day roadmap page: an overview, the days (Day 0 is the setup), each with a tickable task list,
-// a notes box and "Learn with ChatGPT" / "Do with ChatGPT" buttons, and the trackers. The same script runs three pages, set up
+// a notes box and a "Learn with ChatGPT" button, and the trackers. The same script runs three pages, set up
 // by data attributes on #roadmap-view:
 //  - databricks.html: data-source /api/databricks-roadmap (data/databricks-roadmap.json), saved under
 //    /api/databricks-roadmap-progress; a second view on that page is the video lessons (app.js);
@@ -278,40 +278,35 @@
     return fig;
   }
 
-  // "Learn with ChatGPT" (the day's theory, taught in depth) and "Do with ChatGPT" (the hands-on part, step by
-  // step): each opens ChatGPT with the day's plan already in the message box and the chat set up as the
-  // instructor (prompts: AiTutor.roadmapPrompt). The prompt is copied too, in case ChatGPT ignores the pre-fill.
-  const ICONS = {
-    learn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>',
-    do: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>',
-  };
-  const HINTS = { learn: "the theory of", do: "the hands-on part of" };
+  // "Learn with ChatGPT": opens ChatGPT with the day's plan already in the message box and the chat set up as the
+  // day's instructor (prompt: AiTutor.roadmapPrompt): the theory in depth with the LMS questions answered, then the
+  // Build steps. The prompt is copied too, in case ChatGPT ignores the pre-fill.
+  const SPARK_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>';
 
-  function chatGptButtons(entry) {
+  function chatGptButton(entry) {
     if (typeof AiTutor === "undefined") return null;
+    const link = AiTutor.roadmapLink(entry, config.tutor);
     const box = document.createElement("div");
     box.className = "ai-actions";
+    const a = document.createElement("a");
+    a.className = "ai-btn ai-chatgpt";
+    a.href = link.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", `Learn with ChatGPT: ${entry.label}`);
+    a.title = `Opens ChatGPT to teach ${entry.label} in depth: the theory, then the hands-on part`;
+    a.innerHTML = `${SPARK_ICON}<span>Learn with ChatGPT</span>`;
     const note = document.createElement("span");
     note.className = "ai-note";
     note.setAttribute("role", "status");
-    AiTutor.roadmapLinks(entry, config.tutor).forEach((link) => {
-      const a = document.createElement("a");
-      a.className = `ai-btn ai-chatgpt ai-${link.mode}`;
-      a.href = link.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.setAttribute("aria-label", `${link.name}: ${entry.label}`);
-      a.title = `Opens ChatGPT to go through ${HINTS[link.mode]} ${entry.label} in depth`;
-      a.innerHTML = `${ICONS[link.mode]}<span>${link.name}</span>`;
-      a.addEventListener("click", () => {
-        navigator.clipboard?.writeText(link.prompt).then(
-          () => { note.textContent = "Prompt copied too: paste it if the box is empty."; },
-          () => {}
-        );
-      });
-      box.appendChild(a);
+    a.addEventListener("click", () => {
+      navigator.clipboard?.writeText(link.prompt).then(
+        () => { note.textContent = "Prompt copied too: paste it if the box is empty."; },
+        () => {}
+      );
     });
-    box.appendChild(note);
+    box.append(a, note);
     return box;
   }
 
@@ -381,7 +376,7 @@
         "What you understood, what confused you, and one question you still have."
       )
     );
-    const chat = chatGptButtons(day);
+    const chat = chatGptButton(day);
     if (chat) section.appendChild(chat);
     const next = data.days[data.days.indexOf(day) + 1];
     section.appendChild(next ? nextButton(`Next: ${next.label} →`, tabId(next)) : nextButton("Trackers →", "trackers"));

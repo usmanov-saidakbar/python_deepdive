@@ -25,15 +25,12 @@ test('the Databricks page opens on the roadmap and saves ticks and notes to the 
 
   await page.getByRole('button', { name: 'Day 3', exact: true }).click();
   await expect(page.locator('#roadmap-day h2')).toContainText('Day 3');
-  // The bottom of every day has "Learn with ChatGPT" (the theory, in depth) and "Do with ChatGPT" (the hands-on
-  // part, step by step): links that open ChatGPT with the day's plan in the message box.
-  for (const [name, part] of [[/^Learn with ChatGPT/, 'Start with the first Learn item.'], [/^Do with ChatGPT/, 'Guide me through the Build steps in order']]) {
-    const chat = page.getByRole('link', { name });
-    await expect(chat).toHaveAttribute('href', /^https:\/\/chatgpt\.com\/\?q=/);
-    const text = decodeURIComponent((await chat.getAttribute('href')).split('?q=')[1]);
-    expect(text).toContain('Understand Delta Lake');
-    expect(text).toContain(part);
-  }
+  // The bottom of every day has "Learn with ChatGPT": a link that opens ChatGPT with the day's plan in the message
+  // box, set up to teach the theory in depth and then guide the Build steps.
+  const chat = page.getByRole('link', { name: /Learn with ChatGPT/ });
+  await expect(chat).toHaveAttribute('href', /^https:\/\/chatgpt\.com\/\?q=/);
+  const text = decodeURIComponent((await chat.getAttribute('href')).split('?q=')[1]);
+  for (const part of ['Understand Delta Lake', 'Start with the first Learn item.', 'Then guide me through the Build steps in order']) expect(text).toContain(part);
   await page.locator('#roadmap-day .check-item input').nth(0).check();
   await page.locator('#roadmap-day textarea.notes').fill('The log is the source of truth');
   await expect.poll(async () => {

@@ -565,15 +565,12 @@ function roadmapCard(task){
   card.appendChild(html('div','topic-top',`<span class="tag tag-${task.track}">${about.name} · ${escapeHtml(day.label)}</span><span class="stage-chip">${count.ticked} of ${count.total} lines ticked</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
   card.appendChild(html('h3','',escapeHtml(day.title)));
   card.appendChild(html('p','topic-why',escapeHtml(day.blocks.find(b=>b.t==='p'&&/^About /.test(b.text))?.text||`A day of the ${about.name} roadmap.`)));
-  // "Learn with ChatGPT" (the theory) and "Do with ChatGPT" (the hands-on part), as on the roadmap page.
-  const box=html('div','ai-actions'),note=html('span','ai-note');note.setAttribute('role','status');
-  for(const link of AiTutor.roadmapLinks(day,task.track)){
-    const chat=html('a',`ai-btn ai-chatgpt ai-${link.mode}`,`${link.mode==='do'?CODE_ICON:SPARK_ICON}<span>${link.name}</span>`);
-    chat.href=link.url;chat.target='_blank';chat.rel='noopener';
-    chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
-    box.appendChild(chat);
-  }
-  box.appendChild(note);card.appendChild(box);
+  // "Learn with ChatGPT", as on the roadmap page: the theory in depth, then the hands-on part.
+  const link=AiTutor.roadmapLink(day,task.track),box=html('div','ai-actions'),note=html('span','ai-note');note.setAttribute('role','status');
+  const chat=html('a','ai-btn ai-chatgpt',`${SPARK_ICON}<span>Learn with ChatGPT</span>`);
+  chat.href=link.url;chat.target='_blank';chat.rel='noopener';
+  chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
+  box.append(chat,note);card.appendChild(box);
   const actions=html('div','topic-actions');
   if(done)actions.appendChild(DONE_NOTE());
   const open=html('a',done?'button-quiet':'button-primary',done?'Open the day':count.ticked?`Continue ${escapeHtml(day.label)}`:`Start ${escapeHtml(day.label)}`);open.href=`${about.page}#day-${day.number}`;
@@ -686,8 +683,6 @@ function renderCoachDetails() {
 // prompt is also copied, so it can be pasted if a site ignores the pre-fill.
 const AI_VERBS={learn:'Learn',build:'Build',explain:'Practise'};
 const SPARK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>';
-// The "Do with ChatGPT" icon: code brackets.
-const CODE_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>';
 function skillLessons(skill){return (skill.lessonIds||[]).map(lessonById).filter(Boolean);}
 function aiButtons(kind,context){
   const box=html('div','ai-actions');
