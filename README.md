@@ -763,6 +763,11 @@ ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts t
   with `> ` become `{"t": "quote", "lines": [...]}` blocks, shown as written with their spaces and
   never as ticks. `test/fixtures/block-m-lms-lines.txt` holds the 438 LMS lines as the LMS writes
   them; `test/block-m-roadmap.test.js` fails if one of them changes or is lost.
+- **Learn topic by topic.** On the theory days (1–13 and 21) every Learn line ends with
+  `→ **Answers checklist: 4.1.1, 4.2.1**`, the red questions it answers (`4.2` on Snowflake days is section 4,
+  question 2; `Quick Summary 1` is the dbt summary list), or `→ **No checklist question: ...**`. Topics follow the
+  checklist order, so a day is: study a topic, answer its red questions, tick them, next topic.
+  `test/block-m-roadmap.test.js` fails if a red question has no topic or a topic names a question that does not exist.
 - **Graded work stays the learner's.** Task days give steps, docs and the proof each step needs,
   never the solution. Their Build label is `Build — task work, ...`; on those days the ChatGPT
   prompt says "never give the solution, even if I ask". On theory days it quizzes the red questions

@@ -33,6 +33,34 @@ function redItems(entry) {
   return red;
 }
 
+// The red questions of a day by their LMS numbers: "1.1.1", "7" (Days 4–5), "4.2" for question 2 of section 4
+// (Snowflake theory, whose questions restart at 1 in each section), "Quick Summary 1" (dbt) and "Study Note".
+function questionIds(entry) {
+  let on = false, section = '', summary = false;
+  const out = [];
+  for (const b of entry.blocks) {
+    if (b.t === 'label') {
+      if (CHECKLIST_START.test(b.text)) { on = true; section = ''; summary = /^Quick Summary Checklist/.test(b.text); }
+      else if (CHECKLIST_END.test(b.text)) on = false;
+      else if (on && /^\d+\. /.test(b.text)) section = b.text.split('.')[0];
+    } else if (b.t === 'list' && on) {
+      for (const { text } of b.items) {
+        if (/^Study Note\b/.test(text)) { out.push('Study Note'); continue; }
+        const n = /^(\d+(?:\.\d+)*)\.?\s/.exec(text)[1];
+        out.push(summary ? `Quick Summary ${n}` : !n.includes('.') && section ? `${section}.${n}` : n);
+      }
+    }
+  }
+  return out;
+}
+const learnItems = entry => {
+  let on = false;
+  return entry.blocks.flatMap(b => {
+    if (b.t === 'label') on = /^Learn\b/.test(b.text);
+    return b.t === 'list' && on ? b.items.map(i => i.text) : [];
+  });
+};
+
 test('the plan is Day 0 and 30 study days of 7 hours, in order, each with tasks', () => {
   assert.equal(data.title, 'Data Warehouse Roadmap: Databases, Snowflake, Data Modeling and dbt');
   assert.deepEqual(days.map(d => d.number), Array.from({ length: 31 }, (_, i) => i));
@@ -125,4 +153,30 @@ test('task ids are unique, the trackers point at real days, and links are https 
     assert.doesNotMatch(String(text), /\]\(https?:\/\/[^)\s]*\([^)\s]*$/, 'a URL with "(" breaks the page\'s link pattern: write %28 and %29');
   }
   assert.ok(links > 200, `every Learn line points at its page (${links} links)`);
+});
+
+test('on every theory day each Learn topic names the red questions it answers, and every red question has a topic', () => {
+  // The day is learned topic by topic: study a Learn topic, then answer the red questions it names.
+  const theory = study.filter(d => redItems(d).length && !labelsOf(d).some(l => /^Build — task work/.test(l)));
+  assert.deepEqual(theory.map(d => d.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 21]);
+  for (const d of theory) {
+    const questions = questionIds(d);
+    assert.equal(new Set(questions).size, questions.length, `${d.label}: question numbers are unique`);
+    const answered = [];
+    for (const text of learnItems(d)) {
+      const m = /→ \*\*Answers checklist: ([^*]+)\*\*$/.exec(text);
+      assert.ok(m || /→ \*\*No checklist question[^*]*\*\*$/.test(text), `${d.label}: "${text.slice(0, 60)}" says which red questions it answers`);
+      if (!m) continue;
+      for (const ref of m[1].split(', ').map(r => r.replace(/ \(.*\)$/, ''))) {
+        assert.ok(questions.includes(ref), `${d.label}: ${ref} is a red question of the day`);
+        answered.push(ref);
+      }
+    }
+    assert.deepEqual(questions.filter(q => !answered.includes(q)), [], `${d.label}: every red question has a Learn topic`);
+    // Topics follow the checklist: each topic starts after the one before it.
+    const firsts = learnItems(d).map(t => /Answers checklist: ([^,*]+)/.exec(t)).filter(Boolean).map(m => questions.indexOf(m[1].replace(/ \(.*\)$/, '')));
+    assert.deepEqual(firsts, [...firsts].sort((a, b) => a - b), `${d.label}: Learn topics are in checklist order`);
+  }
+  assert.match(learnItems(day(4))[1], /→ \*\*Answers checklist: 1 \(Deep Dive 1\)\*\*$/);
+  assert.match(learnItems(day(11))[0], /→ \*\*Answers checklist: 1\.1, 1\.2, 1\.6\*\*$/);
 });
