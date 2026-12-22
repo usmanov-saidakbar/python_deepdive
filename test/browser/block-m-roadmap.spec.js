@@ -30,8 +30,11 @@ test('the Data Warehouse page shows red LMS questions and word-for-word task quo
   await expect(quote).toContainText('Determine if it is possible to replace following code with a kind of cycle in SQL procedure.');
   await expect(quote.locator('p', { hasText: 'call test_2(' })).toHaveCount(20);
   await expect(quote.locator('input')).toHaveCount(0);
-  const chat = page.getByRole('link', { name: /Learn with ChatGPT/ });
-  expect(decodeURIComponent((await chat.getAttribute('href')).split('?q=')[1])).toContain('This is graded work: never give the solution, even if I ask.');
+  // Two ChatGPT buttons: Learn (the theory) and Do (the hands-on part); on a graded day neither gives the solution.
+  const prompt = async name => decodeURIComponent((await page.getByRole('link', { name }).getAttribute('href')).split('?q=')[1]);
+  await expect(page.locator('#roadmap-day .ai-actions .ai-btn')).toHaveText(['Learn with ChatGPT', 'Do with ChatGPT']);
+  expect(await prompt(/^Learn with ChatGPT/)).toContain("never write the task's solution, even if I ask.");
+  expect(await prompt(/^Do with ChatGPT/)).toContain('This is graded work: never give the solution, even if I ask.');
 
   // Nested LMS lines keep their spaces.
   await page.getByRole('button', { name: 'Day 22', exact: true }).click();

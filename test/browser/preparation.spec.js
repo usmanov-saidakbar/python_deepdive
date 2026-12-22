@@ -12,6 +12,9 @@ test('Today opens the supplied lesson, records completion and keeps a stable dai
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/preparation.html');
   await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Data Warehouse roadmap']);
+  // The track card has the same two ChatGPT buttons as its roadmap page.
+  await expect(page.locator('#daily-plan .track-card .ai-btn')).toHaveText(['Learn with ChatGPT','Do with ChatGPT']);
+  await expect(page.locator('#daily-plan .track-card a.button-primary')).toHaveAttribute('href','/data-warehouse.html#day-0');
   const lesson=step(page,'Conditionals');
   await expect(lesson).toBeVisible();
   await expect(lesson.getByRole('link',{name:'Watch Conditionals video'})).toHaveAttribute('href','https://t.me/sm1523/62');

@@ -52,108 +52,139 @@ test('ChatGPT and Claude links pre-fill the same prompt and stay a safe URL leng
   }
 });
 
-// ---- Databricks roadmap: "Learn with ChatGPT" at the bottom of every day ----
+// ---- Day roadmaps: "Learn with ChatGPT" (the theory) and "Do with ChatGPT" (the hands-on part) ----
+// Both ask for depth: how it works under the hood, runnable examples, trade-offs and reviews.
 const roadmap = require('../data/databricks-roadmap.json');
 const entry = label => roadmap.days.find(e => e.label === label);
-
-test('a roadmap day prompt makes the chat the instructor and carries the whole plan of that day', () => {
-  const day = entry('Day 3');
-  const text = AiTutor.roadmapPrompt(day);
-  for (const part of ['You will be my instructor for today', 'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Check yourself:',
-    'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Fix one clone with `RESTORE` and see that the good write is lost.', 'act as my team lead',
-    'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:', 'Say what to do and why', "Don't give the full solution",
-    'official Databricks documentation', 'Start with the first Learn item.'])
-    assert.ok(text.includes(part), part);
-  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
-});
-
-test('a day with a Course part starts with the course and asks which step I am on; one without labels is taught as tasks', () => {
-  const day = AiTutor.roadmapPrompt(entry('Day 4'));
-  assert.match(day, /Course 3, part 2 of 3 — Data ingestion with Lakeflow Connect/);
-  assert.match(day, /one of the five Databricks Academy courses/);
-  assert.match(day, /1\. Start with the Course part\./);
-  assert.match(day, /2\. Then go through the Learn items one at a time/);
-  assert.match(day, /3\. Then guide me through the Build steps/);
-  assert.match(day, /4\. The Build part is a ticket from a real data team/);
-  assert.match(day, /which step of the course I'm on/);
-  assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Academy courses|Course part/);
-  const tasks = AiTutor.roadmapPrompt({ label: 'Day 99', title: 'Extra', blocks: [{ t: 'list', ordered: true, items: [{ text: 'Do the thing' }] }] });
-  assert.match(tasks, /Tasks:/);
-  assert.match(tasks, /Guide me through the tasks in order/);
-  assert.match(tasks, /Start with the first task\./);
-});
-
-test('every day gets a ChatGPT link that carries its prompt and stays a safe length', () => {
-  for (const e of roadmap.days) {
-    const link = AiTutor.roadmapLink(e);
-    assert.equal(link.id, 'chatgpt');
-    assert.ok(link.url.startsWith('https://chatgpt.com/?q='), e.label);
-    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
-    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
-    // The job tickets make the plans long; the prompt is also copied to the clipboard in case a link is cut.
-    assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
+const learnOf = (day, map) => AiTutor.roadmapPrompt(day, map, 'learn');
+const doOf = (day, map) => AiTutor.roadmapPrompt(day, map, 'do');
+// chatgpt.com answered 200 to a 32,000-character ?q= link (checked 2026-12-22). Data Warehouse days carry 25
+// to 35 LMS questions word for word and job tickets make other plans long, so links stay under 16,000; the
+// prompt is also copied to the clipboard in case a browser or the site cuts it.
+const LINK_LIMIT = 16000;
+function checkLinks(days, map) {
+  for (const e of days) {
+    const links = AiTutor.roadmapLinks(e, map);
+    assert.deepEqual(links.map(l => [l.id, l.mode, l.name]), [['chatgpt', 'learn', 'Learn with ChatGPT'], ['chatgpt', 'do', 'Do with ChatGPT']]);
+    for (const link of links) {
+      assert.ok(link.url.startsWith('https://chatgpt.com/?q='), e.label);
+      assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
+      assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
+      assert.ok(link.url.length < LINK_LIMIT, `${e.label} ${link.mode}: the link is ${link.url.length} characters`);
+      assert.doesNotMatch(link.prompt, /keep your answers short/);
+      assert.ok(!/\*\*|\]\(/.test(link.prompt), 'no Markdown marks are left in the prompt');
+    }
+    assert.notEqual(links[0].prompt, links[1].prompt, `${e.label}: Learn and Do are different chats`);
   }
+}
+
+test('the Learn prompt teaches the day\'s theory in depth and leaves the hands-on part to the Do chat', () => {
+  const text = learnOf(entry('Day 3'));
+  for (const part of ["You will be my instructor for today's theory, and I want it explained in depth.", 'Databricks Free Edition', 'Day 3: Understand Delta Lake',
+    'Learn — about 1 hour:', 'A Delta table uses Parquet data files and a transaction log in `_delta_log`.', 'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE',
+    'How to teach me:', 'teach each one in depth', 'how it works under the hood, step by step', 'a small runnable example with its real output',
+    'the follow-up questions an interviewer would ask', 'how it is used in real data engineering work', "I do today's Build steps in a separate chat",
+    'long, detailed answers are fine', 'wait for me to say "next"', 'official Databricks documentation', 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  // Check yourself is asked at the end of the Do chat.
+  assert.doesNotMatch(text, /Check yourself|transaction log prevent readers|act as my team lead/);
 });
 
-// ---- Web APIs roadmap: the same button, with its own learner, project and scraping rules ----
+test('the Do prompt walks through the Build steps in depth, reviews my code and ends with Check yourself', () => {
+  const text = doOf(entry('Day 3'));
+  for (const part of ["You will be my instructor for today's hands-on work, and I want it explained in depth.", 'Day 3: Understand Delta Lake',
+    'Learn — about 1 hour:', 'Fix one clone with `RESTORE` and see that the good write is lost.', 'Check yourself:', 'How does the transaction log prevent readers from seeing a partially committed write?',
+    'How to work with me today:', 'Guide me through the Build steps in order', 'how they work under the hood', 'let me type the code myself',
+    'Show the full solution only if I ask for it, and then explain it line by line', 'review it like a senior data engineer', 'act as my team lead',
+    'ask me the Check yourself questions one at a time', 'official Databricks documentation', 'Start with the first Build step'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /Start with the first Learn item|quiz me/);
+});
+
+test('a day with a Course part starts the Learn chat with the course; a day without labels is taught as tasks', () => {
+  const learn = learnOf(entry('Day 4'));
+  assert.match(learn, /Course 3, part 2 of 3 — Data ingestion with Lakeflow Connect/);
+  assert.match(learn, /one of the five Databricks Academy courses/);
+  assert.match(learn, /1\. Start with the Course part\./);
+  assert.match(learn, /2\. Then go through the Learn items one at a time/);
+  assert.match(learn, /which step of the course I'm on/);
+  const build = doOf(entry('Day 4'));
+  assert.match(build, /1\. Guide me through the Build steps in order/);
+  assert.match(build, /The Build part is a ticket from a real data team/);
+  assert.doesNotMatch(learnOf(entry('Day 3')), /Academy courses|Course part/);
+  const extra = { label: 'Day 99', title: 'Extra', blocks: [{ t: 'list', ordered: true, items: [{ text: 'Do the thing' }] }] };
+  assert.match(learnOf(extra), /Tasks:/);
+  assert.match(learnOf(extra), /Teach me in depth the concepts behind today's tasks/);
+  assert.match(learnOf(extra), /Start with the first concept\./);
+  assert.match(doOf(extra), /Guide me through the tasks in order/);
+  assert.match(doOf(extra), /Start with the first task/);
+  assert.equal(AiTutor.roadmapPrompt(entry('Day 3')), learnOf(entry('Day 3')), 'Learn is the default');
+});
+
+test('every Databricks day gets a Learn and a Do link that carry their prompts and stay a safe length', () => {
+  checkLinks(roadmap.days, 'databricks');
+});
+
+// ---- Web APIs roadmap: its own learner, project and scraping rules ----
 const apisRoadmap = require('../data/apis-roadmap.json');
 
 test('a Web APIs roadmap day prompt is about that roadmap, not Databricks, and keeps the scraping rules', () => {
   const day = apisRoadmap.days.find(d => d.label === 'Day 7');
-  const text = AiTutor.roadmapPrompt(day, 'apis');
-  for (const part of ['You will be my instructor for today', 'roadmap on web APIs', 'api-ingestion-lab', 'written permission',
-    'Day 7: Tokens, sessions, hidden fields and signatures', 'Learn — about 1 hour 15 minutes:', 'Ticket: "Three sources need more than a plain GET',
-    'act as my team lead', 'If I hit a captcha or a block, tell me to stop', 'official documentation (MDN', 'Start with the first Learn item.'])
-    assert.ok(text.includes(part), part);
-  assert.doesNotMatch(text, /Databricks/);
-  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
-  assert.match(AiTutor.roadmapPrompt(apisRoadmap.days.find(d => d.label === 'Day 11'), 'apis'), /act as my team lead/, 'the on-call drill is a ticket too');
+  const learn = learnOf(day, 'apis'), build = doOf(day, 'apis');
+  for (const text of [learn, build])
+    for (const part of ['explained in depth', 'roadmap on web APIs', 'api-ingestion-lab', 'written permission',
+      'Day 7: Tokens, sessions, hidden fields and signatures', 'Learn — about 1 hour 15 minutes:', 'Ticket: "Three sources need more than a plain GET',
+      'If I hit a captcha or a block, tell me to stop', 'official documentation (MDN'])
+      assert.ok(text.includes(part), part);
+  assert.match(learn, /Start with the first Learn item\./);
+  assert.match(build, /act as my team lead/);
+  for (const text of [learn, build]) assert.doesNotMatch(text, /Databricks/);
+  assert.match(doOf(apisRoadmap.days.find(d => d.label === 'Day 11'), 'apis'), /act as my team lead/, 'the on-call drill is a ticket too');
   assert.equal(AiTutor.roadmapPrompt(entry('Day 3'), 'no-such-roadmap'), AiTutor.roadmapPrompt(entry('Day 3')), 'an unknown roadmap falls back to Databricks');
 });
 
-test('every Web APIs day gets a ChatGPT link that carries its prompt and stays a safe length', () => {
-  for (const e of apisRoadmap.days) {
-    const link = AiTutor.roadmapLink(e, 'apis');
-    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
-    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
-    assert.ok(link.url.length < 8000, `${e.label}: the link is ${link.url.length} characters`);
-  }
+test('every Web APIs day gets a Learn and a Do link that carry their prompts and stay a safe length', () => {
+  checkLinks(apisRoadmap.days, 'apis');
 });
 
-// ---- Data Warehouse roadmap: the LMS checklist is quizzed, graded tasks get hints only ----
+// ---- Data Warehouse roadmap: the LMS checklist is quizzed in Learn, graded tasks get hints only ----
 const blockM = require('../data/block-m-roadmap.json');
 const blockMDay = n => blockM.days.find(d => d.number === n);
 
-test('a Data Warehouse theory day quizzes the LMS questions word for word, with the course as the context', () => {
-  const text = AiTutor.roadmapPrompt(blockMDay(3), 'blockm');
-  for (const part of ['You will be my instructor for today', 'Innowise Big Data DE Trainee course, doing its data warehouse module', 'Pagila in PostgreSQL 18',
-    'Checklist — Databases theory - basics', 'quiz me on the Checklist questions one at a time', 'I answer in my own words first',
-    "Don't give the full solution unless I ask for it", 'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
-    assert.ok(text.includes(part), part);
-  assert.doesNotMatch(text, /Databricks|This is graded work/);
-  assert.ok(!/\*\*|\]\(/.test(text), 'no Markdown marks are left in the prompt');
+test('a Data Warehouse theory day: Learn teaches and quizzes the LMS questions word for word, Do runs the lab', () => {
+  const learn = learnOf(blockMDay(3), 'blockm');
+  for (const part of ["today's theory, and I want it explained in depth", 'Innowise Big Data DE Trainee course, doing its data warehouse module', 'Pagila in PostgreSQL 18',
+    'Checklist — Databases theory - basics', '4.1.1. What is a database transaction?', 'teach each one in depth', 'quiz me on the Checklist questions one at a time',
+    'I answer in my own words first', 'give a full model answer: how it works, an example, and the trap behind the question',
+    'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
+    assert.ok(learn.includes(part), part);
+  assert.doesNotMatch(learn, /Databricks|This is graded work|Check yourself/);
+  const build = doOf(blockMDay(3), 'blockm');
+  for (const part of ["today's hands-on work, and I want it explained in depth", 'Build — lab', 'Check yourself:', 'Show the full solution only if I ask for it', 'Start with the first Build step'])
+    assert.ok(build.includes(part), part);
+  // The LMS questions belong to the Learn chat.
+  assert.doesNotMatch(build, /4\.1\.1\. What is a database transaction\?|quiz me|This is graded work/);
 });
 
 test('a Data Warehouse graded task day carries the task text and gives hints only, even when asked for the solution', () => {
-  const text = AiTutor.roadmapPrompt(blockMDay(19), 'blockm');
-  assert.match(text, /^> Determine if it is possible to replace following code with a kind of cycle in SQL procedure\./m, 'the task text, word for word');
-  assert.match(text, /^> `call test_2\('2025-02-06','2025-02-12 09:38:25\.999982000','2025-01-28'\);`$/m);
-  assert.match(text, /This is graded work: never give the solution, even if I ask\./);
-  assert.doesNotMatch(text, /Don't give the full solution unless I ask for it|quiz me on the Checklist/);
-  // SADA days are graded too; the setup day and the dbt lab are not.
-  assert.match(AiTutor.roadmapPrompt(blockMDay(28), 'blockm'), /This is graded work/);
-  assert.doesNotMatch(AiTutor.roadmapPrompt(blockMDay(21), 'blockm'), /This is graded work/);
-  assert.doesNotMatch(AiTutor.roadmapPrompt(blockMDay(0), 'blockm'), /This is graded work|quiz me/);
+  for (const text of [learnOf(blockMDay(19), 'blockm'), doOf(blockMDay(19), 'blockm')]) {
+    assert.match(text, /^> Determine if it is possible to replace following code with a kind of cycle in SQL procedure\./m, 'the task text, word for word');
+    assert.match(text, /^> `call test_2\('2025-02-06','2025-02-12 09:38:25\.999982000','2025-01-28'\);`$/m);
+    assert.doesNotMatch(text, /Show the full solution only if I ask for it|quiz me on the Checklist/);
+  }
+  assert.match(learnOf(blockMDay(19), 'blockm'), /graded work that I do myself in a separate chat, so teach the ideas the task needs on other data, and never write the task's solution, even if I ask\./);
+  assert.match(doOf(blockMDay(19), 'blockm'), /This is graded work: never give the solution, even if I ask\./);
+  // On a graded day the LMS checklist is what the work must meet, so the Do chat keeps it.
+  const sada = doOf(blockMDay(28), 'blockm');
+  assert.match(sada, /This is graded work/);
+  assert.match(sada, /Checklist — SADA 4\.2 Staging and Intermediate layers/);
+  assert.match(sada, /The Checklist lines are what my work must meet/);
+  // The setup day and the dbt lab are not graded.
+  assert.doesNotMatch(doOf(blockMDay(21), 'blockm'), /This is graded work/);
+  assert.match(learnOf(blockMDay(21), 'blockm'), /quiz me on the Checklist questions/);
+  for (const text of [learnOf(blockMDay(0), 'blockm'), doOf(blockMDay(0), 'blockm')]) assert.doesNotMatch(text, /This is graded work|quiz me/);
 });
 
-test('every Data Warehouse day gets a ChatGPT link that carries its prompt and stays under 16,000 characters', () => {
-  // Data Warehouse days carry 25 to 35 LMS questions word for word, so their links are longer than the other
-  // roadmaps'. chatgpt.com answered 200 to a 32,000-character ?q= link (checked 2026-12-22); the prompt is
-  // also copied to the clipboard in case a browser or the site cuts it.
-  for (const e of blockM.days) {
-    const link = AiTutor.roadmapLink(e, 'blockm');
-    assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
-    assert.ok(link.prompt.includes(e.title), `${e.label} names its topic`);
-    assert.ok(link.url.length < 16000, `${e.label}: the link is ${link.url.length} characters`);
-  }
+test('every Data Warehouse day gets a Learn and a Do link that carry their prompts and stay a safe length', () => {
+  checkLinks(blockM.days, 'blockm');
 });

@@ -717,11 +717,21 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   `public/roadmap-images/`, and `**Pin 1 (26%, 44%):** text` lines under it become numbered
   pins. Ticks and notes are saved per account at
   `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
-  lessons' progress. Every day ends with a **Learn with ChatGPT** button: it
-  opens `chatgpt.com/?q=` with a ready prompt (`AiTutor.roadmapPrompt` in
-  `public/ai-tutor.js`: "you will be my instructor for today", the day's plan, and how to
-  teach; a day with a Course block tells the chat to start with it) and also copies the
-  prompt, in case the box stays empty.
+  lessons' progress. Every day ends with two buttons, **Learn with ChatGPT** and **Do with
+  ChatGPT**. Each opens `chatgpt.com/?q=` with a ready prompt (`AiTutor.roadmapPrompt(day, roadmap,
+  'learn' | 'do')` in `public/ai-tutor.js`) and also copies it, in case the box stays empty. Both carry
+  the day's plan and ask for depth:
+  - **Learn** is the theory: each Learn item taught one at a time (the problem it solves, how it works
+    under the hood, a runnable example with output, trade-offs, mistakes, interview follow-ups, real
+    use), then the LMS Checklist questions quizzed with full model answers where a day has them. A day
+    with a Course block starts with the course. The Check yourself lines are left to the Do chat.
+  - **Do** is the hands-on part: the Build steps in order, each explained in depth before the learner
+    writes the code, one hint at a time, a review of what they paste, and the Check yourself questions
+    at the end. Job tickets make the chat a team lead. The theory Checklist is left out, except on
+    graded days, where it lists what the work must meet.
+
+  Links stay under 16,000 characters (chatgpt.com accepted a 32,000-character `?q=` link when this
+  was checked on 2026-12-22).
 
   The roadmap is also part of the **daily plan**, as the last part of the data engineering
   track (see "Data engineering track on Today" below).
@@ -763,9 +773,10 @@ ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts t
 - Ticks and notes: `/api/block-m-roadmap-progress/:email`, saved under `block-m-roadmap:<email>`. The data
   file, the API, the progress namespace and the internal track key `blockm` keep their old names, so ticks
   saved before the rename still count.
-- **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`. Its links are up to about
-  14,400 characters, because they carry the day's LMS questions; chatgpt.com accepted a 32,000-character
-  `?q=` link when this was checked, and the prompt is copied to the clipboard as well.
+- **Learn with ChatGPT** and **Do with ChatGPT**: `AiTutor.roadmapLinks(day, 'blockm')`, as on the
+  Databricks page. Learn quizzes the red LMS questions; on graded days both chats teach and hint but
+  never give the solution. The longest link is about 14,700 characters, because it carries the day's
+  LMS questions.
 - Daily plan: the first part of the data engineering track (below).
 
 ## Web APIs tab
@@ -789,7 +800,7 @@ permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys 
   lessons, so the page has no `app.js`.
 - Ticks and notes: `/api/apis-roadmap-progress/:email` (`{checked, notes}`), saved under
   `apis-roadmap:<email>`; the route is in `public/auth.js`'s synced progress routes.
-- **Learn with ChatGPT** at the end of every day: `AiTutor.roadmapLink(day, 'apis')` uses the Web
+- **Learn with ChatGPT** and **Do with ChatGPT** at the end of every day: `AiTutor.roadmapLinks(day, 'apis')` uses the Web
   APIs learner, project and scraping rules (`ROADMAPS` in `public/ai-tutor.js`) instead of the
   Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
 - Daily plan: the last part of the data engineering track (below), after the Data Warehouse roadmap.
@@ -818,7 +829,8 @@ unfinished step of the **data engineering track**, in this order (`public/track-
 5. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
 
-A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
+The cards of the Data Warehouse, Databricks and Web APIs days carry the same Learn and Do ChatGPT
+buttons as their pages. A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
 the mark away again. Today loads all five sources or none: a later part is never planned because
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
