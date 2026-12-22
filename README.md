@@ -719,19 +719,18 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   `/api/databricks-roadmap-progress/:email` (`{checked, notes}`), apart from the
   lessons' progress. Every day ends with a **Learn with ChatGPT** button. It opens `chatgpt.com/?q=`
   with a ready prompt (`AiTutor.roadmapPrompt(day, roadmap)` in `public/ai-tutor.js`) and also copies it,
-  in case the box stays empty. The prompt carries the whole plan of the day and asks for depth, in this
-  order:
-  - **The theory:** each Learn item taught one at a time (the problem it solves, how it works under the
-    hood, a runnable example with output, trade-offs, mistakes, interview follow-ups, real use). Where
-    an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one while it
-    teaches the item (the question word for word, a 3–6 sentence answer to give the mentor, then the
-    details and the mentor's likely follow-up), has the learner say it back and scores it, and gives a
-    review sheet of every question and its short answer when the theory is done. A day with a Course
-    block starts with the course.
-  - **The hands-on part:** the Build steps in order, each explained in depth before the learner writes
-    the code, one hint at a time, a review of what they paste, and the Check yourself questions at the
-    end. Job tickets make the chat a team lead; on graded days it gives hints only and goes through the
-    task's checklist as what the work must meet.
+  in case the box stays empty. The prompt carries the whole plan of the day and asks for short answers
+  ("keep your answers short", one item or step per message), explained in simple words to the depth a
+  middle data engineer needs (how things work and why, not only what to type), in this order:
+  - **The theory:** each Learn item explained with a small example, then one short question. Where an
+    item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one (the
+    question word for word and a short answer to give the mentor), has the learner say it back and
+    scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
+    done. A day with a Course block starts with the course.
+  - **The hands-on part:** the Build steps in order (what to do and why, one hint per step, the learner
+    types the code, the full solution only when asked), then the Check yourself questions. Job tickets
+    make the chat a team lead; on graded days it gives hints only and goes through the task's checklist
+    as what the work must meet.
 
   Links stay under 20,000 characters (chatgpt.com accepted a 32,000-character `?q=` link when this
   was checked on 2026-12-22).
