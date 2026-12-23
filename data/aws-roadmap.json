@@ -1,0 +1,1694 @@
+{
+ "title": "AWS Data Engineering Roadmap",
+ "overview": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "**Goal:** Build, ship and explain an AWS data platform the way a strong middle data engineer does: S3, Apache Iceberg, Glue, Athena, DMS, zero-ETL and Redshift, all created with Terraform and deployed by an Azure DevOps (ADO) pipeline."
+    },
+    {
+     "t": "p",
+     "text": "**Time:** 28 days of about 7 hours, plus a setup day of about 2 hours. After the first 8 days you know the basics of every tool. The next 16 days go in depth. The last 4 days are a capstone and interview preparation."
+    },
+    {
+     "t": "p",
+     "text": "**Where it sits in your daily plan:** Setup and Days 1–8 come first. Then the Data Warehouse roadmap, because it is graded. Then Days 9–28 continue here."
+    },
+    {
+     "t": "p",
+     "text": "**The practice is a real job.** Every Build part is a ticket from a data team, and a step is done when its proof passes: a row count, a cost, an exact error, or a before-and-after number."
+    }
+   ]
+  },
+  {
+   "heading": "Why 28 days",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Stage 1, Days 1–8: the basics of everything.** One main topic a day. At the end you have a small working platform and can talk about every tool."
+      },
+      {
+       "text": "**Stage 2, Days 9–24: in depth.** How each tool works inside, how it fails, what it costs and how to tune it. This is the part that separates a middle engineer from a junior."
+      },
+      {
+       "text": "**Stage 3, Days 25–28: capstone and jobs.** You build one platform from an empty account, then practise explaining it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What you know after the first 8 days",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**AWS basics, S3 and IAM:** Day 1."
+      },
+      {
+       "text": "**Terraform:** Days 1 and 2, and every day after that."
+      },
+      {
+       "text": "**Glue Data Catalog and Athena:** Day 3."
+      },
+      {
+       "text": "**Apache Iceberg:** Day 4."
+      },
+      {
+       "text": "**Glue jobs:** Day 5."
+      },
+      {
+       "text": "**CDC and DMS:** Day 6."
+      },
+      {
+       "text": "**Zero-ETL and Redshift Serverless:** Day 7."
+      },
+      {
+       "text": "**CI/CD and Azure DevOps (ADO):** Day 8."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Rules for money and safety",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Work in one Region only: `us-east-1`. It is one of the cheapest, and it has every feature used here."
+      },
+      {
+       "text": "The budget alarm comes on Day 1, before anything that costs money."
+      },
+      {
+       "text": "Three things cost money while they only stand there: RDS, DMS and Redshift Serverless with a running integration. Each lives in its own Terraform stack, so you can destroy it every evening and keep the lake."
+      },
+      {
+       "text": "Every day that creates one of them ends with a destroy step and a proof that nothing is left running."
+      },
+      {
+       "text": "Plan for about $40 to $70 in total if you destroy every evening. Prices in this roadmap are for `us-east-1`, checked in December 2026. A new AWS account gets $100 in credits, and up to $100 more for finishing small activities."
+      },
+      {
+       "text": "Never put an AWS key, a password or a `.tfstate` file in Git. You will not create a long-term access key at all."
+      },
+      {
+       "text": "The console is for looking. Everything you create, you create with Terraform. The few exceptions are named in the steps."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What you will build",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "One repository, `aws-data-platform`:"
+    },
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "text": "**`bootstrap/`:** the Terraform state bucket, the budget and the trust between Azure DevOps and AWS."
+      },
+      {
+       "text": "**`modules/`:** your own reusable Terraform modules."
+      },
+      {
+       "text": "**`stacks/`:** `lake`, `jobs`, `source_db`, `dms`, `warehouse`, `streaming` and `governance`. Each has its own state file, so each can be destroyed alone."
+      },
+      {
+       "text": "**`jobs/`:** PySpark jobs for Glue, with tests."
+      },
+      {
+       "text": "**`sql/`:** Athena and Redshift queries."
+      },
+      {
+       "text": "**`pipelines/`:** Azure DevOps YAML."
+      },
+      {
+       "text": "**`docs/`:** decisions, costs and runbooks. You will use these in interviews."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Two data sources feed it. **NYC yellow taxi** Parquet files are the big data. **The shop database** (customers, products, orders and order items) is the changing source for CDC: you get its [schema](/downloads/aws-lab/shop_schema.sql) and a [generator](/downloads/aws-lab/shop_generator.py) that keeps inserting, updating and deleting rows."
+    }
+   ]
+  },
+  {
+   "heading": "How to study each day",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Every line below is a checkbox. Tick it when it is done."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. Read it, then say it in your own words."
+      },
+      {
+       "text": "**Build — job task, about 4 hours:** A ticket. Type the code yourself. Each line has a proof."
+      },
+      {
+       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. Try them without notes. This is where you find out what you really know."
+      },
+      {
+       "text": "**Check yourself — 20 minutes:** Interview questions. Answer out loud, without notes."
+      },
+      {
+       "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
+      },
+      {
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "days": [
+  {
+   "number": 0,
+   "label": "Day 0",
+   "key": "d0",
+   "title": "Set up accounts and tools",
+   "minutes": 120,
+   "week": "",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create an AWS account, or sign in to the one you have. A new customer gets the Free plan with credits. If you ever had an AWS account you don't get them, so your budget alarm matters even more.",
+       "id": "d0-1"
+      },
+      {
+       "text": "Turn on MFA for the root user, then stop using root. [Root user best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html)",
+       "id": "d0-2"
+      },
+      {
+       "text": "Create one IAM user for yourself with MFA, the policy `AdministratorAccess` and the policy `SignInLocalDevelopmentAccess`. Don't create an access key. Don't turn on AWS Organizations: on a new account that ends your chance to earn more credits.",
+       "id": "d0-3"
+      },
+      {
+       "text": "Open Billing → Credits and write down how much you have and the date it expires. [AWS Free Tier FAQs](https://aws.amazon.com/free/faqs/)",
+       "id": "d0-4"
+      },
+      {
+       "text": "Install the tools: `brew install awscli tflint checkov jq` and `brew install hashicorp/tap/terraform`. Check that `aws --version` is 2.32 or newer and `terraform version` is 1.11 or newer.",
+       "id": "d0-5"
+      },
+      {
+       "text": "Sign in without keys: run `aws login`, set the Region to `us-east-1`, then prove who you are with `aws sts get-caller-identity`. [Sign in through the AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sign-in.html)",
+       "id": "d0-6"
+      },
+      {
+       "text": "Let Terraform use the same sign-in: add a second profile to `~/.aws/config` with `credential_process = aws configure export-credentials --profile default --format process`, and set `AWS_PROFILE` to it. The page above shows the lines.",
+       "id": "d0-7"
+      },
+      {
+       "text": "Create a free Azure account, then an Azure DevOps organization linked to that subscription. New organizations need an active Azure subscription, and linking it also turns on one free Microsoft-hosted job (1,800 minutes a month). [Create an organization](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/create-organization?view=azure-devops)",
+       "id": "d0-8"
+      },
+      {
+       "text": "In Azure DevOps, create a private project `aws-data-platform`. If the free hosted job doesn't work for you, plan to run a [self-hosted macOS agent](https://learn.microsoft.com/en-us/azure/devops/pipelines/agents/osx-agent?view=azure-devops) on your Mac: it is free and has no time limit.",
+       "id": "d0-9"
+      },
+      {
+       "text": "Create the Git repository `aws-data-platform`. The first commit is a `.gitignore` with `.terraform/`, `*.tfstate*`, `*.tfplan`, `*.tfvars`, `.env` and `.venv/`.",
+       "id": "d0-10"
+      },
+      {
+       "text": "Save [shop_schema.sql](/downloads/aws-lab/shop_schema.sql) and [shop_generator.py](/downloads/aws-lab/shop_generator.py) in `source/`. Start PostgreSQL 17 in Docker, run `init`, and see 50,000 orders.",
+       "id": "d0-11"
+      },
+      {
+       "text": "Start this download now, because it is several gigabytes and you need it on Day 5: `docker pull public.ecr.aws/glue/aws-glue-libs:6.0`.",
+       "id": "d0-12"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "If a bank card or the Azure sign-up blocks you, don't wait. Days 1–7 need only AWS, and Day 8 has a GitHub Actions way around it."
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "label": "Day 1",
+   "key": "d1",
+   "title": "Terraform, S3 and IAM: your first infrastructure",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: the Terraform loop, a remote state, a private bucket and a role that can do only one thing."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.10."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Infrastructure as code: you describe the end state, and Terraform works out the steps. [What is Terraform?](https://developer.hashicorp.com/terraform/intro)",
+       "id": "d1-1"
+      },
+      {
+       "text": "The loop: `init`, `plan`, `apply`, `destroy`. Reading a plan is the most important skill of the day. [Terraform workflow](https://developer.hashicorp.com/terraform/intro/core-workflow)",
+       "id": "d1-2"
+      },
+      {
+       "text": "Providers, resources, data sources, variables and outputs. [Terraform language](https://developer.hashicorp.com/terraform/language)",
+       "id": "d1-3"
+      },
+      {
+       "text": "State: the file that connects your code to the real resources. It can hold passwords, so it is never in Git. [State](https://developer.hashicorp.com/terraform/language/state)",
+       "id": "d1-4"
+      },
+      {
+       "text": "The S3 backend: state in a bucket, with a lock so two people can't apply at once. [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)",
+       "id": "d1-5"
+      },
+      {
+       "text": "S3: buckets, objects and keys. There are no folders, only key prefixes. [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)",
+       "id": "d1-6"
+      },
+      {
+       "text": "S3 is private and encrypted by default, and Block Public Access keeps it that way. [Blocking public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)",
+       "id": "d1-7"
+      },
+      {
+       "text": "IAM: users, roles and policies. A role gives temporary credentials, so pipelines use roles and never users. [How IAM works](https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html)",
+       "id": "d1-8"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"We are starting on AWS. Give the data team a safe foundation: remote state, a budget alarm, a private lake bucket and a read-only role. Nothing may be created by hand, because we must be able to rebuild it.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "In `bootstrap/`, pin Terraform with `required_version` and the AWS provider with `~> 6.0`. Set the Region and `default_tags` (`project`, `env`, `owner`) in the provider block.",
+       "id": "d1-9"
+      },
+      {
+       "text": "Create the state bucket with versioning, Block Public Access and `prevent_destroy`. Apply it with local state first, because the bucket can't hold its own state before it exists.",
+       "id": "d1-10"
+      },
+      {
+       "text": "Move the state into the bucket: add the `s3` backend with `use_lockfile = true` and run `terraform init -migrate-state`. Prove: the state file is in S3, and `git status` shows no `.tfstate`.",
+       "id": "d1-11"
+      },
+      {
+       "text": "Add an `aws_budgets_budget` of $20 a month with email alerts at 50% and 100% of real cost and 100% of forecast. Prove it with `aws budgets describe-budgets`.",
+       "id": "d1-12"
+      },
+      {
+       "text": "In `stacks/lake/`, with its own state key, create three private buckets with one `for_each`: `lake`, `athena-results` and `artifacts`. Put your account id in the names, because bucket names are global.",
+       "id": "d1-13"
+      },
+      {
+       "text": "Download January 2025 of the yellow taxi data (`https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-01.parquet`) and `misc/taxi_zone_lookup.csv` from the same host. Upload them to `raw/taxi/yellow/year=2025/month=01/` and `raw/taxi/zones/`.",
+       "id": "d1-14"
+      },
+      {
+       "text": "Prove the lake is private: open an object's URL with `curl` and get a 403.",
+       "id": "d1-15"
+      },
+      {
+       "text": "Prove the lock: start `terraform apply` in two terminals at once and copy the lock error into `docs/terraform-notes.md`.",
+       "id": "d1-16"
+      },
+      {
+       "text": "Create drift: change a tag with the AWS CLI, run `plan`, and read what Terraform wants to change back. Apply, then show a plan with \"No changes\".",
+       "id": "d1-17"
+      },
+      {
+       "text": "Create the role `lake-reader`, which can only list the lake bucket and read `raw/taxi/*`. Assume it with `aws sts assume-role`. Prove: reading works, and uploading fails with `AccessDenied`.",
+       "id": "d1-18"
+      },
+      {
+       "text": "Destroy `stacks/lake`, apply it again and time both. Write what you lost and what that means for a bucket with real data.",
+       "id": "d1-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without your notes, write a new folder with a provider, one bucket and one output. Apply it, then destroy it.",
+       "id": "d1-20"
+      },
+      {
+       "text": "Rename a resource in your code (`aws_s3_bucket.a` to `aws_s3_bucket.b`) and run `plan`. Why does Terraform want to delete a bucket? Find the block that fixes it.",
+       "id": "d1-21"
+      },
+      {
+       "text": "Write an IAM policy that allows uploads only to `raw/shop/` and refuses deletes. Prove both.",
+       "id": "d1-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is in the state file, and what happens if you lose it?",
+       "id": "d1-23"
+      },
+      {
+       "text": "Why does a team need remote state and a lock?",
+       "id": "d1-24"
+      },
+      {
+       "text": "What is the difference between an IAM user and an IAM role? Which one does a pipeline use?",
+       "id": "d1-25"
+      },
+      {
+       "text": "Is `raw/taxi/` a folder in S3?",
+       "id": "d1-26"
+      },
+      {
+       "text": "What does `terraform plan` compare?",
+       "id": "d1-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "label": "Day 2",
+   "key": "d2",
+   "title": "Terraform for a team: modules, variables and environments",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: write your own module, run it for two environments and check code before it is applied."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.10."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Input variables with types, defaults and `validation`; locals; outputs. [Input variables](https://developer.hashicorp.com/terraform/language/values/variables)",
+       "id": "d2-1"
+      },
+      {
+       "text": "`for_each` against `count`, and why `count` breaks when you remove an item from the middle. [for_each](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each)",
+       "id": "d2-2"
+      },
+      {
+       "text": "Modules: a folder with inputs and outputs that you can reuse. [Modules](https://developer.hashicorp.com/terraform/language/modules)",
+       "id": "d2-3"
+      },
+      {
+       "text": "`depends_on` and the graph: Terraform finds the order from references. [depends_on](https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on)",
+       "id": "d2-4"
+      },
+      {
+       "text": "`lifecycle`: `prevent_destroy`, `ignore_changes` and `create_before_destroy`. [lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)",
+       "id": "d2-5"
+      },
+      {
+       "text": "Writing policies as code with `aws_iam_policy_document` instead of JSON text. [Data source reference](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document)",
+       "id": "d2-6"
+      },
+      {
+       "text": "S3 storage classes and lifecycle rules, because storage you forget is storage you pay for. [Managing the lifecycle of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)",
+       "id": "d2-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Two more teams want the same lake. Copying your code three times is not a plan. Give us one module with safe defaults, and separate dev and prod.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `modules/data_bucket` with the inputs `name`, `env`, `versioning`, `expire_days` and `force_destroy`. It always turns on Block Public Access, and nobody can switch that off.",
+       "id": "d2-8"
+      },
+      {
+       "text": "Add `validation`: `env` must be `dev` or `prod`, and `name` must fit the S3 naming rules. Prove both with a wrong value and copy the error.",
+       "id": "d2-9"
+      },
+      {
+       "text": "Add lifecycle rules: remove unfinished multipart uploads after 7 days, delete old versions after 30 days, and expire objects after `expire_days` when it is set.",
+       "id": "d2-10"
+      },
+      {
+       "text": "Replace the three buckets of `stacks/lake` with your module. Use `moved` blocks, so the plan shows 0 to destroy. This is the most important proof of the day.",
+       "id": "d2-11"
+      },
+      {
+       "text": "Make environments: one folder per environment (`envs/dev`, `envs/prod`) that calls the same stack with its own state key and its own `.tfvars`. Apply only dev. For prod, a plan is enough.",
+       "id": "d2-12"
+      },
+      {
+       "text": "Set `force_destroy = true` in dev and `false` in prod, and write why.",
+       "id": "d2-13"
+      },
+      {
+       "text": "Write the module's outputs (name, ARN) and use them in another stack through an SSM parameter or `terraform_remote_state`. Write one advantage and one risk of each way.",
+       "id": "d2-14"
+      },
+      {
+       "text": "Run `terraform fmt -check -recursive`, `terraform validate`, `tflint --recursive` and `checkov -d .`. Fix what matters. For each checkov finding you skip, write the reason next to it in the code.",
+       "id": "d2-15"
+      },
+      {
+       "text": "Commit `.terraform.lock.hcl` and write in one sentence why it belongs in Git.",
+       "id": "d2-16"
+      },
+      {
+       "text": "Write `modules/data_bucket/README.md`: an example, the inputs and the outputs.",
+       "id": "d2-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create three buckets with `count` from a list, then remove the first name and run `plan`. Do the same with `for_each`. Explain the difference in two sentences.",
+       "id": "d2-18"
+      },
+      {
+       "text": "Create a bucket by hand with the AWS CLI, then bring it under Terraform with an `import` block. The final plan must show no changes.",
+       "id": "d2-19"
+      },
+      {
+       "text": "Write a module `glue_role` that takes a list of bucket prefixes and returns a role ARN. You will use it on Day 5.",
+       "id": "d2-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "When do you write a module, and when is it too early?",
+       "id": "d2-21"
+      },
+      {
+       "text": "`count` or `for_each`: which one do you use for buckets, and why?",
+       "id": "d2-22"
+      },
+      {
+       "text": "How do you rename a resource without destroying it?",
+       "id": "d2-23"
+      },
+      {
+       "text": "Workspaces or folders for dev and prod? Defend your choice.",
+       "id": "d2-24"
+      },
+      {
+       "text": "What does the lock file `.terraform.lock.hcl` protect you from?",
+       "id": "d2-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "label": "Day 3",
+   "key": "d3",
+   "title": "Glue Data Catalog and Athena: SQL on files",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: tables over S3 files, what a query costs, and why partitions and Parquet matter."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $0.50. Athena costs $5 for each terabyte it scans, with a 10 MB minimum per query. A crawler costs $0.44 per DPU-hour."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The Glue Data Catalog keeps databases, tables, columns and partitions. It holds no data, only the description and the S3 location. [Data Catalog](https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html)",
+       "id": "d3-1"
+      },
+      {
+       "text": "Athena is a serverless SQL engine built on Trino. It reads files in S3 and uses the Data Catalog. [What is Amazon Athena?](https://docs.aws.amazon.com/athena/latest/ug/what-is.html)",
+       "id": "d3-2"
+      },
+      {
+       "text": "You pay for scanned bytes, so partitions and columnar files make queries both faster and cheaper. [Partition your data](https://docs.aws.amazon.com/athena/latest/ug/partitions.html)",
+       "id": "d3-3"
+      },
+      {
+       "text": "Workgroups: result location, limits and cost control for each team. [Workgroups](https://docs.aws.amazon.com/athena/latest/ug/workgroups-manage-queries-control-costs.html)",
+       "id": "d3-4"
+      },
+      {
+       "text": "Crawlers guess the schema. They are good for looking around, but in production most teams define tables in code. [Crawlers](https://docs.aws.amazon.com/glue/latest/dg/add-crawler.html)",
+       "id": "d3-5"
+      },
+      {
+       "text": "CTAS: create a new table, in a better format, from a query. [Creating a table from query results](https://docs.aws.amazon.com/athena/latest/ug/ctas.html)",
+       "id": "d3-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Analysts want SQL on the taxi files today. Finance wants a guarantee that no single query can scan more than 1 GB. Show us what a good table saves.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Upload February to June 2025 next to January, one `month=` prefix each. Write down the total size.",
+       "id": "d3-7"
+      },
+      {
+       "text": "In `stacks/lake`, create the Glue databases `bronze`, `silver` and `gold`, and an Athena workgroup `analytics` with its own result prefix, enforced settings and `bytes_scanned_cutoff_per_query` set to 1 GB.",
+       "id": "d3-8"
+      },
+      {
+       "text": "Add a lifecycle rule that deletes query results after 7 days.",
+       "id": "d3-9"
+      },
+      {
+       "text": "Create a crawler for `raw/taxi/yellow/` with Terraform and run it once. Write down the columns, the types and the partitions it found, and anything you don't agree with.",
+       "id": "d3-10"
+      },
+      {
+       "text": "Define the same table yourself with `aws_glue_catalog_table`. Query it before you add partitions and get 0 rows. Then add the partitions and get the real count. Explain why.",
+       "id": "d3-11"
+      },
+      {
+       "text": "Compare scanned bytes for four queries on your table: `count(*)`, the sum of one column, `SELECT *` with a limit, and the same sum with a `month` filter. Put them in `docs/athena-costs.md`.",
+       "id": "d3-12"
+      },
+      {
+       "text": "Make a CSV copy of January with CTAS and run the same queries. Add CSV to the table and work out the price of 1,000 runs of each.",
+       "id": "d3-13"
+      },
+      {
+       "text": "Break the limit: run a `SELECT *` over all months in `analytics` and copy the exact error.",
+       "id": "d3-14"
+      },
+      {
+       "text": "Find the bad data: trips whose pickup date is not in the month of their file, trips with a negative total, and trips with zero distance. Write the three counts. You need them on Day 5.",
+       "id": "d3-15"
+      },
+      {
+       "text": "Build `gold.trips_by_zone_day` with CTAS: trips, revenue and average distance per pickup zone and day, joined with the zone file, as Parquet.",
+       "id": "d3-16"
+      },
+      {
+       "text": "Save three useful queries as `aws_athena_named_query`, so the team finds them in the console.",
+       "id": "d3-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Rebuild the January table with partition projection instead of stored partitions. What do you no longer have to run each month?",
+       "id": "d3-18"
+      },
+      {
+       "text": "Give a colleague a role that can query only `gold`. Prove that `bronze` is refused.",
+       "id": "d3-19"
+      },
+      {
+       "text": "An analyst's query costs $2 a run. Write the five things you check, in order.",
+       "id": "d3-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is stored in the Data Catalog, and what is not?",
+       "id": "d3-21"
+      },
+      {
+       "text": "Why did your table return 0 rows before you added partitions?",
+       "id": "d3-22"
+      },
+      {
+       "text": "Why does `SELECT one_column` scan less in Parquet but not in CSV?",
+       "id": "d3-23"
+      },
+      {
+       "text": "When would you use a crawler in production, and when not?",
+       "id": "d3-24"
+      },
+      {
+       "text": "How do you stop one user from spending $500 on a bad query?",
+       "id": "d3-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "label": "Day 4",
+   "key": "d4",
+   "title": "Apache Iceberg: tables you can update",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: what is inside an Iceberg table, MERGE, time travel and the first maintenance."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.50."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The problem: a folder of Parquet files has no transactions, no updates and no safe schema change. A table format adds them. [Iceberg documentation](https://iceberg.apache.org/docs/latest/)",
+       "id": "d4-1"
+      },
+      {
+       "text": "The layers: catalog → metadata file → manifest list → manifests → data files. Draw this from memory; it is asked in interviews. [Iceberg table spec](https://iceberg.apache.org/spec/)",
+       "id": "d4-2"
+      },
+      {
+       "text": "A snapshot is the full state of the table at one moment. Every write makes a new one, and readers never see half a write. [Reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "id": "d4-3"
+      },
+      {
+       "text": "Hidden partitioning: you partition by `day(pickup)`, and users just filter on `pickup`. [Partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "id": "d4-4"
+      },
+      {
+       "text": "Schema evolution works because every column has an id, not only a name. [Evolution](https://iceberg.apache.org/docs/latest/evolution/)",
+       "id": "d4-5"
+      },
+      {
+       "text": "Iceberg in Athena: it creates and changes version 2 tables only, and it writes updates as delete files next to the data. [Query Iceberg tables](https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html)",
+       "id": "d4-6"
+      },
+      {
+       "text": "`OPTIMIZE` joins small files, and `VACUUM` removes old snapshots and files nobody uses. [Optimize Iceberg tables](https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg-data-optimization.html)",
+       "id": "d4-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Trip amounts are corrected after the month closes. Finance needs to fix rows in place, and an auditor will ask what the number was before the fix. Show us that Iceberg can do both.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create `silver.trips` in Athena as an Iceberg table partitioned by `day(tpep_pickup_datetime)`, and insert clean January rows. Leave out the bad rows you counted yesterday.",
+       "id": "d4-8"
+      },
+      {
+       "text": "Look at the table's folder in S3. Open the newest `metadata.json` with `jq` and find the current snapshot id, the schema, the partition spec and the manifest list.",
+       "id": "d4-9"
+      },
+      {
+       "text": "Query `\"trips$snapshots\"`, `\"trips$files\"`, `\"trips$history\"` and `\"trips$partitions\"`. Write one sentence on when you would use each.",
+       "id": "d4-10"
+      },
+      {
+       "text": "Update the tip of 1,000 trips and delete all trips with zero distance. Show the new snapshots, and find the new delete files next to the data files in S3.",
+       "id": "d4-11"
+      },
+      {
+       "text": "Build a `corrections` table with 500 changed trips and 100 new ones, and apply it with `MERGE`. Make a trip key from the columns you have, and write why it is weak.",
+       "id": "d4-12"
+      },
+      {
+       "text": "Run the same `MERGE` again. Prove: the row count and the sum of `total_amount` don't change.",
+       "id": "d4-13"
+      },
+      {
+       "text": "Time travel: show January revenue before and after the corrections in one query, with `FOR VERSION AS OF`.",
+       "id": "d4-14"
+      },
+      {
+       "text": "Add a column, then rename one. Prove that no data file changed and that old rows still read correctly.",
+       "id": "d4-15"
+      },
+      {
+       "text": "Compare scanned bytes for one day of trips: `silver.trips` with a filter on the timestamp, and the raw table when you forget the `month` filter.",
+       "id": "d4-16"
+      },
+      {
+       "text": "Write 20 tiny inserts, count the files, run `OPTIMIZE`, and count again. Compare the scanned bytes and the run time.",
+       "id": "d4-17"
+      },
+      {
+       "text": "Set `vacuum_max_snapshot_age_seconds` to a small number, run `VACUUM`, and show that time travel to the old snapshot now fails. Write what this means for the auditor.",
+       "id": "d4-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Draw the five layers without looking, and mark what changes when you update one row.",
+       "id": "d4-19"
+      },
+      {
+       "text": "Someone deleted all of 15 January by mistake. Bring only that day back from an old snapshot, and keep the changes made after the mistake.",
+       "id": "d4-20"
+      },
+      {
+       "text": "Create an empty Iceberg table with Terraform (`aws_glue_catalog_table` with `open_table_format_input`). Then write a short decision: should Terraform or the job own the schema?",
+       "id": "d4-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What happens, step by step, when you run an `UPDATE` on an Iceberg table?",
+       "id": "d4-22"
+      },
+      {
+       "text": "How does a reader keep a stable view while someone writes?",
+       "id": "d4-23"
+      },
+      {
+       "text": "What is hidden partitioning, and which mistake does it prevent?",
+       "id": "d4-24"
+      },
+      {
+       "text": "Why does a table with many small updates get slower, and what fixes it?",
+       "id": "d4-25"
+      },
+      {
+       "text": "Iceberg or plain Parquet: when is Iceberg not worth it?",
+       "id": "d4-26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "label": "Day 5",
+   "key": "d5",
+   "title": "AWS Glue: PySpark jobs without servers",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a rerun-safe Glue job from raw files to an Iceberg table, tested on your Mac first."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1. Glue 6.0 costs $0.308 per DPU-hour, and a job with two G.1X workers uses 2 DPUs."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Glue runs your Spark code on workers that AWS starts for you. You choose the worker type and the number. [Spark jobs in Glue](https://docs.aws.amazon.com/glue/latest/dg/etl-jobs-section.html)",
+       "id": "d5-1"
+      },
+      {
+       "text": "Glue versions decide the Spark, Python and Iceberg versions. Use 6.0 here: Spark 4.1 and Iceberg 1.11. [Glue versions](https://docs.aws.amazon.com/glue/latest/dg/release-notes.html)",
+       "id": "d5-2"
+      },
+      {
+       "text": "Worker types, DPUs, Auto Scaling and what you pay for. [Worker types](https://docs.aws.amazon.com/glue/latest/dg/worker-types.html)",
+       "id": "d5-3"
+      },
+      {
+       "text": "`GlueContext` and DynamicFrames against plain Spark DataFrames. Most new code uses DataFrames. [DynamicFrame class](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html)",
+       "id": "d5-4"
+      },
+      {
+       "text": "Job parameters: your own (`--month`) and the special ones (`--datalake-formats`, `--conf`). [Job parameters](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-glue-arguments.html)",
+       "id": "d5-5"
+      },
+      {
+       "text": "The settings that connect Spark to Iceberg through the Glue catalog. [Using Iceberg in Glue](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-iceberg.html)",
+       "id": "d5-6"
+      },
+      {
+       "text": "Run and test Glue code locally in Docker, so a typo costs nothing. [Develop with a Docker image](https://docs.aws.amazon.com/glue/latest/dg/develop-local-docker-image.html)",
+       "id": "d5-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Yesterday's SQL must become a job. Each new month is cleaned and written to `silver.trips`. The job will be rerun by people at 3 in the morning, so a rerun must never double the data.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `jobs/taxi_silver.py` with plain DataFrames. Split it into small functions: `read_month`, `split_valid`, `write_silver`. Only `main` knows about Glue.",
+       "id": "d5-8"
+      },
+      {
+       "text": "Run it in the Glue 6.0 Docker image on a small local sample. Prove that the cleaning rules work before you pay for a run.",
+       "id": "d5-9"
+      },
+      {
+       "text": "Create the job's role with your `glue_role` module: read `raw/`, read and write `silver/` and `quarantine/`, the Glue catalog, and its logs. No `*` on resources for S3.",
+       "id": "d5-10"
+      },
+      {
+       "text": "Upload the script with `aws_s3_object` and a hash of the file, so a code change shows in the plan.",
+       "id": "d5-11"
+      },
+      {
+       "text": "Create the `aws_glue_job`: Glue 6.0, two G.1X workers, a 10-minute timeout, no retries, and the Iceberg settings in `default_arguments`.",
+       "id": "d5-12"
+      },
+      {
+       "text": "Run February. Send bad rows to `silver.trips_quarantine` with a `reason` column. Prove: valid rows + quarantined rows = raw rows.",
+       "id": "d5-13"
+      },
+      {
+       "text": "Write the month with `overwritePartitions()` or a `MERGE`, and defend your choice. Run February again and prove that nothing changed.",
+       "id": "d5-14"
+      },
+      {
+       "text": "What happens to a trip in the February file with a January date? Test it, and make sure that it can't wipe a January day.",
+       "id": "d5-15"
+      },
+      {
+       "text": "Run March to June with one command each. Read the DPU-seconds of every run and work out the cost of one month.",
+       "id": "d5-16"
+      },
+      {
+       "text": "Break it on purpose: remove one permission, find the `AccessDenied` in CloudWatch Logs, and fix the policy, not the job.",
+       "id": "d5-17"
+      },
+      {
+       "text": "Turn on the Spark UI logs, open one run and find the longest stage.",
+       "id": "d5-18"
+      },
+      {
+       "text": "Add a schedule trigger in Terraform, switched off in dev.",
+       "id": "d5-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write a second job that builds `gold.trips_by_zone_day` from `silver.trips`. Reuse the Terraform with a `glue_job` module instead of copying it.",
+       "id": "d5-20"
+      },
+      {
+       "text": "Write two pytest tests for `split_valid` and run them inside the Glue image.",
+       "id": "d5-21"
+      },
+      {
+       "text": "Make the job fail when more than 5% of the rows are bad. Which exit does Glue show?",
+       "id": "d5-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is a DPU, and what does a 10-minute job with 10 G.1X workers cost?",
+       "id": "d5-23"
+      },
+      {
+       "text": "What makes your job safe to rerun?",
+       "id": "d5-24"
+      },
+      {
+       "text": "`overwritePartitions` or `MERGE`: when do you choose each?",
+       "id": "d5-25"
+      },
+      {
+       "text": "Why run Glue code locally first?",
+       "id": "d5-26"
+      },
+      {
+       "text": "When is Glue the wrong tool, and what would you use?",
+       "id": "d5-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "label": "Day 6",
+   "key": "d6",
+   "title": "Change data capture and AWS DMS",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: what a database log contains, then DMS from PostgreSQL to S3 and into Iceberg."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1. RDS `db.t4g.micro` is about $0.02 an hour and a DMS `dms.t3.small` about $0.04 an hour. Destroy both tonight."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "CDC ships every insert, update and delete. Asking for new rows by `updated_at` misses deletes and everything between two runs. [CDC with DMS](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html)",
+       "id": "d6-1"
+      },
+      {
+       "text": "PostgreSQL writes every change to the WAL first. Logical decoding turns it into rows. [Logical decoding](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)",
+       "id": "d6-2"
+      },
+      {
+       "text": "A replication slot remembers how far the reader is. If the reader stops, the WAL grows until the disk is full. [Replication slots](https://www.postgresql.org/docs/current/warm-standby.html#STREAMING-REPLICATION-SLOTS)",
+       "id": "d6-3"
+      },
+      {
+       "text": "The parts of DMS: replication instance, source endpoint, target endpoint and task. [How DMS works](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html)",
+       "id": "d6-4"
+      },
+      {
+       "text": "What RDS PostgreSQL needs before CDC works. [PostgreSQL as a DMS source](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Source.PostgreSQL.html)",
+       "id": "d6-5"
+      },
+      {
+       "text": "What DMS writes to S3: full-load files, then change files with an `Op` column (I, U or D). [S3 as a DMS target](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.S3.html)",
+       "id": "d6-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The lake shows yesterday's orders, and cancelled orders never disappear. Stream the shop database into the lake, and prove that the lake equals the source.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start locally: PostgreSQL 17 in Docker with `wal_level=logical` and the shop data. Create a slot with `test_decoding`, make one insert, one update and one delete, and read them with `pg_logical_slot_peek_changes`. Write what the delete contains, and what it doesn't.",
+       "id": "d6-7"
+      },
+      {
+       "text": "Change `shop.customers` to `REPLICA IDENTITY FULL` and repeat the update and the delete. Write the difference.",
+       "id": "d6-8"
+      },
+      {
+       "text": "In `stacks/source_db`, create RDS PostgreSQL 17 (`db.t4g.micro`) with a parameter group that sets `rds.logical_replication = 1`, one day of backups, and a security group that lets in only your IP address and DMS.",
+       "id": "d6-9"
+      },
+      {
+       "text": "Generate the password with `random_password`. Then find it in the state file, and write why the state bucket must be private. You fix this on Day 9.",
+       "id": "d6-10"
+      },
+      {
+       "text": "Load the shop with `shop_generator.py init` and save the output of `check`.",
+       "id": "d6-11"
+      },
+      {
+       "text": "In `stacks/dms`, create the role with the exact name `dms-vpc-role`, a subnet group, a `dms.t3.small` instance, an S3 gateway endpoint, a PostgreSQL source endpoint with SSL, and an `aws_dms_s3_endpoint` that writes Parquet with a timestamp column and the `Op` column for the full load too.",
+       "id": "d6-12"
+      },
+      {
+       "text": "Create a `full-load-and-cdc` task for `shop.*` and start it. Prove: the full-load rows per table in Athena equal `check`.",
+       "id": "d6-13"
+      },
+      {
+       "text": "Run the generator for 10 minutes at 5 changes a second. In the change files, count `Op` for orders, customers and products in Athena and compare with the generator's own report. They must match exactly.",
+       "id": "d6-14"
+      },
+      {
+       "text": "Build `silver.orders` and `silver.customers` as Iceberg tables: keep the latest change per key and apply inserts, updates and deletes with one `MERGE`. Prove with `check`: the same rows and the same sum.",
+       "id": "d6-15"
+      },
+      {
+       "text": "Stop the task, keep the generator running for 5 minutes, and watch the slot's lag in `pg_replication_slots`. Start the task again and prove that no change was lost.",
+       "id": "d6-16"
+      },
+      {
+       "text": "Destroy `stacks/dms` and `stacks/source_db`. Prove it: `aws dms describe-replication-instances` and `aws rds describe-db-instances` return empty lists. The files in the lake stay.",
+       "id": "d6-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "From memory, write the `MERGE` for `silver.products` with deletes. Then change it so a deleted product stays with `is_deleted = true`.",
+       "id": "d6-18"
+      },
+      {
+       "text": "One order is created, paid and deleted within one minute. What does your `MERGE` do? Test it on a small hand-made table.",
+       "id": "d6-19"
+      },
+      {
+       "text": "Explain to a manager in five sentences why \"SELECT where updated_at > yesterday\" is not CDC.",
+       "id": "d6-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Log-based or query-based CDC: what does each one miss, and what does each one cost the source?",
+       "id": "d6-21"
+      },
+      {
+       "text": "What happens to the source database if DMS is stopped for a weekend?",
+       "id": "d6-22"
+      },
+      {
+       "text": "Why does a table need a primary key for CDC?",
+       "id": "d6-23"
+      },
+      {
+       "text": "Why are the files from DMS not yet a table?",
+       "id": "d6-24"
+      },
+      {
+       "text": "What does DMS do in \"full load and CDC\" while the source keeps changing?",
+       "id": "d6-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "label": "Day 7",
+   "key": "d7",
+   "title": "Zero-ETL and Redshift Serverless",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: replicate the shop into a warehouse with no pipeline code, then decide when that is a good idea."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $4 to $6. Redshift Serverless costs $0.375 per RPU-hour, so the smallest size (4 RPUs) costs $1.50 for each active hour."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Zero-ETL is replication that AWS runs for you. It still copies data, still has a delay and still needs a primary key. [What is zero-ETL?](https://aws.amazon.com/what-is/zero-etl/)",
+       "id": "d7-1"
+      },
+      {
+       "text": "RDS and Aurora integrations: sources, targets and requirements. [RDS zero-ETL integrations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.html)",
+       "id": "d7-2"
+      },
+      {
+       "text": "The parameters PostgreSQL needs. [Getting started](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.setting-up.html)",
+       "id": "d7-3"
+      },
+      {
+       "text": "The limits, which decide whether you can use it at all. [Limitations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.reqs-lims.html)",
+       "id": "d7-4"
+      },
+      {
+       "text": "Glue zero-ETL brings DynamoDB and applications such as Salesforce and SAP into the lake as Iceberg tables. [Glue zero-ETL](https://docs.aws.amazon.com/glue/latest/dg/zero-etl-using.html)",
+       "id": "d7-5"
+      },
+      {
+       "text": "Redshift Serverless: a namespace holds the data, a workgroup is the compute, and you pay per RPU while it works. [Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-whatis.html)",
+       "id": "d7-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The product team wants orders in the warehouse within minutes, and nobody has time to run a pipeline. Try zero-ETL, prove that it is correct, and tell us what it costs when nobody is looking.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Extend the parameter group of `stacks/source_db` with the zero-ETL settings from the Getting started page: replica identity full, at least 20 slots and WAL senders. Use PostgreSQL 17.3 or newer and keep backups on. Load the shop.",
+       "id": "d7-7"
+      },
+      {
+       "text": "In `stacks/warehouse`, create a Redshift Serverless namespace and a workgroup with `base_capacity = 4`, three subnets, and `enable_case_sensitive_identifier` set to `true`.",
+       "id": "d7-8"
+      },
+      {
+       "text": "Before anything else, add an `aws_redshiftserverless_usage_limit` with `breach_action = \"deactivate\"`. Write the most it can cost you in one day.",
+       "id": "d7-9"
+      },
+      {
+       "text": "Allow the integration on the namespace: `redshift:CreateInboundIntegration` for your account, and `redshift:AuthorizeInboundIntegration` for the Redshift service from your database's ARN. [Authorization steps](https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-using.setting-up.html)",
+       "id": "d7-10"
+      },
+      {
+       "text": "Create the `aws_rds_integration` with `data_filter = \"include: shop.shop.*\"`, which means database, schema, table. The first copy can take 20 to 30 minutes. Use the time to write the decision table below.",
+       "id": "d7-11"
+      },
+      {
+       "text": "In Redshift, run `CREATE DATABASE shop_live FROM INTEGRATION '<id>' DATABASE shop;` and find your tables. Check their state in `SVV_INTEGRATION`.",
+       "id": "d7-12"
+      },
+      {
+       "text": "Compare with `check`: rows and sums for all four tables.",
+       "id": "d7-13"
+      },
+      {
+       "text": "Run the generator for 10 minutes. Measure the delay: the newest `updated_at` in RDS minus the newest one in Redshift, once a minute. Write the average and the worst.",
+       "id": "d7-14"
+      },
+      {
+       "text": "Set `REFRESH_INTERVAL` to 600 seconds and measure the delay again. Look at the RPU use before and after, and explain why a short interval keeps the warehouse awake.",
+       "id": "d7-15"
+      },
+      {
+       "text": "Write a query that joins orders, items, customers and products: revenue by city and category for the last 7 days.",
+       "id": "d7-16"
+      },
+      {
+       "text": "Write `docs/ingestion-decision.md`: zero-ETL, DMS and a nightly batch, compared on delay, cost, transformations, supported targets, deletes and history, and what you do when it breaks.",
+       "id": "d7-17"
+      },
+      {
+       "text": "Delete the integration first, then the warehouse and the database. Prove that all three are gone.",
+       "id": "d7-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "For five cases, choose zero-ETL, DMS or batch and give one reason: DynamoDB to the lake, a PostgreSQL server on your own hardware to the lake, RDS PostgreSQL to Redshift, a table without a primary key, and a daily CSV from a partner.",
+       "id": "d7-19"
+      },
+      {
+       "text": "A table in your integration has a foreign key with `ON DELETE CASCADE`. Find in the docs what happens to it, and what you would do.",
+       "id": "d7-20"
+      },
+      {
+       "text": "Write the message you send to the team when the integration needs a full resync during work hours.",
+       "id": "d7-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What work does zero-ETL remove, and what work stays with you?",
+       "id": "d7-22"
+      },
+      {
+       "text": "Why can a zero-ETL integration keep Redshift Serverless running all night?",
+       "id": "d7-23"
+      },
+      {
+       "text": "Which targets can RDS for PostgreSQL use, and which can Glue zero-ETL use?",
+       "id": "d7-24"
+      },
+      {
+       "text": "When is DMS still the better choice?",
+       "id": "d7-25"
+      },
+      {
+       "text": "What is an RPU, and how do you put a hard limit on the bill?",
+       "id": "d7-26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "label": "Day 8",
+   "key": "d8",
+   "title": "CI/CD with Azure DevOps: nobody applies from a laptop",
+   "minutes": 420,
+   "week": "Stage 1: The basics of everything in 8 days",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a pipeline that checks every pull request, waits for an approval and deploys without a single stored key."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.50."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "CI checks every change, and CD brings it to an environment. For data teams, \"change\" means Terraform, job code and SQL. [What is Azure Pipelines?](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines?view=azure-devops)",
+       "id": "d8-1"
+      },
+      {
+       "text": "The YAML levels: stages, jobs, steps and tasks. [Key concepts](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts?view=azure-devops)",
+       "id": "d8-2"
+      },
+      {
+       "text": "Branch policies: in Azure Repos, a pull request runs your pipeline only if a build validation policy says so. A `pr:` line in the YAML does nothing there. [Branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops)",
+       "id": "d8-3"
+      },
+      {
+       "text": "Environments with approvals and checks. [Approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops)",
+       "id": "d8-4"
+      },
+      {
+       "text": "OIDC: Azure DevOps proves who it is, and AWS gives it credentials for one hour. No key is stored anywhere. [Federate into AWS from Azure DevOps](https://aws.amazon.com/blogs/modernizing-with-aws/how-to-federate-into-aws-from-azure-devops-using-openid-connect/)",
+       "id": "d8-5"
+      },
+      {
+       "text": "Plan and apply in automation: save the plan, review it, and apply exactly that file. [Running Terraform in automation](https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform)",
+       "id": "d8-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Last week someone applied from a laptop and deleted a table. From today, `main` is protected, every change is reviewed with its plan, and only the pipeline can apply.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Push the repository to Azure Repos. Install the AWS Toolkit for Azure DevOps extension in your organization.",
+       "id": "d8-7"
+      },
+      {
+       "text": "Create an AWS service connection `aws-dev` with \"use OIDC\" and the ARN of a role that doesn't exist yet.",
+       "id": "d8-8"
+      },
+      {
+       "text": "In `bootstrap/`, create the OIDC provider and the role `ado-deploy-dev`. Its trust policy accepts only the subject of this one service connection. Take the issuer, audience and subject from the log of a first run that fails.",
+       "id": "d8-9"
+      },
+      {
+       "text": "Prove it: a pipeline step prints `aws sts get-caller-identity`, and it shows the role, not your user.",
+       "id": "d8-10"
+      },
+      {
+       "text": "Write `pipelines/ci.yml`: `fmt -check`, `validate`, `tflint`, `checkov` and the pytest tests of your Glue job.",
+       "id": "d8-11"
+      },
+      {
+       "text": "Protect `main`: no direct push, one required review, and `ci.yml` as build validation. Prove it: a direct push is refused, and a pull request with bad formatting can't be merged.",
+       "id": "d8-12"
+      },
+      {
+       "text": "Write `pipelines/deploy.yml` with the stages Plan and Apply. Plan runs Terraform inside an `AWSShellScript` task, saves the plan as an artifact and prints it in the log.",
+       "id": "d8-13"
+      },
+      {
+       "text": "Apply uses the environment `aws-dev` with a manual approval, and applies the saved plan file, not a new plan. Write why this matters.",
+       "id": "d8-14"
+      },
+      {
+       "text": "After Apply, add a smoke test: start the Glue job for one month, wait for it, and fail the pipeline if the job fails.",
+       "id": "d8-15"
+      },
+      {
+       "text": "Ship a real change through the whole path: add a column to `gold.trips_by_zone_day`. Save the links to the pull request, the plan and the run.",
+       "id": "d8-16"
+      },
+      {
+       "text": "Search the repository and the pipeline settings for keys, and prove that there are none.",
+       "id": "d8-17"
+      },
+      {
+       "text": "Stage 1 review: destroy every stack except `bootstrap`, then rebuild dev with only the pipeline. Write how long it took, and every step you still had to do by hand.",
+       "id": "d8-18"
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "If you couldn't open an Azure DevOps organization, do the same with GitHub Actions and [OIDC for AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws). The ideas are the same, and you can move the YAML later."
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Add a nightly pipeline that runs `terraform plan -detailed-exitcode` and fails when someone changed AWS by hand. Create drift and prove it.",
+       "id": "d8-19"
+      },
+      {
+       "text": "Draw your platform on one page: sources, S3, Iceberg, Glue, Athena, Redshift and the pipeline. Explain it out loud in three minutes.",
+       "id": "d8-20"
+      },
+      {
+       "text": "For each tool of the last 8 days, write one sentence: what it does and what you would use instead.",
+       "id": "d8-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the difference between CI and CD in a data team?",
+       "id": "d8-22"
+      },
+      {
+       "text": "Why apply a saved plan instead of planning again?",
+       "id": "d8-23"
+      },
+      {
+       "text": "How does OIDC work, and why is it better than an access key in a secret?",
+       "id": "d8-24"
+      },
+      {
+       "text": "Why did your `pr:` trigger do nothing in Azure Repos?",
+       "id": "d8-25"
+      },
+      {
+       "text": "What would you add before this pipeline may touch production?",
+       "id": "d8-26"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "trackers": [
+  {
+   "title": "Skills",
+   "items": [
+    {
+     "text": "The Terraform loop, remote state and locking",
+     "id": "t1-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "S3 basics and an IAM role with one permission",
+     "id": "t1-2",
+     "when": "Day 1"
+    },
+    {
+     "text": "Terraform modules, `for_each`, `moved` and `import`",
+     "id": "t1-3",
+     "when": "Day 2"
+    },
+    {
+     "text": "Glue Data Catalog and partitions",
+     "id": "t1-4",
+     "when": "Day 3"
+    },
+    {
+     "text": "Athena cost: partitions, Parquet and workgroup limits",
+     "id": "t1-5",
+     "when": "Day 3"
+    },
+    {
+     "text": "Iceberg layers, `MERGE` and time travel",
+     "id": "t1-6",
+     "when": "Day 4"
+    },
+    {
+     "text": "A rerun-safe Glue job",
+     "id": "t1-7",
+     "when": "Day 5"
+    },
+    {
+     "text": "CDC, the WAL and replication slots",
+     "id": "t1-8",
+     "when": "Day 6"
+    },
+    {
+     "text": "DMS from PostgreSQL to S3",
+     "id": "t1-9",
+     "when": "Day 6"
+    },
+    {
+     "text": "Zero-ETL to Redshift Serverless",
+     "id": "t1-10",
+     "when": "Day 7"
+    },
+    {
+     "text": "An Azure DevOps pipeline with OIDC and approvals",
+     "id": "t1-11",
+     "when": "Day 8"
+    }
+   ]
+  },
+  {
+   "title": "Practice project",
+   "items": [
+    {
+     "text": "Foundation: state bucket, budget and lake buckets",
+     "id": "t2-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "The `data_bucket` module in dev and prod",
+     "id": "t2-2",
+     "when": "Day 2"
+    },
+    {
+     "text": "`docs/athena-costs.md` with measured numbers",
+     "id": "t2-3",
+     "when": "Day 3"
+    },
+    {
+     "text": "`silver.trips` as an Iceberg table",
+     "id": "t2-4",
+     "when": "Day 4"
+    },
+    {
+     "text": "The Glue job `taxi_silver` with a quarantine",
+     "id": "t2-5",
+     "when": "Day 5"
+    },
+    {
+     "text": "The shop in the lake through DMS, equal to the source",
+     "id": "t2-6",
+     "when": "Day 6"
+    },
+    {
+     "text": "The shop in Redshift through zero-ETL, and the decision table",
+     "id": "t2-7",
+     "when": "Day 7"
+    },
+    {
+     "text": "The CI and deploy pipelines",
+     "id": "t2-8",
+     "when": "Day 8"
+    }
+   ]
+  }
+ ],
+ "trackersIntro": [
+  "Change `[ ]` to `[x]` when you finish an item. A skill is done when you can show it working and explain it."
+ ]
+}
