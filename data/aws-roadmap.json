@@ -4239,6 +4239,634 @@
      ]
     }
    ]
+  },
+  {
+   "number": 25,
+   "label": "Day 25",
+   "key": "d25",
+   "title": "Capstone 1: design it, then build the foundation",
+   "minutes": 420,
+   "week": "Stage 3: The capstone and the job",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a design that survives questions, then an empty account becomes a platform."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $1."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The questions an architect asks about a data platform. Read the design principles and one scenario. [Data Analytics Lens](https://docs.aws.amazon.com/wellarchitected/latest/analytics-lens/analytics-lens.html)",
+       "id": "d25-1"
+      },
+      {
+       "text": "A decision record: the situation, the choice, and what it costs you. One page each. [Architecture decision records](https://adr.github.io/)",
+       "id": "d25-2"
+      },
+      {
+       "text": "Read your own `docs/` folder from the first page to the last. Mark every number you will use in an interview.",
+       "id": "d25-3"
+      },
+      {
+       "text": "Read your own Terraform as a stranger would. Write down the five things you would do differently today.",
+       "id": "d25-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"A shop with 5 million orders a year hires you as its first data engineer. They have a PostgreSQL database, an app that sends events, and suppliers who send price files. They want revenue every morning, product views within five minutes and the profit of each order. You have four days.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the requirements first: who uses what, how fresh, how much data, how long you keep it, which data is personal, and the budget per month. Where the ticket says nothing, write your assumption.",
+       "id": "d25-5"
+      },
+      {
+       "text": "Calculate the volumes: rows and gigabytes per day for orders, events and price files, today and in three years.",
+       "id": "d25-6"
+      },
+      {
+       "text": "Draw the design on one page: sources, ingestion, layers, tables, serving, orchestration, access and alarms.",
+       "id": "d25-7"
+      },
+      {
+       "text": "Write four decision records: how each source comes in, Iceberg in S3 or tables in Redshift, Step Functions or Airflow, and merge-on-read or copy-on-write for `silver.orders`.",
+       "id": "d25-8"
+      },
+      {
+       "text": "Design the tables on paper: keys, partitions, sort order and history for `silver`, and the grain of each table in `gold`.",
+       "id": "d25-9"
+      },
+      {
+       "text": "Estimate the monthly bill at this size with the [AWS Pricing Calculator](https://calculator.aws/). Name the biggest line and what you would do if it doubled.",
+       "id": "d25-10"
+      },
+      {
+       "text": "Let someone attack the design: a colleague, or ChatGPT in the role of a principal engineer. Write their five hardest questions and your answers.",
+       "id": "d25-11"
+      },
+      {
+       "text": "Start a new repository `shop-lakehouse`. Copy only modules and code that you would defend, and give it a clean history of small commits.",
+       "id": "d25-12"
+      },
+      {
+       "text": "Bring up the foundation with the pipeline only: state, budget, network, keys, lake buckets, catalog, roles and tags.",
+       "id": "d25-13"
+      },
+      {
+       "text": "Prove from an empty account: how many minutes, how many manual steps, and `checkov` without an unexplained finding.",
+       "id": "d25-14"
+      },
+      {
+       "text": "Write the plan for the next three days, with what you will leave out if the time is short.",
+       "id": "d25-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explain the design in five minutes to a person who doesn't work with data. Record yourself and listen once.",
+       "id": "d25-16"
+      },
+      {
+       "text": "The same shop has 100 times more data tomorrow. Mark the three parts of your design that break first.",
+       "id": "d25-17"
+      },
+      {
+       "text": "The budget is $100 a month. Cut the design until it fits, and write what the shop loses.",
+       "id": "d25-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What are the five questions you ask before you draw anything?",
+       "id": "d25-19"
+      },
+      {
+       "text": "Which of your decisions would be the hardest to change in a year?",
+       "id": "d25-20"
+      },
+      {
+       "text": "Why these layers, and what is the promise of each one?",
+       "id": "d25-21"
+      },
+      {
+       "text": "Where is the single point of failure in your design?",
+       "id": "d25-22"
+      },
+      {
+       "text": "What did you leave out on purpose?",
+       "id": "d25-23"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 26,
+   "label": "Day 26",
+   "key": "d26",
+   "title": "Capstone 2: three sources into one trusted silver layer",
+   "minutes": 420,
+   "week": "Stage 3: The capstone and the job",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: changes, events and files, each on its own path, all correct at the end of the day."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $2 for RDS, DMS and Kinesis. Destroy them tonight."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Read your `docs/cdc-rules.md`, and check each rule against the code you are about to deploy.",
+       "id": "d26-1"
+      },
+      {
+       "text": "Repeat how to partition and sort an Iceberg table that is updated all day. [Iceberg partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "id": "d26-2"
+      },
+      {
+       "text": "Repeat write modes and conflicts, because three writers meet today. [Iceberg reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "id": "d26-3"
+      },
+      {
+       "text": "What a Glue job costs when it runs every 15 minutes, and how long it takes to start. [Glue pricing](https://aws.amazon.com/glue/pricing/)",
+       "id": "d26-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Bring all three sources in. On Friday the finance team compares your numbers with the shop's own database, and every difference is yours to explain.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Deploy the source database, the replication and the stream through the pipeline. Load the shop with 5,000 customers and 50,000 orders.",
+       "id": "d26-5"
+      },
+      {
+       "text": "Orders, items, customers and products come in as changes. The full load and the changes end in the same `silver` tables, with one job for all four and one configuration for each table.",
+       "id": "d26-6"
+      },
+      {
+       "text": "Keep history (SCD type 2) for customers and product prices.",
+       "id": "d26-7"
+      },
+      {
+       "text": "Product events come in through the stream, with duplicates removed and late events in the right window.",
+       "id": "d26-8"
+      },
+      {
+       "text": "Supplier price files arrive in S3 and start their own job. A bad file goes to quarantine with a reason, and never stops the good ones.",
+       "id": "d26-9"
+      },
+      {
+       "text": "Every table has quality rules, and every run writes one line to `ops.job_runs`: source, rows in, rows out, rejected, seconds, version.",
+       "id": "d26-10"
+      },
+      {
+       "text": "Run the generator, the event producer and the file upload together for 30 minutes, while the jobs run every 10 minutes.",
+       "id": "d26-11"
+      },
+      {
+       "text": "Reconcile all sources: rows, sums and the newest change. Write every difference and its reason in `docs/reconciliation.md`. The goal is zero without a reason.",
+       "id": "d26-12"
+      },
+      {
+       "text": "Break it once during the run: kill one job in the middle. Prove that the next run repairs everything without your help.",
+       "id": "d26-13"
+      },
+      {
+       "text": "Rebuild one silver table from bronze alone, and prove that it equals the live one.",
+       "id": "d26-14"
+      },
+      {
+       "text": "Commit in small steps, and let every change go through a pull request with its plan.",
+       "id": "d26-15"
+      },
+      {
+       "text": "Destroy the stream, the replication and the database. The lake stays. Prove that nothing by the hour is left.",
+       "id": "d26-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Add a fifth table from the source by configuration only. Time it. If you had to change code, write what you would redesign.",
+       "id": "d26-17"
+      },
+      {
+       "text": "Write a query that finds orders whose items don't add up to the total. Decide where this check belongs.",
+       "id": "d26-18"
+      },
+      {
+       "text": "Explain the path of one order, from the `INSERT` in PostgreSQL to the row in `silver`, with every place where it can be delayed or doubled.",
+       "id": "d26-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How do you switch from the full load to the changes without a gap or a double row?",
+       "id": "d26-20"
+      },
+      {
+       "text": "What do you do with a change for a row that you have never seen?",
+       "id": "d26-21"
+      },
+      {
+       "text": "How can you prove that the lake is right, not only that the job is green?",
+       "id": "d26-22"
+      },
+      {
+       "text": "What happens when two jobs write to the same table at the same time?",
+       "id": "d26-23"
+      },
+      {
+       "text": "Why keep bronze at all?",
+       "id": "d26-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 27,
+   "label": "Day 27",
+   "key": "d27",
+   "title": "Capstone 3: gold, operations and a demo",
+   "minutes": 420,
+   "week": "Stage 3: The capstone and the job",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: numbers that people use, a night that runs alone, and ten minutes in which you show it."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $2 to $3 if you also show Redshift for an hour."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Repeat facts, dimensions and grain. Say the grain of each gold table in one sentence. [Star schema](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)",
+       "id": "d27-1"
+      },
+      {
+       "text": "dbt tests: which ones protect a number, and which ones only look good. [dbt data tests](https://docs.getdbt.com/docs/build/data-tests)",
+       "id": "d27-2"
+      },
+      {
+       "text": "What a good README shows in one minute: what, why, how it looks and how to run it. [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)",
+       "id": "d27-3"
+      },
+      {
+       "text": "Read your on-call notes of Day 24, and take over only the alarms that helped you.",
+       "id": "d27-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"On Monday the board looks at your numbers. Show revenue, profit and product views, let the night run without you, and be ready for the question 'how do you know this is right?'\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Build the gold layer with dbt: `fct_order_items`, `dim_customer` and `dim_product` with history, `dim_date`, `revenue_by_day` and `product_views_5min`.",
+       "id": "d27-5"
+      },
+      {
+       "text": "Calculate the profit of each order with the supplier price that was valid at the time of the order, not with today's price. Prove it with three orders by hand.",
+       "id": "d27-6"
+      },
+      {
+       "text": "Add tests that would catch a real mistake: unique keys, no lost orders, revenue in gold equal to silver, and no negative profit without a reason.",
+       "id": "d27-7"
+      },
+      {
+       "text": "Connect everything in one nightly run: checks, gold, audit, publish, maintenance and message.",
+       "id": "d27-8"
+      },
+      {
+       "text": "Bring over the alarms on freshness, rejected rows and failed runs, and one dashboard.",
+       "id": "d27-9"
+      },
+      {
+       "text": "Give two groups access: analysts without personal data, and finance with everything in `gold`.",
+       "id": "d27-10"
+      },
+      {
+       "text": "Run the same gold queries from Athena, and from Redshift on the lake tables for one hour. Write which one you would give the board, and why.",
+       "id": "d27-11"
+      },
+      {
+       "text": "Let the night run on its schedule, or start it for three dates in a row. Prove from `ops.job_runs` that nobody had to help.",
+       "id": "d27-12"
+      },
+      {
+       "text": "Destroy everything and rebuild it with the pipeline, and prove that the gold numbers are the same as before. This is the best sentence of your interview.",
+       "id": "d27-13"
+      },
+      {
+       "text": "Write the README: the picture, the decisions with links, the measured numbers, the cost and what you would do next. No secrets, no account id.",
+       "id": "d27-14"
+      },
+      {
+       "text": "Record a demo of ten minutes: the design, one change going through, one failure that repairs itself, and the numbers.",
+       "id": "d27-15"
+      },
+      {
+       "text": "Destroy the warehouse and everything else by the hour. Prove it.",
+       "id": "d27-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Three questions from the board: which category grows the most, which customers stopped buying, and what a price change did. Write the SQL without notes.",
+       "id": "d27-17"
+      },
+      {
+       "text": "A director says that your revenue is 2% lower than theirs. Write the first five things you check, in order.",
+       "id": "d27-18"
+      },
+      {
+       "text": "Give the repository to someone who has never seen it. Watch where they stop, and fix the README there.",
+       "id": "d27-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the grain of your main fact table, and what goes wrong with a wrong grain?",
+       "id": "d27-20"
+      },
+      {
+       "text": "How do you join a fact with the version of a dimension that was valid then?",
+       "id": "d27-21"
+      },
+      {
+       "text": "How do you know that your numbers are right?",
+       "id": "d27-22"
+      },
+      {
+       "text": "What happens on the night when one source is empty?",
+       "id": "d27-23"
+      },
+      {
+       "text": "What would you build next, and what would you remove?",
+       "id": "d27-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 28,
+   "label": "Day 28",
+   "key": "d28",
+   "title": "Interviews and applications",
+   "minutes": 420,
+   "week": "Stage 3: The capstone and the job",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: turn 27 days of work into answers, a CV and the first ten applications."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing. Tonight you destroy the last paid thing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What the AWS Data Engineer Associate exam asks. You don't need the certificate to apply, but its list of topics is a good check. [AWS Certified Data Engineer – Associate](https://aws.amazon.com/certification/certified-data-engineer-associate/)",
+       "id": "d28-1"
+      },
+      {
+       "text": "Read the exam guide, mark every topic green, yellow or red, and choose three red ones to repeat. [Exam guide](https://d1.awsstatic.com/training-and-certification/docs-data-engineer-associate/AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf)",
+       "id": "d28-2"
+      },
+      {
+       "text": "Read 10 real job ads for middle data engineers. Count the tools, and mark what you can prove with your repository.",
+       "id": "d28-3"
+      },
+      {
+       "text": "Read all your \"Check yourself\" answers that felt weak. They are your interview preparation.",
+       "id": "d28-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"You have an interview on Thursday: 20 minutes about your project, 30 minutes of system design and 30 minutes of SQL and Spark. Get ready, and send your applications today.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write your project in 60 seconds: the problem, the design, one hard decision and one number. Say it until you don't need the paper.",
+       "id": "d28-5"
+      },
+      {
+       "text": "Write six stories with situation, task, action and result: a slow job, a wrong number, a failed deploy, a high bill, a security finding and a disagreement about a design. Every one comes from your own `docs/`.",
+       "id": "d28-6"
+      },
+      {
+       "text": "System design 1, 30 minutes with a clock: \"Orders from 50 shops, each with its own PostgreSQL, in one lake within 10 minutes.\" Speak out loud and draw.",
+       "id": "d28-7"
+      },
+      {
+       "text": "System design 2, 30 minutes: \"1 billion events a day, a dashboard every minute and a cheap history of two years.\"",
+       "id": "d28-8"
+      },
+      {
+       "text": "Practise both again with ChatGPT as the interviewer. Ask it to interrupt you, to ask \"why not the other tool?\", and to give a hire or no-hire decision with reasons.",
+       "id": "d28-9"
+      },
+      {
+       "text": "Answer 40 questions from this roadmap's \"Check yourself\" lists, chosen at random. Mark each one: clear, slow or wrong. Repeat the wrong ones tomorrow.",
+       "id": "d28-10"
+      },
+      {
+       "text": "Write four CV lines about this project. Each has an action, a tool and a number that you measured.",
+       "id": "d28-11"
+      },
+      {
+       "text": "Say it honestly: this is a project of your own and not paid work. Prepare one sentence for \"have you used this in production?\" and one for what you would do in the first month to close the gap.",
+       "id": "d28-12"
+      },
+      {
+       "text": "Update LinkedIn and GitHub: pin the repository, add the picture of the design and the link to the demo.",
+       "id": "d28-13"
+      },
+      {
+       "text": "Choose 10 jobs, change the first three lines of your CV for each one, and send them. Write them in a table: company, date, contact, answer.",
+       "id": "d28-14"
+      },
+      {
+       "text": "Plan the next four weeks: two applications a day, one system design a week, and the weakest topic of today.",
+       "id": "d28-15"
+      },
+      {
+       "text": "Destroy everything in AWS except `bootstrap`. Check every Region with the billing page tomorrow, and write the total price of the course.",
+       "id": "d28-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Do a full mock interview with a friend or with ChatGPT's voice mode, from hello to your own questions. Write the three answers you want to improve.",
+       "id": "d28-17"
+      },
+      {
+       "text": "Write five questions that you ask the company: about on-call, tests, data quality, costs and who decides on the design.",
+       "id": "d28-18"
+      },
+      {
+       "text": "Rebuild one small thing from memory in 30 minutes: a bucket, a table, a job and a pipeline.",
+       "id": "d28-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Can you explain every arrow in your design, and the other choice you didn't take?",
+       "id": "d28-20"
+      },
+      {
+       "text": "Which three numbers from your project do you know by heart?",
+       "id": "d28-21"
+      },
+      {
+       "text": "What was your biggest mistake in these 28 days, and what did you change after it?",
+       "id": "d28-22"
+      },
+      {
+       "text": "What can a strong middle engineer do that a junior can't, and where is your proof?",
+       "id": "d28-23"
+      },
+      {
+       "text": "What do you still not know, and how will you learn it at work?",
+       "id": "d28-24"
+      }
+     ]
+    }
+   ]
   }
  ],
  "trackers": [
@@ -4379,6 +5007,26 @@
      "text": "Alarms on data, on-call work and cost by tag",
      "id": "t1-27",
      "when": "Day 24"
+    },
+    {
+     "text": "A platform design with decisions, volumes and a price",
+     "id": "t1-28",
+     "when": "Day 25"
+    },
+    {
+     "text": "Three kinds of sources in one silver layer, reconciled",
+     "id": "t1-29",
+     "when": "Day 26"
+    },
+    {
+     "text": "Gold with history, and a rebuild that gives the same numbers",
+     "id": "t1-30",
+     "when": "Day 27"
+    },
+    {
+     "text": "Two system designs and six project stories, out loud",
+     "id": "t1-31",
+     "when": "Day 28"
     }
    ]
   },
@@ -4504,6 +5152,26 @@
      "text": "The dashboard, the alarms and one postmortem",
      "id": "t2-24",
      "when": "Day 24"
+    },
+    {
+     "text": "`shop-lakehouse`: the design page, four decision records and the foundation",
+     "id": "t2-25",
+     "when": "Day 25"
+    },
+    {
+     "text": "`docs/reconciliation.md` with every difference explained",
+     "id": "t2-26",
+     "when": "Day 26"
+    },
+    {
+     "text": "The nightly run, the README and the ten-minute demo",
+     "id": "t2-27",
+     "when": "Day 27"
+    },
+    {
+     "text": "The CV lines and the first 10 applications",
+     "id": "t2-28",
+     "when": "Day 28"
     }
    ]
   }

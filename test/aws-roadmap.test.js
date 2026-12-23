@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/aws-roadmap.json'), 'utf8'));
-const LAST_DAY = 24;
+const LAST_DAY = 28;
 const days = data.days;
 const study = days.filter(d => d.number >= 1);
 const tasksOf = day => day.blocks.flatMap(b => b.t === 'list' ? b.items : b.id ? [b] : []).filter(t => t.id);
@@ -68,7 +68,8 @@ test('every study day has Learn with official links, a job ticket, practice with
     const learn = itemsOf(part(day, 'Learn'));
     assert.ok(learn.length >= 4, `${day.label} has at least 4 Learn items`);
     const linked = learn.filter(i => /\]\(https:/.test(i.text)).length;
-    assert.ok(linked / learn.length >= 0.8, `${day.label}: Learn items link their official page (${linked} of ${learn.length})`);
+    // The capstone days also read the learner's own docs/ folder, which has no link.
+    assert.ok(linked / learn.length >= (day.number > 24 ? 0.5 : 0.8), `${day.label}: Learn items link their official page (${linked} of ${learn.length})`);
     const build = part(day, 'Build');
     assert.ok(build[0].t === 'p' && build[0].text.startsWith('Ticket: "') && !build[0].id, `${day.label}: the ticket is text, not a checkbox`);
     assert.ok(itemsOf(build).length >= 8, `${day.label} has at least 8 build steps`);
