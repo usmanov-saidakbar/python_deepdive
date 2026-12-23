@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/aws-roadmap.json'), 'utf8'));
-const LAST_DAY = 16;
+const LAST_DAY = 24;
 const days = data.days;
 const study = days.filter(d => d.number >= 1);
 const tasksOf = day => day.blocks.flatMap(b => b.t === 'list' ? b.items : b.id ? [b] : []).filter(t => t.id);

@@ -91,7 +91,7 @@
        "text": "The budget alarm comes on Day 1, before anything that costs money."
       },
       {
-       "text": "Three things cost money while they only stand there: RDS, DMS and Redshift Serverless with a running integration. Each lives in its own Terraform stack, so you can destroy it every evening and keep the lake."
+       "text": "Four things cost money while they only stand there: RDS, DMS, a Kinesis stream, and Redshift Serverless with a running integration. Each lives in its own Terraform stack, so you can destroy it every evening and keep the lake."
       },
       {
        "text": "Every day that creates one of them ends with a destroy step and a proof that nothing is left running."
@@ -127,7 +127,7 @@
        "text": "**`modules/`:** your own reusable Terraform modules."
       },
       {
-       "text": "**`stacks/`:** `lake`, `jobs`, `source_db`, `dms`, `warehouse`, `streaming` and `governance`. Each has its own state file, so each can be destroyed alone."
+       "text": "**`stacks/`:** `lake`, `jobs`, `source_db`, `dms`, `warehouse`, `streaming`, `orchestration` and `governance`. Each has its own state file, so each can be destroyed alone."
       },
       {
        "text": "**`jobs/`:** PySpark jobs for Glue, with tests."
@@ -2879,6 +2879,1366 @@
      ]
     }
    ]
+  },
+  {
+   "number": 17,
+   "label": "Day 17",
+   "key": "d17",
+   "title": "CDC from the inside: the WAL, Debezium and Kafka",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: watch changes leave a database one by one, on your own computer, until ordering and duplicates have no secrets."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing. Everything runs in Docker on your laptop."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The WAL is written before the table, and every record has an address: the LSN. [Write-ahead logging](https://www.postgresql.org/docs/current/wal-intro.html)",
+       "id": "d17-1"
+      },
+      {
+       "text": "Replica identity decides what an update or a delete tells you about the old row. [REPLICA IDENTITY](https://www.postgresql.org/docs/current/sql-altertable.html#SQL-ALTERTABLE-REPLICA-IDENTITY)",
+       "id": "d17-2"
+      },
+      {
+       "text": "Big values live outside the row, in TOAST. An update that doesn't touch them doesn't send them. [TOAST](https://www.postgresql.org/docs/current/storage-toast.html)",
+       "id": "d17-3"
+      },
+      {
+       "text": "A slot can fill the disk of the source. This setting is the safety valve, and it has a price. [max_slot_wal_keep_size](https://www.postgresql.org/docs/current/runtime-config-replication.html#GUC-MAX-SLOT-WAL-KEEP-SIZE)",
+       "id": "d17-4"
+      },
+      {
+       "text": "Debezium reads the log and writes one event per row change, with `before`, `after`, `op` and `source`. [Debezium for PostgreSQL](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)",
+       "id": "d17-5"
+      },
+      {
+       "text": "Kafka keeps order inside one partition only, and the key chooses the partition. At-least-once is what you get by default. [Kafka design](https://kafka.apache.org/43/design/design/)",
+       "id": "d17-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Some orders in the lake say `paid` after they were cancelled, and nobody can explain it. Find out how changes really travel, and write the rules that every CDC job in this company must follow.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Download [cdc-compose.yml](/downloads/aws-lab/cdc-compose.yml) and start it. It holds PostgreSQL, Kafka without ZooKeeper, and Kafka Connect with Debezium. Load the shop with 2,000 customers and 10,000 orders.",
+       "id": "d17-7"
+      },
+      {
+       "text": "Create a slot with `test_decoding`. In two terminals, start transaction A, then start and commit transaction B, then commit A. Read the slot, and prove that changes arrive in commit order, not in start order.",
+       "id": "d17-8"
+      },
+      {
+       "text": "Explain why this is still safe for one row: what does transaction B do if it wants the row that A has changed?",
+       "id": "d17-9"
+      },
+      {
+       "text": "Add a column `description` to products and store more than 20 kB of random text in one row. Change only the price of that row and read the slot. Write the exact word you find in place of the text, and what a careless `MERGE` would do with it.",
+       "id": "d17-10"
+      },
+      {
+       "text": "Measure the price of `REPLICA IDENTITY FULL`: the WAL bytes for one `UPDATE` of all customers, before and after, with `pg_wal_lsn_diff`.",
+       "id": "d17-11"
+      },
+      {
+       "text": "Set `max_slot_wal_keep_size` to 64 MB and leave the slot unread. Update all orders again and again until `wal_status` is `lost`. Write what is saved here, what is lost, and how you would recover. Then reset the setting and drop the slot.",
+       "id": "d17-12"
+      },
+      {
+       "text": "Register the Debezium connector for the four shop tables. Read one topic from the beginning and find the snapshot events (`op` is `r`).",
+       "id": "d17-13"
+      },
+      {
+       "text": "Run the generator for a minute. Count events per topic and per `op` with a small Python consumer, and compare with the generator's report. They must match exactly.",
+       "id": "d17-14"
+      },
+      {
+       "text": "Look at a delete event of `orders`. The columns in `before` are filled with zeros, empty text and the year 1970. Find out why, and write the rule: which field of a delete may you trust?",
+       "id": "d17-15"
+      },
+      {
+       "text": "Write a consumer that keeps the current state of orders in a second table `replica.orders`. Commit the Kafka offset only after the write. Prove with `check` that the replica equals the source.",
+       "id": "d17-16"
+      },
+      {
+       "text": "Kill the consumer after the write but before the offset commit, and start it again. Prove that events came twice and that the table is still right.",
+       "id": "d17-17"
+      },
+      {
+       "text": "Reproduce the ticket: apply the events of one order in the wrong order. Fix it by comparing `source.lsn` with the LSN stored in the row, and prove it.",
+       "id": "d17-18"
+      },
+      {
+       "text": "Pause the connector for two minutes while the generator runs. Watch the slot grow, resume, and prove that nothing was lost.",
+       "id": "d17-19"
+      },
+      {
+       "text": "Write `docs/cdc-rules.md`: at least eight rules, each with the experiment that proves it. Then run `docker compose down -v`.",
+       "id": "d17-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Add a column to `orders` while everything runs, then rename it. Write what the consumer sees each time, and what you would agree with the backend team before the next rename.",
+       "id": "d17-21"
+      },
+      {
+       "text": "The backend team wants to send an event when an order is paid, and never send it for a payment that failed to save. Read about the outbox pattern and draw it. [Outbox event router](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html)",
+       "id": "d17-22"
+      },
+      {
+       "text": "One order has 40 changes in an hour and most orders have two. Explain what that does to your Kafka partitions, and whether you would change the key.",
+       "id": "d17-23"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What are a WAL record, an LSN and a replication slot, in one sentence each?",
+       "id": "d17-24"
+      },
+      {
+       "text": "Why must a CDC consumer be idempotent even when nothing is broken?",
+       "id": "d17-25"
+      },
+      {
+       "text": "What does a delete event contain, and what decides that?",
+       "id": "d17-26"
+      },
+      {
+       "text": "How do you keep the order of changes for one row, from the database to the lake?",
+       "id": "d17-27"
+      },
+      {
+       "text": "Debezium with Kafka, or DMS: when would you choose each one?",
+       "id": "d17-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "label": "Day 18",
+   "key": "d18",
+   "title": "DMS in depth: a replication you can be on call for",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: settings, latency, broken tables and history, on the pipeline you built on Day 6."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1 for RDS and DMS. Destroy both tonight."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Table mappings choose the tables, and transformations rename, remove or add columns. [Table mapping](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TableMapping.html)",
+       "id": "d18-1"
+      },
+      {
+       "text": "`$AR_H_CHANGE_SEQ` is a number that grows with every change in the source: the tie-breaker your `MERGE` needs. [Expressions and headers](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TableMapping.SelectionTransformation.Expressions.html)",
+       "id": "d18-2"
+      },
+      {
+       "text": "Large objects: in limited mode, everything above the limit is cut, and only a warning in the log tells you. [LOB support](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.LOBSupport.html)",
+       "id": "d18-3"
+      },
+      {
+       "text": "Source latency and target latency are two different problems. [Latency troubleshooting](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Troubleshooting_Latency.html)",
+       "id": "d18-4"
+      },
+      {
+       "text": "By default, a table with an error is suspended while the task stays green. [Error handling settings](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TaskSettings.ErrorHandling.html)",
+       "id": "d18-5"
+      },
+      {
+       "text": "DMS can validate an S3 target, but only once a day at midnight UTC. [S3 validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating_S3.html)",
+       "id": "d18-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The DMS task goes to production on Monday. Last month a similar one was green for two days while one table was not moving. Make this one safe to own, and give marketing the history of every customer.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Rebuild `source_db` and `dms` with your pipeline. While they start, move the table mappings and the task settings into JSON files that Terraform reads.",
+       "id": "d18-7"
+      },
+      {
+       "text": "Add two transformations: remove the customer's `phone` before it leaves the database, and add a column `change_seq` from `$AR_H_CHANGE_SEQ`. Prove both in Athena, and write what `change_seq` holds for the full-load rows.",
+       "id": "d18-8"
+      },
+      {
+       "text": "Change the `MERGE` jobs to order by `change_seq`. Make one order change three times in one transaction, and prove that the last state wins.",
+       "id": "d18-9"
+      },
+      {
+       "text": "Add a text column to products and store 100 kB in one row. Find the row in S3, prove whether it was cut, and fix the setting. Write what the setting costs in memory.",
+       "id": "d18-10"
+      },
+      {
+       "text": "Write your own reconciliation, because the built-in one runs only at midnight UTC: rows, sum of amounts and newest change per table, source against `silver`. Make it fail when they differ after the changes had time to arrive.",
+       "id": "d18-11"
+      },
+      {
+       "text": "Create four alarms with Terraform: `CDCLatencySource`, `CDCLatencyTarget`, the free storage of RDS and the size of the replication slot. Write what you do for each one.",
+       "id": "d18-12"
+      },
+      {
+       "text": "Drill 1: stop the task for 10 minutes while the generator runs. Which alarm fires, and how long does DMS need to catch up?",
+       "id": "d18-13"
+      },
+      {
+       "text": "Drill 2: open a transaction, change 1,000 orders and wait 10 minutes before you commit. What does the lake show, and what happens to the slot?",
+       "id": "d18-14"
+      },
+      {
+       "text": "Drill 3: add a column to `orders`, then change the type of another one on a test table. Find out what reaches the files, and what your job does with it.",
+       "id": "d18-15"
+      },
+      {
+       "text": "Drill 4: stop the task, drop its replication slot and try to resume. Write the recovery: what must be loaded again, and how you do it for one table only.",
+       "id": "d18-16"
+      },
+      {
+       "text": "Build `silver.customers_history` as SCD type 2 from the change files, with `valid_from`, `valid_to` and `is_current`. Prove: no periods overlap, every living customer has exactly one current row, and the number of versions equals full-load rows plus inserts and updates. Then answer: which customers were `gold` at noon today, and what are they now?",
+       "id": "d18-17"
+      },
+      {
+       "text": "Write `docs/runbooks/dms.md`: high latency, a suspended table, a full disk and a lost slot. Each has a symptom, a check and a fix.",
+       "id": "d18-18"
+      },
+      {
+       "text": "Destroy `dms` and `source_db`, and prove that both lists are empty.",
+       "id": "d18-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the SCD type 2 query again from a blank page, for the prices of products.",
+       "id": "d18-20"
+      },
+      {
+       "text": "Compare your instance with DMS Serverless on price, scaling and control, and write your choice in `docs/ingestion-decision.md`. [DMS Serverless](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Serverless.html)",
+       "id": "d18-21"
+      },
+      {
+       "text": "Plan the move of a 2 TB PostgreSQL database with 200 tables to the lake: the order, the parallel tasks, the big tables and the moment you call it finished.",
+       "id": "d18-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A task shows 0 seconds of source latency and 1,800 seconds of target latency. What do you check?",
+       "id": "d18-23"
+      },
+      {
+       "text": "How can a DMS task be green while a table is not moving?",
+       "id": "d18-24"
+      },
+      {
+       "text": "Why is a timestamp not enough to order changes?",
+       "id": "d18-25"
+      },
+      {
+       "text": "What do you do when the replication slot is gone?",
+       "id": "d18-26"
+      },
+      {
+       "text": "SCD type 1, type 2, or only the raw changes: when do you keep each one?",
+       "id": "d18-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "label": "Day 19",
+   "key": "d19",
+   "title": "Streaming with Kinesis and Firehose into Iceberg",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: events that arrive every second, late, twice or broken, and still end in a correct table."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1. An on-demand Kinesis stream costs $0.04 an hour even when it is empty. Destroy it tonight."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A stream is a log split into shards. Order holds inside one shard, and the partition key chooses the shard. [Kinesis concepts](https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html)",
+       "id": "d19-1"
+      },
+      {
+       "text": "One shard takes 1 MB or 1,000 records a second. On-demand mode adds shards for you, for a price. [Sizing a stream](https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html)",
+       "id": "d19-2"
+      },
+      {
+       "text": "Producers and consumers both retry, so duplicates are normal. [Duplicate records](https://docs.aws.amazon.com/streams/latest/dev/kinesis-record-processor-duplicates.html)",
+       "id": "d19-3"
+      },
+      {
+       "text": "Firehose delivers to Iceberg without a cluster, and it can also update and delete. [Firehose to Iceberg](https://docs.aws.amazon.com/firehose/latest/dev/apache-iceberg-destination.html)",
+       "id": "d19-4"
+      },
+      {
+       "text": "Its limits: exact column names and types, one JSON object per record, and a throughput limit for direct writes. [Considerations](https://docs.aws.amazon.com/firehose/latest/dev/apache-iceberg-considerations.html)",
+       "id": "d19-5"
+      },
+      {
+       "text": "MSK is Kafka run by AWS: more control and more tools, and more for you to run. [What is MSK?](https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html)",
+       "id": "d19-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The product team wants to see which products people look at before they buy, at most five minutes after it happens. The app sends some events twice, some an hour late and some broken.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `docs/streaming-decision.md` first: do they need seconds, minutes or an hour? Compare Kinesis with Firehose, MSK, and a batch every 15 minutes, on delay, cost and work.",
+       "id": "d19-7"
+      },
+      {
+       "text": "In `stacks/streaming`, create an on-demand Kinesis stream and the Iceberg table `bronze.events` with `event_id`, `event_type`, `session_id`, `customer_id`, `product_id`, `event_time` and `sent_at`.",
+       "id": "d19-8"
+      },
+      {
+       "text": "Write the producer `scripts/click_events.py`: 20 events a second with `put_records`, 2% sent twice, 5% up to an hour late, and 1% broken JSON. It prints how many of each kind it sent.",
+       "id": "d19-9"
+      },
+      {
+       "text": "`put_records` can answer 200 and still refuse some records. Read `FailedRecordCount` and send only the refused ones again. Write a test for this with a fake client.",
+       "id": "d19-10"
+      },
+      {
+       "text": "Create the Firehose stream from Kinesis to `bronze.events` with a 60-second buffer and an error prefix in S3. Give it a role that can write only this table.",
+       "id": "d19-11"
+      },
+      {
+       "text": "Run the producer for 10 minutes. Prove: events sent = rows in the table + records under the error prefix. Explain every difference.",
+       "id": "d19-12"
+      },
+      {
+       "text": "Measure the delay from `event_time` to the moment Athena can see the row, for the events that were not late: the median and the worst 5%.",
+       "id": "d19-13"
+      },
+      {
+       "text": "Build `silver.events` without duplicates: a `MERGE` on `event_id` that looks at the last two days only. Write why two days, and what happens to an event that is three days late.",
+       "id": "d19-14"
+      },
+      {
+       "text": "Build `gold.product_views_5min` by `event_time`. Load the late events, and show how the numbers of an old window change. Decide when a window is final, and tell the product team in one sentence.",
+       "id": "d19-15"
+      },
+      {
+       "text": "Make a hot shard: a second stream with 2 provisioned shards and the same partition key for every event, at 1,500 records a second. Find the error and the metric, then fix the key.",
+       "id": "d19-16"
+      },
+      {
+       "text": "Add a Lambda consumer that counts events per minute. Send one event that makes it crash, and watch it block its shard. Then set a retry limit, split the batch on error and send the bad record to a queue. [Failed batches](https://docs.aws.amazon.com/lambda/latest/dg/kinesis-on-failure-destination.html)",
+       "id": "d19-17"
+      },
+      {
+       "text": "Pretend that `bronze.events` lost an hour. Read that hour again from the stream with an `AT_TIMESTAMP` iterator, and prove that your `MERGE` repairs the table without duplicates.",
+       "id": "d19-18"
+      },
+      {
+       "text": "Destroy `stacks/streaming`, and prove with `aws kinesis list-streams` that it is empty.",
+       "id": "d19-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Count the files that one hour of 60-second buffers makes. Which buffer would you choose, and what does your maintenance of Day 13 do with them?",
+       "id": "d19-20"
+      },
+      {
+       "text": "5,000 events a second, 2 kB each, and three consumers. How many shards do you need, and what does it cost in a month in each mode?",
+       "id": "d19-21"
+      },
+      {
+       "text": "A manager asks for \"real-time\" sales. Write the five questions you ask before you choose a tool.",
+       "id": "d19-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What do you lose when the partition key is random, and what when it is always the same?",
+       "id": "d19-23"
+      },
+      {
+       "text": "Event time or processing time: which one belongs in a report, and why?",
+       "id": "d19-24"
+      },
+      {
+       "text": "How do you get exactly-once results from at-least-once delivery?",
+       "id": "d19-25"
+      },
+      {
+       "text": "What is a poison record, and what does it do to a shard?",
+       "id": "d19-26"
+      },
+      {
+       "text": "When is a batch every 15 minutes the better answer?",
+       "id": "d19-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "label": "Day 20",
+   "key": "d20",
+   "title": "Redshift and zero-ETL in depth",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: make a warehouse fast, watch a replication you don't control, and keep the history it would throw away."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $6 to $9, the most expensive day. Redshift costs $1.50 for every active hour. Set the usage limit before anything else."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Distribution puts rows on slices, and a join is fast when both sides already sit together. [Distribution styles](https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html)",
+       "id": "d20-1"
+      },
+      {
+       "text": "A sort key lets Redshift skip blocks, as Iceberg skips files. [Sort keys](https://docs.aws.amazon.com/redshift/latest/dg/t_Sorting_data.html)",
+       "id": "d20-2"
+      },
+      {
+       "text": "`COPY` loads many files in parallel, and `INSERT` row by row is the classic mistake. [Loading best practices](https://docs.aws.amazon.com/redshift/latest/dg/c_loading-data-best-practices.html)",
+       "id": "d20-3"
+      },
+      {
+       "text": "Redshift reads your Iceberg tables where they are, and uses their statistics. [Iceberg from Redshift](https://docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html)",
+       "id": "d20-4"
+      },
+      {
+       "text": "History mode keeps every version of a replicated row. [History mode](https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-history-mode.html)",
+       "id": "d20-5"
+      },
+      {
+       "text": "The metrics of an integration: lag, replicated tables and failed tables. [Zero-ETL metrics](https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-using.metrics.html)",
+       "id": "d20-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The sales dashboard needs 40 seconds. One table of the integration stopped for two days and nobody saw it. And finance asks what a product cost on the day it was sold.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Deploy `source_db` and `warehouse` with your pipeline, the usage limit included. Start the integration at once: the first copy needs 20 to 30 minutes, and the next steps don't need it.",
+       "id": "d20-7"
+      },
+      {
+       "text": "Load 12 months of taxi data with one `COPY` from Parquet, using a role and not a key. Then load the same month with 1,000 single `INSERT` rows, and write how long all of them would take.",
+       "id": "d20-8"
+      },
+      {
+       "text": "Break one file on purpose and load it. Find the reason in `SYS_LOAD_ERROR_DETAIL`.",
+       "id": "d20-9"
+      },
+      {
+       "text": "Create the trips table three times: `AUTO`, `EVEN` without a sort key, and with a distribution key on the pickup zone and a sort key on the pickup time.",
+       "id": "d20-10"
+      },
+      {
+       "text": "Write three queries that people really ask, turn the result cache off, and measure them on all three tables. On the smallest workgroup the time may hardly change, so compare the plan and the rows read as well.",
+       "id": "d20-11"
+      },
+      {
+       "text": "Read the `EXPLAIN` of a join and find how rows move: `DS_DIST_NONE`, `DS_BCAST_INNER` or `DS_DIST_BOTH`. Change a table so that nothing moves. [Reading the join plan](https://docs.aws.amazon.com/redshift/latest/dg/c_data_redistribution.html)",
+       "id": "d20-12"
+      },
+      {
+       "text": "Query `silver.trips` in the lake from Redshift, and the same rows in the warehouse. Write the times and the RPU use, and decide which tables you copy and which stay in the lake.",
+       "id": "d20-13"
+      },
+      {
+       "text": "Turn history mode on for products only. Run the generator for 10 minutes, then answer finance: the price of each product at the time of each order, from `_record_create_time` and `_record_delete_time`.",
+       "id": "d20-14"
+      },
+      {
+       "text": "Create the materialized view `revenue_by_day` over the replicated tables and refresh it. Read in the answer whether it was incremental or a full recompute, and find out what would change that.",
+       "id": "d20-15"
+      },
+      {
+       "text": "Break the integration: create a table without a primary key in the source. Find its state and its reason in `SVV_INTEGRATION_TABLE_STATE`.",
+       "id": "d20-16"
+      },
+      {
+       "text": "Add alarms with Terraform on `IntegrationLag` and on `IntegrationNumTablesFailedReplication`. Prove that the second one fires for your broken table.",
+       "id": "d20-17"
+      },
+      {
+       "text": "Update `docs/ingestion-decision.md` with your own numbers: delay, dollars a day and hours of your work. Add a row for DynamoDB to the lake with Glue zero-ETL, which has no Terraform resource yet. [Glue zero-ETL targets](https://docs.aws.amazon.com/glue/latest/dg/zero-etl-target.html)",
+       "id": "d20-18"
+      },
+      {
+       "text": "Delete the integration, then destroy the warehouse and the database. Prove that all three are gone.",
+       "id": "d20-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Choose the distribution and sort keys for orders, order items, customers and products, and defend them in two minutes.",
+       "id": "d20-20"
+      },
+      {
+       "text": "A dashboard runs the same query 500 times a day. Write three ways to make it cheap, in the order you would try them.",
+       "id": "d20-21"
+      },
+      {
+       "text": "Write the message to your team: \"The integration must resynchronize during work hours.\" What will they see, how long does it take, and what should they not do?",
+       "id": "d20-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is data skew in Redshift, and how do you find it?",
+       "id": "d20-23"
+      },
+      {
+       "text": "When does a materialized view refresh only the changes?",
+       "id": "d20-24"
+      },
+      {
+       "text": "Iceberg in the lake or a table in Redshift: how do you decide?",
+       "id": "d20-25"
+      },
+      {
+       "text": "What does history mode cost you, and what does it save you?",
+       "id": "d20-26"
+      },
+      {
+       "text": "Your integration shows a lag of 40 minutes. What do you check first?",
+       "id": "d20-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 21,
+   "label": "Day 21",
+   "key": "d21",
+   "title": "Orchestration: Step Functions, EventBridge and Airflow",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: one nightly run with dependencies, retries, quality gates and a safe backfill, then the same run in Airflow."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $1."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "An orchestrator knows the order, waits for real results and remembers what happened. A cron job knows only the time. [What is Step Functions?](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html)",
+       "id": "d21-1"
+      },
+      {
+       "text": "`.sync` waits until the job has finished. Without it, the state is green as soon as the job has started. [Service integration patterns](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html)",
+       "id": "d21-2"
+      },
+      {
+       "text": "`Retry` is for problems that go away, and `Catch` is for the ones that don't. [Error handling](https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html)",
+       "id": "d21-3"
+      },
+      {
+       "text": "Redrive continues a failed run from the step that failed. [Redrive](https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html)",
+       "id": "d21-4"
+      },
+      {
+       "text": "EventBridge Scheduler: cron with a time zone, retries and a dead-letter queue. [EventBridge Scheduler](https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html)",
+       "id": "d21-5"
+      },
+      {
+       "text": "Airflow describes the same graph in Python. Most job ads name it, and MWAA is Airflow run by AWS. [Airflow architecture](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html)",
+       "id": "d21-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Our night is four cron jobs that hope the one before is ready. On Tuesday silver failed, gold ran anyway and the CEO saw zero revenue. Build one run that stops when it should.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Draw the graph first: supplier files, change files, `silver` for orders and trips at the same time, quality checks, `gold`, publish and message. Mark what may run in parallel.",
+       "id": "d21-7"
+      },
+      {
+       "text": "Give every job a `run_date` argument, and search the code for \"today\" and \"now\". A run for an old date must give the same result tonight and next month.",
+       "id": "d21-8"
+      },
+      {
+       "text": "In `stacks/orchestration`, create the state machine with Terraform. Start the Glue jobs and the Athena queries with `.sync`.",
+       "id": "d21-9"
+      },
+      {
+       "text": "Retry only what goes away by itself, such as too many concurrent runs, with a growing wait. Prove that a real bug is not retried three times.",
+       "id": "d21-10"
+      },
+      {
+       "text": "Add the quality gate as a `Choice`: if the checks of Day 16 fail, `gold` is not published, and the message says which rule failed. Publish with the audit branch of Day 13, so that readers see all of the new data or none.",
+       "id": "d21-11"
+      },
+      {
+       "text": "Catch every failure in one place and send one message with the run date, the step, the error and a link to the run.",
+       "id": "d21-12"
+      },
+      {
+       "text": "Schedule it for 02:00 in your own time zone, with a retry policy and a dead-letter queue. To prove it today, set the time to five minutes from now.",
+       "id": "d21-13"
+      },
+      {
+       "text": "Break silver on purpose. Prove that `gold` didn't change and the message arrived. Fix it and continue with a redrive, not from the start.",
+       "id": "d21-14"
+      },
+      {
+       "text": "Run the same date twice, then two runs of the same date at the same moment. Prove that the numbers are right, or add a lock until they are.",
+       "id": "d21-15"
+      },
+      {
+       "text": "Backfill seven days with a `Map` that runs two dates at a time. Make day 4 fail, and decide what happens to days 5 to 7.",
+       "id": "d21-16"
+      },
+      {
+       "text": "Now Airflow, about 1 hour: run it in Docker, write the same graph with `GlueJobOperator` and `AthenaOperator`, and test one date with `airflow dags test`. [Airflow best practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)",
+       "id": "d21-17"
+      },
+      {
+       "text": "Write `docs/orchestration-decision.md`: Step Functions, MWAA and cron, compared on cost when idle, backfills, tests, local work and who can read it.",
+       "id": "d21-18"
+      },
+      {
+       "text": "Turn the schedule off for tonight, and prove that it is off.",
+       "id": "d21-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write an Airflow DAG from a blank page with three tasks, retries, a schedule and `catchup=False`. Explain what `catchup=True` would do on its first day.",
+       "id": "d21-20"
+      },
+      {
+       "text": "Yesterday's run takes so long that today's run starts before it is done. Write three ways to handle it, and say which one you choose for `gold`.",
+       "id": "d21-21"
+      },
+      {
+       "text": "A file from a partner sometimes comes at 01:00 and sometimes at 05:00. Compare waiting for it, polling for it and starting from its event.",
+       "id": "d21-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does an orchestrator give you that cron doesn't?",
+       "id": "d21-23"
+      },
+      {
+       "text": "What makes a task safe to retry?",
+       "id": "d21-24"
+      },
+      {
+       "text": "What is a backfill, and how do you run one without hurting tonight's run?",
+       "id": "d21-25"
+      },
+      {
+       "text": "What is the difference between the logical date and the time a job runs?",
+       "id": "d21-26"
+      },
+      {
+       "text": "Step Functions or Airflow for a team of three engineers: which one, and why?",
+       "id": "d21-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 22,
+   "label": "Day 22",
+   "key": "d22",
+   "title": "CI/CD in depth: two environments, one artifact",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a release process for a team: templates, locks, version numbers, tests on real AWS and a fast way back."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Templates keep one definition of \"plan\" and \"apply\" for every stack. [YAML templates](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops)",
+       "id": "d22-1"
+      },
+      {
+       "text": "Deployment jobs record what was deployed to which environment. [Deployment jobs](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/deployment-jobs?view=azure-devops)",
+       "id": "d22-2"
+      },
+      {
+       "text": "An exclusive lock lets one release at a time into an environment. The default keeps only the newest run, and `sequential` keeps them all. [Checks and locks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops)",
+       "id": "d22-3"
+      },
+      {
+       "text": "Pipeline artifacts: build once, then deploy the same files everywhere. [Pipeline artifacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts?view=azure-devops)",
+       "id": "d22-4"
+      },
+      {
+       "text": "Protect the pipeline itself: who may change it, and which branch may use the production connection. [Securing pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops)",
+       "id": "d22-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"We are three engineers now and we have a production environment. Yesterday two releases met in the middle, and nobody can say which version of the Glue job is running.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create `prod`: its own state keys, its own name prefix, its own role and its own service connection. In a company it would also be its own AWS account. Write what you lose without one.",
+       "id": "d22-6"
+      },
+      {
+       "text": "Turn plan and apply into two templates with the parameters `stack` and `environment`. Delete the copied YAML, and count the lines before and after.",
+       "id": "d22-7"
+      },
+      {
+       "text": "Run only what changed: a change in `stacks/lake` plans `lake`, and a change in `modules/` plans every stack that uses it.",
+       "id": "d22-8"
+      },
+      {
+       "text": "Build once: the wheel and the job scripts get the Git commit as their version. Dev and prod receive the same files. Each run writes its version to the log, and you can answer \"which version runs in prod?\" with one query.",
+       "id": "d22-9"
+      },
+      {
+       "text": "Give prod an approval, an exclusive lock with `lockBehavior: sequential`, and a rule that only `main` may use the prod connection. Start two releases together, and prove that the second one waits.",
+       "id": "d22-10"
+      },
+      {
+       "text": "Add a gate that reads the plan as JSON and stops when it would delete or replace a bucket, a table or a database. Prove it with a plan that would delete `silver`, and write how a person can still allow it.",
+       "id": "d22-11"
+      },
+      {
+       "text": "Post the plan's summary as a comment on the pull request, with the pipeline's own token.",
+       "id": "d22-12"
+      },
+      {
+       "text": "Add an integration test: create a small copy with the prefix `pr-<number>`, run the job on 1,000 rows, compare the exact result and destroy the copy, even when the test fails.",
+       "id": "d22-13"
+      },
+      {
+       "text": "Release a change to dev and prod, then release one with a bug that only the data shows.",
+       "id": "d22-14"
+      },
+      {
+       "text": "Roll back twice: the code, by deploying the last good version, and the data, with the table's last good snapshot. Write how long each took, and why one without the other is not enough.",
+       "id": "d22-15"
+      },
+      {
+       "text": "Run the drift check of Day 8 every night for all stacks and both environments, with one message for all of them.",
+       "id": "d22-16"
+      },
+      {
+       "text": "Write `docs/release-process.md` for a new colleague: from a branch to production, who approves, and what to do when it goes wrong. Measure the time from merge to prod.",
+       "id": "d22-17"
+      },
+      {
+       "text": "Prove that no `pr-` copy is left in AWS, then destroy `prod`.",
+       "id": "d22-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the smallest pipeline you can from a blank page: one stage for checks, one for plan, one for apply with an environment.",
+       "id": "d22-19"
+      },
+      {
+       "text": "Rename a column that three teams read. Plan it as separate releases, so that no reader breaks: add, fill, move the readers, remove.",
+       "id": "d22-20"
+      },
+      {
+       "text": "The apply failed in the middle: 6 resources were created and 4 were not. Write what you do, step by step.",
+       "id": "d22-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why do you build once and deploy the same artifact twice?",
+       "id": "d22-22"
+      },
+      {
+       "text": "What does the exclusive lock protect that the state lock doesn't?",
+       "id": "d22-23"
+      },
+      {
+       "text": "How do you roll back a job, and how do you roll back data?",
+       "id": "d22-24"
+      },
+      {
+       "text": "What is an expand-and-contract change?",
+       "id": "d22-25"
+      },
+      {
+       "text": "Who can deploy to production in your setup, and how would an attacker try?",
+       "id": "d22-26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 23,
+   "label": "Day 23",
+   "key": "d23",
+   "title": "Governance: who may see what, and where it came from",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: Lake Formation, personal data, lineage and a contract for a table."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $1. Lake Formation permissions are free, and row filters are billed per TB of data they read, which is cents here."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Lake Formation decides at the level of tables, columns and rows, and hands out short access to the files. [How it works](https://docs.aws.amazon.com/lake-formation/latest/dg/how-it-works.html)",
+       "id": "d23-1"
+      },
+      {
+       "text": "Hybrid access mode: the new rules hold for the people you choose, and existing jobs keep working. [Hybrid access mode](https://docs.aws.amazon.com/lake-formation/latest/dg/hybrid-access-mode.html)",
+       "id": "d23-2"
+      },
+      {
+       "text": "Tags instead of a hundred grants: `pii = true` on a column, and one rule for each group. [LF-tags](https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html)",
+       "id": "d23-3"
+      },
+      {
+       "text": "Row and cell filters. [Data filtering](https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html)",
+       "id": "d23-4"
+      },
+      {
+       "text": "What Athena can't do on protected tables, for example changing the structure of an Iceberg table. [Athena and Lake Formation](https://docs.aws.amazon.com/athena/latest/ug/lf-athena-limitations.html)",
+       "id": "d23-5"
+      },
+      {
+       "text": "Lineage: which job wrote this column, and from what. [OpenLineage](https://openlineage.io/docs/)",
+       "id": "d23-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The security review found that every analyst can read customers' emails. Fix it without stopping the nightly run. Then one customer asks us to delete everything we know about them.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Before you change anything, write down who can read `silver.customers` today and why. Look at `IAMAllowedPrincipals` in Lake Formation.",
+       "id": "d23-7"
+      },
+      {
+       "text": "In `stacks/governance`, make your own role and the pipeline's role data lake administrators first. If you skip this, you can lock yourself out.",
+       "id": "d23-8"
+      },
+      {
+       "text": "Create three roles, `analyst`, `marketing` and `finance`, each with its own Athena workgroup and its own results folder. None of them gets S3 access to the lake.",
+       "id": "d23-9"
+      },
+      {
+       "text": "Register the lake's location in hybrid access mode. Run the nightly job, and prove that it still works.",
+       "id": "d23-10"
+      },
+      {
+       "text": "Create the tags `layer` and `pii`. Tag the databases, then the columns `full_name` and `email`. Prove with a query which columns are tagged.",
+       "id": "d23-11"
+      },
+      {
+       "text": "Grant by tag: analysts read `silver` and `gold` where `pii` is `false`. Sign in as the analyst, and prove that `SELECT *` works and shows no email.",
+       "id": "d23-12"
+      },
+      {
+       "text": "Give marketing a row filter: only customers from Tashkent, with the email. Prove the row count against the full table.",
+       "id": "d23-13"
+      },
+      {
+       "text": "Try to get around it as the analyst: copy the file with `aws s3 cp`, read another group's query results, and read the bronze files. Write what stopped you each time, and fix what didn't.",
+       "id": "d23-14"
+      },
+      {
+       "text": "Find in CloudTrail who read the customers table today. Look for `GetDataAccess`. [Lake Formation in CloudTrail](https://docs.aws.amazon.com/lake-formation/latest/dg/logging-using-cloudtrail.html)",
+       "id": "d23-15"
+      },
+      {
+       "text": "Delete one customer everywhere: raw change files, bronze, silver, history and gold. After the `DELETE`, find the email again with time travel. Then make it really disappear, and prove it.",
+       "id": "d23-16"
+      },
+      {
+       "text": "Write a contract for `silver.orders` in YAML: owner, meaning of each column, allowed values, freshness and what counts as a breaking change. Check it in `ci.yml` against the real table.",
+       "id": "d23-17"
+      },
+      {
+       "text": "Draw the lineage of one number, \"revenue by day\": every table, job and column back to the source. Write how you would keep it up to date without drawing.",
+       "id": "d23-18"
+      },
+      {
+       "text": "For tomorrow: check that every resource has the tags `project`, `stack` and `env`, and activate them as cost allocation tags. They can take a day to appear. [Cost allocation tags](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/cost-alloc-tags.html)",
+       "id": "d23-19"
+      },
+      {
+       "text": "Write `docs/access.md`: the groups, the tags, how to ask for access and who approves. Leave the stack on: it costs nothing.",
+       "id": "d23-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A new column `birth_date` arrives in the source tonight. What must happen so that no analyst sees it tomorrow? Write the rule and the check.",
+       "id": "d23-21"
+      },
+      {
+       "text": "Hash, mask or remove: choose one for email, phone and customer id in a table for data scientists, and give the reason.",
+       "id": "d23-22"
+      },
+      {
+       "text": "Explain to an analyst in five sentences why their query failed today, and what they do now.",
+       "id": "d23-23"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does Lake Formation add to IAM, and what does IAM still do?",
+       "id": "d23-24"
+      },
+      {
+       "text": "What is hybrid access mode for?",
+       "id": "d23-25"
+      },
+      {
+       "text": "Why is `DELETE` on an Iceberg table not enough for a deletion request?",
+       "id": "d23-26"
+      },
+      {
+       "text": "What is in a data contract, and who breaks it most often?",
+       "id": "d23-27"
+      },
+      {
+       "text": "Where can personal data hide, outside your tables?",
+       "id": "d23-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 24,
+   "label": "Day 24",
+   "key": "d24",
+   "title": "Observability, cost and a night on call",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: know that something is wrong before your users do, fix it, and write it down."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1 to $2."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Watch the data, not only the jobs: is it fresh, complete and correct? [Data processing pipelines](https://sre.google/workbook/data-processing/)",
+       "id": "d24-1"
+      },
+      {
+       "text": "Alarms, and what they do when no data comes at all. [Alarms and missing data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)",
+       "id": "d24-2"
+      },
+      {
+       "text": "Glue tells EventBridge about every state change of a job. [Glue events](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)",
+       "id": "d24-3"
+      },
+      {
+       "text": "Cost Explorer by tag, and anomaly detection. [Cost anomaly detection](https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html)",
+       "id": "d24-4"
+      },
+      {
+       "text": "A good postmortem looks for causes, not for a guilty person. [Postmortem culture](https://sre.google/sre-book/postmortem-culture/)",
+       "id": "d24-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — on-call drill, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"From tonight you are on call for the platform. Users told us about the last three incidents before our alarms did. Change that, then prove it with a drill.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write one promise for each gold table: how fresh, how complete and how it is checked. For example: \"Yesterday's revenue is ready by 06:00 on 99% of days.\"",
+       "id": "d24-6"
+      },
+      {
+       "text": "Publish four metrics from every run: minutes since the newest data, rows written, percent rejected, and difference to the source.",
+       "id": "d24-7"
+      },
+      {
+       "text": "Create the alarms with Terraform: a failed run, stale data, too many rejected rows, and a message in any dead-letter queue. For stale data, no metric at all must also ring.",
+       "id": "d24-8"
+      },
+      {
+       "text": "Every alarm message has the link to its runbook. Trigger each alarm once, and prove that the message reached you.",
+       "id": "d24-9"
+      },
+      {
+       "text": "Build one dashboard in Terraform that answers \"is it healthy?\" in ten seconds.",
+       "id": "d24-10"
+      },
+      {
+       "text": "Write six break scripts for your platform: a missing permission, a renamed column, a file loaded twice, a lost partition or table location, a job with too little memory, and a source that sends nothing. Each one has an undo.",
+       "id": "d24-11"
+      },
+      {
+       "text": "Let the shell choose three of them (`ls break/*.sh | sort -R | head -3`) and run them without showing you which ones. Start the clock.",
+       "id": "d24-12"
+      },
+      {
+       "text": "For each incident, write the time you noticed, how you noticed, the cause, the fix and the time it was over. Only use alarms, logs and queries, not the scripts.",
+       "id": "d24-13"
+      },
+      {
+       "text": "One of them reached `gold`. Find out who used wrong numbers, repair the data and write the message to them.",
+       "id": "d24-14"
+      },
+      {
+       "text": "Write one full postmortem: timeline, effect, causes, what went well, and three actions with an owner and a date. Do the first action today.",
+       "id": "d24-15"
+      },
+      {
+       "text": "Open Cost Explorer by the tag `stack`. Name the three most expensive things of this roadmap, and write the price of one nightly run and of one million processed rows.",
+       "id": "d24-16"
+      },
+      {
+       "text": "Make one of the three cheaper, and measure it. Add a cost anomaly monitor that writes to you.",
+       "id": "d24-17"
+      },
+      {
+       "text": "Stage 2 review: destroy everything except `bootstrap`, and rebuild dev with the pipeline only. Compare the time and the manual steps with Day 8.",
+       "id": "d24-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "An alarm rings every night at 03:00 and always fixes itself. Write what you do about it, and what you must not do.",
+       "id": "d24-19"
+      },
+      {
+       "text": "Your manager asks to cut the bill by half. Write five ideas with a guess of the savings and the risk of each one.",
+       "id": "d24-20"
+      },
+      {
+       "text": "Explain your worst incident of today in three minutes, as you would in an interview: situation, action, result and what you changed.",
+       "id": "d24-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What are freshness, completeness and correctness, and how do you measure each one?",
+       "id": "d24-22"
+      },
+      {
+       "text": "Why should an alarm also ring when no data comes?",
+       "id": "d24-23"
+      },
+      {
+       "text": "What is the difference between a symptom and a cause? Which one do you put an alarm on?",
+       "id": "d24-24"
+      },
+      {
+       "text": "What belongs in a postmortem, and what doesn't?",
+       "id": "d24-25"
+      },
+      {
+       "text": "What drives the cost of your platform, and what is the first thing you would cut?",
+       "id": "d24-26"
+      }
+     ]
+    }
+   ]
   }
  ],
  "trackers": [
@@ -2979,6 +4339,46 @@
      "text": "Tested, incremental Glue jobs with data quality rules",
      "id": "t1-19",
      "when": "Day 16"
+    },
+    {
+     "text": "Ordering and duplicates in CDC, with Debezium and Kafka",
+     "id": "t1-20",
+     "when": "Day 17"
+    },
+    {
+     "text": "Running DMS in production, and SCD type 2 from changes",
+     "id": "t1-21",
+     "when": "Day 18"
+    },
+    {
+     "text": "Streaming into Iceberg with late and repeated events",
+     "id": "t1-22",
+     "when": "Day 19"
+    },
+    {
+     "text": "Redshift keys and plans, and monitoring zero-ETL",
+     "id": "t1-23",
+     "when": "Day 20"
+    },
+    {
+     "text": "Orchestration with retries, gates and backfills",
+     "id": "t1-24",
+     "when": "Day 21"
+    },
+    {
+     "text": "A two-environment release process with locks and rollback",
+     "id": "t1-25",
+     "when": "Day 22"
+    },
+    {
+     "text": "Lake Formation, deletion requests and data contracts",
+     "id": "t1-26",
+     "when": "Day 23"
+    },
+    {
+     "text": "Alarms on data, on-call work and cost by tag",
+     "id": "t1-27",
+     "when": "Day 24"
     }
    ]
   },
@@ -3064,6 +4464,46 @@
      "text": "The `lakehouse` package with its tests",
      "id": "t2-16",
      "when": "Day 16"
+    },
+    {
+     "text": "`docs/cdc-rules.md`: eight rules proved by experiments",
+     "id": "t2-17",
+     "when": "Day 17"
+    },
+    {
+     "text": "The DMS runbook and `silver.customers_history`",
+     "id": "t2-18",
+     "when": "Day 18"
+    },
+    {
+     "text": "Product views, five minutes old, without duplicates",
+     "id": "t2-19",
+     "when": "Day 19"
+    },
+    {
+     "text": "The measured warehouse and the final ingestion decision",
+     "id": "t2-20",
+     "when": "Day 20"
+    },
+    {
+     "text": "The nightly run with a gate, a redrive and a backfill",
+     "id": "t2-21",
+     "when": "Day 21"
+    },
+    {
+     "text": "`docs/release-process.md` and the prod environment",
+     "id": "t2-22",
+     "when": "Day 22"
+    },
+    {
+     "text": "Three groups with tag-based access, and one customer deleted everywhere",
+     "id": "t2-23",
+     "when": "Day 23"
+    },
+    {
+     "text": "The dashboard, the alarms and one postmortem",
+     "id": "t2-24",
+     "when": "Day 24"
     }
    ]
   }
