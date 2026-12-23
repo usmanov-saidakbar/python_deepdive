@@ -114,7 +114,7 @@
    "blocks": [
     {
      "t": "p",
-     "text": "One repository, `aws-data-platform`:"
+     "text": "One repository, `aws-data-platform`. In the last four days you build a second one, `shop-lakehouse`, from the parts you would defend in an interview."
     },
     {
      "t": "list",

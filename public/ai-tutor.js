@@ -93,9 +93,9 @@
     aws:{
       level:'strong middle',
       who:"I'm a trainee data engineer following a hands-on AWS roadmap: S3, IAM, Glue, Athena, Apache Iceberg, DMS, zero-ETL and Redshift Serverless. I create everything with Terraform and deploy it with Azure DevOps. I know SQL, Python and Spark. I work on a Mac in Region us-east-1, on my own small AWS account.",
-      project:'The roadmap builds one repository, aws-data-platform: Terraform modules and one stack per part (lake, jobs, source database, DMS, warehouse, streaming, governance), Glue jobs, SQL and Azure DevOps pipelines. The data is NYC yellow taxi Parquet files and a PostgreSQL shop database (customers, products, orders, order items) that keeps changing, for CDC.',
+      project:'The roadmap builds one repository, aws-data-platform: Terraform modules and one stack per part (lake, jobs, source database, DMS, warehouse, streaming, orchestration, governance), Glue jobs, SQL and Azure DevOps pipelines. The capstone on Days 25 to 28 is a second repository, shop-lakehouse. The data is NYC yellow taxi Parquet files and a PostgreSQL shop database (customers, products, orders, order items) that keeps changing, for CDC.',
       rules:"Days 1 to 8 teach the basics of each tool and later days go deeper, so on a basics day stay at the level of my plan. Give me infrastructure as Terraform, not console clicks, and warn me before a step that costs money while it only stands there. Never ask for or let me paste an access key, a password or a state file, and before we finish, remind me to destroy what must not run overnight.",
-      docs:'Base everything on official documentation (AWS, Terraform and its AWS provider, Apache Iceberg, Azure DevOps, PostgreSQL), link the exact pages you use, say so when a limit or price may have changed, and keep your answers short.',
+      docs:'Base everything on official documentation (AWS, Terraform and its AWS provider, Apache Iceberg, Azure DevOps, PostgreSQL, Debezium, Kafka, Airflow, dbt), link the exact pages you use, say so when a limit or price may have changed, and keep your answers short.',
     },
     apis:{
       who:"I'm a trainee data engineer following a hands-on roadmap on web APIs: official REST APIs, binary feeds, the hidden APIs behind websites, scraping and streams. I work in Python 3.12 on a Mac with curl, jq and Chrome DevTools.",
