@@ -343,10 +343,10 @@ will be if today's gets finished. Anything done from it (a topic step, a problem
 rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
-The Python, Data Warehouse, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
-share the same shell. Data Warehouse ("Warehouse" in the mobile bar), Databricks and Web APIs are the third to
-fifth items of the sidebar (and of the mobile bar), after Today and Local exercises and before Settings; the other pages sit under
-**More pages**. The design system
+The Python, AWS, Data Warehouse, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
+share the same shell. AWS, Data Warehouse ("Warehouse" in the mobile bar), Databricks and Web APIs ("APIs" in the
+mobile bar) are the third to sixth items of the sidebar (and of the mobile bar), after Today and Local exercises and
+before Settings; the other pages sit under **More pages**. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
 
@@ -787,7 +787,38 @@ ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts t
 - **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`, as on the Databricks page. It answers
   the red LMS questions while it teaches; on graded days it teaches and hints but never gives the
   solution. The longest link is about 17,700 characters, because it carries the day's LMS questions.
-- Daily plan: the first part of the data engineering track (below).
+- Daily plan: the second part of the data engineering track (below), right after the AWS basics.
+
+## AWS tab
+
+`/aws.html` is a hands-on AWS data engineering roadmap: S3, Iceberg, Glue, Athena, DMS, CDC, zero-ETL and
+Redshift, all created with Terraform and shipped by an Azure DevOps (ADO) pipeline. It is Day 0 (setup, 2 hours)
+and Days 1 to 28 (7 hours each, about 200 hours) in three stages:
+
+- **Stage 1, Days 1–8**: the basics of every tool, one main topic a day. `test/aws-roadmap.test.js` fails if a tool
+  the learner must know after 8 days is no longer covered.
+- **Stage 2, Days 9–24**: each tool in depth, with streaming, orchestration, governance and an on-call drill.
+- **Stage 3, Days 25–28**: a capstone from an empty account, then interviews and applications.
+
+Each study day has the same parts, and the test checks them: **Learn** (one idea per line with its official page),
+**Build** (a job ticket whose steps name a proof), **Practice — on your own** (tasks without steps or hints) and
+**Check yourself**. It also says what the day costs, and a day that pays for RDS, DMS, Redshift or Kinesis by the hour
+ends its Build by destroying them.
+
+- Source: `../aws-roadmap.md`, built with
+  `python3 scripts/build_databricks_roadmap.py ../aws-roadmap.md data/aws-roadmap.json` (the script groups days under
+  `# Stage N:` headings as it does under `# Week N:`). Served at `GET /api/aws-roadmap`.
+- Lab files in `public/downloads/aws-lab/`: `shop_schema.sql` and `shop_generator.py` (a small shop in PostgreSQL that
+  keeps inserting, updating and deleting, and reports what it changed, so a CDC copy can be compared with it), and
+  `cdc-compose.yml` (PostgreSQL, Kafka and Debezium for Day 17). They were tested locally in Docker. The labs that need
+  an AWS account or Azure DevOps were written from the official documentation and have not been run end to end.
+- Prices and versions in the text are for `us-east-1`, checked in December 2026.
+- Page: the same `public/day-roadmap.js` as the Databricks roadmap. A link to `/downloads/...` in the text downloads the file.
+- Ticks and notes: `/api/aws-roadmap-progress/:email`, saved under `aws-roadmap:<email>`.
+- **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'aws')`, the prompt of the Databricks page with an AWS learner,
+  project and rules, aimed at strong middle depth. It has one more step: the Practice tasks, where the chat gives no
+  hints until the learner has tried.
+- Daily plan: Days 0–8 are the first part of the data engineering track (below), and Days 9–28 the third.
 
 ## Web APIs tab
 
@@ -813,7 +844,7 @@ permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys 
 - **Learn with ChatGPT** at the end of every day: `AiTutor.roadmapLink(day, 'apis')` uses the Web
   APIs learner, project and scraping rules (`ROADMAPS` in `public/ai-tutor.js`) instead of the
   Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
-- Daily plan: the last part of the data engineering track (below), after the Data Warehouse roadmap.
+- Daily plan: the last part of the data engineering track (below).
 
 ## Data engineering track on Today
 
@@ -821,31 +852,35 @@ Every study day on Today gets one more task after the topic and the four problem
 unfinished step of the **data engineering track**, in this order (`public/track-plan.js`,
 `TrackPlan`; `CareerPlan.dayPlan` adds it as a `type: "track"` task):
 
-1. **Data Warehouse roadmap**: its 31 days (Day 0 to Day 30), done when all their lines, red LMS questions
-   included, are ticked on `/data-warehouse.html` (`progress.checked["blockm:d3"]`). It comes first because
-   the module is due within a month. The card links to `/data-warehouse.html#day-3`.
-2. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
+1. **AWS basics**: Days 0 to 8 of the AWS roadmap, done when all their lines are ticked on `/aws.html`
+   (`progress.checked["aws:d3"]`). The card links to `/aws.html#day-3`.
+2. **Data Warehouse roadmap**: its 31 days (Day 0 to Day 30), done when all their lines, red LMS questions
+   included, are ticked on `/data-warehouse.html` (`progress.checked["blockm:d3"]`). It comes before the rest of AWS
+   because the module is graded. The card links to `/data-warehouse.html#day-3`.
+3. **AWS in depth**: Days 9 to 28 of the AWS roadmap, with the same `aws:` keys. It is the only track split into two
+   parts: `TrackPlan.PARTS` holds the order and `TrackPlan.partOf` tells which part a day belongs to.
+4. **Spark course**: the 15 days of the Spark roadmap (`data/roadmap.json`, minutes from each
    day's `time`). A day is done when every item of it is ticked on `/roadmap.html` (items titled
    "optional" are not needed); Today mirrors that into `progress.checked["spark:d3"]`. The card
    links to `/roadmap.html#day-3`.
-3. **Zillacode**: the 52 problems of `data/zillacode-problems.json`, built from Zillacode's own
+5. **Zillacode**: the 52 problems of `data/zillacode-problems.json`, built from Zillacode's own
    problem table by `python3 scripts/build_zillacode_problems.py <zillacode clone>` and served at
    `GET /api/zillacode-problems`. They come four a day, easiest first (Easy, Medium, Hard, each
    by number; 20, 35 and 50 minutes), as 13 sets. Each problem opens in the local Zillacode app
    (`http://localhost:5173/ide/<n>`, `docker compose up` in the clone) and is ticked on Today
    (`progress.checked["zillacode:12"]`); a set is done when its four are ticked.
-4. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
+6. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
    `/databricks.html` (`progress.checked["databricks:d3"]`).
-5. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
+7. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
 
-The cards of the Data Warehouse, Databricks and Web APIs days carry the same Learn with ChatGPT
+The cards of the AWS, Data Warehouse, Databricks and Web APIs days carry the same Learn with ChatGPT
 button as their pages. A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
-the mark away again. Today loads all five sources or none: a later part is never planned because
+the mark away again. Today loads all six sources or none: a later part is never planned because
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
 `databricks` task are read as track tasks. The career forecast plans one track step per study day,
-so the "Data Warehouse → Spark → Zillacode → Databricks → Web APIs" step of the path card shows the days left and the date for
+so the "Data engineering track" step of the path card shows the days left and the date for
 the whole track and for each part. The track runs alongside the levels: it does not move Junior,
 Middle or Strong Middle, and its tasks are left out of the recent-pace figure. A deadline project
 still owns its days.
