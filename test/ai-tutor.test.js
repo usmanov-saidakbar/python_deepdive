@@ -171,3 +171,25 @@ test('a Data Warehouse graded task day carries the task text and gives hints onl
 test('every Data Warehouse day gets one Learn with ChatGPT link that carries its prompt and stays a safe length', () => {
   checkLinks(blockM.days, 'blockm');
 });
+
+// ---- AWS roadmap: strong middle level, Terraform only, and a practice part done alone ----
+const aws = require('../data/aws-roadmap.json');
+
+test('an AWS day prompt uses the Databricks prompt with the AWS learner, a strong middle goal and a practice step', () => {
+  const text = AiTutor.roadmapPrompt(aws.days.find(d => d.number === 6), 'aws');
+  for (const part of ['You will be my instructor for today. My goal is to reach strong middle data engineer level', 'aws-data-platform', 'Azure DevOps',
+    'Day 6: Change data capture and AWS DMS', 'Ticket: "The lake shows yesterday\'s orders', 'Practice — on your own, about 45 minutes:',
+    '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it',
+    '2. Then guide me through the Build steps in order', '3. The Build part is a ticket from a real data team, so act as my team lead',
+    '4. Then give me the Practice tasks one at a time. I do them alone, without notes, so give no steps and no hint until I have shown you a try.',
+    '5. At the end, give me an interview round', 'Give me infrastructure as Terraform, not console clicks', 'remind me to destroy what must not run overnight',
+    'Never ask for or let me paste an access key', 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /Databricks|graded work/);
+  assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Practice tasks one at a time|strong middle/, 'the other roadmaps keep their prompt');
+  assert.doesNotMatch(AiTutor.roadmapPrompt(aws.days[0], 'aws'), /\/downloads\//, 'a chat can\'t open files of this site');
+});
+
+test('every AWS day gets one Learn with ChatGPT link that carries its prompt and stays a safe length', () => {
+  checkLinks(aws.days, 'aws');
+});
