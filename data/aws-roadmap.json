@@ -1519,6 +1519,10 @@
       {
        "text": "Stage 1 review: destroy every stack except `bootstrap`, then rebuild dev with only the pipeline. Write how long it took, and every step you still had to do by hand.",
        "id": "d8-18"
+      },
+      {
+       "text": "Before the break: the Data Warehouse roadmap comes next, so leave only `bootstrap` and `lake` running. They cost a few cents a month. Prove that RDS, DMS and Redshift are empty.",
+       "id": "d8-19"
       }
      ]
     },
@@ -1536,15 +1540,15 @@
      "items": [
       {
        "text": "Add a nightly pipeline that runs `terraform plan -detailed-exitcode` and fails when someone changed AWS by hand. Create drift and prove it.",
-       "id": "d8-19"
-      },
-      {
-       "text": "Draw your platform on one page: sources, S3, Iceberg, Glue, Athena, Redshift and the pipeline. Explain it out loud in three minutes.",
        "id": "d8-20"
       },
       {
-       "text": "For each tool of the last 8 days, write one sentence: what it does and what you would use instead.",
+       "text": "Draw your platform on one page: sources, S3, Iceberg, Glue, Athena, Redshift and the pipeline. Explain it out loud in three minutes.",
        "id": "d8-21"
+      },
+      {
+       "text": "For each tool of the last 8 days, write one sentence: what it does and what you would use instead.",
+       "id": "d8-22"
       }
      ]
     },
@@ -1558,23 +1562,1319 @@
      "items": [
       {
        "text": "What is the difference between CI and CD in a data team?",
-       "id": "d8-22"
-      },
-      {
-       "text": "Why apply a saved plan instead of planning again?",
        "id": "d8-23"
       },
       {
-       "text": "How does OIDC work, and why is it better than an access key in a secret?",
+       "text": "Why apply a saved plan instead of planning again?",
        "id": "d8-24"
       },
       {
-       "text": "Why did your `pr:` trigger do nothing in Azure Repos?",
+       "text": "How does OIDC work, and why is it better than an access key in a secret?",
        "id": "d8-25"
       },
       {
-       "text": "What would you add before this pipeline may touch production?",
+       "text": "Why did your `pr:` trigger do nothing in Azure Repos?",
        "id": "d8-26"
+      },
+      {
+       "text": "What would you add before this pipeline may touch production?",
+       "id": "d8-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "label": "Day 9",
+   "key": "d9",
+   "title": "IAM, encryption and networking in depth",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: how AWS decides yes or no, keys and secrets, and private network paths."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1. A KMS key is $1 a month and a secret $0.40 a month; both are charged by the hour. RDS runs for a few hours."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How a request is decided: everything is denied until something allows it, and one explicit deny always wins. [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)",
+       "id": "d9-1"
+      },
+      {
+       "text": "Trust policy (who may use the role) against permission policy (what the role may do). [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)",
+       "id": "d9-2"
+      },
+      {
+       "text": "`iam:PassRole`: why a pipeline that can pass any role is almost an admin. [PassRole](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)",
+       "id": "d9-3"
+      },
+      {
+       "text": "SSE-S3 against SSE-KMS, and S3 Bucket Keys, which cut the number of paid KMS calls. [SSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)",
+       "id": "d9-4"
+      },
+      {
+       "text": "Secrets Manager: store, read and rotate a password. [Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)",
+       "id": "d9-5"
+      },
+      {
+       "text": "The network parts you meet as a data engineer: subnets, route tables and security groups. [VPC basics](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)",
+       "id": "d9-6"
+      },
+      {
+       "text": "A gateway endpoint to S3 is free. Interface endpoints and NAT gateways cost money every hour. [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)",
+       "id": "d9-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The security review found five problems: the deploy role is an admin, the database password is in the Terraform state, silver is not encrypted with our own key, the database is open to the internet, and nobody can say who deleted a table. Fix all five.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Warm up after the break: rebuild dev with only the pipeline, and explain your Day 8 drawing without notes. Write down what you forgot.",
+       "id": "d9-8"
+      },
+      {
+       "text": "List what `ado-deploy-dev` really used in Stage 1 with IAM last accessed information or an Access Analyzer policy. Write down how many services it never touched.",
+       "id": "d9-9"
+      },
+      {
+       "text": "Split it into two roles: `ado-plan` (read only plus the state file) for pull requests, and `ado-deploy` for `main`. Prove: `apply` with the plan role fails with `AccessDenied`.",
+       "id": "d9-10"
+      },
+      {
+       "text": "Limit `iam:PassRole` to the roles of this project and to the Glue, DMS and Redshift services. Prove that passing another role is refused.",
+       "id": "d9-11"
+      },
+      {
+       "text": "Create a KMS key with an alias and rotation. Encrypt `silver/` and `gold/` with it, with Bucket Keys on.",
+       "id": "d9-12"
+      },
+      {
+       "text": "Take KMS rights away from the Glue role and run the job. Copy the error: it names KMS, not S3, and people lose hours on it. Then fix it.",
+       "id": "d9-13"
+      },
+      {
+       "text": "Rebuild `source_db` with `manage_master_user_password = true`. Prove: the password is no longer in the state, and you can read it from Secrets Manager.",
+       "id": "d9-14"
+      },
+      {
+       "text": "Put the database in private subnets. Reach it from your Mac through a small bastion with SSM port forwarding, with no open port 22. If that takes over an hour, keep public access for your IP only and write down the risk.",
+       "id": "d9-15"
+      },
+      {
+       "text": "Let DMS or Glue reach S3 through the gateway endpoint. Add an endpoint policy that allows only your own buckets.",
+       "id": "d9-16"
+      },
+      {
+       "text": "Add a bucket policy that refuses every request without TLS. Prove it with an `http://` request.",
+       "id": "d9-17"
+      },
+      {
+       "text": "Drop a test table in the Glue catalog. A few minutes later, find in CloudTrail who did it: user, time, IP address and API call.",
+       "id": "d9-18"
+      },
+      {
+       "text": "Write `docs/security.md`: each finding, the fix and its proof. Then destroy `source_db` and the bastion.",
+       "id": "d9-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Give a role in account B read access to `gold/` in account A. You need three policies. Write them without running them.",
+       "id": "d9-20"
+      },
+      {
+       "text": "`AccessDenied` on an S3 object: write your checklist of at least six possible causes, in the order you check them.",
+       "id": "d9-21"
+      },
+      {
+       "text": "Write a policy where an analyst can read only objects that have the tag `public = yes`.",
+       "id": "d9-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explain how AWS decides on a request when an identity policy allows and a bucket policy denies.",
+       "id": "d9-23"
+      },
+      {
+       "text": "Why is `iam:PassRole` dangerous?",
+       "id": "d9-24"
+      },
+      {
+       "text": "What is envelope encryption, in simple words?",
+       "id": "d9-25"
+      },
+      {
+       "text": "A Glue job in a private subnet can't reach S3. What are the possible reasons?",
+       "id": "d9-26"
+      },
+      {
+       "text": "Where can a secret leak in a Terraform project?",
+       "id": "d9-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "label": "Day 10",
+   "key": "d10",
+   "title": "Amazon S3 in depth",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: performance, cost, recovery and event-driven ingestion."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.50."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Request rates: at least 3,500 writes and 5,500 reads a second for each prefix. [Performance guidelines](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)",
+       "id": "d10-1"
+      },
+      {
+       "text": "Multipart upload and byte-range reads: how big files move fast, and how Parquet readers skip data. [Multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)",
+       "id": "d10-2"
+      },
+      {
+       "text": "Storage classes: minimum days, minimum size and the price of reading data back. [Storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)",
+       "id": "d10-3"
+      },
+      {
+       "text": "Versioning and delete markers: a delete usually hides a file, it doesn't remove it. [Delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html)",
+       "id": "d10-4"
+      },
+      {
+       "text": "Events from S3 to EventBridge. They can arrive twice and out of order. [S3 and EventBridge](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html)",
+       "id": "d10-5"
+      },
+      {
+       "text": "Conditional writes: `If-None-Match` creates an object only if it doesn't exist. [Conditional requests](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-requests.html)",
+       "id": "d10-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"A supplier drops price files into our bucket at any time of the day. Sometimes the same file comes twice, sometimes it is broken. Load each good file once, keep the bad ones, and never lose a file.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create the prefixes `landing/prices/`, `raw/prices/`, `quarantine/prices/` and `archive/prices/`. Give the supplier a role that can only put objects into `landing/prices/`.",
+       "id": "d10-7"
+      },
+      {
+       "text": "Turn on EventBridge for the bucket. Add a rule for new objects in `landing/prices/` that sends to an SQS queue with a dead-letter queue.",
+       "id": "d10-8"
+      },
+      {
+       "text": "Write a small Lambda function in Python that reads the queue: check the file name, the header and the row count, then move the file to `raw/` or `quarantine/` with a reason.",
+       "id": "d10-9"
+      },
+      {
+       "text": "Make it safe to run twice: keep a marker per file hash, written with a conditional write. Upload the same file 3 times and prove that it is loaded once.",
+       "id": "d10-10"
+      },
+      {
+       "text": "Upload a broken file and an empty file. Prove: both are in `quarantine/`, each with a reason, and the good files were not blocked.",
+       "id": "d10-11"
+      },
+      {
+       "text": "Make the function crash on purpose. Follow the message through its retries to the dead-letter queue, then send it back and prove it loads.",
+       "id": "d10-12"
+      },
+      {
+       "text": "Delete a raw file, list the versions and bring it back. Then write what would have happened without versioning.",
+       "id": "d10-13"
+      },
+      {
+       "text": "Measure small files: upload 100 MB as 1 file and as 2,000 files. Compare the upload time, the number of PUT requests, and the time and requests of an Athena query on both.",
+       "id": "d10-14"
+      },
+      {
+       "text": "Work out one year of storage for 5 TB of raw data that is read only in the first month: all in Standard, and with a lifecycle rule to a colder class. Include the transition requests. Which class did you choose, and why?",
+       "id": "d10-15"
+      },
+      {
+       "text": "Turn on S3 Inventory or read Storage Lens, and find the largest prefix and the old versions that cost you money.",
+       "id": "d10-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Give someone without an AWS account a link to one file that works for 15 minutes.",
+       "id": "d10-17"
+      },
+      {
+       "text": "Design the prefixes for sensor data from 10,000 devices: people query by day and sometimes by device. Defend it against someone who wants `device_id=` first.",
+       "id": "d10-18"
+      },
+      {
+       "text": "Write the lifecycle rules for landing, raw, silver and query results, in one table with one reason each.",
+       "id": "d10-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why are millions of small files slow and expensive? Name three costs.",
+       "id": "d10-20"
+      },
+      {
+       "text": "An S3 event arrives twice. What in your design makes that safe?",
+       "id": "d10-21"
+      },
+      {
+       "text": "What does a delete do in a versioned bucket?",
+       "id": "d10-22"
+      },
+      {
+       "text": "When is moving data to Glacier more expensive than leaving it?",
+       "id": "d10-23"
+      },
+      {
+       "text": "Is S3 strongly consistent? What did engineers have to do before it was?",
+       "id": "d10-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "label": "Day 11",
+   "key": "d11",
+   "title": "Terraform in depth: state, tests and broken deployments",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: repair broken states, refactor without damage, and test your modules."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $0.50."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What the state holds, and the commands to read and repair it. [Manage state](https://developer.hashicorp.com/terraform/cli/state)",
+       "id": "d11-1"
+      },
+      {
+       "text": "`import` and `removed` blocks: take over a resource, or let it go without destroying it. [Import](https://developer.hashicorp.com/terraform/language/import)",
+       "id": "d11-2"
+      },
+      {
+       "text": "`moved` blocks for safe refactoring. [Refactor modules](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)",
+       "id": "d11-3"
+      },
+      {
+       "text": "`terraform test`: checks for modules, with or without real resources. [Tests](https://developer.hashicorp.com/terraform/language/tests)",
+       "id": "d11-4"
+      },
+      {
+       "text": "Preconditions, postconditions and `check` blocks. [Validate your configuration](https://developer.hashicorp.com/terraform/language/validate)",
+       "id": "d11-5"
+      },
+      {
+       "text": "Secrets: `sensitive` only hides output. Ephemeral values and write-only arguments keep a secret out of the state. [Ephemeral values](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/ephemeral)",
+       "id": "d11-6"
+      },
+      {
+       "text": "Version constraints and how to upgrade a provider safely. [Provider versions](https://developer.hashicorp.com/terraform/tutorials/configuration-language/provider-versioning)",
+       "id": "d11-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — on-call drill, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"You inherit a Terraform repository that nobody dares to touch. Six things are broken. Repair each one with a plan that destroys nothing, and write a runbook, so the next person can do it at night.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Broken 1: an apply stopped in the middle. Cause it by killing the process, then find out what exists, what is in the state and what is missing. Bring them together again.",
+       "id": "d11-8"
+      },
+      {
+       "text": "Broken 2: a lock that never goes away. Create one, check that nobody is really working, then remove it with `force-unlock`.",
+       "id": "d11-9"
+      },
+      {
+       "text": "Broken 3: a deleted state file. Delete the state object of a test stack and restore it from the bucket's versions.",
+       "id": "d11-10"
+      },
+      {
+       "text": "Broken 4: a bucket created by hand is now used in production. Bring it under Terraform with an `import` block and generated configuration.",
+       "id": "d11-11"
+      },
+      {
+       "text": "Broken 5: one huge stack. Move the Athena workgroup from `stacks/lake` to `stacks/analytics`, from one state to the other, without destroying it.",
+       "id": "d11-12"
+      },
+      {
+       "text": "Broken 6: drift. Someone changed the Glue job's worker count in the console. Decide which side is right, and show how you stop it from happening again.",
+       "id": "d11-13"
+      },
+      {
+       "text": "Write `terraform test` files for `modules/data_bucket`: public access is always blocked, a wrong `env` is refused, and prod never has `force_destroy`. Use plan mode or a mock provider, so they run without AWS.",
+       "id": "d11-14"
+      },
+      {
+       "text": "Add the tests to `ci.yml`, and prove that they catch a bad change: remove the public access block in a pull request.",
+       "id": "d11-15"
+      },
+      {
+       "text": "Upgrade the AWS provider by one minor version on a branch. Read the changelog, run the plan, and commit the new lock file.",
+       "id": "d11-16"
+      },
+      {
+       "text": "Measure your blast radius: for each stack, write what a mistaken `destroy` would cost, and which resources need `prevent_destroy`.",
+       "id": "d11-17"
+      },
+      {
+       "text": "Write `docs/terraform-runbook.md`: symptom, check, fix and proof for all six.",
+       "id": "d11-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Turn three separate Glue job resources into one `for_each` over a map, with a plan of 0 to add and 0 to destroy.",
+       "id": "d11-19"
+      },
+      {
+       "text": "Explain to a colleague why `-target` in a daily workflow is a bad sign.",
+       "id": "d11-20"
+      },
+      {
+       "text": "Write a precondition that refuses a Glue job with more than 10 workers in dev.",
+       "id": "d11-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The state says a bucket exists, but it was deleted by hand. What does `plan` show, and what do you do?",
+       "id": "d11-22"
+      },
+      {
+       "text": "How do you move a resource between two states?",
+       "id": "d11-23"
+      },
+      {
+       "text": "How do you split a big stack, and when should you?",
+       "id": "d11-24"
+      },
+      {
+       "text": "What can `terraform test` catch that `validate` can't?",
+       "id": "d11-25"
+      },
+      {
+       "text": "How do you keep a password out of the state completely?",
+       "id": "d11-26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "label": "Day 12",
+   "key": "d12",
+   "title": "Iceberg internals: files, deletes and conflicts",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: how a query skips files, two ways to store updates, and what happens when two jobs write at once."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: less than $1. Most of it runs in the Glue Docker image on your Mac."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Planning a query: partition values and min/max statistics in the manifests decide which files are opened. [Performance](https://iceberg.apache.org/docs/latest/performance/)",
+       "id": "d12-1"
+      },
+      {
+       "text": "Partition transforms and partition evolution: old files keep the old layout. [Partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "id": "d12-2"
+      },
+      {
+       "text": "Copy-on-write rewrites whole files. Merge-on-read writes small delete files and leaves the work for the reader. [Write settings](https://iceberg.apache.org/docs/latest/configuration/)",
+       "id": "d12-3"
+      },
+      {
+       "text": "Format version 3 replaces position delete files with deletion vectors. Athena can't use version 3 tables yet, and a table can't go back to version 2. [Iceberg V3 on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/apache-iceberg-on-aws/table-spec-v3.html)",
+       "id": "d12-4"
+      },
+      {
+       "text": "Optimistic concurrency: writers don't lock. The second one to commit checks for conflicts, then retries or fails. [Reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "id": "d12-5"
+      },
+      {
+       "text": "File size, sort order and `write.distribution-mode`. [Spark writes](https://iceberg.apache.org/docs/latest/spark-writes/)",
+       "id": "d12-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Two problems with `silver.trips`: a query for one zone reads the whole month, and the correction job and the daily load sometimes fail when they run together. Find out why, with evidence, and fix both.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start Spark in the Glue 6.0 image with a local Iceberg catalog, and load three months of trips.",
+       "id": "d12-7"
+      },
+      {
+       "text": "Open the metadata by hand: from `metadata.json` to the manifest list, to one manifest, to one data file. Write down the min and max values of `PULocationID` for five files.",
+       "id": "d12-8"
+      },
+      {
+       "text": "Explain with those numbers why a filter on one zone skips no files. Prove it with the number of files in the Spark plan and `trips.files`.",
+       "id": "d12-9"
+      },
+      {
+       "text": "Rewrite the table sorted by zone inside each day. Run the same query and compare: files opened, bytes read and time.",
+       "id": "d12-10"
+      },
+      {
+       "text": "Change the partitioning from day to month with `ALTER TABLE ... REPLACE PARTITION FIELD`. Show old and new files side by side in `trips.files`, and one query that reads both correctly.",
+       "id": "d12-11"
+      },
+      {
+       "text": "Build the same table twice, once copy-on-write and once merge-on-read. Update 1% of the rows ten times. Compare write time, files, storage and read time in one table.",
+       "id": "d12-12"
+      },
+      {
+       "text": "Compact the merge-on-read table and measure the read time again. Write one rule: when would you choose each mode?",
+       "id": "d12-13"
+      },
+      {
+       "text": "Create a small version 3 table and repeat the update. Look at the deletion vector files. Write why you keep version 2 for tables that Athena reads.",
+       "id": "d12-14"
+      },
+      {
+       "text": "Make two jobs collide: start two `MERGE` statements on the same day of trips at the same time. Copy the exception. Then run them on two different days, and explain the result.",
+       "id": "d12-15"
+      },
+      {
+       "text": "Fix the collision for real: choose between a retry, one writer per table, and `MERGE` conditions that include the partition. Prove your choice with ten runs in a row.",
+       "id": "d12-16"
+      },
+      {
+       "text": "Find out which isolation level your `MERGE` uses, and what would change with `snapshot` instead of `serializable`.",
+       "id": "d12-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "For these three tables, choose partitioning, sort order and write mode: 2 billion events a day, a customer table of 5 million rows updated all day, and a daily finance snapshot.",
+       "id": "d12-18"
+      },
+      {
+       "text": "Someone partitioned a small table by `customer_id`. Explain the damage with numbers.",
+       "id": "d12-19"
+      },
+      {
+       "text": "Without notes, explain how one `SELECT ... WHERE day = X AND zone = Y` travels from the catalog to the files.",
+       "id": "d12-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How can Iceberg plan a query without listing S3 folders? Why does that matter?",
+       "id": "d12-21"
+      },
+      {
+       "text": "Copy-on-write or merge-on-read for CDC data, and why?",
+       "id": "d12-22"
+      },
+      {
+       "text": "What are position deletes, equality deletes and deletion vectors?",
+       "id": "d12-23"
+      },
+      {
+       "text": "What happens when two writers commit at the same time?",
+       "id": "d12-24"
+      },
+      {
+       "text": "What does partition evolution change, and what does it leave alone?",
+       "id": "d12-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "label": "Day 13",
+   "key": "d13",
+   "title": "Running Iceberg: maintenance, branches and S3 Tables",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: keep tables fast without babysitting, publish data only after it passed its checks, and try managed tables."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1 to $2, for Glue compaction and small jobs."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The four jobs of maintenance: compact files, expire snapshots, remove orphan files and rewrite manifests. [Maintenance](https://iceberg.apache.org/docs/latest/maintenance/)",
+       "id": "d13-1"
+      },
+      {
+       "text": "The Spark procedures that do them. [Spark procedures](https://iceberg.apache.org/docs/latest/spark-procedures/)",
+       "id": "d13-2"
+      },
+      {
+       "text": "Glue can do three of them for you: compaction, snapshot retention and orphan file deletion. [Table optimizers](https://docs.aws.amazon.com/glue/latest/dg/table-optimizers.html)",
+       "id": "d13-3"
+      },
+      {
+       "text": "Branches and tags: write to a branch, test it, then publish it. [Branching and tagging](https://iceberg.apache.org/docs/latest/branching/)",
+       "id": "d13-4"
+      },
+      {
+       "text": "Reading only what changed between two snapshots. [Spark queries](https://iceberg.apache.org/docs/latest/spark-queries/)",
+       "id": "d13-5"
+      },
+      {
+       "text": "S3 Tables: a bucket type for Iceberg tables where S3 does the maintenance. [S3 Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables.html)",
+       "id": "d13-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Our Iceberg tables get slower every week and storage has doubled. Also, last Friday a bad load reached the dashboards. We want automatic maintenance, and no data published before its checks pass.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Make the problem: load one month of trips in 300 small appends. Record the files, average file size, snapshots, total storage and the time of one query.",
+       "id": "d13-7"
+      },
+      {
+       "text": "Run `rewrite_data_files`, `expire_snapshots`, `remove_orphan_files` and `rewrite_manifests` one at a time. After each one, record the same numbers, and write what it changed and what it didn't.",
+       "id": "d13-8"
+      },
+      {
+       "text": "Explain why storage did not drop after compaction alone. Prove which step gave the space back.",
+       "id": "d13-9"
+      },
+      {
+       "text": "Run `remove_orphan_files` with `dry_run` first. Write why a short retention time can destroy a table while a job is writing.",
+       "id": "d13-10"
+      },
+      {
+       "text": "Create three `aws_glue_catalog_table_optimizer` resources for `silver.trips`: compaction, retention and orphan file deletion, with their own IAM role. Prove one run with its result.",
+       "id": "d13-11"
+      },
+      {
+       "text": "Decide the retention of each layer: how many days of time travel do bronze, silver and gold need? Write the cost of your choice.",
+       "id": "d13-12"
+      },
+      {
+       "text": "Write-audit-publish: the job writes to the branch `audit`, runs four checks (count, nulls, duplicates and revenue against the source), then fast-forwards `main`. Prove: a load with bad data never appears in `main`.",
+       "id": "d13-13"
+      },
+      {
+       "text": "Tag the month-end state as `month_2025_01` with its own retention. Prove that it is still readable after old snapshots expired.",
+       "id": "d13-14"
+      },
+      {
+       "text": "Read only the rows that changed since the last run, and use them to update `gold.trips_by_zone_day` instead of rebuilding it.",
+       "id": "d13-15"
+      },
+      {
+       "text": "Create an S3 table bucket, a namespace and one table with Terraform. Load a month from Glue or Athena and query it. Compare the work, the cost and the limits with your own Iceberg table in `docs/s3-tables.md`.",
+       "id": "d13-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "An auditor wants the table as it was on 31 March, but snapshots are kept for 7 days. Design the answer.",
+       "id": "d13-17"
+      },
+      {
+       "text": "Write the SQL that tells you every morning which Iceberg tables need compaction.",
+       "id": "d13-18"
+      },
+      {
+       "text": "Roll back `main` to the snapshot before a bad load. Then write what happens to the good load that came after it.",
+       "id": "d13-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why does compaction first increase the storage?",
+       "id": "d13-20"
+      },
+      {
+       "text": "Which maintenance step can lose data if you configure it badly?",
+       "id": "d13-21"
+      },
+      {
+       "text": "Explain write-audit-publish to a manager.",
+       "id": "d13-22"
+      },
+      {
+       "text": "Self-managed Iceberg with optimizers, or S3 Tables: how do you choose?",
+       "id": "d13-23"
+      },
+      {
+       "text": "How do you build an incremental gold table from an Iceberg source?",
+       "id": "d13-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "label": "Day 14",
+   "key": "d14",
+   "title": "Athena in depth: fast and cheap SQL",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: read query plans, fix slow queries with numbers, and build gold models with dbt."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The tuning list from AWS: partitions, file size, compression, joins and `GROUP BY`. [Performance tuning](https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html)",
+       "id": "d14-1"
+      },
+      {
+       "text": "`EXPLAIN` and `EXPLAIN ANALYZE`: stages, rows and time. [EXPLAIN](https://docs.aws.amazon.com/athena/latest/ug/athena-explain-statement.html)",
+       "id": "d14-2"
+      },
+      {
+       "text": "Partition projection: work out partitions from a rule instead of reading them from the catalog. [Partition projection](https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html)",
+       "id": "d14-3"
+      },
+      {
+       "text": "Statistics for the cost-based optimizer. [Cost-based optimizer](https://docs.aws.amazon.com/athena/latest/ug/cost-based-optimizer.html)",
+       "id": "d14-4"
+      },
+      {
+       "text": "Reusing query results, so ten people opening one dashboard pay once. [Reuse query results](https://docs.aws.amazon.com/athena/latest/ug/reusing-query-results.html)",
+       "id": "d14-5"
+      },
+      {
+       "text": "Quotas and capacity reservations: what happens when 50 people run queries at once. [Service quotas](https://docs.aws.amazon.com/athena/latest/ug/service-limits.html)",
+       "id": "d14-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The Athena bill grew five times in two months and the morning dashboard times out. Here are the worst queries. Make them ten times cheaper, and show the numbers before and after.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Load at least 12 months of taxi data, so differences are visible. Write the size of the table.",
+       "id": "d14-7"
+      },
+      {
+       "text": "Write five bad queries on purpose: no partition filter, `SELECT *`, a function around the partition column, a join with the big table on the wrong side, and `count(distinct)` on a large column. Record bytes, time and cost for each.",
+       "id": "d14-8"
+      },
+      {
+       "text": "Fix them one at a time and record the same numbers. Explain every win with `EXPLAIN ANALYZE`, not with a guess.",
+       "id": "d14-9"
+      },
+      {
+       "text": "Find what costs the money: read the workgroup's history with `aws athena batch-get-query-execution` and list the ten most expensive queries. For the top three, find the user in CloudTrail.",
+       "id": "d14-10"
+      },
+      {
+       "text": "Compare three layouts of the same year: 2,000 small files, 128 MB files, and 128 MB files sorted by zone. Use one query for a whole month and one for a single zone.",
+       "id": "d14-11"
+      },
+      {
+       "text": "Generate column statistics for two tables in the Glue catalog. Compare the join order in the plan before and after.",
+       "id": "d14-12"
+      },
+      {
+       "text": "Turn on result reuse for one hour in the dashboard's workgroup. Prove that the second run scans 0 bytes. Write when this is wrong to do.",
+       "id": "d14-13"
+      },
+      {
+       "text": "Export one month of gold with `UNLOAD` as compressed Parquet for a partner. Compare it with the CSV in the query results folder.",
+       "id": "d14-14"
+      },
+      {
+       "text": "Move gold to dbt with the `dbt-athena` adapter: a source, a staging model, and an incremental Iceberg model with `merge`. Add `not_null`, `unique` and one relationship test.",
+       "id": "d14-15"
+      },
+      {
+       "text": "Run the dbt model twice, prove that nothing doubled, and show how many bytes an incremental run saves against a full refresh.",
+       "id": "d14-16"
+      },
+      {
+       "text": "Write `docs/athena-tuning.md`: one table with query, problem, fix, before and after. This page is interview material.",
+       "id": "d14-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Somebody asks for real-time dashboards for 300 users on Athena. Write your answer with numbers and an alternative.",
+       "id": "d14-18"
+      },
+      {
+       "text": "Write a query that finds duplicate trips, first with a window function and then without. Compare the cost.",
+       "id": "d14-19"
+      },
+      {
+       "text": "Guess the scanned bytes of three new queries before you run them. How close were you?",
+       "id": "d14-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why can `WHERE date(ts) = ...` scan the whole table on a Hive table, but not on an Iceberg one with hidden partitions?",
+       "id": "d14-21"
+      },
+      {
+       "text": "What do you look for first in `EXPLAIN ANALYZE`?",
+       "id": "d14-22"
+      },
+      {
+       "text": "Why does Athena sometimes fail with \"query exhausted resources\", and what do you change?",
+       "id": "d14-23"
+      },
+      {
+       "text": "When does Athena become more expensive than Redshift?",
+       "id": "d14-24"
+      },
+      {
+       "text": "What is a good file size, and why not 5 GB?",
+       "id": "d14-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "label": "Day 15",
+   "key": "d15",
+   "title": "Glue in depth: tuning Spark and its bill",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: read the Spark UI of a real Glue run, fix skew and spill, and choose workers with numbers."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $3 to $5. You run the same job many times on purpose. Keep the 15-minute timeout on."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How to monitor a Glue Spark job, and the Spark UI for Glue. [Spark UI in Glue](https://docs.aws.amazon.com/glue/latest/dg/monitor-spark-ui.html)",
+       "id": "d15-1"
+      },
+      {
+       "text": "Auto Scaling: the workers you ask for become a maximum. On Glue 6.0, AWS recommends the managed profile (`--scaling-profile balanced`) over the older `--enable-auto-scaling`. [Auto Scaling](https://docs.aws.amazon.com/glue/latest/dg/auto-scaling.html)",
+       "id": "d15-2"
+      },
+      {
+       "text": "Flex runs are cheaper, but may start later and lose workers. They are for work that can wait. [Flex execution](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)",
+       "id": "d15-3"
+      },
+      {
+       "text": "Common problems and their fixes: shuffle, skew, small files and too many tasks. [Tuning Glue for Spark](https://docs.aws.amazon.com/prescriptive-guidance/latest/tuning-aws-glue-for-apache-spark/introduction.html)",
+       "id": "d15-4"
+      },
+      {
+       "text": "Adaptive Query Execution: what Spark fixes alone, and what it can't. [Spark SQL tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html)",
+       "id": "d15-5"
+      },
+      {
+       "text": "Job metrics: executor memory, shuffle and the number of workers you really needed. [Job metrics](https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html)",
+       "id": "d15-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The nightly trips job takes 50 minutes on 20 workers and sometimes dies with out of memory. Management wants it under 15 minutes for half the money. Prove every change.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the slow job on purpose: 24 months of trips, a Python UDF for the zone name, a skewed join key, and `repartition(2000)` before the write.",
+       "id": "d15-7"
+      },
+      {
+       "text": "Run it with 4 workers and record: duration, DPU-hours, cost, shuffle read, spill, and the files it wrote. This is your baseline.",
+       "id": "d15-8"
+      },
+      {
+       "text": "Read the Spark UI: find the slowest stage, compare the longest task with the median, and name the reason in one sentence.",
+       "id": "d15-9"
+      },
+      {
+       "text": "Replace the UDF with a broadcast join to the zone table. Measure again.",
+       "id": "d15-10"
+      },
+      {
+       "text": "Fix the skew: look at the size per key, let AQE try first, then salt the key if it is still needed. Show the longest task before and after.",
+       "id": "d15-11"
+      },
+      {
+       "text": "Fix the write: a target file size of 128 to 256 MB with the right `write.distribution-mode`. Count the files.",
+       "id": "d15-12"
+      },
+      {
+       "text": "Read less: push the month filter down to the files, and select only the columns you need. Prove it with bytes read.",
+       "id": "d15-13"
+      },
+      {
+       "text": "Compare one G.2X worker setup with twice as many G.1X workers for the same job. Which one ends the spill, and what does each cost?",
+       "id": "d15-14"
+      },
+      {
+       "text": "Turn on the managed scaling profile with a maximum of 10 workers. Draw the workers over time from the metrics, and explain where they were idle.",
+       "id": "d15-15"
+      },
+      {
+       "text": "Run the job once as Flex, and compare the waiting time and the price.",
+       "id": "d15-16"
+      },
+      {
+       "text": "Write the final table: baseline and every step, with minutes, DPU-hours, dollars and dollars per month for a nightly run.",
+       "id": "d15-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "From a Spark UI page alone, decide: skew, spill, too many partitions or a slow source? Use four runs from today.",
+       "id": "d15-18"
+      },
+      {
+       "text": "Compare the cost of this job on Glue 5.1 and Glue 6.0 from the pricing page. The rate per DPU-hour is different: what else could change?",
+       "id": "d15-19"
+      },
+      {
+       "text": "Explain when a Glue Python shell job or a Lambda function is better than Spark.",
+       "id": "d15-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How do you see skew, and what are three ways to fix it?",
+       "id": "d15-21"
+      },
+      {
+       "text": "What is spill, and is more memory always the answer?",
+       "id": "d15-22"
+      },
+      {
+       "text": "Do 20 workers finish a job twice as fast as 10? What decides that?",
+       "id": "d15-23"
+      },
+      {
+       "text": "What does Auto Scaling not fix?",
+       "id": "d15-24"
+      },
+      {
+       "text": "How do you explain a 60% saving to a manager without the word shuffle?",
+       "id": "d15-25"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "label": "Day 16",
+   "key": "d16",
+   "title": "Glue in depth: tests, data quality and incremental loads",
+   "minutes": 420,
+   "week": "Stage 2: Each tool in depth",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: turn a script into software: packaged, tested, incremental and checked."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: about $1 to $2."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Job bookmarks: Glue remembers which files it has read. Know when they help and when they surprise you. [Job bookmarks](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)",
+       "id": "d16-1"
+      },
+      {
+       "text": "Packaging: extra Python files, wheels and `--additional-python-modules`. [Python libraries in Glue](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-python-libraries.html)",
+       "id": "d16-2"
+      },
+      {
+       "text": "Glue Data Quality and its rule language, DQDL. [Glue Data Quality](https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html)",
+       "id": "d16-3"
+      },
+      {
+       "text": "Testing PySpark: small DataFrames in, exact rows out. [Testing PySpark](https://spark.apache.org/docs/latest/api/python/getting_started/testing_pyspark.html)",
+       "id": "d16-4"
+      },
+      {
+       "text": "Job parameters, concurrency and retries, and what a retry does to half-written data. [Job properties](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)",
+       "id": "d16-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Our Glue jobs are long scripts with no tests. Last month one retry doubled the revenue. Turn them into a small library that a new colleague can change without fear.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Move the shared code to a package `lakehouse/`: read, clean, write, checks and logging. Build a wheel, upload it with its version in the name, and use it in two jobs.",
+       "id": "d16-6"
+      },
+      {
+       "text": "Write at least 8 pytest tests: nulls, duplicates, a wrong type, an empty input, a late row, a new column, a negative amount and a time zone. Run them in the Glue image, both locally and in `ci.yml`.",
+       "id": "d16-7"
+      },
+      {
+       "text": "Load the supplier files of Day 10 with job bookmarks. Add two files, run, and prove that only the new ones were read.",
+       "id": "d16-8"
+      },
+      {
+       "text": "Reset the bookmark and run again. Prove that your write is still correct, because it is a `MERGE`. Write why bookmarks alone are not enough.",
+       "id": "d16-9"
+      },
+      {
+       "text": "Build a second incremental pattern: read only the new Iceberg snapshots since the last successful run, and store the last snapshot id only after the write worked.",
+       "id": "d16-10"
+      },
+      {
+       "text": "Handle a new column in the source: decide what is allowed (add a column) and what must fail (a changed type). Write a test for both.",
+       "id": "d16-11"
+      },
+      {
+       "text": "Add a `aws_glue_data_quality_ruleset` with at least 6 rules for `silver.orders` or `silver.trips`. Prove one pass and one failure.",
+       "id": "d16-12"
+      },
+      {
+       "text": "Decide what a failed rule does: stop the job, or load and warn. Defend it for a finance table and for a marketing table.",
+       "id": "d16-13"
+      },
+      {
+       "text": "Make the job crash after the write but before the bookmark is saved, then retry it. Prove that the result is right.",
+       "id": "d16-14"
+      },
+      {
+       "text": "Log one JSON line per run: job, version, input rows, output rows, rejected rows, seconds and snapshot id. Query the logs with CloudWatch Logs Insights.",
+       "id": "d16-15"
+      },
+      {
+       "text": "Write `docs/how-to-add-a-job.md`, and test it: add a third job in under 30 minutes by following only your page.",
+       "id": "d16-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write a test for a bug you really had in this roadmap. Prove that it fails without the fix.",
+       "id": "d16-17"
+      },
+      {
+       "text": "Backfill six months with your job: write the loop, the order and the stop condition, and say what happens if month 4 fails.",
+       "id": "d16-18"
+      },
+      {
+       "text": "Compare bookmarks, a watermark column and Iceberg snapshots in one table: what does each one miss?",
+       "id": "d16-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What exactly does a job bookmark remember, and what happens when an old file is replaced?",
+       "id": "d16-20"
+      },
+      {
+       "text": "What makes a retry safe?",
+       "id": "d16-21"
+      },
+      {
+       "text": "Which tests give you the most safety for the least work in a data pipeline?",
+       "id": "d16-22"
+      },
+      {
+       "text": "Where should data quality checks stop a pipeline, and where should they only warn?",
+       "id": "d16-23"
+      },
+      {
+       "text": "How do you release a new version of a shared library without breaking other jobs?",
+       "id": "d16-24"
       }
      ]
     }
@@ -1639,6 +2939,46 @@
      "text": "An Azure DevOps pipeline with OIDC and approvals",
      "id": "t1-11",
      "when": "Day 8"
+    },
+    {
+     "text": "IAM policy evaluation, KMS, secrets and private networking",
+     "id": "t1-12",
+     "when": "Day 9"
+    },
+    {
+     "text": "Event-driven ingestion that is safe to run twice",
+     "id": "t1-13",
+     "when": "Day 10"
+    },
+    {
+     "text": "Repairing and testing Terraform",
+     "id": "t1-14",
+     "when": "Day 11"
+    },
+    {
+     "text": "Iceberg file pruning, write modes and commit conflicts",
+     "id": "t1-15",
+     "when": "Day 12"
+    },
+    {
+     "text": "Iceberg maintenance and write-audit-publish",
+     "id": "t1-16",
+     "when": "Day 13"
+    },
+    {
+     "text": "Reading `EXPLAIN ANALYZE` and tuning Athena",
+     "id": "t1-17",
+     "when": "Day 14"
+    },
+    {
+     "text": "Reading the Spark UI and tuning a Glue job",
+     "id": "t1-18",
+     "when": "Day 15"
+    },
+    {
+     "text": "Tested, incremental Glue jobs with data quality rules",
+     "id": "t1-19",
+     "when": "Day 16"
     }
    ]
   },
@@ -1684,6 +3024,46 @@
      "text": "The CI and deploy pipelines",
      "id": "t2-8",
      "when": "Day 8"
+    },
+    {
+     "text": "`docs/security.md`: five findings fixed and proved",
+     "id": "t2-9",
+     "when": "Day 9"
+    },
+    {
+     "text": "The supplier price feed with a dead-letter queue",
+     "id": "t2-10",
+     "when": "Day 10"
+    },
+    {
+     "text": "`docs/terraform-runbook.md` and module tests",
+     "id": "t2-11",
+     "when": "Day 11"
+    },
+    {
+     "text": "The copy-on-write against merge-on-read measurements",
+     "id": "t2-12",
+     "when": "Day 12"
+    },
+    {
+     "text": "Automatic table maintenance and the audit branch",
+     "id": "t2-13",
+     "when": "Day 13"
+    },
+    {
+     "text": "`docs/athena-tuning.md` and the dbt gold models",
+     "id": "t2-14",
+     "when": "Day 14"
+    },
+    {
+     "text": "The tuning table of the nightly job",
+     "id": "t2-15",
+     "when": "Day 15"
+    },
+    {
+     "text": "The `lakehouse` package with its tests",
+     "id": "t2-16",
+     "when": "Day 16"
     }
    ]
   }

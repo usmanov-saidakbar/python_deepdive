@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/aws-roadmap.json'), 'utf8'));
-const LAST_DAY = 8;
+const LAST_DAY = 16;
 const days = data.days;
 const study = days.filter(d => d.number >= 1);
 const tasksOf = day => day.blocks.flatMap(b => b.t === 'list' ? b.items : b.id ? [b] : []).filter(t => t.id);
@@ -81,7 +81,7 @@ test('every study day has Learn with official links, a job ticket, practice with
 test('a day that pays for RDS, DMS, Redshift or Kinesis by the hour ends its Build by destroying them', () => {
   const paid = study.filter(d => /\b(RDS|DMS|Redshift|Kinesis)\b/.test(textsOf(d.blocks).find(t => t.startsWith('Cost today: '))));
   assert.ok(paid.length >= 2);
-  for (const day of paid) assert.match(itemsOf(part(day, 'Build')).slice(-3).map(i => i.text).join('\n'), /\b(Destroy|Delete the integration)\b/, `${day.label} cleans up`);
+  for (const day of paid) assert.match(itemsOf(part(day, 'Build')).slice(-3).map(i => i.text).join('\n'), /\b(destroy|delete the integration)\b/i, `${day.label} cleans up`);
 });
 
 test('task ids are unique, trackers point at real days, and every study day has a project deliverable', () => {
