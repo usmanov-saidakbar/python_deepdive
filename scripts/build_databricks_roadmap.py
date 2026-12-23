@@ -4,10 +4,12 @@
     python3 scripts/build_databricks_roadmap.py ../databricks-2-week-roadmap.md
     python3 scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json
     python3 scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json
+    python3 scripts/build_databricks_roadmap.py ../aws-roadmap.md data/aws-roadmap.json
 
 The first writes data/databricks-roadmap.json (the default output); a second argument names another
 output file. The page script public/day-roadmap.js shows the JSON: the Databricks roadmap on the
-Databricks page, the Web APIs roadmap on apis.html, the Block M roadmap on block-m.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
+Databricks page, the Web APIs roadmap on apis.html, the Block M roadmap on data-warehouse.html, the AWS
+roadmap on aws.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
 in its own words, split into blocks the page can render and tick off.
 
 Block types inside a day or an overview section:
@@ -35,6 +37,9 @@ inside the days it belongs to. Each day has a "key" that its task ids and its no
 
   ## Day 3: Understand Delta Lake
   <!-- key: d3 -->
+
+A "# Week N: title" or "# Stage N: title" heading groups the days below it; the page shows it above each
+day's tasks. The AWS roadmap uses stages, because its first part is 8 days long.
 
 A day that is renumbered or moved keeps the key it was saved under, so ticks and notes already stored
 stay on the right content. Keys must be unique.
@@ -65,7 +70,7 @@ PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*
 KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
 MINUTES_LINE = re.compile(r"^<!-- minutes: (\d+) -->$")
 DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
-WEEK_TITLE = re.compile(r"^Week \d+: ")
+WEEK_TITLE = re.compile(r"^(?:Week|Stage) \d+: ")
 
 
 def blocks_from(lines):
