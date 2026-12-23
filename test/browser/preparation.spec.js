@@ -4,17 +4,17 @@ test.beforeEach(async({page})=>existingLearner(page));
 const catalog=require('../../data/preparation-catalog.json');
 const seedEmail=async(page,email)=>page.addInitScript(email=>localStorage.setItem('course-tracker-email',email),email);
 
-// The topic and the problems; a track day (Data Warehouse, Spark, ...) is a card of its own after them.
+// The topic and the problems; a track day (AWS, Data Warehouse, ...) is a card of its own after them.
 const plan=p=>p.locator('#daily-plan :is(.topic-card:not(.track-card) h3, .problem-title)').allTextContents();
 const step=(p,title)=>p.locator('#daily-plan .topic-steps li').filter({has:p.getByRole('button',{name:title,exact:true})});
 
 test('Today opens the supplied lesson, records completion and keeps a stable daily routine',async({page})=>{
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/preparation.html');
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Data Warehouse roadmap']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','AWS roadmap']);
   // The track card has the same ChatGPT button as its roadmap page.
   await expect(page.locator('#daily-plan .track-card .ai-btn')).toHaveText(['Learn with ChatGPT']);
-  await expect(page.locator('#daily-plan .track-card a.button-primary')).toHaveAttribute('href','/data-warehouse.html#day-0');
+  await expect(page.locator('#daily-plan .track-card a.button-primary')).toHaveAttribute('href','/aws.html#day-0');
   const lesson=step(page,'Conditionals');
   await expect(lesson).toBeVisible();
   await expect(lesson.getByRole('link',{name:'Watch Conditionals video'})).toHaveAttribute('href','https://t.me/sm1523/62');
@@ -144,7 +144,7 @@ test('a simple checklist opens a real scored diagnostic without awarding a job l
   const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
   await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','AWS','Data Warehouse','Databricks','Web APIs','Settings']);
-  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','Data Warehouse roadmap']);
+  await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','AWS roadmap']);
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();
   const attempt=await(await pending).json();await expect(page.locator('#competence-session')).toBeVisible();

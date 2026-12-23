@@ -6,7 +6,7 @@ function selectedLearningGoal() {
   return { track, level: track.levels.find(l => l.id === 'strong-middle') || track.levels.at(-1) };
 }
 
-// The planner sees the data engineering track (TrackPlan: Spark course, Zillacode, Databricks roadmap)
+// The planner sees the data engineering track (TrackPlan: AWS, Data Warehouse, Spark, Zillacode, Databricks, Web APIs)
 // through the progress it plans with.
 const withRoadmap = p => trackPlan ? { ...p, track: trackPlan } : p;
 function learningGoalPlan() {

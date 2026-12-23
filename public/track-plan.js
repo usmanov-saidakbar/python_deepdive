@@ -1,12 +1,17 @@
-// The data engineering track of the daily plan, in this order: the Data Warehouse roadmap (data/block-m-roadmap.json,
-// the data-warehouse.html page: a module of the Innowise course, due within a month, so it comes first), then the
-// Spark course (data/roadmap.json, the Spark roadmap page), then Zillacode's 52 problems
+// The data engineering track of the daily plan, in this order: setup and Days 1-8 of the AWS roadmap
+// (data/aws-roadmap.json, the aws.html page: the basics of every AWS tool), then the Data Warehouse roadmap
+// (data/block-m-roadmap.json, the data-warehouse.html page: a graded module of the Innowise course), then the rest of
+// the AWS roadmap, in depth, then the Spark course (data/roadmap.json, the Spark roadmap page), then Zillacode's 52 problems
 // (data/zillacode-problems.json, four a day, easiest first), then the Databricks roadmap
 // (data/databricks-roadmap.json), then the Web APIs roadmap (data/apis-roadmap.json, the apis.html page). While the track has
 // unfinished days, every study day gets its next one as one more task after the topic and the four
 // problems (CareerPlan.dayPlan), so Today and the career forecast both count it.
 //
+// The AWS roadmap is one track in two parts: its days share the page and the "aws:" keys, and PARTS puts the
+// basics before the Data Warehouse roadmap and the rest after it. Days left and end dates are counted per part.
+//
 // What marks a track day done, in progress.checked:
+//  - an AWS roadmap day: "aws:d3", mirrored from aws.html like the other roadmap days below;
 //  - a Data Warehouse roadmap day: "blockm:d3", mirrored from data-warehouse.html like the other roadmap days below
 //    ("blockm" is its internal key: the module is Block M in the course LMS, and saved marks use it);
 //  - a Spark course day: "spark:d3", mirrored by syncMarks() when every required item of the day is
@@ -17,10 +22,12 @@
 // A mark made by syncMarks carries src "roadmap", so unticking a line on its page takes it away again.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.TrackPlan=factory();})(globalThis,function(){
   const ZILLACODE_PER_DAY=4;
-  const TRACKS=['blockm','spark','zillacode','databricks','apis'];
-  const NAMES={blockm:'Data Warehouse roadmap',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
+  const AWS_BASICS_LAST_DAY=8;
+  // The parts of the track, in the order they are planned. A part is a whole track, except for AWS.
+  const PARTS=['awsBasics','blockm','aws','spark','zillacode','databricks','apis'];
+  const NAMES={aws:'AWS roadmap',blockm:'Data Warehouse roadmap',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks roadmap',apis:'Web APIs roadmap'};
   // Tracks whose days come from a day-by-day roadmap JSON (scripts/build_databricks_roadmap.py).
-  const ROADMAP_TRACKS=['blockm','databricks','apis'];
+  const ROADMAP_TRACKS=['aws','blockm','databricks','apis'];
   const problemKey=number=>'zillacode:'+number;
   // "≈ 1 h 25 min", "≈ 3 h", "≈ 45 min" → minutes.
   function minutesOf(text){
@@ -47,18 +54,21 @@
     return (roadmap?.days||[]).filter(d=>Number(d.minutes)>0).map(d=>({key:track+':'+d.key,track,number:d.number,label:d.label,title:d.title,minutes:Number(d.minutes)}));
   }
   // The whole track, or null when there is nothing to plan.
-  function build({blockm,spark,zillacode,databricks,apis}={}){
-    const days=[...roadmapDays('blockm',blockm),...sparkDays(spark),...zillacodeDays(zillacode),...roadmapDays('databricks',databricks),...roadmapDays('apis',apis)];
+  function build({aws,blockm,spark,zillacode,databricks,apis}={}){
+    const all=[...roadmapDays('aws',aws),...roadmapDays('blockm',blockm),...sparkDays(spark),...zillacodeDays(zillacode),...roadmapDays('databricks',databricks),...roadmapDays('apis',apis)];
+    const days=PARTS.flatMap(part=>all.filter(d=>partOf(d)===part));
     return days.length?{days}:null;
   }
 
   // A day of the plan ({key}) or a planned task ({dayKey}).
   const keyOf=day=>day.key||day.dayKey;
+  // The part it belongs to, from its key, so that saved tasks know it too: "aws:d8" is the basics, "aws:d9" is not.
+  const partOf=day=>day.track!=='aws'?day.track:Number(keyOf(day).slice('aws:d'.length))<=AWS_BASICS_LAST_DAY?'awsBasics':'aws';
   const isDone=(checked,day)=>day.problems?day.problems.every(n=>!!checked?.[problemKey(n)]):!!checked?.[keyOf(day)];
   const nextDay=(plan,checked)=>plan?.days.find(d=>!isDone(checked,d))||null;
   // Unfinished days, of the whole track or of one part of it.
-  const left=(plan,checked,track)=>plan?plan.days.filter(d=>(!track||d.track===track)&&!isDone(checked,d)).length:0;
-  const total=(plan,track)=>plan?plan.days.filter(d=>d.track===track).length:0;
+  const left=(plan,checked,part)=>plan?plan.days.filter(d=>(!part||partOf(d)===part)&&!isDone(checked,d)).length:0;
+  const total=(plan,part)=>plan?plan.days.filter(d=>partOf(d)===part).length:0;
   // Record a day as done (the forecast and tomorrow's preview do this for the days they plan).
   function markDone(checked,day,mark){
     if(day.problems){for(const n of day.problems)if(!checked[problemKey(n)])checked[problemKey(n)]=mark;}
@@ -97,5 +107,5 @@
     }
     return changed;
   }
-  return {ZILLACODE_PER_DAY,TRACKS,NAMES,ROADMAP_TRACKS,problemKey,minutesOf,sparkDays,zillacodeDays,roadmapDays,build,isDone,nextDay,left,total,markDone,fromLegacy,tally,syncMarks};
+  return {ZILLACODE_PER_DAY,PARTS,NAMES,ROADMAP_TRACKS,partOf,problemKey,minutesOf,sparkDays,zillacodeDays,roadmapDays,build,isDone,nextDay,left,total,markDone,fromLegacy,tally,syncMarks};
 });

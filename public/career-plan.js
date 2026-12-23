@@ -26,9 +26,9 @@
   // A deadline project (DeadlinePlan) comes first: while it has work left and its
   // deadline hasn't passed, the day is that project's tasks and nothing else.
   //
-  // Otherwise, while the data engineering track (TrackPlan, passed as planning.track: the Spark
-  // course, then Zillacode, then the Databricks roadmap) has unfinished days, the next one is added
-  // after the topic and the problems.
+  // Otherwise, while the data engineering track (TrackPlan, passed as planning.track: AWS, Data
+  // Warehouse, Spark, Zillacode, Databricks and Web APIs, in the order of TrackPlan.PARTS) has
+  // unfinished days, the next one is added after the topic and the problems.
   function deadlineTask(p,t){
     return {type:'deadline',projectId:p.id,taskId:t.id,minutes:t.minutes,
       reason:`${p.short} comes first: due ${p.dueText}. The regular plan resumes when it is done.`};
@@ -51,16 +51,19 @@
     const day=trackPlan?.nextDay(planning.track,planning.checked);
     return day?{...plan,tasks:[...plan.tasks,trackTask(day)],minutes:plan.minutes+day.minutes}:plan;
   }
+  // Why a track day is in the plan, by its part.
   const TRACK_REASONS={
-    blockm:'The Data Warehouse module of the Innowise course comes first in the data engineering track: one Data Warehouse roadmap day per study day, so it is done in a month; then the Spark course, Zillacode, Databricks and Web APIs.',
-    spark:'After the Data Warehouse roadmap: one Spark course day per study day, then Zillacode, then the Databricks and Web APIs roadmaps.',
-    zillacode:'After the Data Warehouse roadmap and the Spark course: four Zillacode problems a day, easiest first, then the Databricks and Web APIs roadmaps.',
-    databricks:'After the Data Warehouse roadmap, the Spark course and Zillacode: one Databricks roadmap day per study day, then the Web APIs roadmap.',
-    apis:'After the Data Warehouse roadmap, the Spark course, Zillacode and Databricks: one Web APIs roadmap day per study day.',
+    awsBasics:'The basics of AWS, Terraform, Iceberg, Glue, DMS, zero-ETL and Azure DevOps come first in the data engineering track: a setup day and 8 days, one per study day. Then the Data Warehouse roadmap, because it is graded.',
+    blockm:'The Data Warehouse module of the Innowise course comes right after the AWS basics: one Data Warehouse roadmap day per study day. Then AWS in depth, the Spark course, Zillacode, Databricks and Web APIs.',
+    aws:'After the Data Warehouse roadmap: AWS in depth and its capstone, one AWS roadmap day per study day. Then the Spark course, Zillacode, Databricks and Web APIs.',
+    spark:'After the AWS and Data Warehouse roadmaps: one Spark course day per study day, then Zillacode, then the Databricks and Web APIs roadmaps.',
+    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Databricks and Web APIs roadmaps.',
+    databricks:'After the Spark course and Zillacode: one Databricks roadmap day per study day, then the Web APIs roadmap.',
+    apis:'The last part of the data engineering track: one Web APIs roadmap day per study day.',
   };
   function trackTask(day){
     return {type:'track',track:day.track,dayKey:day.key,label:day.label,title:day.title,minutes:day.minutes,
-      ...(day.problems?{problems:[...day.problems]}:{}),reason:TRACK_REASONS[day.track]};
+      ...(day.problems?{problems:[...day.problems]}:{}),reason:TRACK_REASONS[trackPlan.partOf(day)]};
   }
 
   // A data engineering level's content: its topics (catalog level up to the
@@ -129,7 +132,7 @@
       if(!k){
         for(const l of levels){const r=left(l.id);start.set(l.id,{topics:r.topics.length,problems:r.problems.length});}
         roadmapStart=trackPlan?.left(prog.track,prog.checked)||0;
-        for(const part of trackPlan?.TRACKS||[])partStart[part]=trackPlan.left(prog.track,prog.checked,part);
+        for(const part of trackPlan?.PARTS||[])partStart[part]=trackPlan.left(prog.track,prog.checked,part);
       }
       for(const l of levels){if(reached.has(l.id))continue;const r=left(l.id);if(l.earned&&!r.topics.length&&!r.problems.length)reached.set(l.id,k?lastOffset:0);else break;}
       // The track's days run alongside the levels: keep planning until they are done too.
@@ -143,7 +146,8 @@
         if(t.type==='deadline'){prog.checked[taskKey(date,t)]={done:true,on:date};continue;}
         if(t.type==='track'){
           trackPlan.markDone(prog.checked,t,{done:true,on:date});
-          if(partEnd[t.track]===undefined&&!trackPlan.left(prog.track,prog.checked,t.track))partEnd[t.track]=offset;
+          const part=trackPlan.partOf(t);
+          if(partEnd[part]===undefined&&!trackPlan.left(prog.track,prog.checked,part))partEnd[part]=offset;
           if(!trackPlan.left(prog.track,prog.checked))roadmapEnd=offset;
           continue;
         }
@@ -167,7 +171,7 @@
       lastOffset=offset;
     }
     // The track: its unfinished days now, and the calendar day the last one is planned, in all and per
-    // part (Spark course, Zillacode, Databricks roadmap; days 0 for a part already finished).
+    // part (TrackPlan.PARTS; days 0 for a part already finished).
     const parts=Object.fromEntries(Object.entries(partStart).map(([part,left])=>[part,{left,days:left?partEnd[part]??null:0}]));
     const roadmap=roadmapStart?{left:roadmapStart,days:roadmapEnd,parts}:null;
     return {levels:track.levels.map(l=>({id:l.id,days:reached.has(l.id)?reached.get(l.id):null,...start.get(l.id)})),roadmap,daysPerWeek:perWeek,horizon};

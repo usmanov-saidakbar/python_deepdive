@@ -61,8 +61,7 @@ function drawCareerPath(el){
     step.innerHTML=`<div class="path-step-top"><span class="path-dot">${reached?'✓':index+1}</span><strong>${title}</strong>${m?.next?'<span class="pill">Now</span>':''}</div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}${pct===null?'':`<div class="path-bar" role="progressbar" aria-label="${title} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct*100)}"><span style="width:${Math.round(pct*100)}%"></span></div>`}`;
     row.appendChild(step);
   });
-  // The data engineering track runs alongside the levels: one step per study day, the Data Warehouse roadmap, then
-  // the Spark course, then Zillacode, then the Databricks roadmap, then the Web APIs roadmap.
+  // The data engineering track runs alongside the levels: one step per study day, in the order of TrackPlan.PARTS.
   if(trackPlan){
     const total=trackPlan.days.length,left=TrackPlan.left(trackPlan,progress.checked),r=report?.roadmap;
     const finished=left===0;
@@ -72,18 +71,19 @@ function drawCareerPath(el){
     if(!finished&&r){
       if(r.date)lines.push(`By ${shortDate(r.date)}`);
       const zillacodeLeft=trackSources.zillacode.problems.filter(p=>!progress.checked[TrackPlan.problemKey(p.number)]).length;
-      const parts=[['blockm',`Data Warehouse: ${TrackPlan.left(trackPlan,progress.checked,'blockm')} of ${TrackPlan.total(trackPlan,'blockm')} days left`],
-        ['spark',`Spark course: ${TrackPlan.left(trackPlan,progress.checked,'spark')} of ${TrackPlan.total(trackPlan,'spark')} days left`],
-        ['zillacode',`Zillacode: ${zillacodeLeft} of ${trackSources.zillacode.problems.length} problems left`],
-        ['databricks',`Databricks: ${TrackPlan.left(trackPlan,progress.checked,'databricks')} of ${TrackPlan.total(trackPlan,'databricks')} days left`],
-        ['apis',`Web APIs: ${TrackPlan.left(trackPlan,progress.checked,'apis')} of ${TrackPlan.total(trackPlan,'apis')} days left`]];
-      for(const [part,text] of parts){const p=r.parts?.[part];lines.push(!p||!p.left?`${text.split(':')[0]}: done`:p.date?`${text}, by ${shortDate(p.date)}`:text);}
+      const names={awsBasics:'AWS basics',blockm:'Data Warehouse',aws:'AWS in depth',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks',apis:'Web APIs'};
+      for(const part of TrackPlan.PARTS){
+        const p=r.parts?.[part],name=names[part];
+        const text=part==='zillacode'?`${name}: ${zillacodeLeft} of ${trackSources.zillacode.problems.length} problems left`
+          :`${name}: ${TrackPlan.left(trackPlan,progress.checked,part)} of ${TrackPlan.total(trackPlan,part)} days left`;
+        lines.push(!p||!p.left?`${name}: done`:p.date?`${text}, by ${shortDate(p.date)}`:text);
+      }
       if(report.recentPace>0&&r.recentDays!==null)lines.push(`At your recent pace: ${r.recentDays} days`);
-    }else if(finished)lines.push('Data Warehouse, Spark course, Zillacode, Databricks and Web APIs done');
+    }else if(finished)lines.push('AWS, Data Warehouse, Spark course, Zillacode, Databricks and Web APIs done');
     const pct=Math.round((total-left)/total*100);
-    step.innerHTML=`<div class="path-step-top"><span class="path-dot">${finished?'✓':'+'}</span><strong>Data Warehouse → Spark → Zillacode → Databricks → Web APIs</strong></div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}<div class="path-bar" role="progressbar" aria-label="Data engineering track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
+    step.innerHTML=`<div class="path-step-top"><span class="path-dot">${finished?'✓':'+'}</span><strong>Data engineering track</strong></div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}<div class="path-bar" role="progressbar" aria-label="Data engineering track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
     row.appendChild(step);
   }
-  const detail=document.createElement('details');detail.className='level-details';detail.innerHTML='<summary>How the estimates work</summary><p>Each study day has one big topic (an hour or more) or two small ones, plus four problems; due re-solves take at most two of the four. The data engineering track adds one step to each study day until it is done: the Data Warehouse roadmap of the Innowise course (31 days, 7 hours each after a 90-minute setup day), then the Spark course (15 days, 1 to 4 hours each), then Zillacode (52 problems, four a day, easiest first), then the Databricks roadmap (15 days, 4 to 7 hours each), then the Web APIs roadmap (13 days, 6 to 7 hours each). It runs alongside the levels and does not move them. We follow that plan forward, one study day at a time, at your study days per week, and assume every task is finished: each topic’s Learn, Apply and Explain sessions, every problem of the level and the re-solves that bring problems back, and checks, labs and project reviews that pass the first time (projects get an hour each study day).</p><p>The real rules apply: a second knowledge check at least 7 days after the first, checks older than 90 days taken again, and projects in order (about 35, 60, 60 and 80 hours). A level is reached when its requirements are met and all its topics and problems are done. Recent pace replays the same plan at the share of checklists you actually finished over the last two weeks.</p><p>Junior: a tested Python/SQL pipeline. Middle: independent delivery and operations. Strong Middle: reliable distributed delivery, recovery and a defended capstone. These are learning benchmarks, not a job-level certification.</p>';
+  const detail=document.createElement('details');detail.className='level-details';detail.innerHTML='<summary>How the estimates work</summary><p>Each study day has one big topic (an hour or more) or two small ones, plus four problems; due re-solves take at most two of the four. The data engineering track adds one step to each study day until it is done: the basics of AWS (a 2-hour setup and 8 days, 7 hours each), then the Data Warehouse roadmap of the Innowise course (31 days, 7 hours each after a 90-minute setup day), then AWS in depth with its capstone (20 days, 7 hours each), then the Spark course (15 days, 1 to 4 hours each), then Zillacode (52 problems, four a day, easiest first), then the Databricks roadmap (15 days, 4 to 7 hours each), then the Web APIs roadmap (13 days, 6 to 7 hours each). It runs alongside the levels and does not move them. We follow that plan forward, one study day at a time, at your study days per week, and assume every task is finished: each topic’s Learn, Apply and Explain sessions, every problem of the level and the re-solves that bring problems back, and checks, labs and project reviews that pass the first time (projects get an hour each study day).</p><p>The real rules apply: a second knowledge check at least 7 days after the first, checks older than 90 days taken again, and projects in order (about 35, 60, 60 and 80 hours). A level is reached when its requirements are met and all its topics and problems are done. Recent pace replays the same plan at the share of checklists you actually finished over the last two weeks.</p><p>Junior: a tested Python/SQL pipeline. Middle: independent delivery and operations. Strong Middle: reliable distributed delivery, recovery and a defended capstone. These are learning benchmarks, not a job-level certification.</p>';
   el.appendChild(detail);
 }

@@ -692,7 +692,7 @@ button.step-title:hover { color: var(--accent); }
 
 /* Deadline project */
 .tag-deadline { background: var(--danger-soft); color: var(--danger-text); }
-.tag-databricks, .tag-apis, .tag-blockm { background: var(--accent-soft); color: var(--primary); }
+.tag-databricks, .tag-apis, .tag-blockm, .tag-aws { background: var(--accent-soft); color: var(--primary); }
 .tag-zillacode { background: var(--violet-soft); color: var(--violet-text); }
 .track-card > .ai-actions { margin: 8px 0 0; }
 .track-card > .topic-actions { margin-top: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
