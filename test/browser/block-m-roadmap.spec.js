@@ -57,11 +57,11 @@ test('the Data Warehouse page shows red LMS questions and word-for-word task quo
   expect(errors).toEqual([]);
 });
 
-test('the Data Warehouse page fits a phone: six items in the bottom bar and no sideways scrolling', async ({ page }) => {
+test('the Data Warehouse page fits a phone: seven items in the bottom bar and no sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/data-warehouse.html');
   await page.getByRole('button', { name: 'Day 27', exact: true }).click();
-  await expect(page.locator('.mobile-navigation a')).toHaveCount(6);
+  await expect(page.locator('.mobile-navigation a')).toHaveCount(7);
   await expect(page.locator('.mobile-navigation a.active')).toHaveText('Warehouse');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
