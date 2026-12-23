@@ -1,12 +1,13 @@
 // A day-by-day roadmap page: an overview, the days (Day 0 is the setup), each with a tickable task list,
-// a notes box and a "Learn with ChatGPT" button, and the trackers. The same script runs three pages, set up
+// a notes box and a "Learn with ChatGPT" button, and the trackers. The same script runs four pages, set up
 // by data attributes on #roadmap-view:
 //  - databricks.html: data-source /api/databricks-roadmap (data/databricks-roadmap.json), saved under
 //    /api/databricks-roadmap-progress; a second view on that page is the video lessons (app.js);
 //  - apis.html: the Web APIs roadmap, /api/apis-roadmap (data/apis-roadmap.json) and /api/apis-roadmap-progress;
+//  - aws.html: the AWS roadmap, /api/aws-roadmap (data/aws-roadmap.json) and /api/aws-roadmap-progress;
 //  - data-warehouse.html: the Data Warehouse roadmap, /api/block-m-roadmap (data/block-m-roadmap.json) and
 //    /api/block-m-roadmap-progress.
-// All three JSON files are built from Markdown by scripts/build_databricks_roadmap.py. A day may hold quotes (a text
+// All four JSON files are built from Markdown by scripts/build_databricks_roadmap.py. A day may hold quotes (a text
 // copied word for word, shown as written) and LMS checklists (shown in red); see renderBlocks.
 (function () {
   "use strict";
@@ -127,7 +128,8 @@
     return holder.innerHTML;
   }
 
-  // The roadmap text marks `code`, **bold**, *italic*, [links](https://...) and [view links](#lessons). Escape first, then add
+  // The roadmap text marks `code`, **bold**, *italic*, [links](https://...), [view links](#lessons) and
+  // [files of this site](/downloads/...). Escape first, then add
   // the tags, so nothing in the data can inject HTML. Code spans are held aside so their text stays literal.
   function inline(text) {
     const codes = [];
@@ -138,6 +140,7 @@
     return escapeHtml(held)
       .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s"'<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/\[([^\]]+)\]\((#[\w-]+)\)/g, '<a href="$2">$1</a>')
+      .replace(/\[([^\]]+)\]\((\/downloads\/[\w./-]+)\)/g, '<a href="$2" download>$1</a>')
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
       .replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,:;]|$)/g, "$1<em>$2</em>")
       .replace(/\uE000(\d+)\uE001/g, (_, index) => `<code>${escapeHtml(codes[Number(index)])}</code>`);
