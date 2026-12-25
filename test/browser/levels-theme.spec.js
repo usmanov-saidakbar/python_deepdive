@@ -19,8 +19,8 @@ test('the roadmap has one destination: Today works toward Strong Middle and the 
   // More study days a week: the forecast is recomputed and Middle comes sooner.
   await page.goto('/preparation.html#today');await expect.poll(middle).toBeLessThan(before);
   // Whatever the schedule, a study day is one big topic (or two small ones) and four problems.
-  await expect(page.locator('#daily-plan .topic-card')).toHaveCount(1);
-  await expect(page.locator('#daily-plan .topic-card')).toContainText('Big topic');
+  await expect(page.locator('#daily-plan .topic-card:not(.track-card)')).toHaveCount(1);
+  await expect(page.locator('#daily-plan .topic-card:not(.track-card)')).toContainText('Big topic');
   await expect(page.locator('#daily-plan .problem-row')).toHaveCount(4);
 });
 
@@ -54,7 +54,7 @@ test('dark mode follows the system and a saved choice survives reloads and cours
   await page.goto('/preparation.html');await page.setViewportSize({width:390,height:844});
   await page.locator('#career-path .level-details > summary').click();
   for(const view of ['today','exercises','settings']){
-    await page.locator(`.mobile-navigation [data-view="${view}"]`).click();
+    await page.locator(view==='settings'?'#profile-avatar':`.mobile-navigation [data-view="${view}"]`).click();
     await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
