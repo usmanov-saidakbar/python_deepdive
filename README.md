@@ -721,7 +721,7 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   with a ready prompt (`AiTutor.roadmapPrompt(day, roadmap)` in `public/ai-tutor.js`) and also copies it,
   in case the box stays empty. The prompt carries the whole plan of the day and asks for short answers
   ("keep your answers short", one item or step per message), explained in simple words to the depth a
-  middle data engineer needs (how things work and why, not only what to type), in this order:
+  strong middle data engineer needs (how things work and why, not only what to type), in this order:
   - **The theory:** each Learn item explained with a small example, then one short interview question.
     Where an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one
     (the question word for word and a short answer to give the mentor), has the learner say it back and
@@ -816,7 +816,7 @@ ends its Build by destroying them.
 - Page: the same `public/day-roadmap.js` as the Databricks roadmap. A link to `/downloads/...` in the text downloads the file.
 - Ticks and notes: `/api/aws-roadmap-progress/:email`, saved under `aws-roadmap:<email>`.
 - **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'aws')`, the prompt of the Databricks page with an AWS learner,
-  project and rules, aimed at strong middle depth. It has one more step: the Practice tasks, where the chat gives no
+  project and rules. It has one more step: the Practice tasks, where the chat gives no
   hints until the learner has tried.
 - Daily plan: Days 0–8 are the first part of the data engineering track (below), and Days 9–28 the third.
 

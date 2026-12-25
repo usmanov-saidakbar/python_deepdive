@@ -5,6 +5,8 @@
 // The caller also copies the prompt, so it can be pasted if a site ignores ?q=.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.AiTutor=factory();})(globalThis,function(){
   const LEVELS=['','Junior','Middle','Strong Middle'];
+  // The one goal of the LMS. Every prompt teaches toward it, whatever level its topic starts at.
+  const GOAL='strong middle';
   const TOOLS={
     chatgpt:{name:'ChatGPT',url:q=>'https://chatgpt.com/?q='+encodeURIComponent(q)},
     claude:{name:'Claude',url:q=>'https://claude.ai/new?q='+encodeURIComponent(q)},
@@ -21,7 +23,7 @@
   function prompt(kind,{skill,lessons=[],exercise=''}){
     const title=skill.title,area=skill.area;
     if(kind==='build')return [
-      `I'm a junior data engineer practising "${title}" (${area}, ${level(skill)} level).`,
+      `I'm a junior data engineer practising "${title}" (${area}, ${level(skill)} level). My goal is to reach ${GOAL} level.`,
       `My exercise: ${exercise||skill.exercise}`,
       `Don't write the full solution. First explain in short which concepts the exercise needs, with one small example each. Then give me a step-by-step plan and one hint per step, and wait for my code. When I paste it, review it like a senior data engineer: correctness, edge cases, readability and performance, and show the improved version only after my second try.`,
       docsLine(skill),
@@ -29,12 +31,12 @@
     if(kind==='explain')return [
       `Act as an interviewer for a ${level(skill)} data engineer role and test me on "${title}" (${area}).`,
       `Start with this question: ${skill.interview}`,
-      `Ask one question at a time and wait for my answer. After each answer: score it 1–5, say what was missing or wrong, and give a short model answer with a code example where it helps. Then ask a deeper follow-up. Stop after 4 questions and list what I should review.`,
+      `Ask one question at a time and wait for my answer. After each answer: score it 1–5, say what was missing or wrong, and give a short model answer with a code example where it helps. Then ask a deeper follow-up. ${skill.level<3?`Make the last question one that a ${GOAL} data engineer would get. `:''}Stop after 4 questions and list what I should review.`,
       docsLine(skill),
     ].join('\n\n');
     const parts=lessons.length?lessons.map((l,i)=>`${i+1}. ${l.title}`).join('\n'):`1. What it is and why a data engineer needs it\n2. How it works under the hood\n3. How it is used at work: ${skill.work}`;
     return [
-      `I'm a junior data engineer learning "${title}" (${area}, ${level(skill)} level). Explain it to me short but in depth.`,
+      `I'm a junior data engineer learning "${title}" (${area}, ${level(skill)} level). My goal is to reach ${GOAL} level. Explain it to me short but in depth.`,
       `Cover these parts:\n${parts}`,
       `For each part: the idea in 2–3 sentences, how it works under the hood, one small runnable example with its output, and one common mistake. Then show how it is used in real data engineering work, for example: ${skill.work}`,
       docsLine(skill),
@@ -91,7 +93,6 @@
       docs:'Base everything on the official Databricks documentation, link the exact pages you use, and keep your answers short.',
     },
     aws:{
-      level:'strong middle',
       who:"I'm a trainee data engineer following a hands-on AWS roadmap: S3, IAM, Glue, Athena, Apache Iceberg, DMS, zero-ETL and Redshift Serverless. I create everything with Terraform and deploy it with Azure DevOps. I know SQL, Python and Spark. I work on a Mac in Region us-east-1, on my own small AWS account.",
       project:'The roadmap builds one repository, aws-data-platform: Terraform modules and one stack per part (lake, jobs, source database, DMS, warehouse, streaming, orchestration, governance), Glue jobs, SQL and Azure DevOps pipelines. The capstone on Days 25 to 28 is a second repository, shop-lakehouse. The data is NYC yellow taxi Parquet files and a PostgreSQL shop database (customers, products, orders, order items) that keeps changing, for CDC.',
       rules:"Days 1 to 8 teach the basics of each tool and later days go deeper, so on a basics day stay at the level of my plan. Give me infrastructure as Terraform, not console clicks, and warn me before a step that costs money while it only stands there. Never ask for or let me paste an access key, a password or a state file, and before we finish, remind me to destroy what must not run overnight.",
@@ -117,11 +118,10 @@
   // LMS Checklist questions are answered, because the learner's mentor checks them), then the Build steps one
   // by one while the learner writes the code, then Check yourself. It carries the whole plan of the day.
   // Short answers, as in the first version of this prompt (the learner found the long in-depth version wordy
-  // and repetitive), but explained to the depth a middle data engineer needs.
-  // The AWS roadmap aims one step higher, at strong middle jobs (ROADMAPS.aws.level).
-  const goal=level=>`My goal is to reach ${level} data engineer level, so teach me what a ${level} data engineer must know: how things work and why, not only what to type.`;
+  // and repetitive), but explained to the depth a strong middle data engineer needs (GOAL).
+  const goal=`My goal is to reach ${GOAL} data engineer level, so teach me what a ${GOAL} data engineer must know: how things work and why, not only what to type.`;
   function roadmapPrompt(entry,roadmap='databricks'){
-    const about=ROADMAPS[roadmap]||ROADMAPS.databricks,target=about.level||'middle';
+    const about=ROADMAPS[roadmap]||ROADMAPS.databricks;
     // A label such as "Learn — about 1 hour" or "Course 3, part 1 of 3 — ..." counts as "learn" / "course".
     const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
     const has=name=>labels.some(l=>l===name||l.startsWith(name+' '));
@@ -144,7 +144,7 @@
     if(course){
       how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short interview questions; after each answer, tell me honestly what I missed and "+interview+".");
     }
-    const explain='Explain each in simple words with a small example, as deep as a '+target+' data engineer needs it';
+    const explain='Explain each in simple words with a small example, as deep as a '+GOAL+' data engineer needs it';
     if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on. ${explain}, and answer each of its Checklist questions: ${answer}. ${sayBack} Then move on to the next item.`);
     else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. ${explain}, then ask me one short interview question about it; after my answer, tell me what I missed and ${interview} before you move on.`);
     if(checklist&&!graded&&!(learn&&answers))how.push(`Then go through the Checklist questions one at a time, because my mentor checks me on them: for each, ${answer}. ${sayBack}`);
@@ -153,7 +153,7 @@
     if(graded)how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. This is graded work: never give the solution, even if I ask. Say what each step needs and why, explain the concepts with small examples on other data, give one hint per step, ask for the proof each step names, and review what I paste like a pull request without rewriting it. When I'm stuck, ask what I tried first.`);
     else how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
     if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
-    if(alone)how.push("Then give me the Practice tasks one at a time. I do them alone, without notes, so give no steps and no hint until I have shown you a try. When I paste my answer, review it like a pull request, say what a "+target+" data engineer would do differently, and if I struggled, give me one more small task on the same idea.");
+    if(alone)how.push("Then give me the Practice tasks one at a time. I do them alone, without notes, so give no steps and no hint until I have shown you a try. When I paste my answer, review it like a pull request, say what a "+GOAL+" data engineer would do differently, and if I struggled, give me one more small task on the same idea.");
     if(checklist&&graded)how.push('The Checklist lines are what my work must meet: before I finish, go through them with me one by one and ask for the proof of each.');
     // The plans have only 1–3 Check yourself questions a day, so the chat adds its own, as many as the topics need.
     if(check)how.push(`At the end, give me an interview round: the Check yourself questions, then your own questions on today's topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones. Mix why, how and what-if questions with small scenarios, and don't repeat questions already asked today. Ask them one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and ${interview}. When the round is done, list what I should review.`+(graded?' When a question is about my own task work, don\'t write the answer for me: tell me what a strong interview answer must cover.':''));
@@ -161,7 +161,7 @@
     if(about.rules)how.push(about.rules);
     how.push(about.docs);
     return [
-      `You will be my instructor for today. ${goal(target)} ${about.who}`,
+      `You will be my instructor for today. ${goal} ${about.who}`,
       about.project
         +(course?" Part of today is one of the five Databricks Academy courses; I take it on Databricks' own learning page, which shows its steps.":''),
       `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry)}`,

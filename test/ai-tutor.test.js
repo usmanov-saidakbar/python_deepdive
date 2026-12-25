@@ -33,6 +33,14 @@ test('build and explain prompts carry the exercise or the interview question, ne
   assert.match(explain, /one question at a time/);
 });
 
+test('every topic prompt names the one goal of the LMS, strong middle, whatever level the topic starts at', () => {
+  for (const s of catalog.skills) {
+    for (const kind of ['learn', 'build']) assert.match(AiTutor.prompt(kind, { skill: s, lessons: lessons(s) }), /My goal is to reach strong middle level\./, `${s.id} ${kind}`);
+    // A Strong Middle topic is asked at that level from the first question.
+    assert.match(AiTutor.prompt('explain', { skill: s }), s.level < 3 ? /last question one that a strong middle data engineer would get/ : /for a Strong Middle data engineer role/, s.id);
+  }
+});
+
 test('only public https documentation goes into a prompt, not the course\'s own notebook paths', () => {
   const s = skill('spark-dataframes');
   assert.ok(s.resources.some(r => r.url.startsWith('/')));
@@ -53,7 +61,7 @@ test('ChatGPT and Claude links pre-fill the same prompt and stay a safe URL leng
 });
 
 // ---- Day roadmaps: one "Learn with ChatGPT" button per day ----
-// One chat covers the whole day with short answers, taught to a middle data engineer level: the theory first (with the LMS questions answered on the Data
+// One chat covers the whole day with short answers, taught to a strong middle data engineer level: the theory first (with the LMS questions answered on the Data
 // Warehouse roadmap), then the Build steps, then Check yourself.
 const roadmap = require('../data/databricks-roadmap.json');
 const entry = label => roadmap.days.find(e => e.label === label);
@@ -75,13 +83,13 @@ function checkLinks(days, map) {
   }
 }
 
-test('a roadmap day prompt teaches the theory short, to a middle level, then guides the Build steps, then asks Check yourself', () => {
+test('a roadmap day prompt teaches the theory short, to a strong middle level, then guides the Build steps, then asks Check yourself', () => {
   const text = AiTutor.roadmapPrompt(entry('Day 3'));
-  for (const part of ['You will be my instructor for today. My goal is to reach middle data engineer level, so teach me what a middle data engineer must know: how things work and why, not only what to type.',
+  for (const part of ['You will be my instructor for today. My goal is to reach strong middle data engineer level, so teach me what a strong middle data engineer must know: how things work and why, not only what to type.',
     'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'A Delta table uses Parquet data files and a transaction log in `_delta_log`.',
     'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Fix one clone with `RESTORE` and see that the good write is lost.',
     'Check yourself:', 'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:',
-    '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a middle data engineer needs it, then ask me one short interview question about it; after my answer, tell me what I missed and give a short model answer the way a strong candidate would say it in an interview before you move on.',
+    '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it, then ask me one short interview question about it; after my answer, tell me what I missed and give a short model answer the way a strong candidate would say it in an interview before you move on.',
     '2. Then guide me through the Build steps in order', 'give one hint per step, and let me type the code myself',
     'Don\'t give the full solution unless I ask for it', '3. The Build part is a ticket from a real data team, so act as my team lead',
     '4. At the end, give me an interview round: the Check yourself questions, then your own questions on today\'s topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones.',
@@ -140,7 +148,7 @@ test('a Data Warehouse theory day answers each topic\'s LMS questions word for w
     'Checklist — Databases theory - basics', '4.1.1. What is a database transaction?',
     'BEGIN, COMMIT, ROLLBACK and SAVEPOINT. PostgreSQL tutorial: Transactions (https://www.postgresql.org/docs/current/tutorial-transactions.html) → Answers checklist: 4.1.1',
         '1. Go through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on.',
-    'Explain each in simple words with a small example, as deep as a middle data engineer needs it, and answer each of its Checklist questions: quote it word for word and give a short answer I can say to my mentor.',
+    'Explain each in simple words with a small example, as deep as a strong middle data engineer needs it, and answer each of its Checklist questions: quote it word for word and give a short answer I can say to my mentor.',
     'Then ask me to say those answers back in my own words, one at a time; score each 1–5, say what was missing or wrong, and give a short model answer the way a strong candidate would say it in an interview.',
     'Then move on to the next item.', '2. When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer',
     '3. Then guide me through the Build steps in order', 'Build — lab', 'Don\'t give the full solution unless I ask for it', 'Check yourself:',
@@ -172,7 +180,7 @@ test('every Data Warehouse day gets one Learn with ChatGPT link that carries its
   checkLinks(blockM.days, 'blockm');
 });
 
-// ---- AWS roadmap: strong middle level, Terraform only, and a practice part done alone ----
+// ---- AWS roadmap: Terraform only, and a practice part done alone ----
 const aws = require('../data/aws-roadmap.json');
 
 test('an AWS day prompt uses the Databricks prompt with the AWS learner, a strong middle goal and a practice step', () => {
@@ -186,7 +194,7 @@ test('an AWS day prompt uses the Databricks prompt with the AWS learner, a stron
     'Never ask for or let me paste an access key', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /Databricks|graded work/);
-  assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Practice tasks one at a time|strong middle/, 'the other roadmaps keep their prompt');
+  assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /Practice tasks one at a time/, 'the other roadmaps have no practice step');
   assert.doesNotMatch(AiTutor.roadmapPrompt(aws.days[0], 'aws'), /\/downloads\//, 'a chat can\'t open files of this site');
 });
 
