@@ -197,6 +197,15 @@ function routineFor(date=todayIso()){
       progress.routines[date]=stored;changed=true;
     }
   }
+  // A saved plan may hold a problem that has left the pool since (LeetCode is for Python only). Each one not
+  // solved on that day is swapped for the next problem of a fresh plan, so the day keeps its four problems.
+  const left=t=>['practice','review'].includes(t.type)&&(!byId.has(t.problemId)||byId.get(t.problemId).past)&&!(progress.log[t.problemId]||[]).some(e=>e[0]===date);
+  if(!stored.preview&&stored.tasks.some(left)){
+    const goal=learningGoalPlan(),have=new Set(stored.tasks.map(t=>t.problemId));
+    const next=CareerPlan.dayPlan(catalog,plan.problems,goal.progress,goal.action,date).tasks.filter(t=>t.problem&&!have.has(t.problem.id)).map(serializeTask);
+    stored={...stored,tasks:stored.tasks.map(t=>left(t)?next.shift():t).filter(Boolean)};
+    stored.minutes=stored.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);progress.routines[date]=stored;changed=true;
+  }
   // Today's track day: a plan saved without it (before the track loaded, or before it existed) gets it,
   // and an unfinished one that is no longer next (its day was finished elsewhere, or the order changed)
   // is swapped for the next. A finished one stays: one track day per study day. A deadline project day
@@ -286,7 +295,7 @@ function openPracticeFeedback(problem,task=null) {
     button.dataset.rating=result;
     button.setAttribute('aria-pressed',String(ratedToday&&current.last[1]===result));
     const label=document.createElement('strong');label.textContent=RESULTS[result];
-    const next=document.createElement('span');next.textContent=reviewText(nextState);
+    const next=document.createElement('span');next.textContent=reviewText(nextState,problem);
     button.append(label,next);
     button.addEventListener('click',()=>{
       dialog.close();
@@ -387,7 +396,7 @@ function problemRow(task,index){
   body.appendChild(html('div','problem-meta',meta.join('<span class="sep">·</span>')));
   if(task.type==='apply'||p.platform==='Daily exercise')body.appendChild(html('p','problem-exercise',escapeHtml(task.exercise||p.body||topic?.exercise||'')));
   if(ratedToday){
-    const status=html('div','problem-status',`<span class="rated">${escapeHtml(RESULTS[st.last[1]])}</span><span>${escapeHtml(reviewText(st))}</span>`);
+    const status=html('div','problem-status',`<span class="rated">${escapeHtml(RESULTS[st.last[1]])}</span><span>${escapeHtml(reviewText(st,p))}</span>`);
     const change=html('button','link-btn','Change');change.type='button';change.addEventListener('click',()=>openPracticeFeedback(p,task));status.appendChild(change);body.appendChild(status);
   }
   const details=html('details','why checklist-reason',`<summary>Details</summary><p>${escapeHtml(task.reason||'')}</p>`);

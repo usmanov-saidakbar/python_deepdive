@@ -381,7 +381,7 @@ Today’s saved tasks stay fixed across refreshes; a new day creates another che
 - Today’s plan is saved for the local calendar day. Completing a task marks it
   finished instead of generating endless replacement tasks. A new day or a new
   version of the planner generates a new plan.
-- Learn the prerequisite, then practise across LeetCode, DataLemur, HackerRank,
+- Learn the prerequisite, then practise across LeetCode (Python only), DataLemur, HackerRank,
   StrataScratch, DataDriven, PostgreSQL Exercises, work labs and imported assessments. “Applied” and “Can explain” assessments need
   your own evidence. Learning stages are personal milestones, not job certification.
 - No task is skipped forever. Re-solves take at most two of the four problem slots
@@ -1033,10 +1033,15 @@ box for the error log. Set a start date and the page opens on today's day.
 
 ## LeetCode problems (part of the daily plan)
 
-`/leetcode.html` redirects to Today. Its 186 free LeetCode problems, grouped by the
-patterns that SQL and Python screens ask, are part of the problem pool that fills
-Today's four problems. The original 80-day day-by-day view is no longer shown; the
-notes below describe the data and the submission sync, which still apply.
+`/leetcode.html` redirects to Today. **LeetCode is used for Python only**: 78 Python and 12 pandas
+problems, grouped by the patterns that Python screens ask, are part of the problem pool that fills
+Today's four problems. SQL comes from PostgreSQL Exercises, StrataScratch, DataDriven, DataLemur and
+HackerRank. The data file also keeps LeetCode's SQL and Bash problems, but `PrepEngine.leetcodePool`
+leaves them out: one that was solved before stays as evidence for its topic (`past`) and is never
+planned or brought back. A saved plan that still holds one gets another problem in its place.
+
+The original 80-day day-by-day view is no longer shown; the notes below describe the data and the
+submission sync, which still apply.
 
 - **Heatmap.** Today's Activity section shows your LeetCode submission calendar laid
   out like LeetCode's own (one block per month, "Current" or a year, total
@@ -1046,7 +1051,7 @@ notes below describe the data and the submission sync, which still apply.
   because LeetCode doesn't allow calls straight from the browser. Without a
   username, or if LeetCode can't be reached, the heatmap counts the solves you
   rate on this page instead.
-- **Problems.** All of LeetCode's SQL 50, the free Database problems that
+- **Problems in the data file.** All of LeetCode's SQL 50, the free Database problems that
   train the patterns asked most (top-N per group, latest row per key, running
   totals and moving averages, LAG/LEAD, gaps and islands, recursive CTEs,
   pivots), 12 of them again in pandas, the 4 Shell problems, and 78 Python
@@ -1065,8 +1070,8 @@ notes below describe the data and the submission sync, which still apply.
   start date (Settings → LeetCode sync), your
   latest 20 accepted LeetCode submissions (from the start date on) mark plan
   problems as *Solved*: new ones, or re-solves that were due. The language
-  decides the track: SQL dialects → SQL, Pandas → pandas, Bash → shell,
-  anything else → Python. Change the answer if you needed help.
+  decides the track: Pandas → pandas, SQL dialects and Bash are not imported (unless that
+  problem was solved here before), anything else → Python. Change the answer if you needed help.
 - `data/leetcode-plan.json` is built by `scripts/build_leetcode_plan.py`, which
   holds the topics, their problem slugs and how days are filled. It asks
   LeetCode's API for each problem's number, title and difficulty, and stops if
@@ -1096,7 +1101,8 @@ notes below describe the data and the submission sync, which still apply.
   and is never saved. The planner takes the exercises in the site's order (their
   `sortKey`) when it ranks them equally with other problems. Adding them moved a
   new learner's forecast at 5 days a week from 287 / 427 / 709 to
-  336 / 466 / 749 days (Junior / Middle / Strong Middle).
+  336 / 466 / 749 days (Junior / Middle / Strong Middle). Using LeetCode for Python only then
+  brought it to 263 / 393 / 686.
 - Progress is saved under `leetcode:account:<id>` in the configured database via
   authenticated `GET`/`PUT /api/leetcode-progress/:email`, with an account-scoped
   browser cache: the start date, the LeetCode username, every solve with

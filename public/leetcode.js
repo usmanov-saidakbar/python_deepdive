@@ -260,8 +260,8 @@ function problemUrl(p) {
   return p.url || `https://leetcode.com/problems/${p.slug}/`;
 }
 
-function reviewText(st) {
-  return st.retired ? 'No more automatic reviews' : st.due ? 'Review on '+shortDate(st.due) : 'Not scheduled';
+function reviewText(st, p) {
+  return st.retired || p?.past ? 'No more automatic reviews' : st.due ? 'Review on '+shortDate(st.due) : 'Not scheduled';
 }
 
 function statusText(st) {
@@ -572,7 +572,7 @@ async function main() {
     interviewSets = interviews.sets || [];
     plan = { ...plan, ...data };
     plan.problems = [
-      ...plan.problems.map(p => ({ ...p, platform: "LeetCode", skills: catalog.topicSkills[p.topic] || [] })),
+      ...PrepEngine.leetcodePool(plan.problems, catalog.topicSkills, progress.log),
       ...catalog.problems,
       ...Object.values(progress.exercises),
       ...interviewSets.flatMap(set => set.questions.map(q => ({ ...q, id: `real:${set.id}:${q.id}`, sourceId: set.id, track: set.track || "sql", topic: q.skills?.[0] || "sql-basics", platform: set.id === "northbank-stage1" ? "Real assessment" : "Telegram exercises", difficulty: q.difficulty || "Medium", skills: q.skills || ["sql-basics"], url: `#source-${set.id}`, minutes: q.difficulty === "Hard" ? 45 : 20 }))),

@@ -113,6 +113,31 @@ test('long problems are assigned like any other problem', () => {
   const daily=engine.dailyPlan(catalog,[{id:'hard',platform:'Real assessment',skills:['sql-temporal'],careerStage:3,difficulty:'Hard',minutes:90}],p,today);
   assert.ok(daily.tasks.some(t=>t.type==='practice'&&t.problem.id==='hard'));
 });
+test('LeetCode is for Python only: its SQL and Bash problems are never planned, and SQL still has enough problems', () => {
+  const pool=engine.leetcodePool(plan.problems,catalog.topicSkills,{});
+  assert.deepEqual([...new Set(pool.map(p=>p.track))].sort(),['pd','py']);
+  assert.equal(pool.length,90,'78 Python and 12 pandas problems');
+  assert.ok(pool.every(p=>p.platform==='LeetCode'&&p.skills.length&&!p.past));
+  const others=catalog.problems.filter(p=>p.track==='sql');
+  assert.ok(others.every(p=>p.platform!=='LeetCode'));
+  for(const [skill,least] of [['sql-basics',100],['sql-windows',40],['sql-recursion',3]])assert.ok(others.filter(p=>p.skills.includes(skill)).length>=least,skill);
+});
+test('a LeetCode SQL problem solved before still counts as evidence, but never comes back as a re-solve or a new problem', () => {
+  const p=progress();p.profile={target:3,focus:'all'};
+  p.log={'sql:rising-temperature':[['2026-11-01','help']],'sql:combine-two-tables':[['2026-11-01','ok'],['2026-11-20','ok']],'py:two-sum':[['2026-11-01','help']]};
+  for(const s of catalog.skills)p.skills[s.id]={level:1,date:'2026-11-01'};
+  const pool=[...engine.leetcodePool(plan.problems,catalog.topicSkills,p.log),...catalog.problems];
+  assert.deepEqual(pool.filter(x=>x.past).map(x=>x.id).sort(),['sql:combine-two-tables','sql:rising-temperature']);
+  assert.deepEqual(engine.reviewQueue(pool,p,today).map(x=>x.p.id),['py:two-sum']);
+  const needs=engine.knowledge(catalog.skills,pool,p,today).get('sql-basics');
+  assert.ok(needs.clean>=2&&needs.help>0,'both solves are still evidence for SQL basics');
+  for(let i=0;i<120;i++){
+    const day=engine.addDays(today,i),daily=engine.dailyPlan(catalog,pool,p,day),problems=daily.tasks.filter(t=>t.problem);
+    assert.equal(problems.length,4);
+    for(const t of problems){assert.ok(t.problem.platform!=='LeetCode'||['py','pd'].includes(t.problem.track),t.problem.id);(p.log[t.problem.id]=p.log[t.problem.id]||[]).push([day,'ok']);}
+    for(const t of daily.tasks.filter(t=>t.type==='learn'))p.skills[t.skill.id]={level:Math.min(3,t.stage),date:day};
+  }
+});
 test('catalog prerequisites form a DAG and every practice item has valid skills and stable unique ids', () => {
   const byId=new Map(catalog.skills.map(s=>[s.id,s]));
   const seen=new Set(), visiting=new Set();

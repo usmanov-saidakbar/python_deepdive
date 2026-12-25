@@ -17,6 +17,10 @@ Why these problems (researched 2026-11-30):
   parsing, sorting, prefix sums and windows, intervals, queues, heaps, small designs and DAGs.
   Dynamic programming, trees and backtracking are mostly left out: DE rounds rarely ask them.
 
+Since 2026-12-26 the daily plan uses LeetCode for Python only: the page takes the Python and pandas
+problems (PrepEngine.leetcodePool in public/prep-engine.js), and SQL comes from the other sites. The SQL
+and Shell problems stay in this file so that solves saved for them keep their title and topic.
+
 Each study day takes about 25 minutes of SQL/pandas/shell and 35 minutes of Python from the two
 queues below, in order. Day 7 of every week has no new problems: catch-up plus a timed mock.
 Re-solving (spaced repetition) is worked out on the page from when you solved each problem.

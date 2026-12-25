@@ -6,7 +6,7 @@
 // result until the new one arrives, and unchanged inputs are not recomputed.
 const careerForecast={key:'',report:null,error:'',worker:undefined,pending:0};
 function careerForecastInputs(){
-  const problems=plan.problems.map(p=>({id:p.id,platform:p.platform,track:p.track,topic:p.topic,difficulty:p.difficulty,skills:p.skills,minutes:p.minutes,careerStage:p.careerStage,sortKey:p.sortKey}));
+  const problems=plan.problems.map(p=>({id:p.id,platform:p.platform,track:p.track,topic:p.topic,difficulty:p.difficulty,skills:p.skills,minutes:p.minutes,careerStage:p.careerStage,sortKey:p.sortKey,past:p.past}));
   const {notes,...rest}=progress;
   return {catalog,problems,progress:trackPlan?{...rest,track:trackPlan}:rest,state:competenceState,today:todayIso()};
 }

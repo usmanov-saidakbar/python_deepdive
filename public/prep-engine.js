@@ -131,6 +131,15 @@
     return { log, last, due, started: !!last, stability, ease, lapses, streak, recall, mastered, retired, easyConfirmations, stage: streak };
   }
 
+  // LeetCode is for Python only (plain Python and pandas); SQL comes from the other sites. LeetCode SQL and
+  // Bash problems leave the pool, except the ones the learner already solved: those are "past", so they
+  // still count as evidence for their topic but are never planned, brought back or part of a level's work.
+  const LEETCODE_TRACKS = new Set(['py', 'pd']);
+  function leetcodePool(problems, topicSkills, log) {
+    return problems.filter(p => LEETCODE_TRACKS.has(p.track) || log?.[p.id]?.length)
+      .map(p => ({ ...p, platform: 'LeetCode', skills: topicSkills?.[p.topic] || [], ...(LEETCODE_TRACKS.has(p.track) ? {} : { past: true }) }));
+  }
+
   const byPriority = (a, b) => b.score - a.score || a.p.id.localeCompare(b.p.id);
   // Greedy order: repeatedly take the highest score, minus 10 when the topic
   // repeats the previous pick. Candidates are grouped by topic and sorted once, so
@@ -164,6 +173,7 @@
     const get = stateOf || (p => state(progress.log?.[p.id], p.difficulty, today));
     const candidates = [];
     for (const p of problems) {
+      if (p.past) continue;
       const st = get(p);
       if (st.due && st.due <= today && st.last[0] !== today) {
         candidates.push({ p, st, score: (1 - st.recall) * 100 + Math.min(20, st.lapses * 4) + (p.difficulty === 'Hard' ? 4 : 0) });
@@ -329,8 +339,8 @@
     // Problems.
     const due = reviewQueue(problems, progress, today, stateOf).filter(x => applicable(x.p));
     const usedPlatforms = new Map();
-    for (const p of problems) if ((progress.log?.[p.id] || []).length) usedPlatforms.set(p.platform, (usedPlatforms.get(p.platform) || 0) + 1);
-    const fresh = problems.filter(p => !stateOf(p).started && applicable(p)
+    for (const p of problems) if (!p.past && (progress.log?.[p.id] || []).length) usedPlatforms.set(p.platform, (usedPlatforms.get(p.platform) || 0) + 1);
+    const fresh = problems.filter(p => !p.past && !stateOf(p).started && applicable(p)
       && (p.skills || []).every(ready)
       && (p.skills || []).every(id => (skillById.get(id)?.level || 1) <= target)
       && (!p.careerStage || p.careerStage <= target));
@@ -364,5 +374,5 @@
     const tasks = [...topics, ...practice, ...apply, ...reviews];
     return { tasks, minutes: tasks.reduce((n, t) => n + t.minutes, 0), dueCount: due.length, needs };
   }
-  return { dayNumber, addDays, cleanLog, state, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, applicationProblem, topicSession, dailyPlan, PROBLEMS_PER_DAY, MAX_REVIEWS, BIG_TOPIC_MINUTES };
+  return { dayNumber, addDays, cleanLog, state, leetcodePool, reviewQueue, competency, lessonStatus, knowledge, skillNeeds, applicationProblem, topicSession, dailyPlan, PROBLEMS_PER_DAY, MAX_REVIEWS, BIG_TOPIC_MINUTES };
 });

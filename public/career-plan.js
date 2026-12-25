@@ -73,7 +73,7 @@
     const required=new Set(level.requirements.flatMap(r=>r.skills||[]));
     const topics=catalog.skills.filter(s=>s.level<=level.stage||required.has(s.id)).map(s=>s.id);
     const inScope=new Set(topics);
-    return {topics,problems:problems.filter(p=>p.skills?.length&&p.skills.every(id=>inScope.has(id))&&(!p.careerStage||p.careerStage<=level.stage))};
+    return {topics,problems:problems.filter(p=>!p.past&&p.skills?.length&&p.skills.every(id=>inScope.has(id))&&(!p.careerStage||p.careerStage<=level.stage))};
   }
 
   // Days until each data engineering level is reached, found by following the
