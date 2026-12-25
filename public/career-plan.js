@@ -54,11 +54,12 @@
   // Why a track day is in the plan, by its part.
   const TRACK_REASONS={
     awsBasics:'The basics of AWS, Terraform, Iceberg, Glue, DMS, zero-ETL and Azure DevOps come first in the data engineering track: a setup day and 8 days, one per study day. Then the Data Warehouse roadmap, because it is graded.',
-    blockm:'The Data Warehouse module of the Innowise course comes right after the AWS basics: one Data Warehouse roadmap day per study day. Then AWS in depth, the Spark course, Zillacode, Databricks and Web APIs.',
-    aws:'After the Data Warehouse roadmap: AWS in depth and its capstone, one AWS roadmap day per study day. Then the Spark course, Zillacode, Databricks and Web APIs.',
-    spark:'After the AWS and Data Warehouse roadmaps: one Spark course day per study day, then Zillacode, then the Databricks and Web APIs roadmaps.',
-    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Databricks and Web APIs roadmaps.',
-    databricks:'After the Spark course and Zillacode: one Databricks roadmap day per study day, then the Web APIs roadmap.',
+    blockm:'The Data Warehouse module of the Innowise course comes right after the AWS basics: one Data Warehouse roadmap day per study day. Then AWS in depth, the Spark course, Zillacode, Production, Databricks and Web APIs.',
+    aws:'After the Data Warehouse roadmap: AWS in depth and its capstone, one AWS roadmap day per study day. Then the Spark course, Zillacode, Production, Databricks and Web APIs.',
+    spark:'After the AWS and Data Warehouse roadmaps: one Spark course day per study day, then Zillacode, then the Production, Databricks and Web APIs roadmaps.',
+    zillacode:'After the Spark course: four Zillacode problems a day, easiest first, then the Production, Databricks and Web APIs roadmaps.',
+    production:'After the Spark course and Zillacode: one Production roadmap day per study day. Airflow on call, ClickHouse, Kafka, streaming, data quality, Kubernetes and a migration: what job posts ask of a strong middle engineer. Then the Databricks and Web APIs roadmaps.',
+    databricks:'After the Production roadmap: one Databricks roadmap day per study day, then the Web APIs roadmap.',
     apis:'The last part of the data engineering track: one Web APIs roadmap day per study day.',
   };
   function trackTask(day){

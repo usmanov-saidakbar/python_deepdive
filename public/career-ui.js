@@ -71,7 +71,7 @@ function drawCareerPath(el){
     if(!finished&&r){
       if(r.date)lines.push(`By ${shortDate(r.date)}`);
       const zillacodeLeft=trackSources.zillacode.problems.filter(p=>!progress.checked[TrackPlan.problemKey(p.number)]).length;
-      const names={awsBasics:'AWS basics',blockm:'Data Warehouse',aws:'AWS in depth',spark:'Spark course',zillacode:'Zillacode',databricks:'Databricks',apis:'Web APIs'};
+      const names={awsBasics:'AWS basics',blockm:'Data Warehouse',aws:'AWS in depth',spark:'Spark course',zillacode:'Zillacode',production:'Production',databricks:'Databricks',apis:'Web APIs'};
       for(const part of TrackPlan.PARTS){
         const p=r.parts?.[part],name=names[part];
         const text=part==='zillacode'?`${name}: ${zillacodeLeft} of ${trackSources.zillacode.problems.length} problems left`
@@ -79,7 +79,7 @@ function drawCareerPath(el){
         lines.push(!p||!p.left?`${name}: done`:p.date?`${text}, by ${shortDate(p.date)}`:text);
       }
       if(report.recentPace>0&&r.recentDays!==null)lines.push(`At your recent pace: ${r.recentDays} days`);
-    }else if(finished)lines.push('AWS, Data Warehouse, Spark course, Zillacode, Databricks and Web APIs done');
+    }else if(finished)lines.push('AWS, Data Warehouse, Spark course, Zillacode, Production, Databricks and Web APIs done');
     const pct=Math.round((total-left)/total*100);
     step.innerHTML=`<div class="path-step-top"><span class="path-dot">${finished?'✓':'+'}</span><strong>Data engineering track</strong></div><div class="path-status">${escapeHtml(status)}</div>${lines.map(l=>`<small>${escapeHtml(l)}</small>`).join('')}<div class="path-bar" role="progressbar" aria-label="Data engineering track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>`;
     row.appendChild(step);
