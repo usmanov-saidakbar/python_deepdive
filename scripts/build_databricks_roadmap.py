@@ -5,11 +5,12 @@
     python3 scripts/build_databricks_roadmap.py ../web-apis-roadmap.md data/apis-roadmap.json
     python3 scripts/build_databricks_roadmap.py ../block-m-roadmap.md data/block-m-roadmap.json
     python3 scripts/build_databricks_roadmap.py ../aws-roadmap.md data/aws-roadmap.json
+    python3 scripts/build_databricks_roadmap.py ../production-roadmap.md data/production-roadmap.json
 
 The first writes data/databricks-roadmap.json (the default output); a second argument names another
 output file. The page script public/day-roadmap.js shows the JSON: the Databricks roadmap on the
 Databricks page, the Web APIs roadmap on apis.html, the Block M roadmap on data-warehouse.html, the AWS
-roadmap on aws.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
+roadmap on aws.html, the Production roadmap on production.html. Nothing is rewritten: every line of the Markdown ends up in the JSON
 in its own words, split into blocks the page can render and tick off.
 
 Block types inside a day or an overview section:

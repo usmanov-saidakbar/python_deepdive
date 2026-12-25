@@ -19,6 +19,7 @@ const ROADMAP_FILE = path.join(__dirname, "data", "roadmap.json");
 const DATABRICKS_ROADMAP_FILE = path.join(__dirname, "data", "databricks-roadmap.json");
 const APIS_ROADMAP_FILE = path.join(__dirname, "data", "apis-roadmap.json");
 const AWS_ROADMAP_FILE = path.join(__dirname, "data", "aws-roadmap.json");
+const PRODUCTION_ROADMAP_FILE = path.join(__dirname, "data", "production-roadmap.json");
 const BLOCKM_ROADMAP_FILE = path.join(__dirname, "data", "block-m-roadmap.json");
 const ZILLACODE_FILE = path.join(__dirname, "data", "zillacode-problems.json");
 const RUSSIAN_DAYS_FILE = path.join(__dirname, "data", "russian-days.json");
@@ -173,6 +174,16 @@ app.get("/api/apis-roadmap", (req, res) => {
 app.get("/api/aws-roadmap", (req, res) => {
   try {
     res.json(JSON.parse(fs.readFileSync(AWS_ROADMAP_FILE, "utf8")));
+  } catch {
+    res.json({ days: [], trackers: [], overview: [] });
+  }
+});
+
+// The Production roadmap on production.html (data/production-roadmap.json, built from ../production-roadmap.md by the
+// same script: scripts/build_databricks_roadmap.py ../production-roadmap.md data/production-roadmap.json).
+app.get("/api/production-roadmap", (req, res) => {
+  try {
+    res.json(JSON.parse(fs.readFileSync(PRODUCTION_ROADMAP_FILE, "utf8")));
   } catch {
     res.json({ days: [], trackers: [], overview: [] });
   }
@@ -373,6 +384,7 @@ progressRoutes("/api/databricks-progress", "databricks");
 progressRoutes("/api/databricks-roadmap-progress", "databricks-roadmap");
 progressRoutes("/api/apis-roadmap-progress", "apis-roadmap");
 progressRoutes("/api/aws-roadmap-progress", "aws-roadmap");
+progressRoutes("/api/production-roadmap-progress", "production-roadmap");
 progressRoutes("/api/block-m-roadmap-progress", "block-m-roadmap");
 progressRoutes("/api/roadmap-progress", "roadmap");
 progressRoutes("/api/russian-progress", "russian");

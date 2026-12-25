@@ -62,7 +62,7 @@
       `Finish with 3 short questions that check I understood. Wait for my answers before you give yours.`,
     ].join('\n\n');
   }
-  // A day-by-day roadmap (data/databricks-roadmap.json, data/aws-roadmap.json, data/apis-roadmap.json or data/block-m-roadmap.json): one prompt for a day.
+  // A day-by-day roadmap (data/databricks-roadmap.json, data/aws-roadmap.json, data/production-roadmap.json, data/apis-roadmap.json or data/block-m-roadmap.json): one prompt for a day.
   // The learner's plan for the day goes in as written and the chat becomes the instructor for that day.
   // The roadmap text is Markdown, so strip the marks; a chat shows them as stray asterisks.
   function plain(text){
@@ -97,6 +97,12 @@
       project:'The roadmap builds one repository, aws-data-platform: Terraform modules and one stack per part (lake, jobs, source database, DMS, warehouse, streaming, orchestration, governance), Glue jobs, SQL and Azure DevOps pipelines. The capstone on Days 25 to 28 is a second repository, shop-lakehouse. The data is NYC yellow taxi Parquet files and a PostgreSQL shop database (customers, products, orders, order items) that keeps changing, for CDC.',
       rules:"Days 1 to 8 teach the basics of each tool and later days go deeper, so on a basics day stay at the level of my plan. Give me infrastructure as Terraform, not console clicks, and warn me before a step that costs money while it only stands there. Never ask for or let me paste an access key, a password or a state file, and before we finish, remind me to destroy what must not run overnight.",
       docs:'Base everything on official documentation (AWS, Terraform and its AWS provider, Apache Iceberg, Azure DevOps, PostgreSQL, Debezium, Kafka, Airflow, dbt), link the exact pages you use, say so when a limit or price may have changed, and keep your answers short.',
+    },
+    production:{
+      who:"I'm a trainee data engineer following a hands-on roadmap on production data engineering: Docker, Airflow 3, ClickHouse, Kafka, Spark Structured Streaming with Iceberg, data quality, lineage, Kubernetes and a legacy migration. I know SQL, Python, Spark, dbt and AWS. I work on a Mac with 8 GB of memory for Docker, and everything runs locally.",
+      project:'The roadmap builds one repository, data-platform-lab, on a Docker Compose platform it gives me: a PostgreSQL shop database that keeps changing, S3-compatible storage, Airflow 3.4, ClickHouse 26.8, Kafka 4.4, and Spark 4.1 with Iceberg 1.12. On Days 15 to 17 I build a second repository, shop-analytics-platform, as my portfolio project, and Day 18 is a mock interview.',
+      rules:"I type the pipelines myself, so on Build steps ask me what I think first, then give a hint, and show the code only if I ask. Make me prove every step with a number or an exact error. Don't tell me the planted problems of slow_queries.sql, review_dag.py or legacy_dwh.sql before I have tried. Much advice about Airflow 2, old ClickHouse or ZooKeeper is out of date, so check the version.",
+      docs:'Base everything on official documentation (Airflow, ClickHouse, Kafka, Spark, Iceberg, Docker, Kubernetes, dbt, PostgreSQL), link the exact pages you use, and keep your answers short.',
     },
     apis:{
       who:"I'm a trainee data engineer following a hands-on roadmap on web APIs: official REST APIs, binary feeds, the hidden APIs behind websites, scraping and streams. I work in Python 3.12 on a Mac with curl, jq and Chrome DevTools.",

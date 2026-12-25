@@ -94,6 +94,8 @@ html { background: var(--bg); }
 .workspace-label strong { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .crumb-sep { color: var(--faint); }
 .topbar-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+/* Phones only: the bottom bar holds the seven study pages, so Settings is here. */
+.topbar-settings { display: none; }
 .growth-app .mobile-brand { display: none; align-items: center; gap: 9px; color: var(--text) !important; font-weight: 700; font-size: 16px; text-decoration: none !important; }
 .growth-app .mobile-brand .brand-mark { width: 30px; height: 30px; border-radius: 9px; }
 .theme-toggle, .icon-button { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2); box-shadow: var(--shadow-xs); font-size: 15px; line-height: 1; }
@@ -692,7 +694,7 @@ button.step-title:hover { color: var(--accent); }
 
 /* Deadline project */
 .tag-deadline { background: var(--danger-soft); color: var(--danger-text); }
-.tag-databricks, .tag-apis, .tag-blockm, .tag-aws { background: var(--accent-soft); color: var(--primary); }
+.tag-databricks, .tag-apis, .tag-blockm, .tag-aws, .tag-production { background: var(--accent-soft); color: var(--primary); }
 .tag-zillacode { background: var(--violet-soft); color: var(--violet-text); }
 .track-card > .ai-actions { margin: 8px 0 0; }
 .track-card > .topic-actions { margin-top: 14px; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -768,6 +770,8 @@ button.step-title:hover { color: var(--accent); }
   .growth-app .app-topbar { padding: 0 16px; height: 56px; }
   .growth-app .mobile-brand { display: inline-flex; }
   .workspace-label { display: none; }
+  .topbar-settings { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--muted); }
+  .topbar-settings .nav-icon { width: 22px; height: 22px; }
   .growth-app main.app-main { padding: 20px 16px 104px; }
   .page-head h1, .growth-app .page-intro h1 { font-size: 24px; }
   .mobile-navigation { display: flex; position: fixed; inset: auto 0 0; z-index: 30; justify-content: space-around; padding: 6px 4px max(8px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border); }

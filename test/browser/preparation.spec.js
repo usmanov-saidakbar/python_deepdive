@@ -117,9 +117,10 @@ test('all progress namespaces persist through the frontend proxy and validate in
 test('all mobile views fit the viewport, old URL redirects and packed slides are restored',async({page,request})=>{
   await page.setViewportSize({width:390,height:844});await page.goto('/leetcode.html');await expect(page).toHaveURL(/preparation\.html$/);
   await expect(page.locator('#daily-plan .topic-card').first()).toBeVisible();
-  await expect(page.locator('.mobile-navigation a')).toHaveText(['Today','Exercises','AWS','Warehouse','Databricks','APIs','Settings']);
+  await expect(page.locator('.mobile-navigation a')).toHaveText(['Today','Exercises','AWS','Warehouse','Production','Databricks','APIs']);
   for(const view of ['exercises','settings','today']){
-    await page.locator(`.mobile-navigation [data-view="${view}"]`).click();await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();
+    // Settings opens from the avatar in the top bar: the bottom bar holds the study pages.
+    await page.locator(view==='settings'?'#profile-avatar':`.mobile-navigation [data-view="${view}"]`).click();await expect(page.locator(`[data-panel="${view}"]`)).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
   }
   const lesson=catalog.lessons.find(l=>l.id==='p1-172');
@@ -143,7 +144,7 @@ test('the named Today dashboard is home and existing course pages share the work
 test('a simple checklist opens a real scored diagnostic without awarding a job level',async({page,request})=>{
   const {items}=require('../../lib/competence');const email=await currentEmail(request);
   await seedEmail(page,email);await page.goto('/');
-  await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','AWS','Data Warehouse','Databricks','Web APIs','Settings']);
+  await expect(page.locator('.app-navigation a')).toHaveText(['Today','Local exercises','AWS','Data Warehouse','Production','Databricks','Web APIs','Settings']);
   await expect(page.locator('.plan-section-head h2')).toHaveText(['Learn','Solve','AWS roadmap']);
   const pending=page.waitForResponse(r=>r.url().includes('/api/competence/')&&r.url().endsWith('/attempts')&&r.request().method()==='POST');
   await page.goto('/preparation.html#exercises');await page.locator('#baseline-start').click();

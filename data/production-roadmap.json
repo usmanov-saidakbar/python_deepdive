@@ -1,0 +1,3653 @@
+{
+ "title": "Production Data Engineering Roadmap",
+ "overview": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "**Goal:** Do the work that job posts ask of a strong middle data engineer: run pipelines in production, own them when they break, and lead a change from the first design to the cutover."
+    },
+    {
+     "t": "p",
+     "text": "**Time:** 18 days of about 7 hours, plus a setup day of about 2 hours."
+    },
+    {
+     "t": "p",
+     "text": "**Where it sits in your daily plan:** After the Spark course and Zillacode, before Databricks. By then you know SQL, Python, Spark, dbt, data modeling and AWS. This roadmap adds the tools those roadmaps don't teach, and the habits that make you strong."
+    },
+    {
+     "t": "p",
+     "text": "**Everything runs on your computer in Docker and costs nothing.** There is no cloud account to pay for and nothing to forget overnight."
+    }
+   ]
+  },
+  {
+   "heading": "Why these topics",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "They come from the report on 105 data engineering job posts (June to December 2026), and from what your other roadmaps leave out."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Airflow** is in 50% of all posts and in 65% of Middle posts. The posts ask for idempotency, re-runs, backfills and failure handling, not for \"knows Airflow\"."
+      },
+      {
+       "text": "**ClickHouse** is in 22% of all posts and in 30% of Middle posts. In Uzbekistan and Kazakhstan it is the analytical database you will most often meet."
+      },
+      {
+       "text": "**Kafka and streaming:** Kafka is in 24% of Middle posts, streaming in 21% of Senior posts."
+      },
+      {
+       "text": "**Data quality and tests** are in 49% of Middle posts, **monitoring and incidents** in 35%."
+      },
+      {
+       "text": "**Kubernetes, lineage, data catalogs and migrations** appear when a post wants someone who can own a platform."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What the job posts ask, and where you learn it",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**SQL in depth, query plans, indexes:** the daily SQL problems and the Data Warehouse roadmap; tested here on Day 18."
+      },
+      {
+       "text": "**Production Python and tests:** the daily Python topics, and the tests you write here from Day 4. **Loading from APIs:** the Web APIs roadmap, which comes after Databricks."
+      },
+      {
+       "text": "**Data modeling, SCD, Data Vault, dbt, Snowflake:** the Data Warehouse roadmap."
+      },
+      {
+       "text": "**Spark:** the Spark course and Zillacode; streaming here on Day 9."
+      },
+      {
+       "text": "**AWS, Terraform, CI/CD, Iceberg, CDC:** the AWS roadmap. **Databricks and Delta:** the Databricks roadmap, which comes next."
+      },
+      {
+       "text": "**Docker:** Day 1. **Kubernetes:** Day 13."
+      },
+      {
+       "text": "**Airflow in production:** Days 2, 3 and 4."
+      },
+      {
+       "text": "**ClickHouse:** Days 5, 6 and 7."
+      },
+      {
+       "text": "**Kafka:** Day 8. **Streaming and near real time:** Days 9 and 10."
+      },
+      {
+       "text": "**Data quality, reconciliation and contracts:** Day 11."
+      },
+      {
+       "text": "**Lineage, catalogs and access control:** Day 12."
+      },
+      {
+       "text": "**Monitoring, incidents and postmortems:** Days 4, 7 and 10."
+      },
+      {
+       "text": "**Migrations:** Day 14."
+      },
+      {
+       "text": "**Architecture, design documents and estimates:** Days 14, 15 and 18."
+      },
+      {
+       "text": "**Code review and explaining your decisions:** Days 17 and 18."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Middle or strong middle?",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "A middle engineer finishes the task. A strong middle engineer also does these seven things. Every day of this roadmap trains at least one of them."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Says what can go wrong before it does, and builds the check for it."
+      },
+      {
+       "text": "Proves a number is right by comparing it with the source, not by looking at it."
+      },
+      {
+       "text": "Can re-run any day, any time, without fear."
+      },
+      {
+       "text": "Finds the cause of a failure from logs and metrics, not by restarting things."
+      },
+      {
+       "text": "Measures before and after, and knows what the improvement costs."
+      },
+      {
+       "text": "Writes the decision down: the options, the choice and the price."
+      },
+      {
+       "text": "Leaves the system easier for the next person: tests, a runbook, a clear pull request."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "Rules for the lab",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Give Docker at least 8 GB of memory. All services together don't fit in that, so start only the profile the day needs and stop it in the evening."
+      },
+      {
+       "text": "The passwords in the lab files are not secret and every port is open only to your own computer. Never use them anywhere else, and never put a real password in Git."
+      },
+      {
+       "text": "Type the pipelines yourself. The lab files give you the servers and the data, not the solutions."
+      },
+      {
+       "text": "The numbers in the steps were measured on an Apple M2 with 8 GB for Docker in December 2026. Yours will be a little different. What matters is the size of the difference and why it is there."
+      },
+      {
+       "text": "`docker compose down` keeps your data. `docker compose down -v` deletes it. Read the command twice."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What you will build",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "One repository, `data-platform-lab`. In Days 15 to 17 you build a second one, `shop-analytics-platform`, for your portfolio."
+    },
+    {
+     "t": "list",
+     "ordered": true,
+     "items": [
+      {
+       "text": "**`platform/`:** the lab's Compose file and settings, and your own images."
+      },
+      {
+       "text": "**`dags/`:** Airflow DAGs with their tests."
+      },
+      {
+       "text": "**`clickhouse/`:** tables, loads, and a dbt project."
+      },
+      {
+       "text": "**`streaming/`:** a Kafka consumer and Spark streaming jobs."
+      },
+      {
+       "text": "**`quality/`:** data checks, contracts and reconciliation."
+      },
+      {
+       "text": "**`k8s/`:** manifests for a pipeline job."
+      },
+      {
+       "text": "**`migration/`:** the legacy mart, moved and proved."
+      },
+      {
+       "text": "**`docs/`:** decisions, runbooks and postmortems. This folder is what you show in an interview."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "How to study each day",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Every line below is a checkbox. Tick it when it is done."
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. Read it, then say it in your own words."
+      },
+      {
+       "text": "**Build — job task, about 4 hours:** A ticket from a data team. Each step has a proof."
+      },
+      {
+       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. This is where you find out what you really know."
+      },
+      {
+       "text": "**Check yourself — 20 minutes:** Interview questions. Answer out loud, without notes."
+      },
+      {
+       "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
+      },
+      {
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "days": [
+  {
+   "number": 0,
+   "label": "Day 0",
+   "key": "d0",
+   "title": "Set up the platform",
+   "minutes": 120,
+   "week": "",
+   "blocks": [
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "In Docker Desktop, open Settings → Resources. Set memory to 8 GB or more, and check that at least 40 GB of disk is free.",
+       "id": "d0-1"
+      },
+      {
+       "text": "Create a Git repository `data-platform-lab`. The first commit is a `.gitignore` with `.env`, `.venv/`, `__pycache__/`, `*.parquet` and `logs/`.",
+       "id": "d0-2"
+      },
+      {
+       "text": "Save these files in `platform/`: [compose.yml](/downloads/production-lab/compose.yml), [airflow.Dockerfile](/downloads/production-lab/airflow.Dockerfile), [spark.Dockerfile](/downloads/production-lab/spark.Dockerfile), [spark-defaults.conf](/downloads/production-lab/spark-defaults.conf), [meta-init.sql](/downloads/production-lab/meta-init.sql) and [storage-s3.json](/downloads/production-lab/storage-s3.json). Read the comments at the top of the Compose file: it says which profile starts what, and every address and password.",
+       "id": "d0-3"
+      },
+      {
+       "text": "Create the folders `platform/dags/` and `platform/spark/`. The containers read your code from there.",
+       "id": "d0-4"
+      },
+      {
+       "text": "Save the shop database you know from the AWS roadmap in `source/`: [shop_schema.sql](/downloads/aws-lab/shop_schema.sql) and [shop_generator.py](/downloads/aws-lab/shop_generator.py). Add [clicks_generator.py](/downloads/production-lab/clicks_generator.py), which you need from Day 8.",
+       "id": "d0-5"
+      },
+      {
+       "text": "Make a Python 3.12 environment and install `\"psycopg[binary]\"`, `confluent-kafka`, `clickhouse-connect`, `pyarrow`, `boto3` and `pytest`.",
+       "id": "d0-6"
+      },
+      {
+       "text": "Run `docker compose up -d` in `platform/`, then `docker compose ps -a`. Three services are healthy (`shop`, `meta`, `storage`), and `storage-init` has exited with code 0.",
+       "id": "d0-7"
+      },
+      {
+       "text": "Fill the shop: `SHOP_DB_URL=postgresql://postgres:lab-secret@127.0.0.1:55432/shop python shop_generator.py --seed 7 init`. See 5,000 customers and 50,000 orders spread over the last 365 days.",
+       "id": "d0-8"
+      },
+      {
+       "text": "Start the big downloads now, because they need time: `docker compose --profile airflow build`, `docker compose --profile spark build`, and `docker compose --profile clickhouse --profile kafka pull`.",
+       "id": "d0-9"
+      },
+      {
+       "text": "Read \"Middle or strong middle?\" above and write in `docs/start.md` which three points you can't do yet. You will read it again on Day 18.",
+       "id": "d0-10"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 1,
+   "label": "Day 1",
+   "key": "d1",
+   "title": "Docker for data engineers",
+   "minutes": 420,
+   "week": "Stage 1: Airflow in production",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: images that build fast, containers that find each other, and the errors that everyone meets."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "An image is a read-only stack of layers, and a container is a running copy of it. [What is an image?](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-an-image/)",
+       "id": "d1-1"
+      },
+      {
+       "text": "The build cache: when a line changes, that layer and every layer after it are built again. The order of lines decides if a build takes 2 seconds or 2 minutes. [Build cache](https://docs.docker.com/build/cache/)",
+       "id": "d1-2"
+      },
+      {
+       "text": "Good Dockerfiles: a small pinned base image, one job per container, no root user. [Building best practices](https://docs.docker.com/build/building/best-practices/)",
+       "id": "d1-3"
+      },
+      {
+       "text": "Multi-stage builds: compilers stay in the first stage, and only the result goes to the last. [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/)",
+       "id": "d1-4"
+      },
+      {
+       "text": "Networks: containers find each other by service name. Inside a container, `localhost` is the container itself. [Networking in Compose](https://docs.docker.com/compose/how-tos/networking/)",
+       "id": "d1-5"
+      },
+      {
+       "text": "Volumes keep data after the container is gone. A bind mount shows a folder of your computer. [Volumes](https://docs.docker.com/engine/storage/volumes/)",
+       "id": "d1-6"
+      },
+      {
+       "text": "\"Started\" is not \"ready\". Health checks and `depends_on` with a condition fix the startup order. [Startup order](https://docs.docker.com/compose/how-tos/startup-order/)",
+       "id": "d1-7"
+      },
+      {
+       "text": "Memory limits: over the limit, the kernel kills the process and the exit code is 137. [Resource constraints](https://docs.docker.com/engine/containers/resource_constraints/)",
+       "id": "d1-8"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The daily orders export runs only on one analyst's laptop. Package it so that anyone can start it with one command and a server can run it every night. The security team will read the image.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write `export/export_orders.py --day 2026-10-01`. It reads that day's orders from the shop database, writes one Parquet file to `raw/orders/dt=2026-10-01/` in the bucket `lake`, and takes every address and password from environment variables. A failure must end with a non-zero exit code. Prove the row count with SQL.",
+       "id": "d1-9"
+      },
+      {
+       "text": "Write the obvious Dockerfile: `FROM python:3.12`, copy everything, then install the libraries. Write down the build time and the image size.",
+       "id": "d1-10"
+      },
+      {
+       "text": "Change one word in the Python file and build again. Time it, and read which layers ran again.",
+       "id": "d1-11"
+      },
+      {
+       "text": "Copy `requirements.txt` and install before you copy the code. Change the code again and prove with the word `CACHED` that the libraries were not installed again.",
+       "id": "d1-12"
+      },
+      {
+       "text": "Move to a slim base image, add a `.dockerignore`, and use two stages. Prove with `docker images` that the image is less than half the first size.",
+       "id": "d1-13"
+      },
+      {
+       "text": "Run as a normal user, not root. Prove it with `docker run --rm YOUR_IMAGE id`.",
+       "id": "d1-14"
+      },
+      {
+       "text": "Run the image with the database address you use on your computer, `127.0.0.1:55432`. Copy the error, explain it in one sentence, then make it work through the network `production-lab_default` and the name `shop`.",
+       "id": "d1-15"
+      },
+      {
+       "text": "Without looking at the lab's file, write your own `my-compose.yml`: the shop database, the storage and your export, with health checks and conditions. Then compare it with `compose.yml` and write down three differences.",
+       "id": "d1-16"
+      },
+      {
+       "text": "Take the health condition away, delete the containers and start again. Copy the connection error you get, then put the condition back and prove three clean starts in a row.",
+       "id": "d1-17"
+      },
+      {
+       "text": "Prove what a volume does: `down` and `up`, and the rows are there. `down -v` and `up`, and they are gone. Load them again.",
+       "id": "d1-18"
+      },
+      {
+       "text": "Run the export with `--memory 40m`. It may survive, because Docker also gives it 40 MB of swap. Add `--memory-swap 40m`, which means no swap, and prove exit code 137 and `\"OOMKilled\": true` with `docker inspect`. Then find the smallest limit that works.",
+       "id": "d1-19"
+      },
+      {
+       "text": "Put a fake password in the image with `ENV`, and find it with `docker history` and `docker inspect`. Remove it, pass it at run time from a `.env` file, and prove the image is clean.",
+       "id": "d1-20"
+      },
+      {
+       "text": "Write the README: one command to start, one to run a day, one to stop.",
+       "id": "d1-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without notes, write a Dockerfile and a Compose file for a Python script that needs PostgreSQL. Time yourself: 20 minutes is good.",
+       "id": "d1-22"
+      },
+      {
+       "text": "Break your Compose file in three ways (a wrong port, a wrong service name, a missing variable). Wait ten minutes, then find each one from the logs only.",
+       "id": "d1-23"
+      },
+      {
+       "text": "Find out how much disk Docker uses and what of it is safe to delete. Delete nothing before you can say what it is.",
+       "id": "d1-24"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why does the order of lines in a Dockerfile matter?",
+       "id": "d1-25"
+      },
+      {
+       "text": "A container can't connect to `localhost:5432`, but your computer can. Why?",
+       "id": "d1-26"
+      },
+      {
+       "text": "What is the difference between a volume and a bind mount?",
+       "id": "d1-27"
+      },
+      {
+       "text": "What does exit code 137 mean, and what do you check first?",
+       "id": "d1-28"
+      },
+      {
+       "text": "Why is a password in a Dockerfile a problem even if a later line deletes it?",
+       "id": "d1-29"
+      },
+      {
+       "text": "When is `depends_on` alone not enough?",
+       "id": "d1-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "label": "Day 2",
+   "key": "d2",
+   "title": "Airflow done right: intervals and idempotent loads",
+   "minutes": 420,
+   "week": "Stage 1: Airflow in production",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a daily load that you can run again on any day, as often as you like, and the numbers never change."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The parts of Airflow 3: the scheduler decides, workers run tasks, the DAG processor reads your files, the API server shows the page, the triggerer waits. Tasks talk to the API and no longer to the metadata database. [Architecture overview](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html)",
+       "id": "d2-1"
+      },
+      {
+       "text": "Executors: where tasks run. The lab uses the LocalExecutor, and big teams use Celery or Kubernetes. [Executors](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html)",
+       "id": "d2-2"
+      },
+      {
+       "text": "A DAG run and its data interval: the interval says which data the run is about, not when it runs. [DAG runs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html)",
+       "id": "d2-3"
+      },
+      {
+       "text": "Timetables. In Airflow 3, `schedule=\"@daily\"` gives an interval that starts and ends at the same moment. For \"load yesterday\" you want `CronDataIntervalTimetable`. Many articles on the internet are older than this change. [Timetables](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/timetable.html)",
+       "id": "d2-4"
+      },
+      {
+       "text": "TaskFlow: Python functions as tasks. What a task returns goes to XCom, which is for small values such as a path or a count. [TaskFlow tutorial](https://airflow.apache.org/docs/apache-airflow/stable/tutorial/taskflow.html)",
+       "id": "d2-5"
+      },
+      {
+       "text": "Best practices: a task is like a transaction, the same input always gives the same output, and there is no heavy code at the top of the file. [Best practices](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)",
+       "id": "d2-6"
+      },
+      {
+       "text": "Tasks: states, retries, timeouts, and what happens when a worker disappears. [Tasks](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html)",
+       "id": "d2-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Finance wants yesterday's orders in the warehouse every morning. Last month somebody restarted the old job and revenue doubled. That must be impossible now.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start it with `docker compose --profile airflow up -d` and open `http://127.0.0.1:8080`. In `docs/airflow.md`, write one line for each of the four Airflow containers: what stops working when it is down.",
+       "id": "d2-8"
+      },
+      {
+       "text": "Write the DAG `interval_probe` with `schedule=\"@daily\"` and one task that prints `data_interval_start`, `data_interval_end` and `logical_date`. Prove that start and end are the same moment.",
+       "id": "d2-9"
+      },
+      {
+       "text": "Change it to `CronDataIntervalTimetable(\"@daily\", timezone=\"UTC\")`. Prove that the interval is now all of yesterday. Write in the notes what a \"load yesterday\" query does with the first version.",
+       "id": "d2-10"
+      },
+      {
+       "text": "Write `shop_orders_daily`. The task `extract` reads orders with `created_at >= start AND created_at < end` and writes one Parquet file to `raw/orders/dt=YYYY-MM-DD/`, always under the same name.",
+       "id": "d2-11"
+      },
+      {
+       "text": "Return only the path and the row count from `extract`. Prove in the XCom tab that no rows went through Airflow.",
+       "id": "d2-12"
+      },
+      {
+       "text": "Write `load`: in one transaction, delete that day from `stg_orders` in the database `dwh`, then insert it again.",
+       "id": "d2-13"
+      },
+      {
+       "text": "Write `check`: compare the count and the sum of `total_amount` for the day with the shop database, and fail if they differ. Say both numbers in the error.",
+       "id": "d2-14"
+      },
+      {
+       "text": "Set retries with exponential backoff, an execution timeout and `max_active_runs`. Write why next to each one.",
+       "id": "d2-15"
+      },
+      {
+       "text": "Run one day, then clear it and run it three more times. Prove that the count and the sum did not change.",
+       "id": "d2-16"
+      },
+      {
+       "text": "Now see the accident from the ticket. In a copy of the DAG, insert without the delete, run it twice and show the doubled revenue. Then delete the copy.",
+       "id": "d2-17"
+      },
+      {
+       "text": "Fail on purpose between the delete and the insert. Prove that the old rows are still there, and explain which word in your code made that true.",
+       "id": "d2-18"
+      },
+      {
+       "text": "Change the status of an order from last week in the shop. Your DAG doesn't see it. Choose a fix (reload the last days, or read by `updated_at`), build it, and write what it still can't see.",
+       "id": "d2-19"
+      },
+      {
+       "text": "Open a pull request to yourself with a description: what, why, how you tested it, and how to undo it.",
+       "id": "d2-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "From memory, write a DAG that loads one hour at a time and can be run again.",
+       "id": "d2-21"
+      },
+      {
+       "text": "Take a file with `datetime.now()` inside a task and explain in five sentences what happens when you run last month again.",
+       "id": "d2-22"
+      },
+      {
+       "text": "List everything your DAG depends on that is not in its input: files, tables, variables, the clock. Remove one.",
+       "id": "d2-23"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does idempotent mean? Give two ways to make a load idempotent.",
+       "id": "d2-24"
+      },
+      {
+       "text": "What is the data interval, and why is it better than the current time?",
+       "id": "d2-25"
+      },
+      {
+       "text": "What changed for `@daily` in Airflow 3?",
+       "id": "d2-26"
+      },
+      {
+       "text": "Why must rows not go through XCom?",
+       "id": "d2-27"
+      },
+      {
+       "text": "Which retries help, and which only hide a problem?",
+       "id": "d2-28"
+      },
+      {
+       "text": "An order changed a week after it was loaded. How does your pipeline find out?",
+       "id": "d2-29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "label": "Day 3",
+   "key": "d3",
+   "title": "Backfills, sensors, assets and mapped tasks",
+   "minutes": 420,
+   "week": "Stage 1: Airflow in production",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: load a year of history without hurting the source, and start work when the data is there, not when the clock says so."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Backfill: the scheduler runs old intervals for you, and you choose what happens with runs that exist already. [Backfill](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html)",
+       "id": "d3-1"
+      },
+      {
+       "text": "Pools limit how many tasks may use one weak system at the same time. [Pools](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/pools.html)",
+       "id": "d3-2"
+      },
+      {
+       "text": "Sensors wait for something. A sensor in `poke` mode keeps its worker slot the whole time. [Sensors](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/sensors.html)",
+       "id": "d3-3"
+      },
+      {
+       "text": "Deferrable operators give the slot back and let the triggerer wait. One triggerer can hold thousands of waits. [Deferrable operators](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/deferring.html)",
+       "id": "d3-4"
+      },
+      {
+       "text": "Assets: a DAG starts because its data was updated, not at a guessed time. [Asset scheduling](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/assets.html)",
+       "id": "d3-5"
+      },
+      {
+       "text": "Dynamic task mapping: one task for each file, and you learn how many only at run time. [Dynamic task mapping](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/dynamic-task-mapping.html)",
+       "id": "d3-6"
+      },
+      {
+       "text": "Trigger rules decide if a task runs when an earlier one failed. The state of the last tasks decides the state of the run. [Trigger rules](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html)",
+       "id": "d3-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"We need all of 2026 in the warehouse by tonight. The shop database is live, so be gentle. And the mart must stop starting at 06:00 and hoping that the data is there.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Look before you jump: run `airflow backfill create` with `--dry-run` for January to June and read what it would do. Say how many runs that is before you count them.",
+       "id": "d3-8"
+      },
+      {
+       "text": "Backfill 30 days with `--max-active-runs 6`. Prove with one query on each side that the count and the sum are the same as in the shop.",
+       "id": "d3-9"
+      },
+      {
+       "text": "Run the same backfill again with `--reprocess-behavior none`, then with `completed`. Prove that the first created no runs, the second ran all 30, and the numbers did not move.",
+       "id": "d3-10"
+      },
+      {
+       "text": "Create a pool `shop_db` with 3 slots and put `extract` in it. Backfill three more months. Prove with `pg_stat_activity` that the shop never had more than 3 extracts at once.",
+       "id": "d3-11"
+      },
+      {
+       "text": "Make `extract` fail for one day only. Backfill over it, repair the code, then load only what failed with `--reprocess-behavior failed`.",
+       "id": "d3-12"
+      },
+      {
+       "text": "Write a DAG that waits for `drop/ready.txt` in the bucket with a deferrable `S3KeySensor`. Prove that its state is `deferred`, upload the file, and see it finish within seconds.",
+       "id": "d3-13"
+      },
+      {
+       "text": "See why that matters: start eight sensors in `poke` mode. The lab allows 8 running tasks, so nothing else can run. Prove it with a ninth task that stays `queued`, then make the sensors deferrable and prove that it runs.",
+       "id": "d3-14"
+      },
+      {
+       "text": "Make `shop_orders_daily` update an asset and write the row count into the event. Schedule `orders_mart` on that asset. Prove that it started without a clock and that it can read the row count.",
+       "id": "d3-15"
+      },
+      {
+       "text": "Load one file per city with `expand`, at most 2 at a time, with the city's name in the page instead of a number. Give one city a broken file and prove that the others still load.",
+       "id": "d3-16"
+      },
+      {
+       "text": "Find the green lie: add a last task with `trigger_rule=\"all_done\"` that sends a summary. One city fails, and the whole run is still green. Explain why.",
+       "id": "d3-17"
+      },
+      {
+       "text": "Repair it: the summary is still sent, and the run is red. Prove both.",
+       "id": "d3-18"
+      },
+      {
+       "text": "Write `docs/backfill-runbook.md`: check, dry run, limits, run, reconcile, and how to stop it in the middle.",
+       "id": "d3-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A teammate wants `catchup=True` with a start date three years ago. Write the answer you would give in the pull request.",
+       "id": "d3-20"
+      },
+      {
+       "text": "Draw the DAGs of a small shop (orders, payments, stock, a daily report) and connect them with assets. Mark what happens when payments are three hours late.",
+       "id": "d3-21"
+      },
+      {
+       "text": "Without notes, write a mapped task with a limit and a readable name for each copy.",
+       "id": "d3-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the difference between a backfill and catchup?",
+       "id": "d3-23"
+      },
+      {
+       "text": "How do you protect the source database during a backfill?",
+       "id": "d3-24"
+      },
+      {
+       "text": "When is a deferrable sensor better than a normal one, and which part of Airflow must run for it?",
+       "id": "d3-25"
+      },
+      {
+       "text": "When would you schedule by time, and when by asset?",
+       "id": "d3-26"
+      },
+      {
+       "text": "A run is green but one task failed. How is that possible?",
+       "id": "d3-27"
+      },
+      {
+       "text": "What is the difference between `max_active_runs`, a pool, and `max_active_tis_per_dagrun`?",
+       "id": "d3-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "label": "Day 4",
+   "key": "d4",
+   "title": "Airflow on call: tests, alerts and four broken nights",
+   "minutes": 420,
+   "week": "Stage 1: Airflow in production",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: test DAGs before they break, hear about problems before users do, and find causes from the logs."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How to test DAGs: the file loads, the rules of the team hold, and the logic has its own tests. [Testing a DAG](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html)",
+       "id": "d4-1"
+      },
+      {
+       "text": "`dag.test()` and `airflow dags test` run a whole DAG in one process, without the scheduler. [Debugging](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/debug.html)",
+       "id": "d4-2"
+      },
+      {
+       "text": "Production deployment: a real metadata database, the same settings and keys in every container, and logs that survive. [Production deployment](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/production-deployment.html)",
+       "id": "d4-3"
+      },
+      {
+       "text": "Callbacks run when a task or a run fails or succeeds. [Callbacks](https://airflow.apache.org/docs/apache-airflow/stable/administration-and-deployment/logging-monitoring/callbacks.html)",
+       "id": "d4-4"
+      },
+      {
+       "text": "Deadline alerts: \"tell me if this isn't ready by 07:00\", even when nothing failed. They replace the old SLA feature. [Deadline alerts](https://airflow.apache.org/docs/apache-airflow/stable/howto/deadline-alerts.html)",
+       "id": "d4-5"
+      },
+      {
+       "text": "The Fernet key encrypts connections and saved values, so every part of Airflow needs the same one. [Fernet](https://airflow.apache.org/docs/apache-airflow/stable/security/secrets/fernet.html)",
+       "id": "d4-6"
+      },
+      {
+       "text": "On call: stop the damage first, find the cause second. [Being on-call](https://sre.google/sre-book/being-on-call/)",
+       "id": "d4-7"
+      },
+      {
+       "text": "A blameless postmortem asks what let the mistake through, not who made it. [Postmortem culture](https://sre.google/sre-book/postmortem-culture/)",
+       "id": "d4-8"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — on-call drill, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"From tonight you own Airflow. Before 18:00: tests in CI, alerts that reach a phone, and a runbook. After 18:00 things will break. For each incident write down when you noticed, what you saw, the cause and the repair.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write a test that loads every DAG and fails on an import error. Import `DagBag` from `airflow.dag_processing.dagbag`. Older examples pass `include_examples`, which is gone, and that error is your first small incident.",
+       "id": "d4-9"
+      },
+      {
+       "text": "Add team rules as tests: every DAG has an owner and a tag, at least one retry, a timeout, and `catchup=False`. Break one rule and prove that the test names the DAG.",
+       "id": "d4-10"
+      },
+      {
+       "text": "Move the logic of one task into a plain function and test it without Airflow: an empty day, a duplicate, and a null amount.",
+       "id": "d4-11"
+      },
+      {
+       "text": "Run the tests in GitHub Actions inside the lab's Airflow image. Prove one red run from an import error and one green run after the repair.",
+       "id": "d4-12"
+      },
+      {
+       "text": "Send a message to yourself when a task fails, with the DAG, the task, the day and a link to the log. A Telegram bot is fine. Its token lives in an Airflow connection and never in the code.",
+       "id": "d4-13"
+      },
+      {
+       "text": "Add a deadline of 10 seconds to a DAG that sleeps for 40. Prove that the alert came while the task was still running and that the run ended green.",
+       "id": "d4-14"
+      },
+      {
+       "text": "**Night 1:** in a `compose.override.yml`, give the triggerer a different Fernet key and start a DAG with a deferrable sensor. It fails with a message that doesn't say why. Find `Trigger failed to inflate` and the real reason, and write how you got there.",
+       "id": "d4-15"
+      },
+      {
+       "text": "**Night 2:** stop the scheduler. What does the page still show, and how long would it take you to notice? Write a check on `/api/v2/monitor/health` that notices within two minutes.",
+       "id": "d4-16"
+      },
+      {
+       "text": "**Night 3:** add `time.sleep(60)` at the top of a DAG file, as if it called a slow API. Find what happens to this DAG and to the others, where the error is shown, and move the call to the right place.",
+       "id": "d4-17"
+      },
+      {
+       "text": "**Night 4:** a task was killed in the middle: use `docker kill` on the scheduler while a load is running, then start it again. Find the state of the task afterwards, and prove that your data is still right. This is what Day 2 was for.",
+       "id": "d4-18"
+      },
+      {
+       "text": "Keep it small: read what `airflow db clean --dry-run` would delete for data older than 30 days, and decide how long your team needs logs.",
+       "id": "d4-19"
+      },
+      {
+       "text": "Write a blameless postmortem of one night in `docs/postmortems/`: what users saw, a timeline, the cause, why nobody noticed earlier, and two actions with an owner and a date.",
+       "id": "d4-20"
+      },
+      {
+       "text": "Write `docs/airflow-runbook.md`: five alerts, and for each the first three things to check.",
+       "id": "d4-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Choose the five alerts you would keep if you were allowed only five. Explain why each one is worth waking up for.",
+       "id": "d4-22"
+      },
+      {
+       "text": "Without notes, write a policy test that fails if a task has more than 5 retries.",
+       "id": "d4-23"
+      },
+      {
+       "text": "Explain to a manager in four sentences why last night's report was late. No tool names.",
+       "id": "d4-24"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Which three kinds of tests does a DAG need?",
+       "id": "d4-25"
+      },
+      {
+       "text": "What is the difference between a failure alert and a deadline alert? Which one catches a scheduler that is down?",
+       "id": "d4-26"
+      },
+      {
+       "text": "What breaks if two Airflow containers have different Fernet keys?",
+       "id": "d4-27"
+      },
+      {
+       "text": "Why is a network call at the top of a DAG file dangerous?",
+       "id": "d4-28"
+      },
+      {
+       "text": "What do you do first in an incident: repair or explain?",
+       "id": "d4-29"
+      },
+      {
+       "text": "What makes a postmortem blameless, and why does that help?",
+       "id": "d4-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "label": "Day 5",
+   "key": "d5",
+   "title": "ClickHouse from the inside, against PostgreSQL",
+   "minutes": 420,
+   "week": "Stage 2: ClickHouse",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: the same 15 million rows in two databases, and the reasons behind every difference you measure."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why it is fast: columns are stored apart, compressed, and read in blocks on all cores. [Why is ClickHouse so fast?](https://clickhouse.com/docs/get-started/about/why-clickhouse-is-so-fast)",
+       "id": "d5-1"
+      },
+      {
+       "text": "Parts: every insert writes a new sorted part to disk. [Table parts](https://clickhouse.com/docs/concepts/core-concepts/parts)",
+       "id": "d5-2"
+      },
+      {
+       "text": "Merges join small parts into bigger ones in the background. Much of what ClickHouse promises becomes true only \"after a merge\". [Part merges](https://clickhouse.com/docs/concepts/core-concepts/merges)",
+       "id": "d5-3"
+      },
+      {
+       "text": "The primary index is sparse: one mark for about 8,192 rows. It finds blocks to read, not single rows, and it doesn't make a key unique. [A practical introduction to primary indexes](https://clickhouse.com/docs/guides/clickhouse/data-modelling/sparse-primary-indexes)",
+       "id": "d5-4"
+      },
+      {
+       "text": "Partitions are for managing data (drop a month, replace a month), not first of all for speed. [Table partitions](https://clickhouse.com/docs/concepts/core-concepts/partitions)",
+       "id": "d5-5"
+      },
+      {
+       "text": "Data types: the smallest one that fits, `LowCardinality` for repeated text, and `Nullable` only when you need it. [Selecting data types](https://clickhouse.com/docs/concepts/best-practices/select-data-type)",
+       "id": "d5-6"
+      },
+      {
+       "text": "Compression, and why sorted data is smaller. [Compression in ClickHouse](https://clickhouse.com/docs/guides/clickhouse/data-modelling/compression/compression-in-clickhouse)",
+       "id": "d5-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Our dashboard on PostgreSQL gets slower every month. Somebody said 'use ClickHouse'. Show us with numbers when it is better, when it is worse, and what it costs us to run.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start it with `docker compose --profile clickhouse up -d` and connect with `clickhouse-client` inside the container.",
+       "id": "d5-8"
+      },
+      {
+       "text": "Create `trips_by_time` with exact types: `DateTime`, small integers, `Decimal(10,2)`, no `Nullable`. Partition by month and order by the pickup time.",
+       "id": "d5-9"
+      },
+      {
+       "text": "Load January to April 2025 of the yellow taxi data straight from the web with `url('https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2025-{01..04}.parquet')`, only trips that started in those months. Prove 15,168,553 rows.",
+       "id": "d5-10"
+      },
+      {
+       "text": "Send the same rows to PostgreSQL with the `postgresql()` table function. Compare the sizes. Here it was 1,222 MB in PostgreSQL and 307 MB in ClickHouse.",
+       "id": "d5-11"
+      },
+      {
+       "text": "Run the same query on both, three times each: trips and revenue per pickup zone. Write down the middle time and read both plans. Here it was about 0.9 s and 0.1 s.",
+       "id": "d5-12"
+      },
+      {
+       "text": "Now the other side: find one trip by its exact time in both, with an index in PostgreSQL. Then change one row in both. Write down the time and how many rows each one read.",
+       "id": "d5-13"
+      },
+      {
+       "text": "Create `trips_by_zone` with the same data, ordered by `(pickup_zone, pickup_at)`. Ask both tables for the revenue of zone 132. In `system.query_log`, compare `read_rows`. Here it was 15.2 million against 0.7 million.",
+       "id": "d5-14"
+      },
+      {
+       "text": "Read `EXPLAIN indexes = 1` for both and find the number of granules. Explain the difference in two sentences.",
+       "id": "d5-15"
+      },
+      {
+       "text": "Filter `trips_by_zone` only by time, which is the second column of the key. Measure and explain.",
+       "id": "d5-16"
+      },
+      {
+       "text": "Load one month again with every column `Nullable` and the zone as `String`. Compare the size of each column with `system.parts_columns`.",
+       "id": "d5-17"
+      },
+      {
+       "text": "Make the classic mistake: insert 1,000 different days into a table partitioned by day. Read the error about more than 100 partitions, and write why the limit exists.",
+       "id": "d5-18"
+      },
+      {
+       "text": "Try to insert the same key twice. Nothing stops you. Write what that means for everyone who comes from PostgreSQL.",
+       "id": "d5-19"
+      },
+      {
+       "text": "Write `docs/clickhouse-or-postgres.md`, one page: for which work each is right, your numbers, and your recommendation for the dashboard.",
+       "id": "d5-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Choose the `ORDER BY` for three tables: page views searched by site and day, sensor readings searched by device, and orders searched by customer. Write one sentence for each.",
+       "id": "d5-21"
+      },
+      {
+       "text": "Guess the `read_rows` of three queries before you run them. Explain every guess that was wrong.",
+       "id": "d5-22"
+      },
+      {
+       "text": "Explain to a PostgreSQL developer, in one minute, why there is no index on every column.",
+       "id": "d5-23"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What happens on disk when you insert 10 rows? And 10 million?",
+       "id": "d5-24"
+      },
+      {
+       "text": "What is a granule, and what does a sparse index find?",
+       "id": "d5-25"
+      },
+      {
+       "text": "Is the primary key unique in ClickHouse?",
+       "id": "d5-26"
+      },
+      {
+       "text": "Why does the order of the columns in `ORDER BY` matter so much?",
+       "id": "d5-27"
+      },
+      {
+       "text": "When is PostgreSQL the better choice?",
+       "id": "d5-28"
+      },
+      {
+       "text": "Why is a partition per day often a mistake?",
+       "id": "d5-29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "label": "Day 6",
+   "key": "d6",
+   "title": "Loads that stay right: engines, views and retries",
+   "minutes": 420,
+   "week": "Stage 2: ClickHouse",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: updates, deletes, retries and late data in a database that likes to only add rows."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "`ReplacingMergeTree` keeps the newest version of a row, but only when parts are merged. Until then you see both. [ReplacingMergeTree](https://clickhouse.com/docs/concepts/features/operations/update/replacing-merge-tree)",
+       "id": "d6-1"
+      },
+      {
+       "text": "Incremental materialized views are triggers on insert. They see the new block, never the whole table. [Incremental materialized views](https://clickhouse.com/docs/concepts/features/materialized-views/incremental-materialized-view)",
+       "id": "d6-2"
+      },
+      {
+       "text": "Refreshable materialized views run the whole query again on a schedule. [Refreshable materialized views](https://clickhouse.com/docs/concepts/features/materialized-views/refreshable-materialized-view)",
+       "id": "d6-3"
+      },
+      {
+       "text": "`AggregatingMergeTree` stores half-finished results, so you can add them up later, even unique counts. [AggregatingMergeTree](https://clickhouse.com/docs/reference/engines/table-engines/mergetree-family/aggregatingmergetree)",
+       "id": "d6-4"
+      },
+      {
+       "text": "Replace a whole partition in one step: the cleanest way to load a day or a month again. [Working with partitions](https://clickhouse.com/docs/reference/statements/alter/partition)",
+       "id": "d6-5"
+      },
+      {
+       "text": "Retries: when ClickHouse recognizes the same insert, and when it doesn't. [Deduplicating inserts on retries](https://clickhouse.com/docs/concepts/features/operations/insert/deduplicating-inserts-on-retries)",
+       "id": "d6-6"
+      },
+      {
+       "text": "Few big inserts are good and many small ones are bad. The server can collect small ones for you. [Selecting an insert strategy](https://clickhouse.com/docs/concepts/best-practices/selecting-an-insert-strategy)",
+       "id": "d6-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Load the shop's orders into ClickHouse every day. Orders change after they are loaded, some are deleted, and Airflow retries jobs. The revenue on the dashboard must be right at every moment, not only after a merge.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create `orders` with `ReplacingMergeTree(updated_at)`, ordered by `order_id`. Insert 1,000 new orders, then 500 of them again with the status `paid`. Prove that a plain count says 1,500 and a count with `FINAL` says 1,000.",
+       "id": "d6-8"
+      },
+      {
+       "text": "Before you insert those rows again, add a materialized view that counts orders by status into a `SummingMergeTree`. Prove that it says 1,500 orders although only 1,000 exist, and explain why no merge will ever repair it.",
+       "id": "d6-9"
+      },
+      {
+       "text": "Build the same numbers in two right ways: a refreshable view that reads with `FINAL`, and a query with `argMax`. Compare how many rows they read.",
+       "id": "d6-10"
+      },
+      {
+       "text": "Test retries on a table with `non_replicated_deduplication_window = 100`. Insert the same `VALUES` twice, the same `INSERT SELECT` twice, and the same `INSERT SELECT` twice with an `insert_deduplication_token`. Prove that only the second one doubled the rows.",
+       "id": "d6-11"
+      },
+      {
+       "text": "Write the rule for your team from that: how must an Airflow task insert, so that a retry is safe?",
+       "id": "d6-12"
+      },
+      {
+       "text": "Build the partition swap: load a month into a staging table, check it there, then `REPLACE PARTITION`. Run it three times. Prove the same count, and that a reader never saw half a month.",
+       "id": "d6-13"
+      },
+      {
+       "text": "Handle deletes: delete cancelled orders in the shop, send them as rows with `is_deleted = 1`, and prove that `FINAL` hides them. Write what a daily `created_at` load would have done with them.",
+       "id": "d6-14"
+      },
+      {
+       "text": "Read the Parquet files of Day 3 from the bucket with the `s3()` function, in an Airflow task that replaces whole partitions. Backfill 2026 and reconcile the count and the sum of every month with the shop.",
+       "id": "d6-15"
+      },
+      {
+       "text": "Store daily unique customers with `uniqState` in an `AggregatingMergeTree`. Prove that merging the states gives the right month, and that adding up the daily numbers gives a wrong one.",
+       "id": "d6-16"
+      },
+      {
+       "text": "Send 200 inserts of one row with `async_insert = 0`, and 200 with `async_insert = 1`. Count the new parts in `system.part_log`. Here it was 200 against 1. Check which setting is the default in your version.",
+       "id": "d6-17"
+      },
+      {
+       "text": "Late data: orders for a closed month arrive today. Write down which of your loads would lose them, and repair that one.",
+       "id": "d6-18"
+      },
+      {
+       "text": "Write `docs/clickhouse-loads.md`: one table with new rows, changed rows, deleted rows, retries and late rows, and the pattern for each.",
+       "id": "d6-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without notes, write the engine, the key and the load for \"the latest price of every product, with history for 90 days\".",
+       "id": "d6-20"
+      },
+      {
+       "text": "A dashboard shows a different revenue every time it is refreshed. Write three possible causes and one query to check each.",
+       "id": "d6-21"
+      },
+      {
+       "text": "Explain when `FINAL` is fine and when it is too expensive. Measure it on 15 million rows.",
+       "id": "d6-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why can you see duplicates in a `ReplacingMergeTree`?",
+       "id": "d6-23"
+      },
+      {
+       "text": "What does a materialized view see: the table or the insert?",
+       "id": "d6-24"
+      },
+      {
+       "text": "Airflow retries an `INSERT SELECT`. When do you get duplicates?",
+       "id": "d6-25"
+      },
+      {
+       "text": "How do you load one month again without readers noticing?",
+       "id": "d6-26"
+      },
+      {
+       "text": "How do you delete one order? How do you delete one month?",
+       "id": "d6-27"
+      },
+      {
+       "text": "Why can't you add up daily unique users?",
+       "id": "d6-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "label": "Day 7",
+   "key": "d7",
+   "title": "ClickHouse in production: slow queries, dbt and a lost server",
+   "minutes": 420,
+   "week": "Stage 2: ClickHouse",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: find what is slow, protect the server from one bad query, build marts with dbt and survive a failure."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "`system.query_log` has every query with its time, rows read and memory. Your work starts there. [query_log](https://clickhouse.com/docs/reference/system-tables/query_log)",
+       "id": "d7-1"
+      },
+      {
+       "text": "Joins: which table is kept in memory, and when a dictionary is better. [Using joins](https://clickhouse.com/docs/concepts/features/operations/select/joining-tables)",
+       "id": "d7-2"
+      },
+      {
+       "text": "Projections: a second sort order inside the same table, paid for on every insert. [Projections](https://clickhouse.com/docs/reference/statements/alter/projection)",
+       "id": "d7-3"
+      },
+      {
+       "text": "Skip indexes help only if the values sit close together on disk. [Skip indexes](https://clickhouse.com/docs/concepts/features/performance/skip-indexes/skipping-indexes)",
+       "id": "d7-4"
+      },
+      {
+       "text": "Limits for one query: memory, rows, time. [Query complexity](https://clickhouse.com/docs/concepts/features/configuration/settings/query-complexity)",
+       "id": "d7-5"
+      },
+      {
+       "text": "Replication works per table through Keeper, which needs three nodes in production. [Data replication](https://clickhouse.com/docs/reference/engines/table-engines/mergetree-family/replication)",
+       "id": "d7-6"
+      },
+      {
+       "text": "dbt with ClickHouse: materializations, engines and incremental strategies. [dbt and ClickHouse](https://clickhouse.com/docs/integrations/connectors/data-ingestion/etl-tools/dbt)",
+       "id": "d7-7"
+      },
+      {
+       "text": "Backup and restore, also to object storage. [Backup and restore](https://clickhouse.com/docs/concepts/features/backup-restore/overview)",
+       "id": "d7-8"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"ClickHouse is production now and it is yours. Two complaints: the zone dashboard is slow, and last week one analyst's query stopped everybody else. And the boss asks what happens if a server dies.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Save a query that shows the ten most expensive kinds of queries of the last day by bytes read, with how often each ran. This is the first thing you open every morning.",
+       "id": "d7-9"
+      },
+      {
+       "text": "Take the worst dashboard query from Day 5. Add a projection that makes it read at least ten times fewer rows. Prove it in the log, then measure what it costs: disk, and the time of one insert.",
+       "id": "d7-10"
+      },
+      {
+       "text": "Add a skip index on a column that follows the sort order, and one on a column that is random. Prove that the first skips granules and the second does nothing.",
+       "id": "d7-11"
+      },
+      {
+       "text": "Join the trips with the zone names three ways: the big table on the left, the big table on the right, and a dictionary with `dictGet`. Compare time and memory, and write the rule.",
+       "id": "d7-12"
+      },
+      {
+       "text": "Create a user `bi` that can only read and may use 100 MB of memory for one query. Run a big `uniqExact` as `bi` and prove error 241, `MEMORY_LIMIT_EXCEEDED`, while other users keep working. Then get the same answer within the limit.",
+       "id": "d7-13"
+      },
+      {
+       "text": "Create a dbt project with dbt Core 1.12 and `dbt-clickhouse`. dbt 2 is out too, so pin the versions. Build staging, a daily mart and tests on it.",
+       "id": "d7-14"
+      },
+      {
+       "text": "Make the mart incremental with `insert_overwrite` and monthly partitions. Run it twice and prove the same rows and revenue.",
+       "id": "d7-15"
+      },
+      {
+       "text": "Back up `trips_by_zone` to the bucket with `BACKUP TABLE … TO S3(…)`. Restore it under a new name and prove 15,168,553 rows. A backup that you never restored is only a hope.",
+       "id": "d7-16"
+      },
+      {
+       "text": "Stop this server and start [clickhouse-cluster.yml](/downloads/production-lab/clickhouse-cluster.yml): two replicas, and Keeper inside the first one. Create a `ReplicatedMergeTree` table `ON CLUSTER lab`, insert on `ch1` and read on `ch2`.",
+       "id": "d7-17"
+      },
+      {
+       "text": "Stop `ch2`, insert 500 rows on `ch1`, start `ch2` again. Prove that it caught up, and find which columns of `system.replicas` you would put in an alert.",
+       "id": "d7-18"
+      },
+      {
+       "text": "Now stop `ch1`, which also takes Keeper away. Prove that `ch2` still answers reads, that `is_readonly` is 1, and that an insert waits for two minutes and then fails. Explain what your Airflow tasks would do in those two minutes.",
+       "id": "d7-19"
+      },
+      {
+       "text": "Write the answer for the boss in `docs/clickhouse-failure.md`: what we lose if one server dies, if Keeper dies, and what three Keeper nodes change.",
+       "id": "d7-20"
+      },
+      {
+       "text": "Delete the cluster with `down -v` and write `docs/clickhouse-runbook.md` with five checks for \"ClickHouse is slow\".",
+       "id": "d7-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Take any query over 50 ms from your log and halve the rows it reads. Write before, after and the price.",
+       "id": "d7-22"
+      },
+      {
+       "text": "Write five alerts for ClickHouse with a number in each: parts, replication delay, disk, failed queries, memory.",
+       "id": "d7-23"
+      },
+      {
+       "text": "Without notes, write a dbt incremental model for ClickHouse and say which strategy you chose and why.",
+       "id": "d7-24"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A user says that ClickHouse is slow. What are your first three steps?",
+       "id": "d7-25"
+      },
+      {
+       "text": "Projection, skip index or a new sort order: how do you choose?",
+       "id": "d7-26"
+      },
+      {
+       "text": "Why does the side of the join matter?",
+       "id": "d7-27"
+      },
+      {
+       "text": "What is Keeper, and what still works without it?",
+       "id": "d7-28"
+      },
+      {
+       "text": "How do you stop one analyst from hurting everyone?",
+       "id": "d7-29"
+      },
+      {
+       "text": "How do you know that your backup works?",
+       "id": "d7-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "label": "Day 8",
+   "key": "d8",
+   "title": "Kafka: a consumer that loses nothing",
+   "minutes": 420,
+   "week": "Stage 3: Streaming",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: keys, offsets and commits, then a consumer that survives crashes, repeats and broken messages."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Topics, partitions, offsets and consumer groups. [Introduction to Kafka](https://kafka.apache.org/intro/)",
+       "id": "d8-1"
+      },
+      {
+       "text": "The producer: `acks=all`, idempotence and batching. Order holds only inside one partition, and the key decides the partition. [Producer design](https://docs.confluent.io/kafka/design/producer-design.html)",
+       "id": "d8-2"
+      },
+      {
+       "text": "The consumer: polling, groups and rebalancing. [Consumer design](https://docs.confluent.io/kafka/design/consumer-design.html)",
+       "id": "d8-3"
+      },
+      {
+       "text": "At most once, at least once, exactly once. The difference is when you commit the offset. [Delivery semantics](https://docs.confluent.io/kafka/design/delivery-semantics.html)",
+       "id": "d8-4"
+      },
+      {
+       "text": "Compacted topics keep the latest message of every key. [Log compaction](https://docs.confluent.io/kafka/design/log_compaction.html)",
+       "id": "d8-5"
+      },
+      {
+       "text": "Schemas change. Compatibility rules decide who must update first, the producer or the consumer. [Schema evolution](https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html)",
+       "id": "d8-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The web team sends click events to Kafka. Write the service that puts them into the warehouse. The old one lost events when it was restarted, and it stopped for a whole weekend because of one broken message.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start it with `docker compose --profile kafka up -d`. Create the topic `clicks` with 3 partitions. Automatic creation is switched off in the lab, so prove what a wrong topic name does.",
+       "id": "d8-7"
+      },
+      {
+       "text": "Run `python clicks_generator.py --events 20000 --rate 0 --seed 11`. It prints the truth: 20,000 good events among 20,477 messages. Prove that the end offsets of the three partitions add up to the messages sent.",
+       "id": "d8-8"
+      },
+      {
+       "text": "The partitions are not equally full. Find out why from the generator's code, and say what would happen with 5 very active users and 100 partitions.",
+       "id": "d8-9"
+      },
+      {
+       "text": "Write `consumer.py` in the group `clicks-loader`: read in batches, write to PostgreSQL in one transaction, and commit the offset only after that. Automatic commits are off.",
+       "id": "d8-10"
+      },
+      {
+       "text": "Make the write idempotent with a unique `event_id` and `ON CONFLICT DO NOTHING`. Prove 20,000 rows and the exact purchase revenue from the truth file.",
+       "id": "d8-11"
+      },
+      {
+       "text": "Kill it with `kill -9` in the middle, three times. Start it again and prove that the numbers are still exact.",
+       "id": "d8-12"
+      },
+      {
+       "text": "Change one thing: commit before you write. Kill it again, count how many events are lost, and write down which delivery guarantee you just built. Then change it back.",
+       "id": "d8-13"
+      },
+      {
+       "text": "Start 2, 3 and then 4 consumers. Read in the log who gets which partition, and prove that the fourth one has nothing to do.",
+       "id": "d8-14"
+      },
+      {
+       "text": "Send broken messages to a topic `clicks-dead` with the reason, the partition and the offset in the headers. Prove 85 of them for this seed, and that the consumer never stopped.",
+       "id": "d8-15"
+      },
+      {
+       "text": "Watch the lag with `kafka-consumer-groups.sh --describe`. Write `lag.py`, which exits with an error if the lag stays over 1,000 for a minute.",
+       "id": "d8-16"
+      },
+      {
+       "text": "Replay: stop the consumer, set the group's offsets back to the start, and run it again. Prove that the table did not change.",
+       "id": "d8-17"
+      },
+      {
+       "text": "Create a compacted topic `customers-latest` keyed by customer. Send three versions of one customer, then a message with an empty value. Explain what a new consumer sees in a day.",
+       "id": "d8-18"
+      },
+      {
+       "text": "The web team wants to rename `price` to `unit_price`. Write the plan with no lost events: what changes first, how long both exist, and how you know that you can remove the old field.",
+       "id": "d8-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without notes, write the loop of a consumer: poll, write, commit. Mark the two places where a crash is dangerous.",
+       "id": "d8-20"
+      },
+      {
+       "text": "Topic messages live for 7 days, and your consumer was down for 9. Write what happened and what you do now.",
+       "id": "d8-21"
+      },
+      {
+       "text": "Choose the key for order events, payments and page views. Say what order you need in each and why.",
+       "id": "d8-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does Kafka promise about order?",
+       "id": "d8-23"
+      },
+      {
+       "text": "Why can a group with 3 partitions not use 4 consumers?",
+       "id": "d8-24"
+      },
+      {
+       "text": "At least once and an idempotent write: why is that enough in most cases?",
+       "id": "d8-25"
+      },
+      {
+       "text": "What is consumer lag, and when is it a problem?",
+       "id": "d8-26"
+      },
+      {
+       "text": "What do you do with a message you can't read?",
+       "id": "d8-27"
+      },
+      {
+       "text": "What happens during a rebalance?",
+       "id": "d8-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "label": "Day 9",
+   "key": "d9",
+   "title": "Spark Structured Streaming into Iceberg",
+   "minutes": 420,
+   "week": "Stage 3: Streaming",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a stream that gives the same answer after a crash, after a replay, and after you lost its checkpoint."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "The model: a stream is a table that keeps growing, and Spark runs your query on every new piece. [Structured Streaming: getting started](https://spark.apache.org/docs/latest/streaming/getting-started.html)",
+       "id": "d9-1"
+      },
+      {
+       "text": "Reading Kafka: offsets, `maxOffsetsPerTrigger`, and what happens when data is already deleted. [Kafka integration](https://spark.apache.org/docs/latest/streaming/structured-streaming-kafka-integration.html)",
+       "id": "d9-2"
+      },
+      {
+       "text": "Event time, windows and watermarks: how long you wait for late events, and what you throw away after that. [Event time and watermarks](https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html)",
+       "id": "d9-3"
+      },
+      {
+       "text": "The checkpoint has the offsets and the state. It belongs to one query and can't be shared. [Checkpoints and recovery](https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html)",
+       "id": "d9-4"
+      },
+      {
+       "text": "Writing a stream to Iceberg, and why a commit every second is a bad idea. [Iceberg and Structured Streaming](https://iceberg.apache.org/docs/latest/spark-structured-streaming/)",
+       "id": "d9-5"
+      },
+      {
+       "text": "`MERGE INTO` and other writes. [Iceberg writes](https://iceberg.apache.org/docs/latest/spark-writes/)",
+       "id": "d9-6"
+      },
+      {
+       "text": "Small files and old snapshots need regular cleaning. [Iceberg maintenance](https://iceberg.apache.org/docs/latest/maintenance/)",
+       "id": "d9-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Data science wants every click in the lake, once, with the broken ones kept apart. They also want clicks per product every five minutes. Tell them honestly what happens with late events.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start Kafka and Spark. Read `spark-defaults.conf` and find where the table list and the files of the catalog `lake` live. The lab uses Spark 4.1, because Iceberg has no release for Spark 4.2 yet. Checking such pairs is part of the job.",
+       "id": "d9-8"
+      },
+      {
+       "text": "Create a new topic `clicks-lake` and send 20,000 events to it with `--topic clicks-lake` and a seed you have not used. The truth file is always about the last run, so every day gets its own topic.",
+       "id": "d9-9"
+      },
+      {
+       "text": "Create `lake.shop.clicks`, partitioned by the day of the event, and `lake.shop.clicks_bad` for the raw text with its partition and offset.",
+       "id": "d9-10"
+      },
+      {
+       "text": "Read the topic and parse the JSON with an explicit schema. Prove what `from_json` does with a cut message and with a missing `user_id`: it does not fail.",
+       "id": "d9-11"
+      },
+      {
+       "text": "Write with `foreachBatch`: remove duplicates inside the batch, then `MERGE` on `event_id`. Merge the broken ones on partition and offset. Use the trigger `availableNow` and at most 5,000 offsets a batch.",
+       "id": "d9-12"
+      },
+      {
+       "text": "Compare with the truth: 20,000 rows, 20,000 different events, the exact revenue, and the exact number of broken messages.",
+       "id": "d9-13"
+      },
+      {
+       "text": "Run it again. Prove that nothing new was processed, and find in the checkpoint folder how Spark knows that.",
+       "id": "d9-14"
+      },
+      {
+       "text": "Kill the job in the middle of a batch, start it again and compare with the truth.",
+       "id": "d9-15"
+      },
+      {
+       "text": "Now the worst case: delete the checkpoint and run everything again. The result must be the same. Explain which line of your code made that possible, and why the checkpoint alone was not enough.",
+       "id": "d9-16"
+      },
+      {
+       "text": "Write the five-minute counts per product with a watermark of 10 minutes. The generator's late events are up to 30 minutes old. Count how many were not counted, and prove it by comparing with a batch query on the table.",
+       "id": "d9-17"
+      },
+      {
+       "text": "Offer data science two choices in writing: a longer watermark with its price in memory and delay, or a stream now and a corrected batch every night.",
+       "id": "d9-18"
+      },
+      {
+       "text": "Run with a trigger of 5 seconds for two minutes while the generator sends 200 events a second. Count the files and snapshots. Then compact, expire old snapshots, and count again.",
+       "id": "d9-19"
+      },
+      {
+       "text": "Read the numbers of one batch in `StreamingQueryProgress` and find: input rate, processing rate and batch time. Say how you would notice that the job can't keep up.",
+       "id": "d9-20"
+      },
+      {
+       "text": "Write `docs/streaming-job.md`: the guarantees, how to restart, how to replay, and what must never be deleted.",
+       "id": "d9-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without notes, write a streaming read from Kafka with a schema, a checkpoint and a trigger.",
+       "id": "d9-22"
+      },
+      {
+       "text": "You must change the code of a running stream: a new column in the output, or a new aggregation. For each, say if the old checkpoint still works.",
+       "id": "d9-23"
+      },
+      {
+       "text": "A window shows fewer clicks than yesterday's batch. Write three possible causes and how to check each.",
+       "id": "d9-24"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is in a checkpoint, and what happens if it is lost?",
+       "id": "d9-25"
+      },
+      {
+       "text": "Why is `foreachBatch` with a plain append not exactly once?",
+       "id": "d9-26"
+      },
+      {
+       "text": "What does a watermark do, and what does it throw away?",
+       "id": "d9-27"
+      },
+      {
+       "text": "Why do streaming jobs make many small files, and who cleans them?",
+       "id": "d9-28"
+      },
+      {
+       "text": "When would you use `availableNow` instead of a job that never stops?",
+       "id": "d9-29"
+      },
+      {
+       "text": "How do you see that a stream is falling behind?",
+       "id": "d9-30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "label": "Day 10",
+   "key": "d10",
+   "title": "A live dashboard with a promise",
+   "minutes": 420,
+   "week": "Stage 3: Streaming",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: from Kafka to ClickHouse to Grafana in seconds, with an agreed freshness and an alert when you break it."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "ClickHouse can read Kafka itself: a queue table, a materialized view and a target table. [Kafka table engine](https://clickhouse.com/docs/reference/engines/table-engines/integrations/kafka)",
+       "id": "d10-1"
+      },
+      {
+       "text": "SLI, SLO and SLA: what you measure, what you aim for, and what you promised. [Service level objectives](https://sre.google/sre-book/service-level-objectives/)",
+       "id": "d10-2"
+      },
+      {
+       "text": "Grafana with ClickHouse. [ClickHouse data source](https://grafana.com/grafana/plugins/grafana-clickhouse-datasource/)",
+       "id": "d10-3"
+      },
+      {
+       "text": "Grafana alerts: a query, a limit, and how long it must be true. [Alerting](https://grafana.com/docs/grafana/latest/alerting/)",
+       "id": "d10-4"
+      },
+      {
+       "text": "Consumer lag is about messages, freshness is about time. Users care about the second. [Consumer design](https://docs.confluent.io/kafka/design/consumer-design.html)",
+       "id": "d10-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Marketing wants to watch the sale live: clicks, purchases and revenue, not older than one minute. Tell us what you can promise, and tell us before they do when you break it.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start Kafka, ClickHouse and Grafana. Create a topic `clicks-live` for today, and a queue table for it with the format `JSONEachRow` and `kafka_handle_error_mode = 'stream'`.",
+       "id": "d10-6"
+      },
+      {
+       "text": "Create a target table that keeps every `event_id` once, a view that fills it, and a second view that sends rows with an `_error` to `clicks_errors`.",
+       "id": "d10-7"
+      },
+      {
+       "text": "Send 20,000 events with `--topic clicks-live --rate 0 --seed 11` and compare with the truth file. There are 85 broken messages for seed 11, but only 30 are in your error table. Find the other 55 before you read the next line.",
+       "id": "d10-8"
+      },
+      {
+       "text": "They have no `user_id` or a negative price. ClickHouse wrote a missing `user_id` as `0` and said nothing. Read the field as `Nullable` in the queue table, and send nulls and bad prices to the error table too. Prove the exact revenue and 85 errors.",
+       "id": "d10-9"
+      },
+      {
+       "text": "Count with and without `FINAL`, and decide what the dashboard uses and why.",
+       "id": "d10-10"
+      },
+      {
+       "text": "Measure the freshness: now minus the newest `event_time`, while the generator sends 200 events a second for five minutes. Write the middle value and the worst one.",
+       "id": "d10-11"
+      },
+      {
+       "text": "Build the dashboard: events per minute, purchases, revenue, the share of broken messages, and freshness as a big number with colors.",
+       "id": "d10-12"
+      },
+      {
+       "text": "Write the promise: \"99% of minutes, the data is not older than 60 seconds\". Write the query that measures it.",
+       "id": "d10-13"
+      },
+      {
+       "text": "Add an alert on freshness that must be true for two minutes. Stop the generator: the alert fires, but nothing is broken. Repair the alert so that it knows the difference between \"no clicks\" and \"no pipeline\".",
+       "id": "d10-14"
+      },
+      {
+       "text": "Stop ClickHouse for two minutes under load. Prove that nothing was lost, and measure how long it needs to catch up.",
+       "id": "d10-15"
+      },
+      {
+       "text": "Compare three ways to bring clicks to ClickHouse: your consumer of Day 8, Spark of Day 9, and today's queue table. For each: what you must run, how it handles errors, how you replay, and who can repair it at night.",
+       "id": "d10-16"
+      },
+      {
+       "text": "Write the decision with your choice in `docs/adr/`, one page: the context, the options, the decision and what gets worse because of it.",
+       "id": "d10-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Marketing now asks for \"one second\". Write the questions you ask before you say yes or no.",
+       "id": "d10-18"
+      },
+      {
+       "text": "Add one panel that would have shown you the 55 silent errors on the first day.",
+       "id": "d10-19"
+      },
+      {
+       "text": "Explain SLI, SLO and SLA with a pizza delivery.",
+       "id": "d10-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What does ClickHouse do with a missing field, and why is that dangerous?",
+       "id": "d10-21"
+      },
+      {
+       "text": "What is the difference between lag and freshness?",
+       "id": "d10-22"
+      },
+      {
+       "text": "Your alert fires every night and nothing is wrong. What do you do?",
+       "id": "d10-23"
+      },
+      {
+       "text": "When is a queue table in ClickHouse enough, and when do you need Spark?",
+       "id": "d10-24"
+      },
+      {
+       "text": "How do you replay one day into ClickHouse?",
+       "id": "d10-25"
+      },
+      {
+       "text": "Which promise would you never make to the business?",
+       "id": "d10-26"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "label": "Day 11",
+   "key": "d11",
+   "title": "Data quality, reconciliation and contracts",
+   "minutes": 420,
+   "week": "Stage 4: Trust, platform and change",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: find the wrong number before finance does, and stop bad data at the door."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "dbt data tests: the cheapest first step. [Data tests](https://docs.getdbt.com/docs/build/data-tests)",
+       "id": "d11-1"
+      },
+      {
+       "text": "dbt unit tests check the logic of a model on small rows you write yourself. [Unit tests](https://docs.getdbt.com/docs/build/unit-tests)",
+       "id": "d11-2"
+      },
+      {
+       "text": "Source freshness: is the data late? [Sources](https://docs.getdbt.com/docs/build/sources)",
+       "id": "d11-3"
+      },
+      {
+       "text": "Great Expectations: rules in Python, for data that dbt doesn't own. [GX Core](https://docs.greatexpectations.io/docs/core/introduction/)",
+       "id": "d11-4"
+      },
+      {
+       "text": "Data contracts: what the producer promises about columns, meaning and freshness, in a file that a machine can check. [Open Data Contract Standard](https://bitol-io.github.io/open-data-contract-standard/latest/)",
+       "id": "d11-5"
+      },
+      {
+       "text": "Model contracts in dbt: a build stops if columns or types changed. [Model contracts](https://docs.getdbt.com/docs/mesh/govern/model-contracts)",
+       "id": "d11-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Finance found a wrong number in our report before we did, for the second time this quarter. Show us how you would make sure that there is no third time.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write down how a number can be wrong: late, missing, double, changed type, changed meaning, wrong at the source. For each, say which check finds it. Do this before you open any tool.",
+       "id": "d11-7"
+      },
+      {
+       "text": "Load [legacy_dwh.sql](/downloads/production-lab/legacy_dwh.sql) into the database `dwh`. It has 1.5 million orders, and you need it again on Days 14 and 18. It takes less than a minute.",
+       "id": "d11-8"
+      },
+      {
+       "text": "Hurt a copy of `legacy.orders` and `legacy.order_lines` in six ways with SQL: 50 repeated orders, one day missing, 20 negative quantities, a new status `payed`, one day with half of its orders, and prices in the wrong currency for one hour.",
+       "id": "d11-9"
+      },
+      {
+       "text": "Write dbt tests for the staging layer: unique, not null, accepted values, relationships. Count how many of the six they find.",
+       "id": "d11-10"
+      },
+      {
+       "text": "Write a Great Expectations suite for the rest, with `mostly` where 100% is not realistic. Each rule says why it exists.",
+       "id": "d11-11"
+      },
+      {
+       "text": "Find the half day with a volume check: compare each day with the middle value of the same weekday in the four weeks before. Choose the limit from the real data, not from your feeling.",
+       "id": "d11-12"
+      },
+      {
+       "text": "Write `reconcile.py`: for each day compare the count, the sum and a hash of the keys between the source and the warehouse. Print only the days that differ, and show the missing keys of one of them.",
+       "id": "d11-13"
+      },
+      {
+       "text": "Prove why a count alone is not enough: make a day where the count is right and the data is wrong.",
+       "id": "d11-14"
+      },
+      {
+       "text": "Decide for every check: stop the pipeline or only warn? Wire it into Airflow, so that a stop keeps yesterday's good mart in place. Bad rows go to a quarantine table with a reason.",
+       "id": "d11-15"
+      },
+      {
+       "text": "Run all checks on 30 clean days. Every alarm there is false. Tune until there are at most two, and write what you gave up for that.",
+       "id": "d11-16"
+      },
+      {
+       "text": "Write a contract for `orders` in YAML: columns, types, allowed values, owner, freshness, and how changes are announced. Check it in CI, and prove that a pull request that renames a column goes red.",
+       "id": "d11-17"
+      },
+      {
+       "text": "Write a unit test for the revenue rule in dbt: a discount, a return and an empty price.",
+       "id": "d11-18"
+      },
+      {
+       "text": "Write `docs/data-quality.md` for finance, one page and no tool names: what we check, when we stop, and what we tell you if a number is wrong.",
+       "id": "d11-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Choose the five most valuable checks for a table with 200 columns. Defend the ones you left out.",
+       "id": "d11-20"
+      },
+      {
+       "text": "The source team changes a column on Friday evening without telling you. Write what your system does, minute by minute.",
+       "id": "d11-21"
+      },
+      {
+       "text": "Without notes, write the SQL that finds days with an unusual number of rows.",
+       "id": "d11-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "A test fails at 05:00. When should it stop the pipeline?",
+       "id": "d11-23"
+      },
+      {
+       "text": "What is the difference between a data test and a unit test?",
+       "id": "d11-24"
+      },
+      {
+       "text": "How do you prove that a table is the same as its source?",
+       "id": "d11-25"
+      },
+      {
+       "text": "Why do teams start to ignore quality alerts, and what do you do about it?",
+       "id": "d11-26"
+      },
+      {
+       "text": "What is in a data contract, and who must agree to it?",
+       "id": "d11-27"
+      },
+      {
+       "text": "Who owns the quality of a table: its producer or its user?",
+       "id": "d11-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "label": "Day 12",
+   "key": "d12",
+   "title": "Lineage, catalog and access",
+   "minutes": 420,
+   "week": "Stage 4: Trust, platform and change",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: where a number comes from, who breaks when you change a column, and who may see what."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "OpenLineage: a standard event that says \"this run read these tables and wrote those\". [OpenLineage](https://openlineage.io/docs/)",
+       "id": "d12-1"
+      },
+      {
+       "text": "Airflow sends these events by itself for many operators. [OpenLineage provider](https://airflow.apache.org/docs/apache-airflow-providers-openlineage/stable/index.html)",
+       "id": "d12-2"
+      },
+      {
+       "text": "Facets: extra facts on a run or a table, such as columns, row counts and owners. [Facets](https://openlineage.io/docs/spec/facets/)",
+       "id": "d12-3"
+      },
+      {
+       "text": "Marquez: a small server that stores and draws lineage. [Marquez quickstart](https://marquezproject.ai/docs/quickstart/)",
+       "id": "d12-4"
+      },
+      {
+       "text": "DataHub: a catalog with search, owners, glossary and lineage. [DataHub introduction](https://docs.datahub.com/docs/introduction)",
+       "id": "d12-5"
+      },
+      {
+       "text": "OpenMetadata: the other open catalog that job posts name. [OpenMetadata](https://docs.open-metadata.org/v2.1.x)",
+       "id": "d12-6"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"We want to delete the column `phone`. Nobody knows who uses it. And the auditors ask who can see customer emails. Make both questions answerable in five minutes, today and in a year.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Start lineage: put `LINEAGE_DISABLED=false` in `platform/.env`, then start the profiles `airflow` and `lineage`. Open Marquez on port 3001. It is an Intel image from 2025 and it needs a minute on an Apple chip. You use it to see how lineage works, not as a tool for your company.",
+       "id": "d12-7"
+      },
+      {
+       "text": "Run a DAG with a `SQLExecuteQueryOperator` that builds a table from `stg_orders`. Prove that Marquez knows both tables although you never told it. Explain how it could know.",
+       "id": "d12-8"
+      },
+      {
+       "text": "Run a TaskFlow task that does the same work in Python. Marquez shows no tables. Add `inlets` and `outlets`, run it again and see them.",
+       "id": "d12-9"
+      },
+      {
+       "text": "Connect the way from the shop to the mart, so that one picture shows every step. Take a screenshot for your portfolio.",
+       "id": "d12-10"
+      },
+      {
+       "text": "Answer the first question: what breaks if `phone` goes? Write the list from the lineage, then search the code of the repository. Compare: what did each of them miss?",
+       "id": "d12-11"
+      },
+      {
+       "text": "Do the opposite: a number in the mart is wrong. Walk back to the source with the lineage and write how many steps it was.",
+       "id": "d12-12"
+      },
+      {
+       "text": "Open the public demo of [DataHub](https://demo.datahub.com/) and find for one table: its owner, its columns, what uses it, and one glossary term. Do the same in the [OpenMetadata sandbox](https://sandbox.open-metadata.org/). Write which one you would choose for a team of six, and why.",
+       "id": "d12-13"
+      },
+      {
+       "text": "Write a small catalog of your own in `docs/catalog.yml` for your five most important tables: owner, one sentence of meaning, how fresh, how long it is kept, which columns are personal data. Add a CI test that fails if a new table is missing there.",
+       "id": "d12-14"
+      },
+      {
+       "text": "Answer the second question: write a table of who may see what for the roles analyst, data scientist, support and pipeline.",
+       "id": "d12-15"
+      },
+      {
+       "text": "Build it in ClickHouse: roles, column rights, and a row policy so that support sees only its own city. Prove each rule with a query that fails and one that works.",
+       "id": "d12-16"
+      },
+      {
+       "text": "Keep emails useful without showing them: replace them by a keyed hash in the mart. Prove that a join on it still works, and explain why a plain hash of an email is not enough.",
+       "id": "d12-17"
+      },
+      {
+       "text": "A customer asks to be deleted. Use your lineage to list every place with that customer's data, including files, backups and Kafka. Write the steps and what you can't delete at once.",
+       "id": "d12-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the message you would send to a team of 12 before you delete a column: what, when, who is affected, and how to object.",
+       "id": "d12-19"
+      },
+      {
+       "text": "Find one table of your project that nobody would understand in a year. Write its description in four sentences.",
+       "id": "d12-20"
+      },
+      {
+       "text": "Explain lineage to a manager with one example that saves money.",
+       "id": "d12-21"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What questions does lineage answer? Which ones does it not?",
+       "id": "d12-22"
+      },
+      {
+       "text": "Why does a Python task often have no lineage?",
+       "id": "d12-23"
+      },
+      {
+       "text": "What is the difference between a data catalog and documentation in a wiki?",
+       "id": "d12-24"
+      },
+      {
+       "text": "What is the difference between a role, a column right and a row policy?",
+       "id": "d12-25"
+      },
+      {
+       "text": "Why is a plain hash of an email not anonymous?",
+       "id": "d12-26"
+      },
+      {
+       "text": "Who should own a table, and what does the owner do?",
+       "id": "d12-27"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "label": "Day 13",
+   "key": "d13",
+   "title": "Kubernetes for data engineers",
+   "minutes": 420,
+   "week": "Stage 4: Trust, platform and change",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: run a pipeline job on Kubernetes, and read the five states in which it gets stuck."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What Kubernetes does: you say what should run, and it keeps it running. [Overview](https://kubernetes.io/docs/concepts/overview/)",
+       "id": "d13-1"
+      },
+      {
+       "text": "Pods: one or more containers that live and die together. [Pods](https://kubernetes.io/docs/concepts/workloads/pods/)",
+       "id": "d13-2"
+      },
+      {
+       "text": "Jobs run until they finish, CronJobs start them on a schedule. [Jobs](https://kubernetes.io/docs/concepts/workloads/controllers/job/)",
+       "id": "d13-3"
+      },
+      {
+       "text": "Requests are what the scheduler reserves, limits are where the container is stopped. [Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)",
+       "id": "d13-4"
+      },
+      {
+       "text": "ConfigMaps for settings, Secrets for passwords. A Secret is only encoded, not encrypted, unless the cluster does more. [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/)",
+       "id": "d13-5"
+      },
+      {
+       "text": "How to find out why a pod doesn't run. [Debug pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/)",
+       "id": "d13-6"
+      },
+      {
+       "text": "Airflow can start every task as its own pod. [KubernetesPodOperator](https://airflow.apache.org/docs/apache-airflow-providers-cncf-kubernetes/stable/operators.html)",
+       "id": "d13-7"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The company moves all jobs to Kubernetes this quarter. Bring your orders export there, show us that it can't take the whole cluster, and write what to look at when it doesn't start.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Stop the lab's services that you don't need. Install kind (`brew install kind`) and create a cluster: `kind create cluster --name lab`. It is a full Kubernetes in one container. [kind quick start](https://kind.sigs.k8s.io/docs/user/quick-start/)",
+       "id": "d13-8"
+      },
+      {
+       "text": "Bring in your image of Day 1 with `kind load docker-image`. Explain why the cluster could not simply find it.",
+       "id": "d13-9"
+      },
+      {
+       "text": "Write a Job for one day of the export: the image with a fixed tag, the day as a variable, the settings in a ConfigMap, the passwords in a Secret.",
+       "id": "d13-10"
+      },
+      {
+       "text": "Run it and read why it can't reach the shop database: the cluster lives in another Docker network. Attach it with `docker network connect production-lab_default lab-control-plane`, and prove with a small test pod that the names `shop` and `storage` are found.",
+       "id": "d13-11"
+      },
+      {
+       "text": "Prove that it worked: the pod is `Completed`, and the Parquet file has the right number of rows.",
+       "id": "d13-12"
+      },
+      {
+       "text": "Set requests and limits. Then make four copies of the Job that go wrong, and for each one find the reason with `kubectl describe`, `kubectl logs` and `kubectl get events`: too little memory (`OOMKilled`, exit code 137), a request of 64 GB (`Pending`), an image tag that doesn't exist (`ImagePullBackOff`), and a missing Secret key.",
+       "id": "d13-13"
+      },
+      {
+       "text": "Make a fifth: the program ends with an error. Read what `backoffLimit` and `restartPolicy` do, and prove how many pods were started.",
+       "id": "d13-14"
+      },
+      {
+       "text": "Turn it into a CronJob that never runs twice at the same time. Prove `concurrencyPolicy: Forbid` with a job that is longer than its schedule.",
+       "id": "d13-15"
+      },
+      {
+       "text": "Run it from Airflow with the `KubernetesPodOperator`. Get a kubeconfig for use inside Docker with `kind get kubeconfig --name lab --internal`, connect the Airflow containers to the network `kind`, and pass `{{ ds }}` as the day. Prove that the log of the pod is in the Airflow page.",
+       "id": "d13-16"
+      },
+      {
+       "text": "Kill the pod while it runs. Prove that Airflow noticed, that it tried again, and that the data is right.",
+       "id": "d13-17"
+      },
+      {
+       "text": "Compare in a table: the LocalExecutor and a pod for every task. Start time, isolation, different libraries, cost, and what is harder to debug.",
+       "id": "d13-18"
+      },
+      {
+       "text": "Read the page of the [Airflow Helm chart](https://airflow.apache.org/docs/helm-chart/stable/index.html) and write which five settings you would change first in production.",
+       "id": "d13-19"
+      },
+      {
+       "text": "Write `docs/k8s-runbook.md`: five states, what each means, and the first command. Then delete the cluster.",
+       "id": "d13-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Without notes, write a Job with a request, a limit and a value from a Secret.",
+       "id": "d13-21"
+      },
+      {
+       "text": "A teammate broke one of your manifests (or ask the chat to break one for you). Find the fault in ten minutes with `kubectl` only.",
+       "id": "d13-22"
+      },
+      {
+       "text": "Explain when a data team should not use Kubernetes.",
+       "id": "d13-23"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the difference between a request and a limit?",
+       "id": "d13-24"
+      },
+      {
+       "text": "A pod is `Pending`. What do you check?",
+       "id": "d13-25"
+      },
+      {
+       "text": "A pod is `OOMKilled`. Is more memory the right answer?",
+       "id": "d13-26"
+      },
+      {
+       "text": "Is a Kubernetes Secret encrypted?",
+       "id": "d13-27"
+      },
+      {
+       "text": "What is the difference between a Job, a CronJob and a Deployment?",
+       "id": "d13-28"
+      },
+      {
+       "text": "Why would you run an Airflow task as its own pod?",
+       "id": "d13-29"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "label": "Day 14",
+   "key": "d14",
+   "title": "Move a legacy system without breaking a number",
+   "minutes": 420,
+   "week": "Stage 4: Trust, platform and change",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: read an old procedure that nobody understands, move it, prove it, and plan the switch."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Replace the old system piece by piece, not in one weekend. [Strangler fig](https://martinfowler.com/bliki/StranglerFigApplication.html)",
+       "id": "d14-1"
+      },
+      {
+       "text": "Expand, move, then remove: both versions exist for a while. [Parallel change](https://martinfowler.com/bliki/ParallelChange.html)",
+       "id": "d14-2"
+      },
+      {
+       "text": "From PostgreSQL to ClickHouse: what is different in types, keys and updates. [Migrate from PostgreSQL](https://clickhouse.com/docs/get-started/migrate/postgres/overview)",
+       "id": "d14-3"
+      },
+      {
+       "text": "A release you can undo is a release you can do on a Tuesday. [Release engineering](https://sre.google/sre-book/release-engineering/)",
+       "id": "d14-4"
+      },
+      {
+       "text": "Design documents: write the plan before the code, so that others can find the holes. [Design docs](https://www.industrialempathy.com/posts/design-docs-at-google/)",
+       "id": "d14-5"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"The sales mart has run on an old PostgreSQL procedure since 2019. The people who wrote it are gone. Move it to ClickHouse. Finance signs only if every number of 2026 is the same, or if you can explain the difference.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Load [legacy_dwh.sql](/downloads/production-lab/legacy_dwh.sql) if it isn't there. Write down the totals it prints at the end: rows, orders, units and revenue. This is your answer key.",
+       "id": "d14-6"
+      },
+      {
+       "text": "Read the procedure `nightly_sales` and write every business rule in plain words. No document mentions them, and there are at least eight. Mark the ones that you think are mistakes, but don't repair them yet.",
+       "id": "d14-7"
+      },
+      {
+       "text": "Look at the data for each rule and count the rows it touches. A rule that touches no rows is a question for finance, not something to delete.",
+       "id": "d14-8"
+      },
+      {
+       "text": "Write a one-page design: the goal, what is not included, the new tables, how you compare, the steps, the risks, and how to go back. Add an estimate in days with a best and a worst case.",
+       "id": "d14-9"
+      },
+      {
+       "text": "Bring the tables to ClickHouse with the `postgresql()` function. Check the count and the sums before you build anything on top.",
+       "id": "d14-10"
+      },
+      {
+       "text": "Write the first simple version of the mart and compare it with the old one. Write down how many cells differ. It will be a lot, and that is normal.",
+       "id": "d14-11"
+      },
+      {
+       "text": "Write `compare.sql`: for every day, city and segment show the old value, the new value and the difference, biggest first. Every one of your next steps starts from this list.",
+       "id": "d14-12"
+      },
+      {
+       "text": "Repair one cause at a time, and write how many cells each one explained. A hint for the biggest one: count how many orders are on another day in UTC than in Tashkent.",
+       "id": "d14-13"
+      },
+      {
+       "text": "Compare money exactly. If you see differences of 0.01, find out where the old code rounds, and use decimals and not floats.",
+       "id": "d14-14"
+      },
+      {
+       "text": "When only 3 cells differ and the orders and units are all the same, you have found every rule in the main query. Find out where those 3 come from, and decide with a written reason how the new system should handle them.",
+       "id": "d14-15"
+      },
+      {
+       "text": "Prove the end: 3,894 rows, and every cell equal. Then list the rules that you copied although you think that they are wrong. Changing them is a second project, after the move.",
+       "id": "d14-16"
+      },
+      {
+       "text": "Run both side by side for a simulated week with an Airflow DAG: old, new, compare, and an alert if a cell differs.",
+       "id": "d14-17"
+      },
+      {
+       "text": "Write the cutover plan: who decides, the exact time, the steps with minutes, what you check after each, when you go back, and how. Include how long the old system stays.",
+       "id": "d14-18"
+      },
+      {
+       "text": "Write the message to finance: what changes for them on Monday, in five sentences.",
+       "id": "d14-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Your manager asks: \"Can't we do it in two days?\" Write an honest answer with what would be left out.",
+       "id": "d14-20"
+      },
+      {
+       "text": "Finance finds a difference of 40,000 sum three weeks after the cutover. Write your first five steps.",
+       "id": "d14-21"
+      },
+      {
+       "text": "Take one query with strange logic from any of your old projects and write its rules in plain words.",
+       "id": "d14-22"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Why do you copy a rule that you think is wrong?",
+       "id": "d14-23"
+      },
+      {
+       "text": "What is a parallel run, and when is it long enough?",
+       "id": "d14-24"
+      },
+      {
+       "text": "How do you compare two tables with millions of rows?",
+       "id": "d14-25"
+      },
+      {
+       "text": "What must be in a rollback plan?",
+       "id": "d14-26"
+      },
+      {
+       "text": "How do you estimate work that you have never done before?",
+       "id": "d14-27"
+      },
+      {
+       "text": "When is a migration finished?",
+       "id": "d14-28"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "label": "Day 15",
+   "key": "d15",
+   "title": "Capstone 1: design it, then bring the data in",
+   "minutes": 420,
+   "week": "Stage 5: The capstone and the strong middle check",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a design document that a senior could review, and two sources that land in the lake."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Read your own `docs/` folder first, all of it. These are the decisions you will defend.",
+       "id": "d15-1"
+      },
+      {
+       "text": "What a good design document contains, and what it leaves out. [Design docs](https://www.industrialempathy.com/posts/design-docs-at-google/)",
+       "id": "d15-2"
+      },
+      {
+       "text": "Decision records: one page for one decision. [Architecture decision records](https://adr.github.io/)",
+       "id": "d15-3"
+      },
+      {
+       "text": "An official source for exchange rates: the Central Bank of Uzbekistan has a free JSON API, one address per day. [Rate archive as JSON](https://cbu.uz/en/arkhiv-kursov-valyut/json/USD/2026-12-25/)",
+       "id": "d15-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Build the analytics platform for our shop. Finance needs daily revenue in sum and in dollars that is always right. Marketing needs live clicks. You have three days and one computer. We will ask why, not only what.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Create the repository `shop-analytics-platform`. Everything starts from this ticket, so write down the questions you would ask and the answers that you assume.",
+       "id": "d15-5"
+      },
+      {
+       "text": "Write numbers first: orders and clicks a day now and in two years, how fresh each result must be, how long you keep it, and how much memory you have.",
+       "id": "d15-6"
+      },
+      {
+       "text": "Write the design on two pages: the goal, what is not included, a diagram, the tables with their keys, how each load can run again, what happens when each part fails, and what you decided against.",
+       "id": "d15-7"
+      },
+      {
+       "text": "Write three decision records: how orders come in (daily load, `updated_at` or CDC), what runs the live part, and where the marts live.",
+       "id": "d15-8"
+      },
+      {
+       "text": "Cut the work into tickets of at most half a day. Mark which ones you would drop if you lose a day. Estimate each one and write the real time next to it later.",
+       "id": "d15-9"
+      },
+      {
+       "text": "Start from a clean Compose file with only what you need, fixed versions, health checks and memory limits. Prove that one command starts it on an empty machine.",
+       "id": "d15-10"
+      },
+      {
+       "text": "Orders: load all four shop tables into the lake as Parquet or Iceberg, with changed and deleted rows, by the way you decided. Prove the count and the sum for three days.",
+       "id": "d15-11"
+      },
+      {
+       "text": "Rates: load the dollar rate for every day of 2026 from the API. Be polite: one request a second, a timeout, retries that wait longer each time, and the raw answer saved. Decide what weekends get.",
+       "id": "d15-12"
+      },
+      {
+       "text": "Clicks: bring the topic to the lake with your job of Day 9. Prove the numbers against the truth file.",
+       "id": "d15-13"
+      },
+      {
+       "text": "Put the tests in CI from the first hour, not from the last.",
+       "id": "d15-14"
+      },
+      {
+       "text": "Commit in small pieces with messages that say why. Someone will read your history.",
+       "id": "d15-15"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Explain your design aloud in five minutes and record it. Listen to it once and write the three weakest sentences again.",
+       "id": "d15-16"
+      },
+      {
+       "text": "Write the three hardest questions a senior could ask about your design, and answer them.",
+       "id": "d15-17"
+      },
+      {
+       "text": "Ask the chat to review your design as a strict senior. Accept what is right, and write why you reject the rest.",
+       "id": "d15-18"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is the biggest risk in your design, and how would you notice it?",
+       "id": "d15-19"
+      },
+      {
+       "text": "What would change if there were 100 times more orders?",
+       "id": "d15-20"
+      },
+      {
+       "text": "Why did you choose this way to load the orders?",
+       "id": "d15-21"
+      },
+      {
+       "text": "What did you leave out on purpose?",
+       "id": "d15-22"
+      },
+      {
+       "text": "How does each part behave when it runs twice?",
+       "id": "d15-23"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "label": "Day 16",
+   "key": "d16",
+   "title": "Capstone 2: marts that finance can trust",
+   "minutes": 420,
+   "week": "Stage 5: The capstone and the strong middle check",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: clean layers, history that is right, and a proof for every number."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Incremental models: what is new, what is late, and when to build everything again. [Incremental models](https://docs.getdbt.com/docs/build/incremental-models)",
+       "id": "d16-1"
+      },
+      {
+       "text": "Your notes on `REPLACE PARTITION`, `FINAL` and tokens from Day 6. Choose one pattern and use it everywhere.",
+       "id": "d16-2"
+      },
+      {
+       "text": "Your notes on star schemas and slowly changing dimensions from the Data Warehouse roadmap. Write the grain of every fact table in one sentence.",
+       "id": "d16-3"
+      },
+      {
+       "text": "dbt and ClickHouse again: engines, keys and strategies in the model's config. [dbt and ClickHouse](https://clickhouse.com/docs/integrations/connectors/data-ingestion/etl-tools/dbt)",
+       "id": "d16-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"Finance opens the report on Monday. They will compare it with their own Excel file.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write the grain, the keys and the owner of each table before the first line of SQL.",
+       "id": "d16-5"
+      },
+      {
+       "text": "Build staging: types, names, one row for each key, and time in UTC with a column for the local day. Test it.",
+       "id": "d16-6"
+      },
+      {
+       "text": "Build `dim_customer` with history, so that revenue by loyalty tier uses the tier on the day of the order. Prove it with one customer who changed.",
+       "id": "d16-7"
+      },
+      {
+       "text": "Build `fct_orders` and `fct_order_lines` in ClickHouse, with an `ORDER BY` chosen from the questions people ask. Write the questions next to it.",
+       "id": "d16-8"
+      },
+      {
+       "text": "Build `mart_daily_revenue` in sum and in dollars with the rate of the day. Prove one weekend day by hand.",
+       "id": "d16-9"
+      },
+      {
+       "text": "Build the live table for clicks with the lessons of Day 10. No missing value may turn into a silent zero.",
+       "id": "d16-10"
+      },
+      {
+       "text": "Write the reconciliation as a real task: every day, the count and the sum of the source against the mart. Differences go to a table, and a difference stops the publication.",
+       "id": "d16-11"
+      },
+      {
+       "text": "Connect it in Airflow: assets instead of guessed times, a pool for the source, retries, deadlines, and a run for any past day.",
+       "id": "d16-12"
+      },
+      {
+       "text": "Backfill the whole year. Then run it a second time and prove that no number changed.",
+       "id": "d16-13"
+      },
+      {
+       "text": "Late and changed data: change 20 old orders and delete 5 in the shop. Prove that the next run repairs the right days and only those.",
+       "id": "d16-14"
+      },
+      {
+       "text": "Find your slowest query and make it at least three times faster. Write the before, the after and the price.",
+       "id": "d16-15"
+      },
+      {
+       "text": "Write in the README what \"revenue\" means here: returns, discounts, cancelled orders, currency and time zone.",
+       "id": "d16-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Pick a random day and follow one order through every layer by hand, with one query for each layer.",
+       "id": "d16-17"
+      },
+      {
+       "text": "Write the test that would have caught the last mistake you made today.",
+       "id": "d16-18"
+      },
+      {
+       "text": "Delete one partition of a mart \"by accident\". Bring it back with your own runbook, and time it.",
+       "id": "d16-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What is one row in each of your fact tables?",
+       "id": "d16-20"
+      },
+      {
+       "text": "A customer changed tier in March. Which tier do January's orders have, and why?",
+       "id": "d16-21"
+      },
+      {
+       "text": "How do you know that the mart is right today?",
+       "id": "d16-22"
+      },
+      {
+       "text": "What happens to a closed month when an old order changes?",
+       "id": "d16-23"
+      },
+      {
+       "text": "Why is your sort key right for these questions?",
+       "id": "d16-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "label": "Day 17",
+   "key": "d17",
+   "title": "Capstone 3: run it, break it, show it",
+   "minutes": 420,
+   "week": "Stage 5: The capstone and the strong middle check",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: a platform that tells you when it is ill, and a repository that gets you an interview."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "What a reviewer looks for: design, behavior, tests, then style. [How to do a code review](https://google.github.io/eng-practices/review/reviewer/)",
+       "id": "d17-1"
+      },
+      {
+       "text": "How to write comments that help and don't hurt. [Review comments](https://google.github.io/eng-practices/review/reviewer/comments.html)",
+       "id": "d17-2"
+      },
+      {
+       "text": "Your own runbooks and postmortems of Days 4, 7 and 10. Bring the best parts into this repository.",
+       "id": "d17-3"
+      },
+      {
+       "text": "Objectives again: choose two promises for this platform and measure them. [Service level objectives](https://sre.google/sre-book/service-level-objectives/)",
+       "id": "d17-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"It goes live today. Show us the dashboard, then we will pull a few cables.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Build two dashboards in Grafana: one for the business (revenue, orders, live clicks) and one for you (freshness, failed runs, lag, parts, differences).",
+       "id": "d17-5"
+      },
+      {
+       "text": "Write two promises with numbers, for the morning report and for the live page, and the queries that measure them.",
+       "id": "d17-6"
+      },
+      {
+       "text": "Set at most six alerts. Each one says what is wrong, who is affected, and which page of the runbook to open.",
+       "id": "d17-7"
+      },
+      {
+       "text": "Pull five cables, one after the other: stop ClickHouse in the middle of a load, stop Kafka, fill the topic with broken messages, stop the scheduler, and change a column in the shop. For each: which alert came, after how long, what was wrong for users, and is the data right afterwards?",
+       "id": "d17-8"
+      },
+      {
+       "text": "Repair the weakest answer of those five, and test it again.",
+       "id": "d17-9"
+      },
+      {
+       "text": "Write one postmortem for the worst one.",
+       "id": "d17-10"
+      },
+      {
+       "text": "Do a cold start: clone the repository into an empty folder and follow only the README. Repair every step where you had to think. Aim for 15 minutes from the clone to the dashboard.",
+       "id": "d17-11"
+      },
+      {
+       "text": "Read all of your own code once as a stranger, and leave at least ten review comments. Repair the important ones.",
+       "id": "d17-12"
+      },
+      {
+       "text": "Write the README for someone with two minutes: what it does, a diagram, a picture of the dashboard, the three most interesting decisions, the numbers you measured, and what you would do next.",
+       "id": "d17-13"
+      },
+      {
+       "text": "Check that there is no secret in the history: search all commits, not only the last one.",
+       "id": "d17-14"
+      },
+      {
+       "text": "Record a demo of five minutes: the problem, the design, one failure and its repair, one decision you would change.",
+       "id": "d17-15"
+      },
+      {
+       "text": "Compare your estimates of Day 15 with the real times. Write what you will estimate differently.",
+       "id": "d17-16"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Write three lines for your CV about this project, each with a number and without the word \"worked\".",
+       "id": "d17-17"
+      },
+      {
+       "text": "Explain the project to someone who is not an engineer, in one minute.",
+       "id": "d17-18"
+      },
+      {
+       "text": "Write the same summary in English for a recruiter, five sentences.",
+       "id": "d17-19"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Which failure would hurt your users most, and how would you know?",
+       "id": "d17-20"
+      },
+      {
+       "text": "What did you promise, and how do you measure it?",
+       "id": "d17-21"
+      },
+      {
+       "text": "What would you do differently if you started again?",
+       "id": "d17-22"
+      },
+      {
+       "text": "What costs the most in this platform, in money and in your time?",
+       "id": "d17-23"
+      },
+      {
+       "text": "What would you do next with two more weeks?",
+       "id": "d17-24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "label": "Day 18",
+   "key": "d18",
+   "title": "The strong middle check",
+   "minutes": 420,
+   "week": "Stage 5: The capstone and the strong middle check",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "About 7 hours: slow queries, a code review, a system design and an honest list of what is still missing."
+    },
+    {
+     "t": "p",
+     "text": "Cost today: nothing."
+    },
+    {
+     "t": "label",
+     "text": "Learn — about 1 hour 15 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Reading a plan: estimated and real rows, loops, buffers, and where the time goes. [Using EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html)",
+       "id": "d18-1"
+      },
+      {
+       "text": "How indexes really work, for developers. [Use The Index, Luke](https://use-the-index-luke.com/)",
+       "id": "d18-2"
+      },
+      {
+       "text": "`pg_stat_statements`: which queries cost the most in total, not only one time. [pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html)",
+       "id": "d18-3"
+      },
+      {
+       "text": "The standard for a code review: does this change make the code better than before? [The standard of code review](https://google.github.io/eng-practices/review/reviewer/)",
+       "id": "d18-4"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Build — job task, about 4 hours"
+    },
+    {
+     "t": "p",
+     "text": "Ticket: \"This is the interview day of a company that you really want. Four parts, one hour each, no notes and no chat. Work with a clock, and write everything down.\""
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**Part 1, slow queries.** Load `legacy_dwh.sql` again if you changed it, and open [slow_queries.sql](/downloads/production-lab/slow_queries.sql). For each query: the plan, the cause in one sentence, one change, and the time before and after.",
+       "id": "d18-5"
+      },
+      {
+       "text": "Do at least six of the ten in the hour. For at least two of them the right answer is not an index. Say which.",
+       "id": "d18-6"
+      },
+      {
+       "text": "One of the ten belongs in ClickHouse. Say which one and prove it with a time.",
+       "id": "d18-7"
+      },
+      {
+       "text": "**Part 2, code review.** Read [review_dag.py](/downloads/production-lab/review_dag.py), a pull request that \"works\". Write a review for a teammate: the line, what goes wrong and when, how bad it is, and what to do instead.",
+       "id": "d18-8"
+      },
+      {
+       "text": "It has at least 12 real problems. Fewer than 6 means that Days 2 to 4 need another look. Order them: what would you never let into production?",
+       "id": "d18-9"
+      },
+      {
+       "text": "Write the summary of the review in three friendly sentences. The author is a junior and will read it alone.",
+       "id": "d18-10"
+      },
+      {
+       "text": "**Part 3, system design.** 45 minutes on paper: \"A delivery company has 5 million GPS positions a day from its couriers. It needs a live map, a daily report of late deliveries, and two years of history.\" Ask your questions first and write the answers you assume.",
+       "id": "d18-11"
+      },
+      {
+       "text": "Draw it, choose the tools, and say for each part: why this one, how it fails, how it runs again, and what it costs roughly.",
+       "id": "d18-12"
+      },
+      {
+       "text": "Take your own design apart for ten minutes: ten times more data, one hour without network, and an auditor who asks who can see where a courier lives.",
+       "id": "d18-13"
+      },
+      {
+       "text": "**Part 4, you.** Answer aloud and record it: a failure you caused and what you changed, a time you said no, a decision you would take back, and how you would help a junior in the first week. Use real situations from these 18 days.",
+       "id": "d18-14"
+      },
+      {
+       "text": "Now you may use the chat. Give it your four results and ask for a strict review as an interviewer. Write down every point that you did not see yourself.",
+       "id": "d18-15"
+      },
+      {
+       "text": "Open `docs/start.md` from Day 0. For each of the seven points of \"Middle or strong middle?\", write one proof from this repository: a link to a file, a test or a commit.",
+       "id": "d18-16"
+      },
+      {
+       "text": "Write the list of what is still missing, at most five things, with a date for each. This list is your next month.",
+       "id": "d18-17"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Practice — on your own, about 45 minutes"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "Open three real job posts for a middle or senior data engineer. Mark every requirement: proved, known, or missing. Say where the proof is.",
+       "id": "d18-18"
+      },
+      {
+       "text": "Do the query with the worst result again tomorrow, without notes. Put it in your calendar now.",
+       "id": "d18-19"
+      },
+      {
+       "text": "Choose one of the three posts and write the first four sentences of your message to them, with one proof from your project.",
+       "id": "d18-20"
+      }
+     ]
+    },
+    {
+     "t": "label",
+     "text": "Check yourself"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "How do you find the most expensive query of a system, not the slowest one?",
+       "id": "d18-21"
+      },
+      {
+       "text": "When is an index the wrong answer?",
+       "id": "d18-22"
+      },
+      {
+       "text": "What do you look at first in a pull request?",
+       "id": "d18-23"
+      },
+      {
+       "text": "How do you start a system design interview?",
+       "id": "d18-24"
+      },
+      {
+       "text": "Tell me about a time when your pipeline gave a wrong number. What did you change?",
+       "id": "d18-25"
+      },
+      {
+       "text": "Why should we hire you as a middle and not as a junior?",
+       "id": "d18-26"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "trackers": [
+  {
+   "title": "Skills",
+   "items": [
+    {
+     "text": "Write a small, safe image and a Compose file with a right startup order",
+     "id": "t1-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "Explain exit code 137, `localhost` in a container and the build cache",
+     "id": "t1-2",
+     "when": "Day 1"
+    },
+    {
+     "text": "Write a daily load that can run again without changing a number",
+     "id": "t1-3",
+     "when": "Day 2"
+    },
+    {
+     "text": "Explain the data interval and what changed for `@daily` in Airflow 3",
+     "id": "t1-4",
+     "when": "Day 2"
+    },
+    {
+     "text": "Backfill a year without hurting the source",
+     "id": "t1-5",
+     "when": "Day 3"
+    },
+    {
+     "text": "Choose between a sensor, an asset and a schedule",
+     "id": "t1-6",
+     "when": "Day 3"
+    },
+    {
+     "text": "Test DAGs in CI and set a deadline alert",
+     "id": "t1-7",
+     "when": "Day 4"
+    },
+    {
+     "text": "Find the cause of an Airflow failure from the logs",
+     "id": "t1-8",
+     "when": "Day 4"
+    },
+    {
+     "text": "Explain parts, granules and the sort key, and choose a sort key",
+     "id": "t1-9",
+     "when": "Day 5"
+    },
+    {
+     "text": "Say with numbers when PostgreSQL is better than ClickHouse",
+     "id": "t1-10",
+     "when": "Day 5"
+    },
+    {
+     "text": "Load changed, deleted, late and repeated rows into ClickHouse",
+     "id": "t1-11",
+     "when": "Day 6"
+    },
+    {
+     "text": "Explain what a materialized view sees",
+     "id": "t1-12",
+     "when": "Day 6"
+    },
+    {
+     "text": "Find and repair an expensive ClickHouse query, and limit a user",
+     "id": "t1-13",
+     "when": "Day 7"
+    },
+    {
+     "text": "Explain what still works when a replica or Keeper is gone",
+     "id": "t1-14",
+     "when": "Day 7"
+    },
+    {
+     "text": "Write a Kafka consumer that survives `kill -9`",
+     "id": "t1-15",
+     "when": "Day 8"
+    },
+    {
+     "text": "Explain delivery guarantees with the place of the commit",
+     "id": "t1-16",
+     "when": "Day 8"
+    },
+    {
+     "text": "Write a Spark stream that gives the same result after a full replay",
+     "id": "t1-17",
+     "when": "Day 9"
+    },
+    {
+     "text": "Explain a watermark and what it throws away",
+     "id": "t1-18",
+     "when": "Day 9"
+    },
+    {
+     "text": "Measure freshness and promise it with an SLO",
+     "id": "t1-19",
+     "when": "Day 10"
+    },
+    {
+     "text": "Prove that a table equals its source",
+     "id": "t1-20",
+     "when": "Day 11"
+    },
+    {
+     "text": "Decide which check stops a pipeline and which only warns",
+     "id": "t1-21",
+     "when": "Day 11"
+    },
+    {
+     "text": "Answer \"who breaks if I drop this column?\"",
+     "id": "t1-22",
+     "when": "Day 12"
+    },
+    {
+     "text": "Limit access by role, column and row",
+     "id": "t1-23",
+     "when": "Day 12"
+    },
+    {
+     "text": "Run a Job on Kubernetes and explain five ways it gets stuck",
+     "id": "t1-24",
+     "when": "Day 13"
+    },
+    {
+     "text": "Move a legacy mart and prove every cell",
+     "id": "t1-25",
+     "when": "Day 14"
+    },
+    {
+     "text": "Write a cutover plan with a way back",
+     "id": "t1-26",
+     "when": "Day 14"
+    },
+    {
+     "text": "Write a design document with estimates and risks",
+     "id": "t1-27",
+     "when": "Day 15"
+    },
+    {
+     "text": "Review a pull request and order the problems by how bad they are",
+     "id": "t1-28",
+     "when": "Day 18"
+    }
+   ]
+  },
+  {
+   "title": "Practice project",
+   "items": [
+    {
+     "text": "The orders export runs from a small image, with one command",
+     "id": "t2-1",
+     "when": "Day 1"
+    },
+    {
+     "text": "`shop_orders_daily` with a check against the source",
+     "id": "t2-2",
+     "when": "Day 2"
+    },
+    {
+     "text": "A year of orders backfilled and reconciled, with a runbook",
+     "id": "t2-3",
+     "when": "Day 3"
+    },
+    {
+     "text": "DAG tests in CI, alerts on a phone, one postmortem",
+     "id": "t2-4",
+     "when": "Day 4"
+    },
+    {
+     "text": "`clickhouse-or-postgres.md` with your own numbers",
+     "id": "t2-5",
+     "when": "Day 5"
+    },
+    {
+     "text": "Monthly loads by partition swap, for every kind of change",
+     "id": "t2-6",
+     "when": "Day 6"
+    },
+    {
+     "text": "A dbt project on ClickHouse, a tested backup, a failure report",
+     "id": "t2-7",
+     "when": "Day 7"
+    },
+    {
+     "text": "A consumer with a dead-letter topic and a lag check",
+     "id": "t2-8",
+     "when": "Day 8"
+    },
+    {
+     "text": "A stream to Iceberg that matches the truth file",
+     "id": "t2-9",
+     "when": "Day 9"
+    },
+    {
+     "text": "A live dashboard with a promise and an alert",
+     "id": "t2-10",
+     "when": "Day 10"
+    },
+    {
+     "text": "Reconciliation, quarantine and a contract in CI",
+     "id": "t2-11",
+     "when": "Day 11"
+    },
+    {
+     "text": "A lineage picture, a small catalog and access rules",
+     "id": "t2-12",
+     "when": "Day 12"
+    },
+    {
+     "text": "The export as a CronJob and as an Airflow pod",
+     "id": "t2-13",
+     "when": "Day 13"
+    },
+    {
+     "text": "The legacy mart moved, with equal numbers and a cutover plan",
+     "id": "t2-14",
+     "when": "Day 14"
+    },
+    {
+     "text": "Capstone: design document, decisions and three sources",
+     "id": "t2-15",
+     "when": "Day 15"
+    },
+    {
+     "text": "Capstone: trusted marts, backfilled twice",
+     "id": "t2-16",
+     "when": "Day 16"
+    },
+    {
+     "text": "Capstone: dashboards, failure tests, README and demo",
+     "id": "t2-17",
+     "when": "Day 17"
+    },
+    {
+     "text": "Ten slow queries, one code review, one system design",
+     "id": "t2-18",
+     "when": "Day 18"
+    }
+   ]
+  }
+ ],
+ "trackersIntro": [
+  "Tick a line only if you can do it without notes."
+ ]
+}

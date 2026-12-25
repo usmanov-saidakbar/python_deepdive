@@ -201,3 +201,22 @@ test('an AWS day prompt uses the Databricks prompt with the AWS learner, a stron
 test('every AWS day gets one Learn with ChatGPT link that carries its prompt and stays a safe length', () => {
   checkLinks(aws.days, 'aws');
 });
+
+// ---- Production roadmap: local labs with planted problems ----
+const production = require('../data/production-roadmap.json');
+
+test('a Production day prompt has its own learner and lab, asks for proofs, and keeps the planted problems secret', () => {
+  const text = AiTutor.roadmapPrompt(production.days.find(d => d.number === 6), 'production');
+  for (const part of ['My goal is to reach strong middle data engineer level', 'data-platform-lab', 'shop-analytics-platform', 'Day 6: Loads that stay right',
+    'Ticket: "Load the shop\'s orders into ClickHouse every day.', 'act as my team lead', 'Then give me the Practice tasks one at a time',
+    'Make me prove every step with a number or an exact error', "Don't tell me the planted problems of slow_queries.sql, review_dag.py or legacy_dwh.sql before I have tried", 'Start with the first Learn item.'])
+    assert.ok(text.includes(part), part);
+  assert.doesNotMatch(text, /Databricks|graded work|Azure/);
+  assert.doesNotMatch(AiTutor.roadmapPrompt(production.days[0], 'production'), /\/downloads\//, 'a chat can\'t open files of this site');
+  // Day 4 is an on-call drill, not a job task: the chat still plays the team lead.
+  assert.match(AiTutor.roadmapPrompt(production.days.find(d => d.number === 4), 'production'), /act as my team lead/);
+});
+
+test('every Production day gets one Learn with ChatGPT link that carries its prompt and stays a safe length', () => {
+  checkLinks(production.days, 'production');
+});
