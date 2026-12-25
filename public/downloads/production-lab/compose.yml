@@ -1,0 +1,176 @@
+# The local platform of the Production roadmap. Everything runs on your computer and costs nothing.
+#
+#   docker compose --profile airflow up -d --build     start one part (the names are below)
+#   docker compose --profile "*" down                  stop everything, keep the data
+#   docker compose --profile "*" down -v               stop everything and delete the data
+#
+# Profiles. Start only what the day needs: all of them together don't fit in 8 GB.
+#   (none)       shop database and object storage             about 0.3 GB
+#   airflow      metadata database, scheduler, API server,
+#                DAG processor, triggerer                     about 2 GB
+#   clickhouse   one ClickHouse server                        about 1 GB
+#   kafka        one broker                                   about 0.6 GB
+#   spark        a Spark container with the Iceberg, Kafka
+#                and ClickHouse connectors                    about 2 GB while a job runs
+#   lineage      Marquez and its web page                     about 0.8 GB
+#   dashboard    Grafana                                      about 0.3 GB
+#
+# From your computer                                          From inside Docker
+#   shop database   127.0.0.1:55432  postgres / lab-secret     shop:5432/shop
+#   warehouse etc.  127.0.0.1:55433  postgres / lab-secret     meta:5432/dwh
+#   object storage  http://127.0.0.1:8333  lab / lab-secret    http://storage:8333
+#   Airflow         http://127.0.0.1:8080
+#   ClickHouse      http://127.0.0.1:8123  lab / lab-secret    clickhouse:8123 (HTTP), clickhouse:9000 (native)
+#   Kafka           127.0.0.1:29092                            kafka:9092
+#   Marquez         http://127.0.0.1:3001 (page), :5001 (API)  marquez:5000
+#   Grafana         http://127.0.0.1:3000  admin / lab-secret  grafana:3000
+#
+# The passwords are only for this lab: every port is open to your own computer and to nobody else.
+name: production-lab
+
+x-airflow: &airflow
+  build: { context: ., dockerfile: airflow.Dockerfile }
+  image: production-lab/airflow
+  profiles: [airflow]
+  restart: unless-stopped
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__PARALLELISM: "8"
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api:8080/execution/
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    # Every Airflow process must have the same keys. Without this one each container makes its own, and the triggerer
+    # can't read what the scheduler saved ("Trigger failed to inflate: InvalidToken").
+    AIRFLOW__CORE__FERNET_KEY: cHJvZHVjdGlvbi1sYWItb25seS1ub3QtYS1zZWNyZXQ=
+    AIRFLOW__API__SECRET_KEY: lab-only-api-secret
+    AIRFLOW__API_AUTH__JWT_SECRET: lab-only-jwt-secret-that-is-at-least-64-characters-long-for-hs512
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:lab-secret@meta:5432/airflow
+    AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "15"
+    AIRFLOW_CONN_SHOP: postgresql://postgres:lab-secret@shop:5432/shop
+    AIRFLOW_CONN_DWH: postgresql://postgres:lab-secret@meta:5432/dwh
+    AIRFLOW_CONN_STORAGE: '{"conn_type":"aws","login":"lab","password":"lab-secret","extra":{"endpoint_url":"http://storage:8333","region_name":"us-east-1"}}'
+    # Day 12: send lineage to Marquez. Set LINEAGE_DISABLED=false in .env and start the profile "lineage".
+    AIRFLOW__OPENLINEAGE__DISABLED: ${LINEAGE_DISABLED:-true}
+    AIRFLOW__OPENLINEAGE__NAMESPACE: production-lab
+    AIRFLOW__OPENLINEAGE__TRANSPORT: '{"type":"http","url":"http://marquez:5000"}'
+    CLICKHOUSE_URL: http://lab:lab-secret@clickhouse:8123/default
+  volumes: ["./dags:/opt/airflow/dags", "airflow-logs:/opt/airflow/logs"]
+  depends_on: { airflow-init: { condition: service_completed_successfully } }
+
+services:
+  shop:
+    image: postgres:17
+    command: ["postgres", "-c", "wal_level=logical"]
+    environment: { POSTGRES_PASSWORD: lab-secret, POSTGRES_DB: shop }
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["shop-data:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "shop"], interval: 3s, retries: 20 }
+
+  # One server, four databases: Airflow's metadata, the warehouse, the Iceberg catalog and Marquez.
+  meta:
+    image: postgres:17
+    environment: { POSTGRES_PASSWORD: lab-secret, POSTGRES_DB: dwh }
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["meta-data:/var/lib/postgresql/data", "./meta-init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres", "-d", "marquez"], interval: 3s, retries: 20 }
+
+  # An S3-compatible store. The buckets "lake" and "warehouse" are created by storage-init
+  # (on a second start it finds them and does nothing).
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: ["server", "-dir=/data", "-ip=storage", "-ip.bind=0.0.0.0", "-s3", "-s3.config=/etc/s3.json", "-volume.max=50", "-master.volumeSizeLimitMB=512"]
+    ports: ["127.0.0.1:8333:8333"]
+    volumes: ["storage-data:/data", "./storage-s3.json:/etc/s3.json:ro"]
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9333/cluster/healthz"], interval: 3s, retries: 30 }
+  storage-init:
+    image: chrislusf/seaweedfs:4.59
+    depends_on: { storage: { condition: service_healthy } }
+    entrypoint: ["/bin/sh", "-c", "printf 's3.bucket.create -name lake\\ns3.bucket.create -name warehouse\\n' | weed shell -master=storage:9333 || true"]
+
+  airflow-init:
+    <<: *airflow
+    restart: "no"
+    command: ["bash", "-c", "airflow db migrate"]
+    depends_on: { meta: { condition: service_healthy } }
+  airflow-api:
+    <<: *airflow
+    command: ["airflow", "api-server"]
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck: { test: ["CMD", "curl", "-f", "http://localhost:8080/api/v2/monitor/health"], interval: 5s, retries: 30 }
+  airflow-scheduler:
+    <<: *airflow
+    command: ["airflow", "scheduler"]
+  airflow-dag-processor:
+    <<: *airflow
+    command: ["airflow", "dag-processor"]
+  airflow-triggerer:
+    <<: *airflow
+    command: ["airflow", "triggerer"]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8
+    profiles: [clickhouse]
+    environment: { CLICKHOUSE_USER: lab, CLICKHOUSE_PASSWORD: lab-secret, CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1" }
+    ports: ["127.0.0.1:8123:8123", "127.0.0.1:9000:9000"]
+    volumes: ["clickhouse-data:/var/lib/clickhouse"]
+    ulimits: { nofile: { soft: 262144, hard: 262144 } }
+    mem_limit: 3g
+    healthcheck: { test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8123/ping"], interval: 3s, retries: 30 }
+
+  kafka:
+    image: apache/kafka:4.4.0
+    profiles: [kafka]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INTERNAL://:9092,HOST://:29092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,HOST://127.0.0.1:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      # Only one broker, so every internal topic has one copy. Topics are created on purpose, never by accident.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_HEAP_OPTS: -Xmx512m
+    ports: ["127.0.0.1:29092:29092"]
+    volumes: ["kafka-data:/tmp/kraft-combined-logs"]
+    healthcheck: { test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null"], interval: 5s, timeout: 10s, retries: 20 }
+
+  spark:
+    build: { context: ., dockerfile: spark.Dockerfile }
+    image: production-lab/spark
+    profiles: [spark]
+    command: ["sleep", "infinity"]
+    environment: { AWS_ACCESS_KEY_ID: lab, AWS_SECRET_ACCESS_KEY: lab-secret, AWS_REGION: us-east-1 }
+    ports: ["127.0.0.1:4040:4040"]
+    volumes: ["./spark:/work", "./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro", "spark-state:/state"]
+    working_dir: /work
+
+  # An Intel image: on an Apple chip Docker emulates it, so give it a minute to start.
+  marquez:
+    image: marquezproject/marquez:0.51.1
+    platform: linux/amd64
+    profiles: [lineage]
+    environment: { MARQUEZ_PORT: "5000", MARQUEZ_ADMIN_PORT: "5001", POSTGRES_HOST: meta, POSTGRES_PORT: "5432", SEARCH_ENABLED: "false" }
+    ports: ["127.0.0.1:5001:5000"]
+    depends_on: { meta: { condition: service_healthy } }
+  marquez-web:
+    image: marquezproject/marquez-web:0.51.1
+    platform: linux/amd64
+    profiles: [lineage]
+    environment: { MARQUEZ_HOST: marquez, MARQUEZ_PORT: "5000", WEB_PORT: "3000" }
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: [marquez]
+
+  grafana:
+    image: grafana/grafana:13.4
+    profiles: [dashboard]
+    environment: { GF_SECURITY_ADMIN_PASSWORD: lab-secret, GF_PLUGINS_PREINSTALL: grafana-clickhouse-datasource }
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: ["grafana-data:/var/lib/grafana"]
+
+volumes: { shop-data: , meta-data: , storage-data: , airflow-logs: , clickhouse-data: , kafka-data: , spark-state: , grafana-data: }

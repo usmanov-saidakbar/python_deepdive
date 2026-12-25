@@ -1,0 +1,54 @@
+# Two ClickHouse replicas for Day 7 of the Production roadmap. ch1 also runs Keeper, the service that keeps the
+# replicas in agreement (in production Keeper has its own three machines).
+#
+#   docker compose -f clickhouse-cluster.yml up -d       about 1 GB of memory
+#   docker compose -f clickhouse-cluster.yml down -v     stop and delete it
+#
+#   ch1  http://127.0.0.1:8124    ch2  http://127.0.0.1:8125    user lab, password lab-secret
+#   docker compose -f clickhouse-cluster.yml exec ch1 clickhouse-client -u lab --password lab-secret
+name: production-lab-cluster
+
+x-clickhouse: &clickhouse
+  image: clickhouse/clickhouse-server:26.8
+  mem_limit: 1500m
+  ulimits: { nofile: { soft: 262144, hard: 262144 } }
+
+configs:
+  cluster:
+    content: |
+      <clickhouse>
+        <listen_host>0.0.0.0</listen_host>
+        <remote_servers replace="true">
+          <lab><shard><internal_replication>true</internal_replication>
+            <replica><host>ch1</host><port>9000</port><user>lab</user><password>lab-secret</password></replica>
+            <replica><host>ch2</host><port>9000</port><user>lab</user><password>lab-secret</password></replica>
+          </shard></lab>
+        </remote_servers>
+        <zookeeper><node><host>ch1</host><port>9181</port></node></zookeeper>
+        <macros><shard>01</shard><replica from_env="HOSTNAME"/></macros>
+      </clickhouse>
+  keeper:
+    content: |
+      <clickhouse>
+        <keeper_server>
+          <tcp_port>9181</tcp_port><server_id>1</server_id>
+          <log_storage_path>/var/lib/clickhouse/coordination/log</log_storage_path>
+          <snapshot_storage_path>/var/lib/clickhouse/coordination/snapshots</snapshot_storage_path>
+          <raft_configuration><server><id>1</id><hostname>ch1</hostname><port>9234</port></server></raft_configuration>
+        </keeper_server>
+      </clickhouse>
+
+services:
+  ch1:
+    <<: *clickhouse
+    hostname: ch1
+    environment: { CLICKHOUSE_USER: lab, CLICKHOUSE_PASSWORD: lab-secret, CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1" }
+    configs: [{ source: cluster, target: /etc/clickhouse-server/config.d/cluster.xml }, { source: keeper, target: /etc/clickhouse-server/config.d/keeper.xml }]
+    ports: ["127.0.0.1:8124:8123"]
+  ch2:
+    <<: *clickhouse
+    hostname: ch2
+    environment: { CLICKHOUSE_USER: lab, CLICKHOUSE_PASSWORD: lab-secret, CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1" }
+    configs: [{ source: cluster, target: /etc/clickhouse-server/config.d/cluster.xml }]
+    ports: ["127.0.0.1:8125:8123"]
+    depends_on: [ch1]

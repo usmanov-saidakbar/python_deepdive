@@ -1,0 +1,5 @@
+{
+  "identities": [
+    { "name": "lab", "credentials": [{ "accessKey": "lab", "secretKey": "lab-secret" }], "actions": ["Admin", "Read", "List", "Tagging", "Write"] }
+  ]
+}
