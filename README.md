@@ -343,10 +343,11 @@ will be if today's gets finished. Anything done from it (a topic step, a problem
 rating, a project task) saves tomorrow's plan as it is, so tomorrow opens with
 that work already done. The rating itself is recorded on the day you actually did it.
 
-The Python, AWS, Data Warehouse, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
-share the same shell. AWS, Data Warehouse ("Warehouse" in the mobile bar), Databricks and Web APIs ("APIs" in the
-mobile bar) are the third to sixth items of the sidebar (and of the mobile bar), after Today and Local exercises and
-before Settings; the other pages sit under **More pages**. The design system
+The Python, AWS, Data Warehouse, Production, Databricks, Web APIs, Spark, Russian, Question library and Online workspace pages
+share the same shell. AWS, Data Warehouse ("Warehouse" in the mobile bar), Production, Databricks and Web APIs ("APIs"
+in the mobile bar) are the third to seventh items of the sidebar (and of the mobile bar), after Today and Local
+exercises and before Settings; the other pages sit under **More pages**. The mobile bar has room for seven items, so on
+phones Settings opens from the top bar: the avatar on Today, a gear on the other pages. The design system
 is `public/app.css` (light and dark tokens, Inter with a system-font fallback, inline SVG
 icons); `public/style.css` keeps the course pages' own components.
 
@@ -846,6 +847,39 @@ permission only; `robots.txt`; 1 request per second; stop at a captcha; no keys 
   Databricks ones; the on-call drill and the job tickets make the chat act as a team lead.
 - Daily plan: the last part of the data engineering track (below).
 
+## Production tab
+
+`/production.html` teaches what job posts ask of a strong middle data engineer and no other roadmap here covers. The
+topics come from `../de-demand-report/` (105 posts): Airflow is in 65% of Middle posts, ClickHouse in 30%, data quality in
+49%, monitoring in 35%. Day 0 and 18 days of about 7 hours, all in Docker on one computer, free:
+
+- **Stage 1, Days 1–4**: Docker, then Airflow 3 (intervals and idempotent loads, backfills, sensors, assets, tests,
+  alerts and an on-call drill). **Stage 2, Days 5–7**: ClickHouse. **Stage 3, Days 8–10**: Kafka, Spark Structured
+  Streaming into Iceberg, a live dashboard with an SLO. **Stage 4, Days 11–14**: data quality and contracts, lineage and
+  access, Kubernetes, a legacy migration. **Stage 5, Days 15–18**: a capstone, then a mock interview day.
+- The overview maps every requirement of the report to a day here or to another roadmap.
+  `test/production-roadmap.test.js` fails if a skill is no longer taught on its day.
+- Source: `../production-roadmap.md`, built with
+  `python3 scripts/build_databricks_roadmap.py ../production-roadmap.md data/production-roadmap.json`. Served at
+  `GET /api/production-roadmap`; ticks and notes: `/api/production-roadmap-progress/:email`, saved under
+  `production-roadmap:<email>`.
+- Lab files in `public/downloads/production-lab/`: `compose.yml` starts the platform in parts (profiles `airflow`,
+  `clickhouse`, `kafka`, `spark`, `lineage`, `dashboard`), because all of it together doesn't fit in 8 GB.
+  `clicks_generator.py` sends events with duplicates, late and broken messages and prints the true totals.
+  `legacy_dwh.sql` is the undocumented mart to migrate, `slow_queries.sql` and `review_dag.py` are the material of Day 18.
+  They have planted problems on purpose: don't "fix" them.
+- **What was tested** (December 2026, Apple M2, 8 GB for Docker), and where the numbers in the steps come from: every
+  profile of the platform; the image and memory limits of Day 1; the daily load, a 30-day backfill run again, the
+  deferrable sensor, the shared Fernet key and a deadline alert (Days 2–4); 15 million rows in ClickHouse and PostgreSQL,
+  the engines, retries, backup, replicas and the loss of Keeper, and a dbt model (Days 5–7); Kafka to Spark to Iceberg
+  with a full replay, and Kafka to ClickHouse (Days 9–10); lineage in Marquez (Day 12); a job on kind, also from Airflow
+  (Day 13); the migration to equal cells (Day 14). **Not run:** the Python consumer of Day 8, watermarks, the Grafana
+  dashboards and alerts, most of the data quality day, the CI steps and the capstone.
+- Versions that must move together: Spark in `spark.Dockerfile` with its Iceberg and ClickHouse runtimes (Iceberg 1.12 has
+  none for Spark 4.2 yet), and the Airflow version in `airflow.Dockerfile` with its constraints file.
+- Daily plan: the sixth part of the data engineering track (below), after Zillacode, because it needs Spark, and before
+  Databricks, because local job posts ask for its tools more often.
+
 ## Data engineering track on Today
 
 Every study day on Today gets one more task after the topic and the four problems: the next
@@ -869,14 +903,16 @@ unfinished step of the **data engineering track**, in this order (`public/track-
    by number; 20, 35 and 50 minutes), as 13 sets. Each problem opens in the local Zillacode app
    (`http://localhost:5173/ide/<n>`, `docker compose up` in the clone) and is ticked on Today
    (`progress.checked["zillacode:12"]`); a set is done when its four are ticked.
-6. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
+6. **Production roadmap**: its 19 days (Day 0 to Day 18), done when all their lines are ticked on
+   `/production.html` (`progress.checked["production:d3"]`). The card links to `/production.html#day-3`.
+7. **Databricks roadmap**: its 15 days, done when all their lines are ticked on
    `/databricks.html` (`progress.checked["databricks:d3"]`).
-7. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
+8. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
 
-The cards of the AWS, Data Warehouse, Databricks and Web APIs days carry the same Learn with ChatGPT
+The cards of the AWS, Data Warehouse, Production, Databricks and Web APIs days carry the same Learn with ChatGPT
 button as their pages. A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
-the mark away again. Today loads all six sources or none: a later part is never planned because
+the mark away again. Today loads all seven sources or none: a later part is never planned because
 an earlier one failed to load. Today's saved plan keeps a finished track task (one per study day);
 an unfinished one that is no longer next is swapped for the next, and old saved plans with a
 `databricks` task are read as track tasks. The career forecast plans one track step per study day,
