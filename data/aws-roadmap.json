@@ -1824,7 +1824,7 @@
      "ordered": false,
      "items": [
       {
-       "text": "Request rates: at least 3,500 writes and 5,500 reads a second for each prefix. [Performance guidelines](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)",
+       "text": "Request rates: at least 3,500 writes and 11,000 reads a second for each prefix. [Performance guidelines](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)",
        "id": "d10-1"
       },
       {
