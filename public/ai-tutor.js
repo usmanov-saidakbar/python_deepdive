@@ -78,7 +78,7 @@
       if(b.t==='label'){out.push('',b.text+':');started=true;}
       else if(b.t==='list'){
         if(!started){out.push('','Tasks:');started=true;}
-        b.items.forEach((item,i)=>out.push(b.ordered?`${i+1}. ${plain(item.text)}`:`- ${plain(item.text)}`));
+        b.items.forEach((item,i)=>out.push(b.ordered?`${i+1}. ${plain(item.text)}`:`- ${plain(item.text)}`,...(item.must||[]).map(point=>`  + ${plain(point)}`)));
       }
       else if(b.t==='p')out.push('',plain(b.text));
       else if(b.t==='quote')out.push('',...b.lines.map(line=>'> '+plain(line)));
@@ -130,8 +130,10 @@
   // the docs for exact facts, keep the solution back until two real tries, and open with questions from earlier days
   // (warmup: [{label, text, graded}] from RecallPlan.warmup, only lines the learner has ticked).
   // How much the chat helps with the hands-on part follows the day's AI mode (entry.ai, public/ai-mode.js): "teach" is one
-  // hint per step, "try" a hint only after the learner's own try, "off" no help until the finished work comes back; on
-  // those days the theory starts with the docs too. The aim is a developer who doesn't need the chat.
+  // hint per step, "try" a hint only after the learner's own try, "off" no help until the finished work comes back. The
+  // aim is a developer who doesn't need the chat.
+  // A Learn item may list the points it must cover (item.must, "+ ..." lines checked against the official docs). With only
+  // a topic line the chat chose for itself what to teach, and missed parts; now it has to account for every point.
   const goal=`My goal is to reach ${GOAL} data engineer level, so teach me what a ${GOAL} data engineer must know: how things work and why, not only what to type.`;
   function roadmapPrompt(entry,roadmap='databricks',warmup=[]){
     const about=ROADMAPS[roadmap]||ROADMAPS.databricks;
@@ -166,7 +168,9 @@
     if(learn&&answers)how.push(`${goOn} through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on. ${explain}, and answer each of its Checklist questions: ${answer}. ${left} ${sayBack} Then move on to the next item.`);
     else if(learn)how.push(`${goOn} through the Learn items one at a time. ${explain}. ${left} Then ask me to explain it in my own words, without notes, including when I would not use it. Score it 1–5 and tell me what I missed. ${again} and move on.`);
     if(checklist&&!graded&&!(learn&&answers))how.push(`Then go through the Checklist questions one at a time, because my mentor checks me on them: for each, ${answer}. ${sayBack}`);
-    if(learn||build)how.push('Explain things yourself, and send me to the docs only where I need them: when today\'s work depends on an exact limit, default, setting, version difference or warning. That is one to three times a day, never for general ideas. Then don\'t tell me the fact. Say in one sentence why this page is worth reading, open it yourself first, name the section (about 5 minutes), and ask one question I can only answer from there. Go on only after I paste the sentence that answers it.'+(build&&!closed?' In the Build, when I ask something I could find myself, name the place to look (a command, a log, a docs section) instead of the answer.':''));
+    const points=entry.blocks.flatMap(b=>b.t==='list'?b.items.flatMap(i=>i.must||[]):[]),lookUp=points.some(p=>p.startsWith('Docs: '));
+    if(points.length)how.push('The lines with "+" under a Learn item are what it must cover, at least. Cover every one: explain it, or ask me about it. Before you leave an item, name the points I have not explained well. After the last item, list all "+" points of the day in three groups: explained well, weak, not covered. Teach the weak and the missing ones before we go on.');
+    if(learn||build)how.push('Explain things yourself, and send me to the docs only where I need them: '+(lookUp?'for the points that start with "Docs:", and ':'')+'when today\'s work depends on an exact limit, default, setting, version difference or warning. That is one to three times a day, never for general ideas. Then don\'t tell me the fact. Say in one sentence why this page is worth reading, open it yourself first, name the section (about 5 minutes), and ask one question I can only answer from there. Go on only after I paste the sentence that answers it.'+(build&&!closed?' In the Build, when I ask something I could find myself, name the place to look (a command, a log, a docs section) instead of the answer.':''));
     if(checklist&&!graded)how.push('When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer, so I can revise before my mentor checks me.');
     const then=learn||course||warmup.length?'Then guide':'Guide';
     const steps=build?'Build steps':'tasks',never='This is graded work: never give the solution, even if I ask.';

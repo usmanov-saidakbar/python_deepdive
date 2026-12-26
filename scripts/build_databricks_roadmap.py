@@ -17,6 +17,9 @@ Block types inside a day or an overview section:
   {"t": "label", "text": "Learn"}                      a bold label line such as **Learn**
   {"t": "p", "text": "...", "id": "d7-9"}              a paragraph; "id" only if it is a task
   {"t": "list", "ordered": false, "items": [{"text": "...", "id": "d1-1"}]}
+      A list item may carry "must": ["...", "..."], the points its topic must cover: lines "  + ..." right under it
+      in the Markdown. They are not tasks and get no id, so adding or changing them never moves a saved tick. A point
+      that starts with "Docs: " is a question whose answer the learner looks up on the official page.
   {"t": "image", "alt": "...", "src": "/roadmap-images/x.png", "pins": [{"n": 1, "x": 26, "y": 44, "text": "..."}]}
   {"t": "quote", "lines": ["...", "..."]}               lines that start with "> ", never a task
 
@@ -64,6 +67,7 @@ IMAGES = ROOT / "public" / "roadmap-images"
 HEADING = re.compile(r"^(#{1,2}) (.+)$")
 QUOTE_LINE = re.compile(r"^> ?(.*)$")
 LIST_ITEM = re.compile(r"^(\s*)([-*]|\d+\.)\s+(.*)$")
+MUST_LINE = re.compile(r"^  \+ (\S.*)$")
 CHECK_ITEM = re.compile(r"^\[( |x)\]\s+(.*)$")
 CHECKBOX_LINE = re.compile(r"^\s*[-*]\s+\[( |x)\]\s")
 LABEL_ONLY = re.compile(r"^\*\*([^*]+)\*\*$")
@@ -105,6 +109,12 @@ def blocks_from(lines):
             continue
         if quote:
             flush()
+        must = MUST_LINE.match(line)
+        if must:
+            if paragraph or not blocks or blocks[-1]["t"] != "list":
+                sys.exit(f"A '  + ' line must come right under a list item: {line.strip()[:60]}")
+            blocks[-1]["items"][-1].setdefault("must", []).append(must.group(1))
+            continue
         item = LIST_ITEM.match(line)
         if item:
             flush()

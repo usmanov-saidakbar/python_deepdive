@@ -235,7 +235,11 @@
       } else if (block.t === "list" && block.items.some((item) => item.id)) {
         const ul = document.createElement("ul");
         ul.className = checklist ? "list rm-checklist" : "list";
-        block.items.forEach((item) => ul.appendChild(taskItem(item.id, inline(item.text))));
+        block.items.forEach((item) => {
+          const li = taskItem(item.id, inline(item.text));
+          if (item.must) li.appendChild(mustCover(item));
+          ul.appendChild(li);
+        });
         parent.appendChild(ul);
       } else if (block.t === "list") {
         const list = document.createElement(block.ordered ? "ol" : "ul");
@@ -244,6 +248,21 @@
         parent.appendChild(list);
       }
     });
+  }
+
+  // The points a Learn topic must cover, closed until asked for: the learner compares them with what ChatGPT taught.
+  // The same list is in the day's prompt (AiTutor). "Docs: ..." is a question to look up on the official page.
+  const mustOpen = {};
+  function mustCover(item) {
+    const list = document.createElement("details");
+    list.className = "rm-must";
+    list.open = !!mustOpen[item.id];
+    const point = (text) => (text.startsWith("Docs: ") ? `<strong>Find in the docs:</strong> ${inline(text.slice(6))}` : inline(text));
+    list.innerHTML = `<summary>Must cover: ${item.must.length} points</summary><ul>${item.must.map((text) => `<li>${point(text)}</li>`).join("")}</ul>`;
+    list.addEventListener("toggle", () => {
+      mustOpen[item.id] = list.open;
+    });
+    return list;
   }
 
   // Notes are saved under the day's stable key ("d3" -> "day-3"), not its number on the page, so they stay
