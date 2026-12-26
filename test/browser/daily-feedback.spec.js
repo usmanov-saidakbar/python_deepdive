@@ -11,7 +11,8 @@ const stamp=JSON.stringify([3,2,'all',null]);
 test('daily problems ask for feedback, persist review dates, allow edits and undo only today',async({page,request})=>{
   await page.clock.install({time:new Date(today+'T12:00:00+05:00')});
   const email=await currentEmail(request),url='/api/leetcode-progress/'+email;
-  const problems=[leetcode.problems[0],catalog.problems.find(p=>p.platform==='DataLemur'),catalog.problems.find(p=>p.platform==='HackerRank')];
+  // LeetCode is for Python only: a saved SQL one would be swapped for another problem.
+  const problems=[leetcode.problems.find(p=>p.track!=='sql'&&p.difficulty==='Easy'),catalog.problems.find(p=>p.platform==='DataLemur'),catalog.problems.find(p=>p.platform==='HackerRank')];
   const prior=[['2026-12-01','help']];
   await request.put(url,{data:{log:{[problems[2].id]:prior},routines:{[today]:{stamp,minutes:60,tasks:problems.map((p,i)=>({type:i===2?'review':'practice',problemId:p.id,minutes:15,reason:'Practise and review.'}))}}}});
   await page.goto('/preparation.html');
@@ -32,7 +33,8 @@ test('daily problems ask for feedback, persist review dates, allow edits and und
     await expect(row(p).locator('.problem-status')).toContainText(preview);
     await expect.poll(async()=>engine.state((await(await request.get(url)).json()).log[p.id],p.difficulty,today).due).toBe(expected);
   }
-  await expect(page.locator('#today-progress')).toContainText('3/3');
+  // The fourth task is the day of the data engineering track, which joins every saved plan.
+  await expect(page.locator('#today-progress .ring')).toHaveText('3/4');
   await page.reload();for(const p of problems)await expect(row(p)).toHaveClass(/done/);
   await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});
   await row(problems[0]).getByRole('button',{name:'Change rating for '+problems[0].title}).click();
