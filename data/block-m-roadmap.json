@@ -109,7 +109,7 @@
        "text": "**You first (all the other days):** Try every step before you ask. Then ask for one hint, never for the code."
       },
       {
-       "text": "**AI closed (Days 6, 8, 12, 19, 24, 29 and 30):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+       "text": "**AI closed (Days 6, 8, 12, 19, 24, 29 and 30):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. ChatGPT still explains the theory before the work, and reviews what you made after it."
       }
      ]
     },

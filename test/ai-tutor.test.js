@@ -92,7 +92,7 @@ test('a roadmap day prompt teaches the theory short, to a strong middle level, t
     'Check yourself:', 'How does the transaction log prevent readers from seeing a partially committed write?', 'How to teach me:',
     '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it. Then say in 1–2 sentences what the simple version left out, and when the idea is wrong or a bad choice.',
     'Then ask me to explain it in my own words, without notes, including when I would not use it. Score it 1–5 and tell me what I missed. Below 4, explain only the missing part in a new way and ask me again, up to three times. Then give a short model answer the way a strong candidate would say it in an interview and move on.',
-    '2. Make me use the docs where exact facts matter',
+    '2. Explain things yourself, and send me to the docs only where I need them',
     '3. Then guide me through the Build steps in order. Ask how I would do each step, then say what to do and why, give one hint per step, and let me type the code myself.',
     'Don\'t give the full solution, even if I ask, until I have shown you two real tries', '4. The Build part is a ticket from a real data team, so act as my team lead',
     '5. At the end, give me an interview round: the Check yourself questions, then your own questions on today\'s topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones.',
@@ -107,7 +107,7 @@ test('a day with a Course part starts with the course and asks which step I am o
   assert.match(day, /one of the five Databricks Academy courses/);
   assert.match(day, /1\. Start with the Course part\./);
   assert.match(day, /2\. Then go through the Learn items one at a time/);
-  assert.match(day, /3\. Make me use the docs/);
+  assert.match(day, /3\. Explain things yourself, and send me to the docs only where I need them/);
   assert.match(day, /4\. Then guide me through the Build steps/);
   assert.match(day, /5\. The Build part is a ticket from a real data team/);
   assert.match(day, /which step of the course I'm on/);
@@ -154,7 +154,7 @@ test('a Data Warehouse theory day answers each topic\'s LMS questions word for w
         '1. Go through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on.',
     'Explain each in simple words with a small example, as deep as a strong middle data engineer needs it, and answer each of its Checklist questions: quote it word for word and give a short answer I can say to my mentor.',
     'Then ask me to say those answers back in my own words, without notes, one at a time; score each 1–5 and say what was missing or wrong. Below 4, explain only the missing part in a new way and ask me again, up to three times. Then give a short model answer the way a strong candidate would say it in an interview.',
-    'Then move on to the next item.', '2. Make me use the docs where exact facts matter', '3. When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer',
+    'Then move on to the next item.', '2. Explain things yourself, and send me to the docs only where I need them', '3. When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer',
     '4. Then guide me through the Build steps in order', 'Build — lab', 'Don\'t give the full solution, even if I ask, until I have shown you two real tries', 'Check yourself:',
     'never write a task\'s solution', 'Kimball Group', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
@@ -238,11 +238,12 @@ test('every day follows its AI mode on all five roadmaps: guided, me first, or A
     const has = re => labels.some(l => re.test(l)), learn = has(/^learn\b/i), build = has(/^build\b/i), graded = map === 'blockm' && has(/^Build — task work/);
     const name = `${map} ${day.label}`;
     const off = day.ai === 'off', practice = has(/^practice\b/i); seen.add(day.ai);
-    // The theory: explained, or read in the docs first on an AI-closed day; a weak answer never passes.
+    // The theory: always explained by the chat, and a weak answer never passes.
     if (learn) assert.ok(rules.includes('Below 4, explain only the missing part in a new way and ask me again, up to three times'), name);
-    if (learn && !off) for (const part of ['what the simple version left out, and when the idea is wrong or a bad choice', 'in my own words, without notes']) assert.ok(rules.includes(part), `${name}: ${part}`);
-    assert.equal(rules.includes("don't explain first: today I learn from the docs"), off && learn, name);
-    assert.equal(/Make me use the docs where exact facts matter .*Go on only after I paste the sentence that answers it\./.test(rules), !off && (learn || build), name);
+    if (learn) for (const part of ['what the simple version left out, and when the idea is wrong or a bad choice', 'in my own words, without notes']) assert.ok(rules.includes(part), `${name}: ${part}`);
+    // The docs only where the work needs an exact fact, on every day with theory or a Build.
+    assert.equal(/send me to the docs only where I need them: .*never for general ideas\. .*Go on only after I paste the sentence that answers it\./.test(rules), learn || build, name);
+    assert.equal(rules.includes('what the smallest first step is'), off || (day.ai === 'try' && build && !graded), name);
     // The hands-on part.
     assert.equal(rules.includes('with AI closed: only the docs, logs, error messages and my own notes. Tell me to close this chat'), off, name);
     assert.equal(rules.includes('train me to check AI'), off, name);

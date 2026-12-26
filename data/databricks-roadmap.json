@@ -99,7 +99,7 @@
        "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
       },
       {
-       "text": "**AI closed (Days 3, 6, 9 and 12–14):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+       "text": "**AI closed (Days 3, 6, 9 and 12–14):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. ChatGPT still explains the theory before the work, and reviews what you made after it."
       }
      ]
     },
@@ -128,7 +128,7 @@
        "text": "**Course — about 2 to 2.5 hours (Day 1: 3 hours 55 minutes):** Take that day's part of a Databricks course in your own workspace. Do every step yourself instead of only reading it."
       },
       {
-       "text": "**Learn — 30–75 minutes:** Read the relevant documentation. One concept per line."
+       "text": "**Learn — 30–75 minutes:** One concept per line. ChatGPT explains it. Open the page only when ChatGPT sends you there or when your work needs an exact fact: a limit, a default, a setting, a version or a warning."
       },
       {
        "text": "**Build — 2 to 3 hours:** A job task on your project, with a ticket that says what the team needs. Type the code yourself. Each line is one action with a check you can prove: a row count, a query result, an error you caused on purpose, or a before-and-after number."

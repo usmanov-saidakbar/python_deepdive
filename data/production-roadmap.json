@@ -224,7 +224,7 @@
        "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
       },
       {
-       "text": "**AI closed (Days 4, 7, 10 and 14–18):** Do the Build and the Practice without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+       "text": "**AI closed (Days 4, 7, 10 and 14–18):** Do the Build and the Practice without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. ChatGPT still explains the theory before the work, and reviews what you made after it."
       },
       {
        "text": "**Practice is AI closed on every day.** It is your daily 45 minutes of proof."
@@ -253,7 +253,7 @@
      "ordered": false,
      "items": [
       {
-       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. Read it, then say it in your own words."
+       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. ChatGPT explains it. Open the page only when ChatGPT sends you there or when your work needs an exact fact: a limit, a default, a setting, a version or a warning. Then say it in your own words."
       },
       {
        "text": "**Build — job task, about 4 hours:** A ticket from a data team. Each step has a proof."

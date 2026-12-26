@@ -94,7 +94,7 @@
        "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
       },
       {
-       "text": "**AI closed (Days 2, 3, 5, 8, 11 and 12):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+       "text": "**AI closed (Days 2, 3, 5, 8, 11 and 12):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. ChatGPT still explains the theory before the work, and reviews what you made after it."
       }
      ]
     },
@@ -120,7 +120,7 @@
      "ordered": false,
      "items": [
       {
-       "text": "**Learn — 45 to 75 minutes:** Read the linked page and try each idea in the terminal right away. One idea per line."
+       "text": "**Learn — 45 to 75 minutes:** One idea per line. ChatGPT explains it. Open the page only when ChatGPT sends you there or when your work needs an exact fact: a limit, a default, a setting, a version or a warning. Try each idea in the terminal right away."
       },
       {
        "text": "**Build — job task, 4.5 to 5.5 hours:** A ticket from a data team. Type the code yourself. Each line is one action with a proof: a count, a file, a status code, or an error you caused on purpose."
