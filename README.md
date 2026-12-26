@@ -727,7 +727,9 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
     ticked (`RecallPlan.warmup`: one, three and seven days back). Nothing ticked, no warm-up.
   - **The theory:** each Learn item explained with a small example, then what the simple version left out
     and when the idea is a bad choice. The learner explains it back without notes; below 4 of 5 the chat
-    explains the missing part again and asks again, up to three times.
+    explains the missing part again and asks again, up to three times. Where the plan lists what a topic must
+    cover (AWS), the chat covers every point and, after the last topic, sorts them into explained well, weak and
+    not covered, and teaches the last two groups before it goes on.
     Where an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one
     (the question word for word and a short answer to give the mentor), has the learner say it back and
     scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
@@ -820,7 +822,8 @@ and Days 1 to 28 (7 hours each, about 200 hours) in three stages:
 - **Stage 2, Days 9–24**: each tool in depth, with streaming, orchestration, governance and an on-call drill.
 - **Stage 3, Days 25–28**: a capstone from an empty account, then interviews and applications.
 
-Each study day has the same parts, and the test checks them: **Learn** (one idea per line with its official page),
+Each study day has the same parts, and the test checks them: **Learn** (one idea per line with its official page,
+and under it the 3 to 6 points it must cover, see below),
 **Build** (a job ticket whose steps name a proof), **Practice — on your own** (tasks without steps or hints) and
 **Check yourself**. It also says what the day costs, and a day that pays for RDS, DMS, Redshift or Kinesis by the hour
 ends its Build by destroying them.
@@ -833,6 +836,11 @@ ends its Build by destroying them.
   `cdc-compose.yml` (PostgreSQL, Kafka and Debezium for Day 17). They were tested locally in Docker. The labs that need
   an AWS account or Azure DevOps were written from the official documentation and have not been run end to end.
 - Prices and versions in the text are for `us-east-1`, checked in December 2026.
+- **Must cover:** lines `  + ...` under a Learn item (`must` in the JSON): how it works, the usual mistake, when not to
+  use it. They were written against the official pages in December 2026. The page shows them closed under each topic, and
+  the prompt makes the chat account for every one. A line `  + Docs: ...?` asks for an exact fact, at most three a day: the
+  chat must not tell it but send the learner to the page. They have no task id, so they can be changed without moving
+  saved ticks. Any roadmap can have them; so far only this one does.
 - Page: the same `public/day-roadmap.js` as the Databricks roadmap. A link to `/downloads/...` in the text downloads the file.
 - Ticks and notes: `/api/aws-roadmap-progress/:email`, saved under `aws-roadmap:<email>`.
 - **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'aws')`, the prompt of the Databricks page with an AWS learner,
