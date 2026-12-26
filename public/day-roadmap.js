@@ -59,6 +59,7 @@
   let activeTab = "overview";
   let persistChain = Promise.resolve();
   let noteTimer = null;
+  let questions = null; // this roadmap's questions (RecallPlan.bank), built once when a day is first shown
 
   const el = (id) => document.getElementById(id);
   const progressUrl = () => `${config.progress}/${encodeURIComponent(email)}`;
@@ -291,7 +292,10 @@
 
   function chatGptButton(entry) {
     if (typeof AiTutor === "undefined") return null;
-    const link = AiTutor.roadmapLink(entry, config.tutor);
+    // It opens with questions from earlier days whose lines are ticked (RecallPlan): none are ticked, none are asked.
+    questions = questions || RecallPlan.bank({ [config.tutor]: data });
+    const warmup = RecallPlan.warmup(questions, { [config.tutor]: progress.checked }, config.tutor, entry.number);
+    const link = AiTutor.roadmapLink(entry, config.tutor, warmup);
     const box = document.createElement("div");
     box.className = "ai-actions";
     const a = document.createElement("a");

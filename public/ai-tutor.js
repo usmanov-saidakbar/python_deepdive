@@ -125,8 +125,12 @@
   // by one while the learner writes the code, then Check yourself. It carries the whole plan of the day.
   // Short answers, as in the first version of this prompt (the learner found the long in-depth version wordy
   // and repetitive), but explained to the depth a strong middle data engineer needs (GOAL).
+  // An easy explanation is not yet learning, so the chat also has to push (each rule one or two short lines):
+  // say what the simple version left out, make the learner explain it back and stop at a weak answer, send them to
+  // the docs for exact facts, keep the solution back until two real tries, and open with questions from earlier days
+  // (warmup: [{label, text, graded}] from RecallPlan.warmup, only lines the learner has ticked).
   const goal=`My goal is to reach ${GOAL} data engineer level, so teach me what a ${GOAL} data engineer must know: how things work and why, not only what to type.`;
-  function roadmapPrompt(entry,roadmap='databricks'){
+  function roadmapPrompt(entry,roadmap='databricks',warmup=[]){
     const about=ROADMAPS[roadmap]||ROADMAPS.databricks;
     // A label such as "Learn — about 1 hour" or "Course 3, part 1 of 3 — ..." counts as "learn" / "course".
     const labels=entry.blocks.filter(b=>b.t==='label').map(b=>b.text.toLowerCase());
@@ -145,25 +149,29 @@
     const answer='quote it word for word and give a short answer I can say to my mentor';
     // Whenever the chat checks the learner, it also shows the answer a strong candidate would give in an interview.
     const interview='give a short model answer the way a strong candidate would say it in an interview';
-    const sayBack=`Then ask me to say those answers back in my own words, one at a time; score each 1–5, say what was missing or wrong, and ${interview}.`;
+    const again=`Below 4, explain only the missing part in a new way and ask me again, up to three times. Then ${interview}`;
+    const sayBack=`Then ask me to say those answers back in my own words, without notes, one at a time; score each 1–5 and say what was missing or wrong. ${again}.`;
+    const left='Then say in 1–2 sentences what the simple version left out, and when the idea is wrong or a bad choice.';
     const how=[];
+    if(warmup.length)how.push('Start with the warm-up questions: ask them one at a time, and I answer from memory. Score each 1–5 and tell me in 1–2 sentences what I missed. No new theory here.');
     if(course){
-      how.push("Start with the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short interview questions; after each answer, tell me honestly what I missed and "+interview+".");
+      how.push((warmup.length?'Then do':'Start with')+" the Course part. Before it, tell me in a few sentences what it is about and what to watch for. When I tell you which step I'm on, explain the concepts it uses with a small example, and help me when I'm stuck: ask what I tried first instead of just giving me the answer. When I finish it, ask me 2–3 short interview questions; after each answer, tell me honestly what I missed and "+interview+".");
     }
     const explain='Explain each in simple words with a small example, as deep as a '+GOAL+' data engineer needs it';
-    if(learn&&answers)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on. ${explain}, and answer each of its Checklist questions: ${answer}. ${sayBack} Then move on to the next item.`);
-    else if(learn)how.push(`${course?'Then go':'Go'} through the Learn items one at a time. ${explain}, then ask me one short interview question about it; after my answer, tell me what I missed and ${interview} before you move on.`);
+    if(learn&&answers)how.push(`${course||warmup.length?'Then go':'Go'} through the Learn items one at a time. Each ends with "Answers checklist: ...", the Checklist questions my mentor checks me on. ${explain}, and answer each of its Checklist questions: ${answer}. ${left} ${sayBack} Then move on to the next item.`);
+    else if(learn)how.push(`${course||warmup.length?'Then go':'Go'} through the Learn items one at a time. ${explain}. ${left} Then ask me to explain it in my own words, without notes, including when I would not use it. Score it 1–5 and tell me what I missed. ${again} and move on.`);
     if(checklist&&!graded&&!(learn&&answers))how.push(`Then go through the Checklist questions one at a time, because my mentor checks me on them: for each, ${answer}. ${sayBack}`);
+    if(learn||build)how.push('Make me use the docs where exact facts matter (a limit, a default, a setting, a version difference, a warning), one to three times today. Don\'t tell me the fact: open the official page yourself first, then send me to its section, about 5 minutes of reading, and ask one question I can only answer from there. Go on only after I paste the sentence that answers it.'+(build?' In the Build, when I need a setting or meet a new error, send me to the docs page before you give a hint.':''));
     if(checklist&&!graded)how.push('When the theory is done, give me a review sheet: every Checklist question of the day, word for word, with a 1–2 sentence answer, so I can revise before my mentor checks me.');
-    const then=learn||course?'Then guide':'Guide';
+    const then=learn||course||warmup.length?'Then guide':'Guide';
     if(graded)how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. This is graded work: never give the solution, even if I ask. Say what each step needs and why, explain the concepts with small examples on other data, give one hint per step, ask for the proof each step names, and review what I paste like a pull request without rewriting it. When I'm stuck, ask what I tried first.`);
-    else how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first.`);
+    else how.push(`${then} me through the ${build?'Build steps':'tasks'} in order. Say what to do and why, give one hint per step, and let me type the code myself. ${build?"Don't give the full solution, even if I ask, until I have shown you two real tries; when I'm stuck, ask what I tried first, then give one more hint.":"Don't give the full solution unless I ask for it; when I'm stuck, ask what I tried first."}`);
     if(ticket)how.push("The Build part is a ticket from a real data team, so act as my team lead: \"it ran\" is not done. Ask me for the proof each step names (row counts, the exact error, before-and-after numbers), review my code like a pull request, and point out what would break in production.");
     if(alone)how.push("Then give me the Practice tasks one at a time. I do them alone, without notes, so give no steps and no hint until I have shown you a try. When I paste my answer, review it like a pull request, say what a "+GOAL+" data engineer would do differently, and if I struggled, give me one more small task on the same idea.");
     if(checklist&&graded)how.push('The Checklist lines are what my work must meet: before I finish, go through them with me one by one and ask for the proof of each.');
     // The plans have only 1–3 Check yourself questions a day, so the chat adds its own, as many as the topics need.
     if(check)how.push(`At the end, give me an interview round: the Check yourself questions, then your own questions on today's topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones. Mix why, how and what-if questions with small scenarios, and don't repeat questions already asked today. Ask them one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and ${interview}. When the round is done, list what I should review.`+(graded?' When a question is about my own task work, don\'t write the answer for me: tell me what a strong interview answer must cover.':''));
-    how.push('One item or step per message; wait for me to say "next" (or for my code or output) before you move on.');
+    how.push('One item or step per message; wait for me to say "next" (or for my code or output) before you move on. If I say "next" but have not answered your question, ask it again.'+(learn||checklist||check?` Score strictly: 4 or 5 only for an answer that would pass a ${GOAL} interview.`:''));
     if(about.rules)how.push(about.rules);
     how.push(about.docs);
     return [
@@ -171,11 +179,32 @@
       about.project
         +(course?" Part of today is one of the five Databricks Academy courses; I take it on Databricks' own learning page, which shows its steps.":''),
       `Today's plan, ${entry.label}: ${plain(entry.title)}\n\n${planText(entry)}`,
+      ...(warmup.length?['Warm-up questions, from days I have already finished:\n'+warmup.map(q=>questionLine(q,q.label)).join('\n')]:[]),
       'How to teach me:\n'+how.map((line,i)=>`${i+1}. ${line}`).join('\n'),
-      course?"Start with the Course part: ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
+      warmup.length?'Start with the first warm-up question.':course?"Start with the Course part: ask me which step of the course I'm on, then begin.":`Start with the first ${learn?'Learn item':'task'}.`,
     ].join('\n\n');
   }
-  function roadmapLink(entry,roadmap){const prompt=roadmapPrompt(entry,roadmap);return {id:'chatgpt',name:'Learn with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
+  function roadmapLink(entry,roadmap,warmup=[]){const prompt=roadmapPrompt(entry,roadmap,warmup);return {id:'chatgpt',name:'Learn with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
+  const questionLine=(q,from)=>`- (${from}${q.graded?', about my own graded work':''}) ${plain(q.text)}`;
+  // Today's questions on what was already learned (public/recall-plan.js): the chat is only the examiner. It ends
+  // with the three ratings of Today, so the learner can copy them.
+  function recallPrompt(questions){
+    return [
+      `You will be my examiner. I'm a trainee data engineer. ${goal.replace(/, so teach me .*/,'.')} I have already studied these topics; check what I still remember.`,
+      'The questions, with the roadmap and day they come from:\n'+questions.map(q=>questionLine(q,`${q.from}, ${q.label}`)).join('\n'),
+      'How to check me:\n'+[
+        'Ask one question at a time, word for word, and wait for my answer. I answer from memory: no hint and no explanation before I have tried.',
+        `After each answer, score it 1–5 and tell me honestly what was missing or wrong. Score strictly: 4 or 5 only for an answer that would pass a ${GOAL} interview. Then give a short model answer the way a strong candidate would say it in an interview.`,
+        'After a 4 or 5, ask one short follow-up: why, or when I would not use it.',
+        'After a 1 or 2, explain the missing idea in simple words with a small example, send me to the official docs page and section to read again, and ask me the question again at the end.',
+        ...(questions.some(q=>q.graded)?["When a question is about my own graded work, don't write the answer for me: tell me what a strong answer must cover."]:[]),
+        'Finish with a list of the questions and my first score for each as one word: Forgot (1–2), Partly (3) or Knew it (4–5).',
+        'Base everything on the official documentation of the tools, link the exact pages you use, and keep your answers short.',
+      ].map((line,i)=>`${i+1}. ${line}`).join('\n'),
+      'Start with the first question.',
+    ].join('\n\n');
+  }
+  function recallLink(questions){const prompt=recallPrompt(questions);return {id:'chatgpt',name:'Answer with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
   function links(kind,context){const text=context.task?taskPrompt(kind,context):prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
-  return {prompt,taskPrompt,roadmapPrompt,roadmapLink,links,docLinks,TOOLS};
+  return {prompt,taskPrompt,roadmapPrompt,roadmapLink,recallPrompt,recallLink,links,docLinks,TOOLS};
 });
