@@ -735,14 +735,25 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   - **The docs:** one to three times a day, where exact facts matter (limits, defaults, settings, versions,
     warnings), the chat doesn't tell the fact. It sends the learner to the official page and goes on only
     when the sentence that answers its question is pasted. In the Build, a new error means the docs first.
-  - **The hands-on part:** the Build steps in order (what to do and why, one hint per step, the learner
-    types the code, the full solution only after two real tries), then an interview round: the Check yourself
+  - **The hands-on part**, as much help as the day's AI mode allows (see "AI modes" below): one hint per step, a
+    hint only after the learner's own try, or no help until the finished work comes back for a review. The
+    learner always types the code, and the full solution comes only after two real tries. Then an interview round: the Check yourself
     questions plus the chat's own, as many as the day's topics need (more for important, long or deep
     ones). Every check (a short question, a say-back, Check yourself) ends with a short model answer
     the way a strong candidate would say it in an interview; on graded days a question about the
     learner's own task work gets only what a strong answer must cover. Job tickets
     make the chat a team lead; on graded days it gives hints only and goes through the task's checklist
     as what the work must meet.
+
+  **AI modes.** The goal is a developer who can work with AI closed and uses it only as a tool, so every study day of the
+  five roadmaps says how much AI may help (`public/ai-mode.js`, `AiMode`): **AI teaches** on the first days of new tools,
+  **You first** on most days, and **AI closed** on more and more days towards the end: repair drills, SQL and test days,
+  repeated work and the capstones. On an AI-closed day the learner reads the docs before the chat tests them, does the hands-on part
+  alone, brings the finished work for a review, and finds a planted mistake in code the chat writes. The mode is the
+  `<!-- ai: teach|try|off -->` line under the day's heading in the Markdown and `ai` in the JSON; the page and
+  Today's card show it, with a "Stuck? Do this before you open AI" list on the page. When you change a mode, change
+  the day list under "Learn to work without AI" and the "Work without AI" tracker too: `test/ai-mode.test.js`
+  compares them. The mode is not a task, so changing it never moves a tick.
 
   Links stay under 20,000 characters (chatgpt.com accepted a 32,000-character `?q=` link when this
   was checked on 2026-12-22).
@@ -916,6 +927,9 @@ unfinished step of the **data engineering track**, in this order (`public/track-
    `/databricks.html` (`progress.checked["databricks:d3"]`).
 8. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
+
+**The daily problems are done with AI closed**: a line above them asks for 25 minutes alone, and to rate a problem
+"Needed help" when AI or a solution was used, which brings it back soon.
 
 **Remember: questions on what was learned.** Today starts with five questions from the roadmaps
 (`public/recall-plan.js`, `RecallPlan`; about two minutes each, one task in the day's progress ring):
