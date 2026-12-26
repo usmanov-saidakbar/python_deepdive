@@ -126,6 +126,19 @@ test('every Databricks day gets one Learn with ChatGPT link that carries its pro
 // ---- Web APIs roadmap: its own learner, project and scraping rules ----
 const apisRoadmap = require('../data/apis-roadmap.json');
 
+test('the points a topic must cover are in the prompt, and the chat has to account for every one', () => {
+  const day = aws.days.find(d => d.number === 4), text = AiTutor.roadmapPrompt(day, 'aws');
+  const points = day.blocks.flatMap(b => b.items || []).flatMap(i => i.must || []);
+  assert.ok(points.length > 20);
+  assert.equal((text.match(/^  \+ /gm) || []).length, points.length);
+  for (const part of ['  + Common mistake: `hour` on a small table makes thousands of tiny files.', '  + Docs: how old must a snapshot be before `VACUUM` removes it by default? VACUUM (https://docs.aws.amazon.com/athena/latest/ug/vacuum-statement.html)',
+    'The lines with "+" under a Learn item are what it must cover, at least. Cover every one', 'three groups: explained well, weak, not covered',
+    'only where I need them: for the points that start with "Docs:", and when today\'s work depends on an exact limit', 'Then don\'t tell me the fact.'])
+    assert.ok(text.includes(part), part);
+  // A day without such points keeps the shorter prompt.
+  assert.doesNotMatch(AiTutor.roadmapPrompt(entry('Day 3')), /lines with "\+"|start with "Docs:"/);
+});
+
 test('a Web APIs roadmap day prompt is about that roadmap, not Databricks, and keeps the scraping rules', () => {
   const day = apisRoadmap.days.find(d => d.label === 'Day 7');
   const text = AiTutor.roadmapPrompt(day, 'apis');
@@ -192,9 +205,9 @@ test('an AWS day prompt uses the Databricks prompt with the AWS learner, a stron
   for (const part of ['You will be my instructor for today. My goal is to reach strong middle data engineer level', 'aws-data-platform', 'Azure DevOps',
     'Day 6: Change data capture and AWS DMS', 'Ticket: "The lake shows yesterday\'s orders', 'Practice — on your own, about 45 minutes:',
     '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it',
-    '3. Then guide me through the Build steps in order', '4. The Build part is a ticket from a real data team, so act as my team lead',
-    '5. Then give me the Practice tasks one at a time. I do them with this chat closed and without notes, so give no steps and no hint: wait for my answer.',
-    '6. At the end, give me an interview round', 'Give me infrastructure as Terraform, not console clicks', 'remind me to destroy what must not run overnight',
+    '2. The lines with "+" under a Learn item', '4. Then guide me through the Build steps in order', '5. The Build part is a ticket from a real data team, so act as my team lead',
+    '6. Then give me the Practice tasks one at a time. I do them with this chat closed and without notes, so give no steps and no hint: wait for my answer.',
+    '7. At the end, give me an interview round', 'Give me infrastructure as Terraform, not console clicks', 'remind me to destroy what must not run overnight',
     'Never ask for or let me paste an access key', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /Databricks|graded work/);

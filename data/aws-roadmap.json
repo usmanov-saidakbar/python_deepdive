@@ -196,7 +196,7 @@
      "ordered": false,
      "items": [
       {
-       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. ChatGPT explains it. Open the page only when ChatGPT sends you there or when your work needs an exact fact: a limit, a default, a setting, a version or a warning. Then say it in your own words."
+       "text": "**Learn — about 1 hour 15 minutes:** One idea per line with its official page. \"Must cover\" under a line opens its key points. ChatGPT must teach all of them, and you can check that it did. Open the page only when ChatGPT sends you there or when your work needs an exact fact: a limit, a default, a setting, a version or a warning. Then say it in your own words."
       },
       {
        "text": "**Build — job task, about 4 hours:** A ticket. Type the code yourself. Each line has a proof."
@@ -314,34 +314,85 @@
      "items": [
       {
        "text": "Infrastructure as code: you describe the end state, and Terraform works out the steps. [What is Terraform?](https://developer.hashicorp.com/terraform/intro)",
+       "must": [
+        "Declarative: the code says what must exist, not the steps. Applying the same code twice changes nothing the second time.",
+        "Why teams want it: changes are reviewed in a pull request, dev and prod come from the same code, and you can rebuild after a mistake.",
+        "Drift: somebody changes a resource by hand, and the next plan wants to change it back.",
+        "When not: a quick look around in the console is fine, but nothing that other people depend on."
+       ],
        "id": "d1-1"
       },
       {
        "text": "The loop: `init`, `plan`, `apply`, `destroy`. Reading a plan is the most important skill of the day. [Terraform workflow](https://developer.hashicorp.com/terraform/intro/core-workflow)",
+       "must": [
+        "What each command does: `init` downloads providers and connects the backend, `plan` compares, `apply` changes, `destroy` removes what the state knows.",
+        "The signs in a plan: `+` create, `~` change in place, `-` destroy, `-/+` replace.",
+        "Common mistake: not seeing a `-/+` on a database. A replace deletes the old one, with its data.",
+        "A plan can pass and the apply still fail, for example because of a missing permission or a bucket name that is taken."
+       ],
        "id": "d1-2"
       },
       {
        "text": "Providers, resources, data sources, variables and outputs. [Terraform language](https://developer.hashicorp.com/terraform/language)",
+       "must": [
+        "A resource creates and owns a thing. A data source only reads a thing that already exists.",
+        "A reference such as `aws_s3_bucket.raw.arn` passes a value and also tells Terraform the order.",
+        "Variables are inputs, outputs are results for others, and locals are names for values you repeat.",
+        "`.terraform.lock.hcl` fixes the provider versions for the whole team, so it belongs in Git."
+       ],
        "id": "d1-3"
       },
       {
        "text": "State: the file that connects your code to the real resources. It can hold passwords, so it is never in Git. [State](https://developer.hashicorp.com/terraform/language/state)",
+       "must": [
+        "The state links each block in your code to one real object. Without it, Terraform would try to create everything again.",
+        "A plan compares three things: your code, the state, and what really exists now.",
+        "`sensitive = true` hides a value on the screen, but the state still holds it as plain text.",
+        "Common mistake: editing the state file by hand, or keeping the only copy on a laptop."
+       ],
        "id": "d1-4"
       },
       {
        "text": "The S3 backend: state in a bucket, with a lock so two people can't apply at once. [S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)",
+       "must": [
+        "Why remote: the team shares one state, it survives your laptop, and it can be locked.",
+        "With a lock, a second apply at the same time stops with an error instead of overwriting the first one's work.",
+        "Versioning on the state bucket lets you go back to an older state after a mistake.",
+        "Older projects lock with a DynamoDB table. That way is deprecated now.",
+        "Docs: which argument turns on the lock in S3, and is it on or off by default?"
+       ],
        "id": "d1-5"
       },
       {
        "text": "S3: buckets, objects and keys. There are no folders, only key prefixes. [What is Amazon S3?](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html)",
+       "must": [
+        "The key is the whole name. `raw/2026/` is only the start of a key, so \"renaming a folder\" means copying and deleting every object.",
+        "You replace an object as a whole; you can't change one row inside a file. That is why data lakes write new files.",
+        "After a successful write, the next read or list already sees the object. Old advice about \"eventual consistency\" is out of date.",
+        "By default a bucket name must be unique across all AWS accounts, not only yours.",
+        "You pay for storage, for requests and for data that leaves the Region."
+       ],
        "id": "d1-6"
       },
       {
        "text": "S3 is private and encrypted by default, and Block Public Access keeps it that way. [Blocking public access](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)",
+       "must": [
+        "Block Public Access wins over a bucket policy or an ACL that would open the bucket.",
+        "New objects are encrypted by default with keys that S3 manages (SSE-S3).",
+        "Encryption doesn't stop a user or role that has read permission: S3 decrypts the file for them.",
+        "Common mistake: \"private\" is not \"safe\". A policy with `s3:*` on `*` still opens the bucket to everyone who has that policy."
+       ],
        "id": "d1-7"
       },
       {
        "text": "IAM: users, roles and policies. A role gives temporary credentials, so pipelines use roles and never users. [How IAM works](https://docs.aws.amazon.com/IAM/latest/UserGuide/intro-structure.html)",
+       "must": [
+        "A policy statement has an effect, actions, resources and sometimes conditions.",
+        "A role has no password. Something assumes it and gets credentials that expire.",
+        "Everything is denied by default, an Allow opens it, and an explicit Deny always wins.",
+        "Least privilege: `s3:GetObject` on one prefix instead of `s3:*` on everything.",
+        "Common mistake: `s3:ListBucket` needs the bucket's ARN, but `s3:GetObject` needs the ARN with `/*` at the end."
+       ],
        "id": "d1-8"
       }
      ]
@@ -485,30 +536,73 @@
      "items": [
       {
        "text": "Input variables with types, defaults and `validation`; locals; outputs. [Input variables](https://developer.hashicorp.com/terraform/language/values/variables)",
+       "must": [
+        "Types (`string`, `number`, `bool`, `list`, `map`, `object`) stop a wrong value before anything is created.",
+        "`validation` rejects a bad value with your own message, for example an environment that is not `dev` or `prod`.",
+        "Use a variable when the value differs between environments, and a local when it is only a repeated name.",
+        "`sensitive = true` hides the value in the output, but not in the state.",
+        "Docs: a variable has a default, a `TF_VAR_` value, a line in `terraform.tfvars` and a `-var` option. Which one wins?"
+       ],
        "id": "d2-1"
       },
       {
        "text": "`for_each` against `count`, and why `count` breaks when you remove an item from the middle. [for_each](https://developer.hashicorp.com/terraform/language/meta-arguments/for_each)",
+       "must": [
+        "`count` names copies by number (`[0]`, `[1]`). Remove the first one, and every later one gets a new number, so Terraform changes or replaces them.",
+        "`for_each` names copies by key, so removing one touches only that one. It needs a map or a set of strings.",
+        "The keys must be known at plan time, so never use an ID that AWS creates during the apply.",
+        "When `count` is fine: a switch, such as `count = var.enabled ? 1 : 0`."
+       ],
        "id": "d2-2"
       },
       {
        "text": "Modules: a folder with inputs and outputs that you can reuse. [Modules](https://developer.hashicorp.com/terraform/language/modules)",
+       "must": [
+        "The root module calls child modules. A child sees only the inputs you pass and gives back only its outputs.",
+        "A good module does one job, for example \"a private bucket with encryption and lifecycle rules\".",
+        "When not: a module around one single resource only adds a layer to read.",
+        "Pin the version of a module that comes from a registry or from Git, so a change can't surprise you."
+       ],
        "id": "d2-3"
       },
       {
        "text": "`depends_on` and the graph: Terraform finds the order from references. [depends_on](https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on)",
+       "must": [
+        "A reference already sets the order. Resources without a link between them are created at the same time.",
+        "`depends_on` is for a hidden dependency: a job refers to its role, but also needs the role's policy to exist first.",
+        "Why it is the last resort: Terraform knows less at plan time and may want to replace more than it has to."
+       ],
        "id": "d2-4"
       },
       {
        "text": "`lifecycle`: `prevent_destroy`, `ignore_changes` and `create_before_destroy`. [lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle)",
+       "must": [
+        "`prevent_destroy` stops a plan that would destroy the resource. It no longer helps when you delete the whole block.",
+        "`ignore_changes` is for values that something else changes. Name single attributes, because `all` hides real drift.",
+        "`create_before_destroy` builds the new one first, and fails when the name must be unique.",
+        "Decide for your own project: which of the three belongs on the state bucket, and why?"
+       ],
        "id": "d2-5"
       },
       {
        "text": "Writing policies as code with `aws_iam_policy_document` instead of JSON text. [Data source reference](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/iam_policy_document)",
+       "must": [
+        "The data source only builds JSON. Nothing exists in AWS until you attach it to a role or a bucket.",
+        "Terraform checks the structure and fills in ARNs from references, so there are no typos in copied JSON.",
+        "A role for a job needs two documents: who may assume it (`principals`) and what it may do.",
+        "A statement without `effect` means Allow, so write the effect out."
+       ],
        "id": "d2-6"
       },
       {
        "text": "S3 storage classes and lifecycle rules, because storage you forget is storage you pay for. [Managing the lifecycle of objects](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html)",
+       "must": [
+        "A transition moves objects to a cheaper class. An expiration deletes them.",
+        "With versioning on, expiration only adds a delete marker. Old versions stay, and cost money, until a noncurrent rule removes them.",
+        "Unfinished multipart uploads are invisible in a normal listing but cost money. Add a rule that aborts them.",
+        "Common mistake: moving millions of tiny files. Each transition is a paid request, which can cost more than it saves.",
+        "Docs: below which object size does a lifecycle rule not move an object by default? [Transitions](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html)"
+       ],
        "id": "d2-7"
       }
      ]
@@ -648,26 +742,65 @@
      "items": [
       {
        "text": "The Glue Data Catalog keeps databases, tables, columns and partitions. It holds no data, only the description and the S3 location. [Data Catalog](https://docs.aws.amazon.com/glue/latest/dg/catalog-and-crawler.html)",
+       "must": [
+        "A table entry holds the columns and types, the file format, the S3 location and the partitions.",
+        "Many engines share it: Athena, Glue, Redshift and EMR see the same table, so nobody describes the files twice.",
+        "Dropping an external table removes only the description. The files stay in S3.",
+        "Common mistake: the files change but the catalog doesn't, so queries fail, show NULLs or miss new partitions."
+       ],
        "id": "d3-1"
       },
       {
        "text": "Athena is a serverless SQL engine built on Trino. It reads files in S3 and uses the Data Catalog. [What is Amazon Athena?](https://docs.aws.amazon.com/athena/latest/ug/what-is.html)",
+       "must": [
+        "Nothing to start or stop: each query gets workers, reads the files and leaves a result file in S3.",
+        "Schema on read: the table's types are applied to the files at query time, so a wrong type shows up only then.",
+        "Good for: questions on files, light transformations and reports.",
+        "When not: many tiny queries that must answer in milliseconds, or the database behind an app.",
+        "Result files pile up, so the result location needs a lifecycle rule."
+       ],
        "id": "d3-2"
       },
       {
        "text": "You pay for scanned bytes, so partitions and columnar files make queries both faster and cheaper. [Partition your data](https://docs.aws.amazon.com/athena/latest/ug/partitions.html)",
+       "must": [
+        "A filter on the partition column skips whole folders. A filter on another column doesn't.",
+        "Parquet stores columns separately, so naming two columns reads much less than `SELECT *`.",
+        "Too many small partitions make queries slower: more folders to plan and more tiny files to open.",
+        "`MSCK REPAIR TABLE` finds only folders written as `key=value`. For others you add the partitions yourself.",
+        "Docs: what is the smallest amount you pay for in one query, and are failed queries billed? [Athena pricing](https://aws.amazon.com/athena/pricing/)"
+       ],
        "id": "d3-3"
       },
       {
        "text": "Workgroups: result location, limits and cost control for each team. [Workgroups](https://docs.aws.amazon.com/athena/latest/ug/workgroups-manage-queries-control-costs.html)",
+       "must": [
+        "One workgroup for each team or purpose: its own result location, settings, costs and IAM access.",
+        "\"Enforce settings\" means that a user can't choose another result location or switch off encryption.",
+        "Two kinds of limit: the one for each query cancels it, the one for the whole workgroup only sends an alarm.",
+        "A cancelled query is still billed for what it had already scanned."
+       ],
        "id": "d3-4"
       },
       {
        "text": "Crawlers guess the schema. They are good for looking around, but in production most teams define tables in code. [Crawlers](https://docs.aws.amazon.com/glue/latest/dg/add-crawler.html)",
+       "must": [
+        "A crawler reads some files, guesses the format and the columns, and writes a table into the catalog.",
+        "It can guess wrong: a text column becomes a number, or files with small differences become many tables.",
+        "In production, a table in code is reviewed in a pull request. A crawler changes the schema without asking.",
+        "When it is fine: a folder of unknown files that you want to look at once."
+       ],
        "id": "d3-5"
       },
       {
        "text": "CTAS: create a new table, in a better format, from a query. [Creating a table from query results](https://docs.aws.amazon.com/athena/latest/ug/ctas.html)",
+       "must": [
+        "One statement creates the table and writes its files, with the format, compression and partitions you choose.",
+        "The partition columns must come last in the `SELECT`.",
+        "The target folder must be empty, so a rerun fails until you drop the table and delete its files.",
+        "A view stores only the query and runs it each time. CTAS stores the result, which gets old.",
+        "Docs: how many partitions can one CTAS query write, and what do you do when you have more? [The 100 partition limit](https://docs.aws.amazon.com/athena/latest/ug/ctas-insert-into.html)"
+       ],
        "id": "d3-6"
       }
      ]
@@ -811,30 +944,75 @@
      "items": [
       {
        "text": "The problem: a folder of Parquet files has no transactions, no updates and no safe schema change. A table format adds them. [Iceberg documentation](https://iceberg.apache.org/docs/latest/)",
+       "must": [
+        "While a job adds its files one by one, readers see half of the new data. A failed job leaves files behind.",
+        "To change one row you must find and rewrite a whole file yourself, and nothing stops two jobs from doing it at once.",
+        "Planning a query means listing every folder, which is slow with thousands of partitions.",
+        "Iceberg and Delta Lake solve the same problem with different metadata files.",
+        "When not: small data that is written once and never changed is fine as plain Parquet."
+       ],
        "id": "d4-1"
       },
       {
        "text": "The layers: catalog → metadata file → manifest list → manifests → data files. Draw this from memory; it is asked in interviews. [Iceberg table spec](https://iceberg.apache.org/spec/)",
+       "must": [
+        "The catalog keeps one pointer: which metadata file is the current one. A commit swaps this pointer in one step.",
+        "The metadata file holds the schema, the partition rules and the list of snapshots.",
+        "Each snapshot has one manifest list. It points to manifests, which list the data files with their partition values and column statistics.",
+        "Why so many layers: a reader finds its files without listing folders, and skips files that can't match.",
+        "Common mistake: deleting files in S3 by hand. The metadata still points to them, so queries fail."
+       ],
        "id": "d4-2"
       },
       {
        "text": "A snapshot is the full state of the table at one moment. Every write makes a new one, and readers never see half a write. [Reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "must": [
+        "A reader keeps the snapshot it started with, without a lock, even while others write.",
+        "A new snapshot reuses the unchanged files, so it is not a full copy.",
+        "Time travel reads an older snapshot, and a rollback makes an older one current again.",
+        "Every snapshot keeps its old files alive, so storage grows until you expire snapshots."
+       ],
        "id": "d4-3"
       },
       {
        "text": "Hidden partitioning: you partition by `day(pickup)`, and users just filter on `pickup`. [Partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "must": [
+        "Iceberg works out the partition value from the column. Nobody fills in or filters an extra date column.",
+        "With Hive-style partitions, a query without the filter on the extra column reads the whole table.",
+        "The transforms: `year`, `month`, `day`, `hour`, `bucket` and `truncate`.",
+        "Common mistake: `hour` on a small table makes thousands of tiny files."
+       ],
        "id": "d4-4"
       },
       {
        "text": "Schema evolution works because every column has an id, not only a name. [Evolution](https://iceberg.apache.org/docs/latest/evolution/)",
+       "must": [
+        "Adding, dropping, renaming or reordering a column changes only metadata. No data file is rewritten.",
+        "Because of the ids, a new column with an old name starts empty. It never shows the old column's data.",
+        "Types can only get wider, such as `int` to `long`. Text to number is not allowed.",
+        "A rename is safe for the table, but not for the jobs and reports that use the old name."
+       ],
        "id": "d4-5"
       },
       {
        "text": "Iceberg in Athena: it creates and changes version 2 tables only, and it writes updates as delete files next to the data. [Query Iceberg tables](https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg.html)",
+       "must": [
+        "You create it with `CREATE TABLE`, not `CREATE EXTERNAL TABLE`, and with `'table_type' = 'ICEBERG'`.",
+        "`MERGE` updates, inserts and deletes in one commit. It fails when two source rows match the same target row.",
+        "Delete files make writing fast and reading slower: the reader must combine them with the data each time.",
+        "Athena always writes this way, also when the table's properties ask for something else."
+       ],
        "id": "d4-6"
       },
       {
        "text": "`OPTIMIZE` joins small files, and `VACUUM` removes old snapshots and files nobody uses. [Optimize Iceberg tables](https://docs.aws.amazon.com/athena/latest/ug/querying-iceberg-data-optimization.html)",
+       "must": [
+        "`OPTIMIZE` also merges delete files into the data files, so readers have less to combine.",
+        "A `WHERE` on partition columns limits the work to a few partitions. Another column makes it fail.",
+        "`OPTIMIZE` alone makes storage grow: the old files stay until `VACUUM` removes their snapshots.",
+        "After `VACUUM`, you can't time travel to the snapshots it removed.",
+        "Docs: how old must a snapshot be before `VACUUM` removes it by default? [VACUUM](https://docs.aws.amazon.com/athena/latest/ug/vacuum-statement.html)"
+       ],
        "id": "d4-7"
       }
      ]
@@ -978,30 +1156,73 @@
      "items": [
       {
        "text": "Glue runs your Spark code on workers that AWS starts for you. You choose the worker type and the number. [Spark jobs in Glue](https://docs.aws.amazon.com/glue/latest/dg/etl-jobs-section.html)",
+       "must": [
+        "A driver plans the work and executors run the tasks: the same Spark as in Databricks, but no cluster to keep.",
+        "A job is a script in S3, a role, a Glue version, workers and a timeout.",
+        "Where to look when it fails: the error message of the run first, then its logs in CloudWatch.",
+        "When not: a small file (a small Python function is cheaper) or plain SQL on tables (Athena is simpler)."
+       ],
        "id": "d5-1"
       },
       {
        "text": "Glue versions decide the Spark, Python and Iceberg versions. Use 6.0 here: Spark 4.1 and Iceberg 1.11. [Glue versions](https://docs.aws.amazon.com/glue/latest/dg/release-notes.html)",
+       "must": [
+        "Write the version in Terraform. A job without one gets the default of the day it was created.",
+        "An upgrade is a change with risk: run it in dev on the same data and compare the results.",
+        "Spark 4 uses ANSI mode by default: a bad cast or an overflow stops the job instead of giving NULL or a wrong number.",
+        "Old versions reach their end of life, so check the table before you copy an old job."
+       ],
        "id": "d5-2"
       },
       {
        "text": "Worker types, DPUs, Auto Scaling and what you pay for. [Worker types](https://docs.aws.amazon.com/glue/latest/dg/worker-types.html)",
+       "must": [
+        "One DPU is 4 vCPUs and 16 GB of memory. G.1X is 1 DPU, G.2X is 2, and R types have more memory.",
+        "Cost = DPUs × hours × price. You pay by the second, with a minimum.",
+        "One worker is the driver, so two workers leave one executor for the real work.",
+        "More workers help only when the work can be split. One big gzip file keeps one task busy.",
+        "Docs: how many DPUs and how much time do you pay for at least in a Spark job? [Glue pricing](https://aws.amazon.com/glue/pricing/)"
+       ],
        "id": "d5-3"
       },
       {
        "text": "`GlueContext` and DynamicFrames against plain Spark DataFrames. Most new code uses DataFrames. [DynamicFrame class](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-api-crawler-pyspark-extensions-dynamic-frame.html)",
+       "must": [
+        "A DynamicFrame needs no schema first. A column with two types becomes a `choice`, which you must resolve.",
+        "When it helps: messy sources and job bookmarks.",
+        "Why DataFrames are the default: the same code runs in tests, on Databricks and on EMR, and Spark can optimize it.",
+        "`toDF()` and `fromDF()` change one into the other."
+       ],
        "id": "d5-4"
       },
       {
        "text": "Job parameters: your own (`--month`) and the special ones (`--datalake-formats`, `--conf`). [Job parameters](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-glue-arguments.html)",
+       "must": [
+        "`getResolvedOptions` reads them. Every value is text, and a missing required name stops the job.",
+        "The job has default arguments, and one run can override them. That is how you load another month.",
+        "Never put a password in a parameter: people who can see the job can read it.",
+        "Common mistake: choosing a name that Glue uses itself, such as `--conf` or `--mode`."
+       ],
        "id": "d5-5"
       },
       {
        "text": "The settings that connect Spark to Iceberg through the Glue catalog. [Using Iceberg in Glue](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-etl-format-iceberg.html)",
+       "must": [
+        "Four parts: the Iceberg extensions, a catalog name, `GlueCatalog` behind that name, and `S3FileIO` with a warehouse path.",
+        "The catalog name you choose is the first part of every table name: `glue_catalog.silver.trips`.",
+        "The settings must exist before the Spark session starts, so they go into `--conf` or the session builder.",
+        "Without the extensions, `MERGE` and the maintenance procedures don't work."
+       ],
        "id": "d5-6"
       },
       {
        "text": "Run and test Glue code locally in Docker, so a typo costs nothing. [Develop with a Docker image](https://docs.aws.amazon.com/glue/latest/dg/develop-local-docker-image.html)",
+       "must": [
+        "The image has the same Spark and libraries as the job, so most errors appear on your Mac for free.",
+        "Put the logic into functions that take and return DataFrames. Then a test needs no AWS.",
+        "What it can't show: the permissions of the job's role, the real data size and the network.",
+        "When the container needs S3, give it a profile with few rights, never keys inside the image."
+       ],
        "id": "d5-7"
       }
      ]
@@ -1149,26 +1370,63 @@
      "items": [
       {
        "text": "CDC ships every insert, update and delete. Asking for new rows by `updated_at` misses deletes and everything between two runs. [CDC with DMS](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html)",
+       "must": [
+        "Asking by `updated_at` sees only the last state. The log has every change, also deletes.",
+        "Full load plus CDC: copy the table first, keep the changes that happen meanwhile, then apply them.",
+        "Changes need a key and an order: for each key, the newest change wins.",
+        "When not: for a small table that is needed once a day, a full copy every night is simpler."
+       ],
        "id": "d6-1"
       },
       {
        "text": "PostgreSQL writes every change to the WAL first. Logical decoding turns it into rows. [Logical decoding](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)",
+       "must": [
+        "The WAL exists for crash recovery. Logical decoding only reads it a second time.",
+        "It needs `wal_level = logical`. On RDS you set that through a parameter, not directly.",
+        "Only committed transactions come out, in the order of their commits.",
+        "Changes to the table itself, such as a new column, are not part of the decoded rows."
+       ],
        "id": "d6-2"
       },
       {
        "text": "A replication slot remembers how far the reader is. If the reader stops, the WAL grows until the disk is full. [Replication slots](https://www.postgresql.org/docs/current/warm-standby.html#STREAMING-REPLICATION-SLOTS)",
+       "must": [
+        "Each reader has its own slot, and PostgreSQL keeps the WAL until that reader confirms it.",
+        "Common mistake: deleting the reader but not its slot. The WAL grows until the source database stops.",
+        "After a crash, a slot may send recent changes again, so the target must accept the same change twice.",
+        "Watch it: compare the slot's position with the current WAL position, and set an alarm."
+       ],
        "id": "d6-3"
       },
       {
        "text": "The parts of DMS: replication instance, source endpoint, target endpoint and task. [How DMS works](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html)",
+       "must": [
+        "The replication instance is a server in your VPC. You pay for it by the hour, also when no task runs.",
+        "An endpoint is a connection with its settings. Test it from the instance, because that is where the network fails.",
+        "Three kinds of task: full load, full load plus changes, or only changes.",
+        "DMS moves data, not a whole database: don't expect every index, default value and foreign key on the target."
+       ],
        "id": "d6-4"
       },
       {
        "text": "What RDS PostgreSQL needs before CDC works. [PostgreSQL as a DMS source](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Source.PostgreSQL.html)",
+       "must": [
+        "`rds.logical_replication = 1` in a parameter group, and then a reboot, because the parameter is static.",
+        "A database user with the `rds_replication` role and `SELECT` on the tables, not the admin user.",
+        "A primary key on every table. Without one, updates and deletes can't be matched to a row.",
+        "A security group that lets the replication instance in on port 5432."
+       ],
        "id": "d6-5"
       },
       {
        "text": "What DMS writes to S3: full-load files, then change files with an `Op` column (I, U or D). [S3 as a DMS target](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Target.S3.html)",
+       "must": [
+        "The files are a log of changes, not the table. You need a `MERGE` to get the current state.",
+        "By default the changes are not in transaction order, so add a column that you can sort by.",
+        "A delete row holds the values from before the delete, with `Op` = D.",
+        "Parquet keeps the types. In CSV everything is text, also numbers, dates and the word `NULL`.",
+        "Docs: which two settings decide how often DMS writes a change file?"
+       ],
        "id": "d6-6"
       }
      ]
@@ -1312,26 +1570,66 @@
      "items": [
       {
        "text": "Zero-ETL is replication that AWS runs for you. It still copies data, still has a delay and still needs a primary key. [What is zero-ETL?](https://aws.amazon.com/what-is/zero-etl/)",
+       "must": [
+        "It starts with a full copy and then sends the changes, like DMS, but AWS runs it.",
+        "The tables arrive as they are in the source. Cleaning, modeling and tests are still your work.",
+        "When not: you must hide personal data before it lands, change it on the way, or use a source that is not supported.",
+        "You still watch it: how late is the data, and which tables failed?"
+       ],
        "id": "d7-1"
       },
       {
        "text": "RDS and Aurora integrations: sources, targets and requirements. [RDS zero-ETL integrations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.html)",
+       "must": [
+        "Source and target must be in the same Region. The target is Redshift or a SageMaker lakehouse.",
+        "The order of work: parameters, reboot, permission on the target, integration, then a database in Redshift made from it.",
+        "The new database in Redshift is read-only, so your own models go into another database.",
+        "A data filter chooses the databases and tables. Take only what you need."
+       ],
        "id": "d7-2"
       },
       {
        "text": "The parameters PostgreSQL needs. [Getting started](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.setting-up.html)",
+       "must": [
+        "You need your own parameter group, because the default one can't be changed, and then a reboot.",
+        "`rds.logical_replication` turns on the logical WAL, the same as for DMS.",
+        "Full replica identity writes the whole old row into the WAL: more WAL, but every change is complete.",
+        "Case-sensitive names must be switched on in the Redshift workgroup too.",
+        "Docs: what does the page say about `max_slot_wal_keep_size`, and what happens to the slot when the limit is reached?"
+       ],
        "id": "d7-3"
       },
       {
        "text": "The limits, which decide whether you can use it at all. [Limitations](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/zero-etl.reqs-lims.html)",
+       "must": [
+        "A table without a primary key is not replicated.",
+        "`ALTER TABLE` on the source can start a new copy of the table, and meanwhile you can't query it.",
+        "Foreign keys with `ON DELETE CASCADE` or `SET NULL` are not supported.",
+        "Read this page before you promise zero-ETL to anybody: one limit can end the plan.",
+        "Docs: which PostgreSQL versions can be a source, and can a read replica be one?"
+       ],
        "id": "d7-4"
       },
       {
        "text": "Glue zero-ETL brings DynamoDB and applications such as Salesforce and SAP into the lake as Iceberg tables. [Glue zero-ETL](https://docs.aws.amazon.com/glue/latest/dg/zero-etl-using.html)",
+       "must": [
+        "It saves you from writing a client for an application's API: login, paging, limits and changes.",
+        "The result is Iceberg tables, so Athena, Glue and Redshift can all read them.",
+        "A DynamoDB table needs point-in-time recovery switched on first.",
+        "When not: you need full control over the calls, or the application is not on the list of sources."
+       ],
        "id": "d7-5"
       },
       {
        "text": "Redshift Serverless: a namespace holds the data, a workgroup is the compute, and you pay per RPU while it works. [Redshift Serverless](https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-whatis.html)",
+       "must": [
+        "A namespace holds databases, users and snapshots. A workgroup is the compute and the network.",
+        "Storage is billed separately, also when no query runs.",
+        "Set a maximum capacity and a usage limit first, so one bad query can't cost a lot.",
+        "Zero-ETL uses compute to apply the changes, so a very short refresh interval keeps the workgroup busy.",
+        "When not: steady work all day, where a provisioned cluster can be cheaper.",
+        "Docs: what is the shortest time you pay for? [Serverless billing](https://docs.aws.amazon.com/redshift/latest/mgmt/serverless-billing.html)"
+       ],
        "id": "d7-6"
       }
      ]
@@ -1479,26 +1777,65 @@
      "items": [
       {
        "text": "CI checks every change, and CD brings it to an environment. For data teams, \"change\" means Terraform, job code and SQL. [What is Azure Pipelines?](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/what-is-azure-pipelines?view=azure-devops)",
+       "must": [
+        "CI runs on every pull request: format, validate, tests and a plan. CD runs after the merge: dev first, then prod.",
+        "Why not from a laptop: no review, no history, other versions and somebody's personal rights.",
+        "Data is different from an app: you can roll back code, but not the rows a bad job wrote. Plan how to repair them.",
+        "Small changes are easier to review and easier to undo."
+       ],
        "id": "d8-1"
       },
       {
        "text": "The YAML levels: stages, jobs, steps and tasks. [Key concepts](https://learn.microsoft.com/en-us/azure/devops/pipelines/get-started/key-pipelines-concepts?view=azure-devops)",
+       "must": [
+        "A stage has jobs, and a job has steps. Stages run one after another, and jobs in a stage can run at the same time.",
+        "On hosted agents every job gets a clean machine, so a file from one job is gone in the next. Use an artifact.",
+        "`dependsOn` sets the order, and by default a stage runs only when the one before it was successful.",
+        "`trigger:` starts the pipeline after a push. Limit it with branches and paths.",
+        "A secret variable must be passed to a script by name. It doesn't become an environment variable alone."
+       ],
        "id": "d8-2"
       },
       {
        "text": "Branch policies: in Azure Repos, a pull request runs your pipeline only if a build validation policy says so. A `pr:` line in the YAML does nothing there. [Branch policies](https://learn.microsoft.com/en-us/azure/devops/repos/git/branch-policies?view=azure-devops)",
+       "must": [
+        "The policy protects `main`: no direct push, a reviewer, and a build that passes.",
+        "A required build blocks the merge. An optional one only informs.",
+        "GitHub works in another way: there, `pr:` in the YAML does start the pipeline.",
+        "Common mistake: people with the right to bypass policies. Keep that list very short."
+       ],
        "id": "d8-3"
       },
       {
        "text": "Environments with approvals and checks. [Approvals and checks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops)",
+       "must": [
+        "The approval belongs to the environment, not to the YAML, so a pull request can't remove it.",
+        "Only a `deployment` job can use an environment and its history.",
+        "The approver reads the plan, not only the button, and shouldn't approve their own run.",
+        "Branch control: only `main` may deploy to prod.",
+        "Docs: what happens to the stage when nobody approves in time?"
+       ],
        "id": "d8-4"
       },
       {
        "text": "OIDC: Azure DevOps proves who it is, and AWS gives it credentials for one hour. No key is stored anywhere. [Federate into AWS from Azure DevOps](https://aws.amazon.com/blogs/modernizing-with-aws/how-to-federate-into-aws-from-azure-devops-using-openid-connect/)",
+       "must": [
+        "The steps: Azure DevOps signs a token, AWS checks it against the identity provider, and STS returns credentials that expire.",
+        "The trust policy must check the subject (`sub`). Without it, other pipelines could use your role too.",
+        "Why it beats a stored key: a key never expires alone and can leak through a log.",
+        "Two roles: read-only for the plan of a pull request, and write for the apply."
+       ],
        "id": "d8-5"
       },
       {
        "text": "Plan and apply in automation: save the plan, review it, and apply exactly that file. [Running Terraform in automation](https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform)",
+       "must": [
+        "`plan -out=tfplan`, then `apply tfplan`: what was reviewed is exactly what happens.",
+        "If the state changed in between, Terraform refuses the old plan. Make a new one.",
+        "Plan and apply need the same Terraform version, the same path and the same kind of machine.",
+        "The plan file can hold secrets, so protect it and keep it only for a short time.",
+        "Common mistake: `apply -auto-approve` without a saved plan. Nobody has seen what it will do."
+       ],
        "id": "d8-6"
       }
      ]
