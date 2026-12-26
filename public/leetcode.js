@@ -27,7 +27,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USER_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 function emptyProgress() {
-  return { startDate: "", username: "", log: {}, exercises: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, courseProgress: {}, profile: { current: 1, target: 2, focus: "all", daysPerWeek: 5 } };
+  return { startDate: "", username: "", log: {}, exercises: {}, activity: {}, checked: {}, notes: {}, skills: {}, lessons: {}, routines: {}, recall: {}, courseProgress: {}, profile: { current: 1, target: 2, focus: "all", daysPerWeek: 5 } };
 }
 
 function isPlainObject(value) {
@@ -36,7 +36,9 @@ function isPlainObject(value) {
 
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
-  for (const key of ["log", "exercises", "activity", "checked", "notes", "skills", "lessons", "routines", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
+  for (const key of ["log", "exercises", "activity", "checked", "notes", "skills", "lessons", "routines", "recall", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
+  // Today's questions on what was learned (recall-plan.js): the questions of each day, and the ratings.
+  for (const key of ["days", "answers"]) if (!isPlainObject(result.recall[key])) result.recall[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   // The roadmap has one destination, Strong Middle. Older profiles could choose
   // Junior, Middle, a single-language track or "senior".

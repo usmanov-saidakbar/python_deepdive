@@ -708,6 +708,22 @@ button.step-title:hover { color: var(--accent); }
 .zillacode-row.done .zillacode-title { color: var(--muted); text-decoration: line-through; }
 .zillacode-row .button-quiet { padding: 6px 12px; }
 @media (max-width: 560px) { .zillacode-row { grid-template-columns: minmax(0, 1fr) auto; } .zillacode-row .diff { display: none; } }
+/* Today's questions on what was already learned. */
+.recall-list { list-style: none; counter-reset: recall; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.recall-row { counter-increment: recall; position: relative; padding: 14px 14px 14px 42px; border-bottom: 1px solid var(--border); }
+.recall-row:last-child { border-bottom: 0; }
+.recall-row::before { content: counter(recall); position: absolute; left: 14px; top: 14px; width: 18px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.recall-row.done { background: var(--surface-2); }
+.growth-app .recall-text { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.recall-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: var(--muted); }
+.recall-rate { display: flex; gap: 6px; margin-left: auto; }
+.recall-rate button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-2); font-size: 13px; font-weight: 600; }
+.recall-rate button:hover { border-color: var(--primary); }
+.recall-rate [data-result="forgot"][aria-pressed="true"] { border-color: var(--danger-text); background: var(--danger-soft); color: var(--danger-text); }
+.recall-rate [data-result="partly"][aria-pressed="true"] { border-color: var(--warning-text); background: var(--warning-soft); color: var(--warning-text); }
+.recall-rate [data-result="knew"][aria-pressed="true"] { border-color: var(--success-text); background: var(--success-soft); color: var(--success-text); }
+.recall-card > .topic-actions { margin-top: 14px; }
+@media (max-width: 560px) { .recall-row { padding-left: 14px; } .recall-row::before { position: static; display: block; margin-bottom: 2px; } .recall-rate { width: 100%; margin-left: 0; } .recall-rate button { flex: 1; min-height: 44px; } }
 .deadline-strip { margin: 0 0 14px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border)); border-radius: var(--radius); background: linear-gradient(180deg, var(--danger-soft), var(--surface) 70%); }
 .deadline-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: flex-start; }
 .deadline-strip-head > div:first-child strong { display: block; font-size: 16px; color: var(--text); }

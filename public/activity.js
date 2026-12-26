@@ -10,6 +10,7 @@
       const m=key.match(/^routine:(\d{4}-\d{2}-\d{2}):([^:]+):(.+)$/);if(m){const [,date,type,id]=m;add(on||date,(type==='practice'||type==='review'?'practice:':type==='learn'&&id.startsWith('p1-')?'lesson:':'block:')+id,'Completed '+type+' · '+id);}
       const d=key.match(/^deadline:([^:]+):(.+)$/);if(d&&on)add(on,'block:'+key,'Project task · '+d[2]);
     }
+    for(const ratings of Object.values(progress.recall?.answers||{}))for(const date of Object.keys(ratings||{}))add(date,'recall','Questions on what you learned');
     for(const a of state?.activity||state?.attempts||[]){const d=new Date(a.completedAt),date=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');add(date,'check:'+a.id,'Skill check · '+(a.domainId||a.labId||'mixed'));}
     const start=engine.addDays(today,-364);const visible=[...days].filter(([date])=>date>=start).sort(([a],[b])=>a.localeCompare(b));
     let streak=0,cursor=days.has(today)?today:engine.addDays(today,-1);while(days.has(cursor)){streak++;cursor=engine.addDays(cursor,-1);}

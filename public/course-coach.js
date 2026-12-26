@@ -55,8 +55,11 @@ async function loadCourseProgress() {
 // "spark:d3", "production:d3", "databricks:d3", "apis:d3"), which is what the planner and the forecast read.
 const emptyTicks=()=>({aws:{},blockm:{},spark:{},production:{},databricks:{},apis:{}});
 let trackSources={},trackPlan=null,trackTicks=emptyTicks();
+// Questions on what was learned (RecallPlan): the bank, once the sources and every page's ticks have loaded. Without
+// all ticks it stays null: a question must never be asked, or dropped from today's list, because a page failed to load.
+let recallBank=null;
 async function loadTrackPlan(){
-  trackSources={};trackPlan=null;trackTicks=emptyTicks();
+  trackSources={};trackPlan=null;trackTicks=emptyTicks();recallBank=null;
   try{
     const get=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url);return r.json();});
     const [aws,blockm,spark,zillacode,production,databricks,apis]=await Promise.all([get('/api/aws-roadmap'),get('/api/block-m-roadmap'),get('/api/roadmap'),get('/api/zillacode-problems'),get('/api/production-roadmap'),get('/api/databricks-roadmap'),get('/api/apis-roadmap')]);
@@ -70,8 +73,9 @@ async function loadTrackPlan(){
       let changed=false;
       pages.forEach(([track],i)=>{if(!ticks[i])return;trackTicks[track]=ticks[i].checked||{};if(TrackPlan.syncMarks(track,trackSources[track],trackTicks[track],progress.checked,todayIso()))changed=true;});
       if(changed)persistProgress();
+      if(ticks.every(Boolean))recallBank=RecallPlan.bank(trackSources);
     }
-  }catch{trackSources={};trackPlan=null;trackTicks=emptyTicks();}
+  }catch{trackSources={};trackPlan=null;trackTicks=emptyTicks();recallBank=null;}
 }
 // A planned track task's day, from its source: an AWS, Data Warehouse, Spark, Production, Databricks or Web APIs day, or a Zillacode set's problems.
 function trackDayOf(t){
@@ -563,6 +567,15 @@ function zillacodeCard(task){
   if(done){const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());card.appendChild(actions);}
   return card;
 }
+// One ChatGPT button for a prompt made by AiTutor; the prompt is copied too, in case ChatGPT ignores the pre-fill.
+function chatGptLink(link){
+  const box=html('div','ai-actions'),note=html('span','ai-note');note.setAttribute('role','status');
+  const chat=html('a','ai-btn ai-chatgpt',`${SPARK_ICON}<span>${escapeHtml(link.name)}</span>`);
+  chat.href=link.url;chat.target='_blank';chat.rel='noopener';
+  chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
+  box.append(chat,note);
+  return box;
+}
 // A day of the AWS, Data Warehouse, Production, Databricks or Web APIs roadmap: it is done when all its lines are ticked on its page.
 const ROADMAP_CARDS={
   aws:{name:'AWS',page:'/aws.html',where:'the AWS page'},
@@ -579,17 +592,64 @@ function roadmapCard(task){
   card.appendChild(html('h3','',escapeHtml(day.title)));
   card.appendChild(html('p','topic-why',escapeHtml(day.blocks.find(b=>b.t==='p'&&/^About /.test(b.text))?.text||`A day of the ${about.name} roadmap.`)));
   // "Learn with ChatGPT", as on the roadmap page: the theory in depth, then the hands-on part.
-  const link=AiTutor.roadmapLink(day,task.track),box=html('div','ai-actions'),note=html('span','ai-note');note.setAttribute('role','status');
-  const chat=html('a','ai-btn ai-chatgpt',`${SPARK_ICON}<span>Learn with ChatGPT</span>`);
-  chat.href=link.url;chat.target='_blank';chat.rel='noopener';
-  chat.addEventListener('click',()=>{navigator.clipboard?.writeText(link.prompt).then(()=>{note.textContent='Prompt copied too: paste it if the box is empty.';},()=>{});});
-  box.append(chat,note);card.appendChild(box);
+  // Its warm-up asks other questions than Today does.
+  const warmup=recallBank?RecallPlan.warmup(recallBank,trackTicks,task.track,day.number,Object.keys(progress.recall.days?.[todayIso()]||{})):[];
+  card.appendChild(chatGptLink(AiTutor.roadmapLink(day,task.track,warmup)));
   const actions=html('div','topic-actions');
   if(done)actions.appendChild(DONE_NOTE());
   const open=html('a',done?'button-quiet':'button-primary',done?'Open the day':count.ticked?`Continue ${escapeHtml(day.label)}`:`Start ${escapeHtml(day.label)}`);open.href=`${about.page}#day-${day.number}`;
   actions.appendChild(open);
   if(!done)actions.appendChild(html('span','muted',`Tick its lines on ${about.where}; the day completes when all are ticked.`));
   card.appendChild(actions);
+  return card;
+}
+// Questions on what was already learned, first thing on Today: five a day, only from lines ticked on the roadmap
+// pages (RecallPlan). Each is answered from memory and rated here; the rating decides when it comes back.
+function recallToday(routine,more=0){
+  if(!recallBank)return [];
+  const lesson=routine.tasks.find(t=>t.type==='track')?.dayKey||'';
+  const {questions,changed}=RecallPlan.forDay(progress.recall,recallBank,trackTicks,todayIso(),{marks:progress.checked,skipDay:lesson,more});
+  if(changed)persistSoon();
+  return questions;
+}
+const recallRating=q=>progress.recall.answers[q.id]?.[todayIso()];
+const recallAbout=q=>ROADMAP_CARDS[q.track]||{name:'Spark',page:'/roadmap.html'};
+function rateRecall(q,result){
+  const ratings=progress.recall.answers[q.id]||={};
+  // Pressing the chosen rating again takes it back.
+  if(ratings[todayIso()]===result)delete ratings[todayIso()];else ratings[todayIso()]=result;
+  if(!Object.keys(ratings).length)delete progress.recall.answers[q.id];
+  persistProgress();refresh();
+  const row=[...document.querySelectorAll('.recall-row')].find(r=>r.dataset.questionId===q.id);
+  row?.querySelector(`[data-result="${result}"]`)?.focus({preventScroll:true});
+}
+function recallCard(questions,routine){
+  const done=questions.every(recallRating),today=todayIso();
+  const card=html('article','topic-card recall-card'+(done?' done':''));
+  card.appendChild(html('p','topic-why','Answer each one from memory, aloud or in writing, before you open anything. Then rate yourself honestly: the rating decides when the question comes back.'));
+  card.appendChild(chatGptLink(AiTutor.recallLink(questions.map(q=>({...q,from:recallAbout(q).name})))));
+  const list=html('ol','recall-list');
+  for(const q of questions){
+    const rating=recallRating(q),about=recallAbout(q),row=html('li','recall-row'+(rating?' done':''));row.dataset.questionId=q.id;
+    row.appendChild(html('p','recall-text',InterviewMarkdown.inline(q.text)));
+    const foot=html('div','recall-foot'),from=html('a','recall-from',escapeHtml(`${about.name} · ${q.label}`));
+    from.href=`${about.page}#day-${q.number}`;from.title=`Open ${q.label}: ${q.dayTitle}`;foot.appendChild(from);
+    if(rating){const st=RecallPlan.state(progress.recall.answers[q.id]);foot.appendChild(html('span','recall-next',st.finished?'Known three times in a row: finished':`Comes back ${escapeHtml(shortDate(st.next))}`));}
+    const rate=html('div','recall-rate');rate.setAttribute('role','group');rate.setAttribute('aria-label','How well did you answer?');
+    for(const [result,label]of Object.entries(RecallPlan.RESULTS)){
+      const b=html('button','',label);b.type='button';b.dataset.result=result;b.setAttribute('aria-pressed',String(rating===result));
+      b.addEventListener('click',()=>rateRecall(q,result));rate.appendChild(b);
+    }
+    foot.appendChild(rate);row.appendChild(foot);list.appendChild(row);
+  }
+  card.appendChild(list);
+  if(done){
+    const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());
+    const have=questions.map(q=>q.id),open=RecallPlan.learned(recallBank,trackTicks,routine.tasks.find(t=>t.type==='track')?.dayKey);
+    const next=RecallPlan.pick(open,progress.recall.answers,today,{have,marks:progress.checked}).length;
+    if(next){const more=html('button','button-quiet',`${next} more question${next===1?'':'s'}`);more.type='button';more.addEventListener('click',()=>{recallToday(routine,next);persistProgress();refresh();});actions.appendChild(more);}
+    card.appendChild(actions);
+  }
   return card;
 }
 function deadlineStrip(project,viewed=todayIso()){
@@ -636,7 +696,9 @@ function renderRoutineDashboard() {
   renderDaySwitch(routine);
   const deadlineTasks=routine.tasks.filter(t=>t.type==='deadline');
   const topics=routine.tasks.filter(t=>t.type==='learn'),problems=routine.tasks.filter(t=>t.problem),checkpoints=routine.tasks.filter(t=>t.type==='checkpoint');
-  const done=routine.tasks.filter(routineDone).length,total=routine.tasks.length,minutes=routine.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),0);
+  // Not in tomorrow's preview (tomorrow asks about what is ticked by then) and not while a deadline project owns the day.
+  const recall=planDay==='next'||deadlineTasks.length?[]:recallToday(routine),recallMinutes=recall.length*RecallPlan.MINUTES;
+  const done=routine.tasks.filter(routineDone).length+(recall.length&&recall.every(recallRating)?1:0),total=routine.tasks.length+(recall.length?1:0),minutes=routine.tasks.reduce((n,t)=>n+(Number(t.minutes)||0),recallMinutes);
   const complete=total>0&&done===total;
   document.getElementById('today-progress').innerHTML=`<div class="ring${complete?' complete':''}" style="--pct:${total?Math.round(done/total*100):0}" role="img" aria-label="${done} of ${total} tasks done"><span>${done}/${total}</span></div><div class="day-progress-text"><strong>${complete?'Day complete':`${total-done} task${total-done===1?'':'s'} left`}</strong><span>About ${formatMinutes(minutes)} planned</span></div>`;
   const el=document.getElementById('daily-plan');el.innerHTML='';
@@ -645,6 +707,10 @@ function renderRoutineDashboard() {
     const section=planSection(project.short,`${deadlineTasks.length} task${deadlineTasks.length===1?'':'s'}`,'~'+formatMinutes(deadlineTasks.reduce((n,t)=>n+t.minutes,0)));
     section.appendChild(deadlineStrip(project,routine.date||todayIso()));
     deadlineTasks.forEach(t=>section.appendChild(deadlineCard(t)));el.appendChild(section);
+  }
+  if(recall.length){
+    const section=planSection('Remember',`${recall.length} question${recall.length===1?'':'s'}`,`~${formatMinutes(recallMinutes)} · only from what you ticked as learned`);
+    section.appendChild(recallCard(recall,routine));el.appendChild(section);
   }
   if(topics.length){
     const big=topics.length===1&&topics[0].size==='big';
@@ -665,12 +731,13 @@ function renderRoutineDashboard() {
   if(!routine.tasks.length)el.appendChild(html('p','plan-empty',`Nothing is planned for ${planDay==='next'?'tomorrow':'today'}. Open Local exercises to see what your next level needs.`));
   renderCoachDetails();
 }
-// Days with any recorded study: rated problems, finished lessons, topic sessions and project tasks.
+// Days with any recorded study: rated problems, finished lessons, topic sessions, project tasks and recall questions.
 function studyCounts(){
   const counts=new Map(),add=date=>counts.set(date,(counts.get(date)||0)+1);
   for(const logs of Object.values(progress.log))for(const [date]of PrepEngine.cleanLog(logs,todayIso()))add(date);
   for(const entry of Object.values(progress.lessons))if(entry.status==='done'&&entry.date)add(entry.date);
   for(const [date,day]of Object.entries(progress.activity||{}))for(const key of Object.keys(day||{}))if(key.startsWith('topic:'))add(date);
+  for(const date of new Set(Object.values(progress.recall?.answers||{}).flatMap(ratings=>Object.keys(ratings))))add(date);
   for(const [key,tick]of Object.entries(progress.checked||{}))if((key.startsWith('deadline:')||/^zillacode:\d+$/.test(key))&&tick?.on)add(tick.on);
   return counts;
 }
