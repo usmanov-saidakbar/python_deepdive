@@ -365,18 +365,24 @@
     container.appendChild(section);
   }
 
-  // How much AI may help on this day (AiMode), with what to do when stuck. The list stays open or closed as left.
-  let stuckOpen = false;
+  // How much AI may help on this day (AiMode), with how to start and what to do when stuck. A list stays open or
+  // closed as it was left, also when a tick draws the day again.
+  function help(id, title, steps) {
+    return `<details data-help="${id}"${helpOpen[id] ? " open" : ""}><summary>${escapeHtml(title)}</summary><ol>${steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></details>`;
+  }
+  const helpOpen = {};
   function aiMode(day) {
     const mode = AiMode.of(day);
     if (!mode) return null;
     const box = document.createElement("div");
     box.className = `ai-mode ai-mode-${mode.id}`;
     box.innerHTML = `<p><strong>${escapeHtml(mode.name)}.</strong> ${escapeHtml(mode.text)}</p>
-      <details${stuckOpen ? " open" : ""}><summary>Stuck? Do this before you open AI</summary><ol>${AiMode.STUCK.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></details>`;
-    box.querySelector("details").addEventListener("toggle", (event) => {
-      stuckOpen = event.target.open;
-    });
+      ${help("start", "Don't know where to start?", AiMode.START)}${help("stuck", "Stuck? Do this before you open AI", AiMode.STUCK)}`;
+    box.querySelectorAll("details").forEach((list) =>
+      list.addEventListener("toggle", () => {
+        helpOpen[list.dataset.help] = list.open;
+      })
+    );
     return box;
   }
 

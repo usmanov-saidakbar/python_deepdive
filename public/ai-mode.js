@@ -7,6 +7,14 @@
 // chat follow it. Day 0 is setup and has none.
 (function(root,factory){if(typeof module==='object'&&module.exports)module.exports=factory();else root.AiMode=factory();})(globalThis,function(){
   const NAMES={teach:'AI teaches',try:'You first',off:'AI closed'};
+  // What to do when a task looks too big to begin.
+  const START=[
+    'Take only the first line that is not ticked. Ignore the rest of the page.',
+    'Write two sentences: "I have ..." (the input) and "I need ..." (the result).',
+    'Do the smallest first step: read the file, print five rows, create one empty table.',
+    'Look at the result and ask "what is missing now?". That is your next step.',
+    'Still blank after 10 minutes? The step is too big: cut it until one piece takes 10 minutes.',
+  ];
   // What to do when stuck, before opening AI.
   const STUCK=[
     'Read the whole error, starting from its last line. Say in your own words what it means.',
@@ -30,9 +38,9 @@
     const text={
       teach:'ChatGPT explains and gives one hint per step. You say first how you would do a step, and you type everything yourself.'+alone,
       try:'Try every step before you ask. Then ask for one hint, never for the code.'+alone,
-      off:`Do ${hands(day)} without ChatGPT, Claude or Copilot. Use the docs, the logs, the errors and your own notes. Open ChatGPT before it, to be tested on the theory, and after it, to get your work reviewed.`,
+      off:`Do ${hands(day)} without ChatGPT, Claude or Copilot. Use the docs, the logs, the errors and your own notes. Open ChatGPT before it, to learn the theory, and after it, to get your work reviewed.`,
     }[id];
     return {id,name:NAMES[id],text};
   }
-  return {NAMES,STUCK,hands,of};
+  return {NAMES,START,STUCK,hands,of};
 });

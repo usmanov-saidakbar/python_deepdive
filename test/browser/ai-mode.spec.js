@@ -7,11 +7,14 @@ test('a roadmap page shows the day\'s AI mode, what to do when stuck, and the AI
   await page.goto('/aws.html#day-1');
   const mode = page.locator('#roadmap-day .ai-mode');
   await expect(mode).toContainText('AI teaches.');
-  await mode.locator('summary').click();
-  await expect(mode.locator('li')).toHaveCount(7);
+  await mode.locator('summary', { hasText: 'Stuck?' }).click();
+  await expect(mode.locator('[data-help="stuck"] li')).toHaveCount(7);
   // Ticking a line draws the day again: the list stays open.
   await page.locator('#roadmap-day .check-item input').first().check();
-  await expect(mode.locator('li').first()).toBeVisible();
+  await expect(mode.locator('[data-help="stuck"] li').first()).toBeVisible();
+  await expect(mode.locator('[data-help="start"] li').first()).toBeHidden();
+  await mode.locator('summary', { hasText: "Don't know where to start?" }).click();
+  await expect(mode.locator('[data-help="start"] li').first()).toBeVisible();
 
   await page.goto('/aws.html#day-11');
   await expect(mode).toContainText('AI closed. Do the Build and the Practice without ChatGPT, Claude or Copilot.');
