@@ -4030,26 +4030,65 @@
      "items": [
       {
        "text": "A stream is a log split into shards. Order holds inside one shard, and the partition key chooses the shard. [Kinesis concepts](https://docs.aws.amazon.com/streams/latest/dev/key-concepts.html)",
+       "must": [
+        "A record has a partition key, a sequence number and the data.",
+        "A hot shard: one key sends most of the records, so that shard is full while the others are empty.",
+        "Reading doesn't delete. Several consumers can read the same records, and you can read them again.",
+        "A queue is different: a message is for one worker and then it is gone.",
+        "Docs: how long does a stream keep records by default, and how long at most? [Retention](https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html)"
+       ],
        "id": "d19-1"
       },
       {
        "text": "One shard takes 1 MB or 1,000 records a second. On-demand mode adds shards for you, for a price. [Sizing a stream](https://docs.aws.amazon.com/streams/latest/dev/how-do-i-size-a-stream.html)",
+       "must": [
+        "The number of shards is the bigger result of two: MB a second, or records a second divided by 1,000.",
+        "Reading has a limit too, and all normal consumers of a shard share it. Enhanced fan-out gives each one its own.",
+        "\"Throughput exceeded\" on one shard only is a key problem, not a size problem.",
+        "You pay for shards by the hour, also when nothing arrives."
+       ],
        "id": "d19-2"
       },
       {
        "text": "Producers and consumers both retry, so duplicates are normal. [Duplicate records](https://docs.aws.amazon.com/streams/latest/dev/kinesis-record-processor-duplicates.html)",
+       "must": [
+        "Producer: the answer gets lost, so it sends the record again.",
+        "Consumer: it stops before it saved its place, so it reads the same records again.",
+        "The sequence number can't find a producer's duplicate, because the second copy has a new number.",
+        "The fix: an id of your own in each event, and a target that ignores an id it already has."
+       ],
        "id": "d19-3"
       },
       {
        "text": "Firehose delivers to Iceberg without a cluster, and it can also update and delete. [Firehose to Iceberg](https://docs.aws.amazon.com/firehose/latest/dev/apache-iceberg-destination.html)",
+       "must": [
+        "It collects records by size or time and then writes one commit. A short time means many small files.",
+        "To update and delete, it needs the unique key of the table.",
+        "Records it can't deliver go to an error folder in S3. Nobody sees them without an alarm.",
+        "When not: joins, windows or real transformations. That is work for Spark or Flink."
+       ],
        "id": "d19-4"
       },
       {
        "text": "Its limits: exact column names and types, one JSON object per record, and a throughput limit for direct writes. [Considerations](https://docs.aws.amazon.com/firehose/latest/dev/apache-iceberg-considerations.html)",
+       "must": [
+        "A wrong name or type doesn't become NULL: the record goes to the error folder.",
+        "Firehose delivers at least once, so duplicates are possible here too.",
+        "Every delivery makes new files and a snapshot, so the table needs compaction.",
+        "Only the first level of nested JSON becomes columns.",
+        "Docs: what is the direct PUT limit in us-east-1, and in most other Regions?"
+       ],
        "id": "d19-5"
       },
       {
        "text": "MSK is Kafka run by AWS: more control and more tools, and more for you to run. [What is MSK?](https://docs.aws.amazon.com/msk/latest/developerguide/what-is-msk.html)",
+       "must": [
+        "Kinesis: a small team, everything in AWS, little to run.",
+        "MSK: Kafka tools, Kafka Connect, many consumers, or the need to move to another cloud.",
+        "AWS runs the brokers. Topics, partitions, clients and sizing are still yours.",
+        "Provisioned brokers cost money every hour, also at night.",
+        "The same ideas have other names: a shard is a partition, and a consumer application is a consumer group."
+       ],
        "id": "d19-6"
       }
      ]
@@ -4201,26 +4240,62 @@
      "items": [
       {
        "text": "Distribution puts rows on slices, and a join is fast when both sides already sit together. [Distribution styles](https://docs.aws.amazon.com/redshift/latest/dg/t_Distributing_data.html)",
+       "must": [
+        "`KEY` puts equal keys together, `ALL` copies a small table to every node, `EVEN` spreads rows, and `AUTO` lets Redshift choose.",
+        "In `EXPLAIN`, `DS_BCAST_INNER` or `DS_DIST_BOTH` means that many rows move over the network.",
+        "A key with few values, or one very common value, fills one slice while the others wait.",
+        "Start with `AUTO`, and change a table only after you have measured a slow join."
+       ],
        "id": "d20-1"
       },
       {
        "text": "A sort key lets Redshift skip blocks, as Iceberg skips files. [Sort keys](https://docs.aws.amazon.com/redshift/latest/dg/t_Sorting_data.html)",
+       "must": [
+        "Every 1 MB block has a min and a max value, and a filter skips the blocks that can't match.",
+        "In a compound key the first column matters most. A filter on only the second one helps little.",
+        "Common mistake: a function on the column in `WHERE`. Then the blocks can't be skipped.",
+        "The usual choice is the date that most queries filter by."
+       ],
        "id": "d20-2"
       },
       {
        "text": "`COPY` loads many files in parallel, and `INSERT` row by row is the classic mistake. [Loading best practices](https://docs.aws.amazon.com/redshift/latest/dg/c_loading-data-best-practices.html)",
+       "must": [
+        "One `COPY` for all files. Several at the same time into one table are slower.",
+        "Files that can't be split, such as gzip CSV, should be many and of similar size, one for each slice or a multiple of that.",
+        "Load into a staging table, then `MERGE` in one transaction, so a rerun is safe.",
+        "When a load fails, look into the system view with the load errors."
+       ],
        "id": "d20-3"
       },
       {
        "text": "Redshift reads your Iceberg tables where they are, and uses their statistics. [Iceberg from Redshift](https://docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html)",
+       "must": [
+        "No loading and no second copy. New partitions are found alone.",
+        "Statistics collected by Glue make its plans better.",
+        "Local tables are still faster for a dashboard that many people open.",
+        "A good split: gold and recent data in Redshift, long history in the lake."
+       ],
        "id": "d20-4"
       },
       {
        "text": "History mode keeps every version of a replicated row. [History mode](https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-history-mode.html)",
+       "must": [
+        "It is a slowly changing dimension of type 2, without your own code.",
+        "Extra columns show when a version started, when it ended and whether it is active.",
+        "Common mistake: a count without `_record_is_active = true` counts old versions too.",
+        "The table only grows, so you pay for more storage and must clean it yourself."
+       ],
        "id": "d20-5"
       },
       {
        "text": "The metrics of an integration: lag, replicated tables and failed tables. [Zero-ETL metrics](https://docs.aws.amazon.com/redshift/latest/mgmt/zero-etl-using.metrics.html)",
+       "must": [
+        "The integration can be active while single tables have failed. Look at both.",
+        "Two alarms: the lag is too long, and the number of failed tables is above zero.",
+        "The usual causes: no primary key, a type that is not supported, or a change to the source table.",
+        "A table that needs a resync can't be queried until it is copied again."
+       ],
        "id": "d20-6"
       }
      ]
@@ -4372,26 +4447,67 @@
      "items": [
       {
        "text": "An orchestrator knows the order, waits for real results and remembers what happened. A cron job knows only the time. [What is Step Functions?](https://docs.aws.amazon.com/step-functions/latest/dg/welcome.html)",
+       "must": [
+        "It gives you order, retries, a history and one place to look at 3 in the morning.",
+        "The kinds of state: `Task`, `Choice`, `Parallel`, `Map` and `Wait`.",
+        "Standard runs up to a year and keeps its history. Express is for many very short runs and may run twice.",
+        "Pass names and paths between states, not the data itself.",
+        "Docs: how much data can one state pass to the next? [Quotas](https://docs.aws.amazon.com/step-functions/latest/dg/service-quotas.html)"
+       ],
        "id": "d21-1"
       },
       {
        "text": "`.sync` waits until the job has finished. Without it, the state is green as soon as the job has started. [Service integration patterns](https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html)",
+       "must": [
+        "Common mistake: without `.sync`, the next step reads a table that is only half written.",
+        "With `.sync`, a failed job also fails the state, so `Catch` can see it.",
+        "It needs more permissions than starting the job: Step Functions must also watch and stop it.",
+        "`.waitForTaskToken` waits for an answer from outside, such as a person's approval."
+       ],
        "id": "d21-2"
       },
       {
        "text": "`Retry` is for problems that go away, and `Catch` is for the ones that don't. [Error handling](https://docs.aws.amazon.com/step-functions/latest/dg/concepts-error-handling.html)",
+       "must": [
+        "Retry a throttling or a network error. Don't retry a missing permission or bad data.",
+        "Wait longer each time (`BackoffRate`), so you don't make the problem worse.",
+        "After `Catch`: send the message, clean up, and then end in `Fail`. Otherwise the run looks green.",
+        "A task that is retried must be safe to run twice.",
+        "Docs: how many times does `Retry` try by default?"
+       ],
        "id": "d21-3"
       },
       {
        "text": "Redrive continues a failed run from the step that failed. [Redrive](https://docs.aws.amazon.com/step-functions/latest/dg/redrive-executions.html)",
+       "must": [
+        "The steps that worked are not run again, and the input stays the same.",
+        "It uses the old definition of the state machine. If you fixed the definition, start a new run.",
+        "It fits a cause outside of it: a permission, a full disk or a bug in the job's script.",
+        "A backfill is something else: a new run with an old date as input.",
+        "Docs: for how many days after a failure can you redrive?"
+       ],
        "id": "d21-4"
       },
       {
        "text": "EventBridge Scheduler: cron with a time zone, retries and a dead-letter queue. [EventBridge Scheduler](https://docs.aws.amazon.com/scheduler/latest/UserGuide/what-is-scheduler.html)",
+       "must": [
+        "The time zone matters: 07:00 in Tashkent is another UTC hour than 07:00 in Berlin, and summer time moves it.",
+        "It guarantees that the target is called, not that the job works. The state machine watches the job.",
+        "Pass the scheduled time as input. A job that asks for \"today\" can't be rerun for yesterday.",
+        "At-least-once: the same schedule may start twice, so the job must handle it.",
+        "Think about overlap: what if yesterday's run is still going?"
+       ],
        "id": "d21-5"
       },
       {
        "text": "Airflow describes the same graph in Python. Most job ads name it, and MWAA is Airflow run by AWS. [Airflow architecture](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/overview.html)",
+       "must": [
+        "The parts: scheduler, DAG processor, metadata database, API server and workers.",
+        "Airflow starts work and waits. The heavy part runs in Glue, Athena or Redshift, not in the worker.",
+        "Every run has a date it belongs to. That is what makes backfills possible.",
+        "Step Functions: only AWS and pay for use. Airflow: many systems, many DAGs and a team that knows Python.",
+        "MWAA costs money every hour, also when nothing runs."
+       ],
        "id": "d21-6"
       }
      ]
@@ -4543,22 +4659,52 @@
      "items": [
       {
        "text": "Templates keep one definition of \"plan\" and \"apply\" for every stack. [YAML templates](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/templates?view=azure-devops)",
+       "must": [
+        "Parameters with types make one template fit every stack.",
+        "`include` reuses steps. `extends` sets a frame that a pipeline can't leave, for example a security check.",
+        "`${{ }}` is filled in before the run starts, `$( )` while it runs.",
+        "One change reaches every stack, so review a template like a library."
+       ],
        "id": "d22-1"
       },
       {
        "text": "Deployment jobs record what was deployed to which environment. [Deployment jobs](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/deployment-jobs?view=azure-devops)",
+       "must": [
+        "The history answers the first question of every incident: what changed, and when?",
+        "Rollback of code: deploy the last good artifact. Rollback of Terraform: revert the commit and make a new plan.",
+        "Data doesn't roll back with the code. Use an Iceberg rollback or a rerun.",
+        "Docs: does a deployment job check out your repository on its own?"
+       ],
        "id": "d22-2"
       },
       {
        "text": "An exclusive lock lets one release at a time into an environment. The default keeps only the newest run, and `sequential` keeps them all. [Checks and locks](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals?view=azure-devops)",
+       "must": [
+        "The state lock makes the second apply fail. The release lock makes it wait before it starts.",
+        "Only the newest run is fine when a new version contains all older changes, as with Terraform.",
+        "`sequential` is for steps that must all happen in order, such as database migrations.",
+        "The lock is a check that you add to the environment. The YAML line alone isn't enough."
+       ],
        "id": "d22-3"
       },
       {
        "text": "Pipeline artifacts: build once, then deploy the same files everywhere. [Pipeline artifacts](https://learn.microsoft.com/en-us/azure/devops/pipelines/artifacts/pipeline-artifacts?view=azure-devops)",
+       "must": [
+        "What you tested in dev is the same file that runs in prod. A second build can differ.",
+        "Only the settings differ between environments, never the code.",
+        "Put the commit hash into the name of the job's script, so you always know what runs.",
+        "A Terraform plan is different: it belongs to one environment, so prod needs its own plan."
+       ],
        "id": "d22-4"
       },
       {
        "text": "Protect the pipeline itself: who may change it, and which branch may use the production connection. [Securing pipelines](https://learn.microsoft.com/en-us/azure/devops/pipelines/security/overview?view=azure-devops)",
+       "must": [
+        "Whoever can change the pipeline can do what its role can do. The YAML needs the same review as the code.",
+        "Give the production connection to named pipelines and to the branch `main` only.",
+        "The plan of a pull request runs code that nobody has reviewed, so its role is read-only.",
+        "Dev and prod in two AWS accounts: a mistake in dev can't reach prod."
+       ],
        "id": "d22-5"
       }
      ]
@@ -4710,26 +4856,64 @@
      "items": [
       {
        "text": "Lake Formation decides at the level of tables, columns and rows, and hands out short access to the files. [How it works](https://docs.aws.amazon.com/lake-formation/latest/dg/how-it-works.html)",
+       "must": [
+        "A query needs both: the IAM right to ask, and a Lake Formation grant for the table.",
+        "The engine gets short credentials for the files, so the user needs no S3 right.",
+        "Common mistake: the user still has direct S3 access and can go around every rule.",
+        "The group `IAMAllowedPrincipals` means \"IAM decides alone\". While it has rights on a table, your grants don't protect it."
+       ],
        "id": "d23-1"
       },
       {
        "text": "Hybrid access mode: the new rules hold for the people you choose, and existing jobs keep working. [Hybrid access mode](https://docs.aws.amazon.com/lake-formation/latest/dg/hybrid-access-mode.html)",
+       "must": [
+        "The people you opt in need Lake Formation and IAM. All others need only IAM, as before.",
+        "Why it exists: moving one team at a time, instead of breaking every job in one night.",
+        "The steps: register the location in hybrid mode, grant, opt in, test, and then the next group.",
+        "Until the end two systems of rules are active, so write down who is in which."
+       ],
        "id": "d23-2"
       },
       {
        "text": "Tags instead of a hundred grants: `pii = true` on a column, and one rule for each group. [LF-tags](https://docs.aws.amazon.com/lake-formation/latest/dg/tag-based-access-control.html)",
+       "must": [
+        "Tables get the tags of their database, and columns get those of their table. You can override them.",
+        "A new table with the right tag has the right access from the first minute.",
+        "LF-tags are not the AWS tags that you use for costs.",
+        "Common mistake: a forgotten tag on a column with personal data. Check for untagged columns.",
+        "Whoever may set tags decides who sees the data, so limit that right."
+       ],
        "id": "d23-3"
       },
       {
        "text": "Row and cell filters. [Data filtering](https://docs.aws.amazon.com/lake-formation/latest/dg/data-filtering.html)",
+       "must": [
+        "A row filter is a condition, such as `country = 'UZ'`. With a list of columns it becomes a cell filter.",
+        "`SELECT *` gives each person only the columns they may see.",
+        "The proof: run the same query with two roles and compare the results.",
+        "Better than a copy for each team: one table, one truth and less storage."
+       ],
        "id": "d23-4"
       },
       {
        "text": "What Athena can't do on protected tables, for example changing the structure of an Iceberg table. [Athena and Lake Formation](https://docs.aws.amazon.com/athena/latest/ug/lf-athena-limitations.html)",
+       "must": [
+        "Reading is controlled, but `MERGE`, `UPDATE` and `VACUUM` are not covered by the fine rules.",
+        "The result files are not protected by Lake Formation. Whoever can read that folder sees the data.",
+        "So each team needs its own workgroup with its own result location.",
+        "Maintenance runs under one technical role with full access, not under a person.",
+        "Query history can show values in the query text, so limit it as well."
+       ],
        "id": "d23-5"
       },
       {
        "text": "Lineage: which job wrote this column, and from what. [OpenLineage](https://openlineage.io/docs/)",
+       "must": [
+        "The model: a run of a job reads datasets and writes datasets.",
+        "Two uses: \"who breaks if I drop this column?\" and \"where did this wrong number come from?\"",
+        "Spark, Airflow and dbt can send the events themselves. You need a place that collects and shows them.",
+        "A drawing made by hand is out of date after a few weeks."
+       ],
        "id": "d23-6"
       }
      ]
@@ -4885,22 +5069,54 @@
      "items": [
       {
        "text": "Watch the data, not only the jobs: is it fresh, complete and correct? [Data processing pipelines](https://sre.google/workbook/data-processing/)",
+       "must": [
+        "Four questions: is it there on time, is it all there, is it correct, and has its structure changed?",
+        "A green job that wrote 0 rows is an incident.",
+        "Agree on a target with the users, such as \"gold is ready by 07:00 on 99 of 100 days\".",
+        "Tell the users before they find it themselves."
+       ],
        "id": "d24-1"
       },
       {
        "text": "Alarms, and what they do when no data comes at all. [Alarms and missing data](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/alarms-and-missing-data.html)",
+       "must": [
+        "A job that must run every day and sends nothing is a problem, so treat missing data as bad.",
+        "For a count of errors, no data usually means that all is well.",
+        "Every alarm needs an owner and a first step. Remove an alarm that nobody acts on.",
+        "One bad moment is often noise. Ask for several bad points before it rings.",
+        "Docs: what are the four ways to treat missing data, and which one is the default?"
+       ],
        "id": "d24-2"
       },
       {
        "text": "Glue tells EventBridge about every state change of a job. [Glue events](https://docs.aws.amazon.com/glue/latest/dg/automating-awsglue-with-cloudwatch-events.html)",
+       "must": [
+        "One rule for all jobs: the states `FAILED` and `TIMEOUT`, and `STOPPED` if you want it.",
+        "The message needs the job, the run, the error and a link to what to do.",
+        "A job that never started sends no event. Only a check of the data finds that.",
+        "These events are sent as \"best effort\", so don't make them your only check."
+       ],
        "id": "d24-3"
       },
       {
        "text": "Cost Explorer by tag, and anomaly detection. [Cost anomaly detection](https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html)",
+       "must": [
+        "A tag shows up in the cost reports only after somebody activates it for billing.",
+        "Set the tags once in the provider (`default_tags`) and not on every resource.",
+        "Cost data comes hours late, so it can't stop a mistake. Timeouts and usage limits can.",
+        "A budget compares with a fixed amount. Anomaly detection compares with what is normal for you.",
+        "Look first at what runs all the time: NAT, DMS, databases and interface endpoints."
+       ],
        "id": "d24-4"
       },
       {
        "text": "A good postmortem looks for causes, not for a guilty person. [Postmortem culture](https://sre.google/sre-book/postmortem-culture/)",
+       "must": [
+        "First stop the damage, then look for the cause.",
+        "The parts: time line, impact, causes and actions. Each action has a name and a date.",
+        "\"Somebody made a mistake\" is not a cause. Ask why the system let it happen.",
+        "Also ask: how could we have seen it earlier?"
+       ],
        "id": "d24-5"
       }
      ]
@@ -5052,10 +5268,22 @@
      "items": [
       {
        "text": "The questions an architect asks about a data platform. Read the design principles and one scenario. [Data Analytics Lens](https://docs.aws.amazon.com/wellarchitected/latest/analytics-lens/analytics-lens.html)",
+       "must": [
+        "Ask first: who uses the data, how fresh must it be, how much is it, what may it cost, and who runs it?",
+        "Streaming only when somebody acts on the data within minutes. Otherwise batch is cheaper and simpler.",
+        "Choose the simplest design that meets the needs, and say what you gave up.",
+        "For each part, know what happens when it fails and how you load again."
+       ],
        "id": "d25-1"
       },
       {
        "text": "A decision record: the situation, the choice, and what it costs you. One page each. [Architecture decision records](https://adr.github.io/)",
+       "must": [
+        "One decision for each record: context, decision, the other options and the consequences.",
+        "Write the price you accept, not only the advantages.",
+        "Don't rewrite an old record. A new one replaces it and points back.",
+        "An example to copy: \"Step Functions and not Airflow, because we use only AWS and have five jobs\"."
+       ],
        "id": "d25-2"
       },
       {
@@ -5211,14 +5439,32 @@
       },
       {
        "text": "Repeat how to partition and sort an Iceberg table that is updated all day. [Iceberg partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "must": [
+        "Partition by a value that never changes for a row, such as the order date. With `updated_at`, rows would have to move.",
+        "Put the partition column into the `MERGE` condition, so it reads only a few partitions.",
+        "A small table needs no partitions at all.",
+        "Sort or bucket by the key that the `MERGE` uses."
+       ],
        "id": "d26-2"
       },
       {
        "text": "Repeat write modes and conflicts, because three writers meet today. [Iceberg reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "must": [
+        "Changes every 15 minutes: merge-on-read, plus a compaction every night.",
+        "Three writers: a table for each one, or partitions that don't overlap, and a retry for a failed commit.",
+        "Compaction and `MERGE` on the same partition conflict, so compact the older ones.",
+        "The test for every writer: run the same batch twice, and nothing changes."
+       ],
        "id": "d26-3"
       },
       {
        "text": "What a Glue job costs when it runs every 15 minutes, and how long it takes to start. [Glue pricing](https://aws.amazon.com/glue/pricing/)",
+       "must": [
+        "The formula: runs a day × minutes ÷ 60 × DPUs × price. Every 15 minutes means 96 runs a day.",
+        "A short run still pays the minimum time, so very frequent tiny runs are poor value.",
+        "The ways to save: fewer workers, once an hour, or one job for several tables.",
+        "When data must arrive every minute, use a streaming job or Firehose, not a schedule."
+       ],
        "id": "d26-4"
       }
      ]
@@ -5366,14 +5612,33 @@
      "items": [
       {
        "text": "Repeat facts, dimensions and grain. Say the grain of each gold table in one sentence. [Star schema](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)",
+       "must": [
+        "Facts are events with numbers. Dimensions describe who, what, where and when.",
+        "Two grains in one table give double sums. Example: the order total on every order item.",
+        "For history, join the version that was valid on the day of the order.",
+        "A fact without its dimension row needs an \"unknown\" row, or it disappears in the join."
+       ],
        "id": "d27-1"
       },
       {
        "text": "dbt tests: which ones protect a number, and which ones only look good. [dbt data tests](https://docs.getdbt.com/docs/build/data-tests)",
+       "must": [
+        "Every test is a query that looks for bad rows. No rows means that it passed.",
+        "Strong: `unique` on the grain, `relationships` to the dimensions, and sums that match silver.",
+        "Weak: only `not_null` on columns that can never be empty.",
+        "Stop on a wrong number and warn on a strange one."
+       ],
        "id": "d27-2"
       },
       {
        "text": "What a good README shows in one minute: what, why, how it looks and how to run it. [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)",
+       "must": [
+        "First screen: the problem, a picture of the architecture and the result.",
+        "Then how to run it, tested by you on a clean copy.",
+        "Show proof: row counts, a cost for each month and a screenshot of a green pipeline.",
+        "Say honestly what is missing and what you would do next.",
+        "No keys, no account numbers and no state files."
+       ],
        "id": "d27-3"
       },
       {
@@ -5525,10 +5790,21 @@
      "items": [
       {
        "text": "What the AWS Data Engineer Associate exam asks. You don't need the certificate to apply, but its list of topics is a good check. [AWS Certified Data Engineer – Associate](https://aws.amazon.com/certification/certified-data-engineer-associate/)",
+       "must": [
+        "The questions describe a case. Read what they ask for: the cheapest, the fastest, or the least work to run.",
+        "Often two answers work, and one has less to operate. Say why the others are worse.",
+        "Lists of leaked questions don't teach you anything you can use at work.",
+        "Docs: which of the four domains has the biggest weight, and how big is it? [Exam guide](https://docs.aws.amazon.com/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.html)"
+       ],
        "id": "d28-1"
       },
       {
        "text": "Read the exam guide, mark every topic green, yellow or red, and choose three red ones to repeat. [Exam guide](https://d1.awsstatic.com/training-and-certification/docs-data-engineer-associate/AWS-Certified-Data-Engineer-Associate_Exam-Guide.pdf)",
+       "must": [
+        "For each red topic: what it is for, when not to use it, and what you used instead.",
+        "Services you didn't use, such as EMR or Lambda: one sentence each is enough.",
+        "Learn a red topic by building something small, not by reading more."
+       ],
        "id": "d28-2"
       },
       {

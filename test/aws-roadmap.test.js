@@ -18,6 +18,7 @@ const textsOf = blocks => blocks.flatMap(b => b.t === 'list' ? b.items.map(i => 
 const texts = [
   ...data.overview.flatMap(s => textsOf(s.blocks)),
   ...days.flatMap(d => textsOf(d.blocks)),
+  ...days.flatMap(d => d.blocks).flatMap(b => b.items || []).flatMap(i => i.must || []),
   ...data.trackers.flatMap(t => t.items.map(i => i.text)),
 ];
 // The blocks under the first label that starts with `name`, up to the next label.
@@ -77,6 +78,23 @@ test('every study day has Learn with official links, a job ticket, practice with
     assert.ok(itemsOf(part(day, 'Check yourself')).length >= 5, `${day.label} has at least 5 questions`);
     assert.ok(textsOf(day.blocks).some(t => t.startsWith('Cost today: ')), `${day.label} says what it costs`);
   }
+});
+
+test('every Learn topic with an official page lists 3 to 6 points it must cover, and at most three a day are looked up in the docs', () => {
+  for (const day of study) {
+    const learn = itemsOf(part(day, 'Learn'));
+    for (const item of learn) {
+      if (/\]\(https:/.test(item.text)) assert.ok(item.must?.length >= 3 && item.must.length <= 6, `${day.label}: ${item.text.slice(0, 60)}`);
+      for (const point of item.must || []) assert.ok(point.length <= 320 && point.replace(/\(https:[^)]*\)/, '').length <= 210, `${day.label}, short enough to keep the prompt short: ${point}`);
+    }
+    const all = learn.flatMap(i => i.must || []), docs = all.filter(p => p.startsWith('Docs: '));
+    assert.equal(new Set(all).size, all.length, `${day.label} has no point twice`);
+    assert.ok(docs.length <= 3, `${day.label} sends to the docs ${docs.length} times`);
+    docs.forEach(p => assert.match(p, /\?( \[[^\]]+\]\(https:[^)]+\)| What [^?]+\?)?$/, `a question, so the answer is not given away: ${p}`));
+    // Only Learn topics have points: the Build and Practice parts must not give their steps away.
+    assert.equal(day.blocks.flatMap(b => b.items || []).filter(i => i.must).length, learn.filter(i => i.must).length, day.label);
+  }
+  assert.equal(study.flatMap(d => itemsOf(part(d, 'Learn'))).filter(i => i.must).length, 158);
 });
 
 test('a day that pays for RDS, DMS, Redshift or Kinesis by the hour ends its Build by destroying them', () => {

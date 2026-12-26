@@ -37,6 +37,33 @@ test('the AWS page shows every day with its practice part, offers the shop files
   expect(errors).toEqual([]);
 });
 
+test('each Learn topic opens the points it must cover, and they are not tasks', async ({ page }) => {
+  await page.goto('/aws.html#day-4');
+  const day = roadmap.days.find(d => d.number === 4), topic = page.locator('#roadmap-day .check-item').first();
+  const counted = await page.locator('#roadmap-day .progress-text').first().textContent();
+  await expect(page.locator('#roadmap-day .rm-must')).toHaveCount(day.blocks.flatMap(b => b.items || []).filter(i => i.must).length);
+  const points = topic.locator('.rm-must li');
+  await expect(points.first()).toBeHidden();
+  await topic.locator('summary').click();
+  await expect(points).toHaveCount(day.blocks.find(b => b.t === 'list').items[0].must.length);
+  await expect(points.first()).toBeVisible();
+  await expect(topic.locator('input')).not.toBeChecked(); // opening the list ticks nothing
+  // The list is under the topic, not beside it, so neither text is squeezed.
+  const [line, list] = [await topic.locator('.check-text').boundingBox(), await topic.locator('.rm-must').boundingBox()];
+  expect(list.y).toBeGreaterThanOrEqual(line.y + line.height - 1);
+  expect(await page.locator('#roadmap-day .progress-text').first().textContent()).toBe(counted);
+  // A tick draws the day again; the list stays open.
+  await topic.locator('input').check();
+  await expect(points.first()).toBeVisible();
+  const last = page.locator('#roadmap-day .rm-must').last();
+  await last.locator('summary').click();
+  await expect(last.locator('li').last()).toContainText('Find in the docs: how old must a snapshot be');
+  await expect(last.locator('li').last().locator('a')).toHaveAttribute('href', /vacuum-statement/);
+  // The prompt behind the button carries the same points.
+  const prompt = new URL(await page.locator('.ai-chatgpt').getAttribute('href')).searchParams.get('q');
+  expect(prompt).toContain('  + The catalog keeps one pointer');
+});
+
 test('the AWS page fits a phone: seven items in the bottom bar and no sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/aws.html#day-7');
