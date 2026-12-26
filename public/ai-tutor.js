@@ -201,25 +201,28 @@
   }
   function roadmapLink(entry,roadmap,warmup=[]){const prompt=roadmapPrompt(entry,roadmap,warmup);return {id:'chatgpt',name:'Learn with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
   const questionLine=(q,from)=>`- (${from}${q.graded?', about my own graded work':''}) ${plain(q.text)}`;
-  // Today's questions on what was already learned (public/recall-plan.js): the chat is only the examiner. It ends
-  // with the three ratings of Today, so the learner can copy them.
-  function recallPrompt(questions){
+  // Today's questions on what was already learned (public/recall-plan.js). The chat checks every answer, gives feedback
+  // and scores it. It ends with a small result block that the learner pastes back into Today, where the scores decide
+  // when each question returns (RecallPlan.parseResult reads it). `missed` is what the learner missed last time.
+  function recallPrompt(questions,date){
     return [
       `You will be my examiner. I'm a trainee data engineer. ${goal.replace(/, so teach me .*/,'.')} I have already studied these topics; check what I still remember.`,
-      'The questions, with the roadmap and day they come from:\n'+questions.map(q=>questionLine(q,`${q.from}, ${q.label}`)).join('\n'),
+      'The questions, each with its code, and the roadmap and day it comes from:\n'+questions.map(q=>`- [${q.id}] (${q.from}, ${q.label}${q.graded?', about my own graded work':''}) ${plain(q.text)}${q.missed?` (Last time I missed: ${plain(q.missed)})`:''}`).join('\n'),
       'How to check me:\n'+[
-        'Ask one question at a time, word for word, and wait for my answer. I answer from memory: no hint and no explanation before I have tried.',
-        `After each answer, score it 1–5 and tell me honestly what was missing or wrong. Score strictly: 4 or 5 only for an answer that would pass a ${GOAL} interview. Then give a short model answer the way a strong candidate would say it in an interview.`,
-        'After a 4 or 5, ask one short follow-up: why, or when I would not use it.',
-        'After a 1 or 2, explain the missing idea in simple words with a small example, send me to the official docs page and section to read again, and ask me the question again at the end.',
+        'Ask one question at a time, word for word but without its code, and wait for my answer. I answer from memory: no hint and no explanation before I have tried.',
+        `After each answer, give me honest feedback: what was right, what was missing, what was wrong. Score it 1–5, strictly: 4 or 5 only for an answer that would pass a ${GOAL} interview. "I don't know" is 1. Then give a short model answer the way a strong candidate would say it in an interview.`,
+        'After a 1, 2 or 3, explain the missing idea in simple words with a small example. Send me to an official docs page only when I missed an exact fact that I need at work.',
+        ...(questions.some(q=>q.missed)?['Where it says what I missed last time, check that part too, but don\'t mention it before I answer.']:[]),
         ...(questions.some(q=>q.graded)?["When a question is about my own graded work, don't write the answer for me: tell me what a strong answer must cover."]:[]),
-        'Finish with a list of the questions and my first score for each as one word: Forgot (1–2), Partly (3) or Knew it (4–5).',
-        'Base everything on the official documentation of the tools, link the exact pages you use, and keep your answers short.',
+        'Keep your answers short: all questions together should take about '+questions.length*2+' minutes.',
+        'After the last question, or when I say "stop", finish with my result in one code block, so that I can paste it into my LMS. Use exactly this form, one line per question that I answered, with my first score and at most 12 words on what I missed ("nothing" if the answer was complete):',
       ].map((line,i)=>`${i+1}. ${line}`).join('\n'),
+      // No digits in the scores here: this prompt is copied to the clipboard too and must never be read as a result.
+      'LMS result '+date+'\n'+questions.map(q=>`${q.id} = SCORE | WHAT I MISSED`).join('\n'),
       'Start with the first question.',
     ].join('\n\n');
   }
-  function recallLink(questions){const prompt=recallPrompt(questions);return {id:'chatgpt',name:'Answer with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
+  function recallLink(questions,date){const prompt=recallPrompt(questions,date);return {id:'chatgpt',name:'Check me with ChatGPT',url:TOOLS.chatgpt.url(prompt),prompt};}
   function links(kind,context){const text=context.task?taskPrompt(kind,context):prompt(kind,context);return Object.entries(TOOLS).map(([id,t])=>({id,name:t.name,url:t.url(text),prompt:text}));}
   return {prompt,taskPrompt,roadmapPrompt,roadmapLink,recallPrompt,recallLink,links,docLinks,TOOLS};
 });

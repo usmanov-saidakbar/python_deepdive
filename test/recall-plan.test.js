@@ -69,6 +69,36 @@ test('the ratings decide when a question comes back; knowing it three times in a
   assert.equal(next({ '2026-12-26': 'knew', '2027-01-02': 'forgot', '2027-01-03': 'knew' }), '2027-01-10', 'forgot starts again');
   assert.equal(next({ '2026-12-26': 'knew', '2027-01-02': 'knew', '2027-01-23': 'knew' }), 'finished');
   assert.deepEqual([next(undefined), next({ x: 'knew', '2026-12-26': 'other' })], [null, null]);
+  // ChatGPT's scores do the same: 1 and 2 are "forgot", 3 is "partly", 4 and 5 are "knew".
+  assert.deepEqual([1, 2, 3, 4, 5].map(score => next({ '2026-12-26': score })), ['2026-12-27', '2026-12-27', '2026-12-29', '2027-01-02', '2027-01-02']);
+  assert.equal(next({ '2026-12-26': 4, '2027-01-02': 'knew', '2027-01-23': 5 }), 'finished');
+  assert.deepEqual([0, 6, 4.5, '4', null].map(RecallPlan.levelOf), [null, null, null, null, null]);
+});
+
+test('ChatGPT\'s result block is read in the forms it may take, and a line without a clear score is not', () => {
+  const { date, scores } = RecallPlan.parseResult(['Well done! Here is your result:', '```', 'LMS result 2026-12-26', 'aws:d5-24 = 4 | nothing', 'blockm:d3-31 = 2 | locks, and which level | blocks', '```',
+    '- **[spark:v2-d3-t-1#0]**: 3/5 – the default is 200', '`databricks:d2-28` = **5**', 'apis:d1-20 = 1', 'aws:d1-26 = SCORE | WHAT I MISSED', 'aws:d1-27 = 45 | x', 'aws:d1-28 = 4.5 | x', 'other:d1-1 = 4 | x'].join('\r\n'));
+  assert.equal(date, '2026-12-26');
+  assert.deepEqual(scores, {
+    'aws:d5-24': { score: 4, missed: '' }, 'blockm:d3-31': { score: 2, missed: 'locks, and which level | blocks' }, 'spark:v2-d3-t-1#0': { score: 3, missed: 'the default is 200' },
+    'databricks:d2-28': { score: 5, missed: '' }, 'apis:d1-20': { score: 1, missed: '' },
+  });
+  assert.deepEqual(RecallPlan.parseResult(''), { date: null, scores: {} });
+});
+
+test('a pasted result is saved under its own day and only for that day\'s questions', () => {
+  const recall = { days: { '2026-12-25': { 'aws:d1-26': 0 }, '2026-12-26': { 'aws:d5-24': 0, 'aws:d5-25': 1 } }, answers: { 'aws:d5-24': { '2026-12-26': 'knew' } }, missed: { 'aws:d5-24': 'old note', 'aws:d5-25': 'old note' } };
+  const result = 'LMS result 2026-12-26\naws:d5-24 = 2 | the rerun\naws:d5-25 = 5 | nothing\naws:d9-9 = 5 | nothing';
+  assert.deepEqual(RecallPlan.applyResult(recall, result, '2026-12-26'), { found: 3, saved: 2 });
+  assert.deepEqual(recall.answers, { 'aws:d5-24': { '2026-12-26': 2 }, 'aws:d5-25': { '2026-12-26': 5 } }, 'the checked score replaces the own rating');
+  assert.deepEqual(recall.missed, { 'aws:d5-24': 'the rerun' });
+  // Yesterday's check, pasted after midnight, counts for yesterday.
+  assert.deepEqual(RecallPlan.applyResult(recall, 'LMS result 2026-12-25\naws:d1-26 = 4 | nothing', '2026-12-26'), { found: 1, saved: 1 });
+  assert.deepEqual(recall.answers['aws:d1-26'], { '2026-12-25': 4 });
+  // A date in the future or a day without questions falls back to today.
+  assert.deepEqual(RecallPlan.applyResult(recall, 'LMS result 2030-01-01\naws:d5-25 = 3', '2026-12-26'), { found: 1, saved: 1 });
+  assert.deepEqual(recall.answers['aws:d5-25'], { '2026-12-26': 3 });
+  assert.deepEqual(RecallPlan.applyResult({}, 'hello', '2026-12-26'), { found: 0, saved: 0 });
 });
 
 test('due questions come first, but never fill the day while there are new ones; every day is asked once before any twice', () => {

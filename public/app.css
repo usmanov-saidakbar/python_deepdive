@@ -735,6 +735,15 @@ button.step-title:hover { color: var(--accent); }
 .recall-rate [data-result="partly"][aria-pressed="true"] { border-color: var(--warning-text); background: var(--warning-soft); color: var(--warning-text); }
 .recall-rate [data-result="knew"][aria-pressed="true"] { border-color: var(--success-text); background: var(--success-soft); color: var(--success-text); }
 .recall-card > .topic-actions { margin-top: 14px; }
+.growth-app .recall-missed { margin: -4px 0 10px; font-size: 13px; color: var(--text-2); overflow-wrap: anywhere; }
+.recall-score { padding: 2px 8px; border-radius: 99px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.recall-score.is-forgot { background: var(--danger-soft); color: var(--danger-text); }
+.recall-score.is-partly { background: var(--warning-soft); color: var(--warning-text); }
+.recall-score.is-knew { background: var(--success-soft); color: var(--success-text); }
+.recall-paste { display: grid; gap: 6px; margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.recall-paste textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; font-weight: 400; resize: vertical; }
+.growth-app .recall-note { margin: 0 0 14px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.growth-app .recall-rule { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
 @media (max-width: 560px) { .recall-row { padding-left: 14px; } .recall-row::before { position: static; display: block; margin-bottom: 2px; } .recall-rate { width: 100%; margin-left: 0; } .recall-rate button { flex: 1; min-height: 44px; } }
 .deadline-strip { margin: 0 0 14px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--border)); border-radius: var(--radius); background: linear-gradient(180deg, var(--danger-soft), var(--surface) 70%); }
 .deadline-strip-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; align-items: flex-start; }

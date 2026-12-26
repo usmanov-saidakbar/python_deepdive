@@ -606,7 +606,7 @@ function roadmapCard(task){
   return card;
 }
 // Questions on what was already learned, first thing on Today: five a day, only from lines ticked on the roadmap
-// pages (RecallPlan). Each is answered from memory and rated here; the rating decides when it comes back.
+// pages (RecallPlan). ChatGPT asks and checks them; its scores are pasted back here and decide when each comes back.
 function recallToday(routine,more=0){
   if(!recallBank)return [];
   const lesson=routine.tasks.find(t=>t.type==='track')?.dayKey||'';
@@ -616,42 +616,89 @@ function recallToday(routine,more=0){
 }
 const recallRating=q=>progress.recall.answers[q.id]?.[todayIso()];
 const recallAbout=q=>ROADMAP_CARDS[q.track]||{name:'Spark',page:'/roadmap.html'};
+// The learner's own rating, for a day without ChatGPT or to correct a score.
 function rateRecall(q,result){
   const ratings=progress.recall.answers[q.id]||={};
   // Pressing the chosen rating again takes it back.
-  if(ratings[todayIso()]===result)delete ratings[todayIso()];else ratings[todayIso()]=result;
+  if(RecallPlan.levelOf(ratings[todayIso()])===result)delete ratings[todayIso()];else ratings[todayIso()]=result;
   if(!Object.keys(ratings).length)delete progress.recall.answers[q.id];
   persistProgress();refresh();
   const row=[...document.querySelectorAll('.recall-row')].find(r=>r.dataset.questionId===q.id);
   row?.querySelector(`[data-result="${result}"]`)?.focus({preventScroll:true});
 }
+// What the card shows besides the questions: the paste box, the own-rating buttons, and the last message.
+const recallUi={paste:false,self:false,note:''};
+// Saves the scores of ChatGPT's result block. Returns false if there is nothing in it for these questions.
+function saveRecallResult(text){
+  const {found,saved}=RecallPlan.applyResult(progress.recall,text,todayIso());
+  recallUi.paste=!saved;
+  recallUi.note=saved?`Saved ${saved} score${saved===1?'':'s'} from ChatGPT.`
+    :found?'These scores belong to other questions. Copy the result of today’s check.'
+    :'No result found. In ChatGPT, copy the last block (it starts with “LMS result”), then paste it here. No block yet? Write “stop” in the chat.';
+  if(saved)persistProgress();
+  refresh();
+  if(!saved)document.querySelector('.recall-paste textarea')?.focus();
+  return saved>0;
+}
+async function pasteRecallResult(){
+  let text='';
+  try{text=await navigator.clipboard.readText();}
+  // The browser may refuse to read the clipboard: then the learner pastes into the box.
+  catch{recallUi.paste=true;recallUi.note='Paste ChatGPT’s result into the box.';refresh();document.querySelector('.recall-paste textarea')?.focus();return;}
+  saveRecallResult(text);
+}
 function recallCard(questions,routine){
-  const done=questions.every(recallRating),today=todayIso();
+  const done=questions.every(recallRating),today=todayIso(),open=questions.filter(q=>!recallRating(q));
   const card=html('article','topic-card recall-card'+(done?' done':''));
-  card.appendChild(html('p','topic-why','Answer each one from memory, aloud or in writing, before you open anything. Then rate yourself honestly: the rating decides when the question comes back.'));
-  card.appendChild(chatGptLink(AiTutor.recallLink(questions.map(q=>({...q,from:recallAbout(q).name})))));
+  if(open.length){
+    card.appendChild(html('p','topic-why','Answer from memory in ChatGPT. It checks each answer, gives you feedback and a score. Then copy its result and paste it here: the score decides when a question comes back.'));
+    const actions=chatGptLink(AiTutor.recallLink(open.map(q=>({...q,from:recallAbout(q).name,missed:progress.recall.missed?.[q.id]||''})),today));
+    const paste=html('button','button-secondary','Paste the result');paste.type='button';paste.addEventListener('click',pasteRecallResult);
+    actions.querySelector('a').after(paste);card.appendChild(actions);
+  }
+  if(recallUi.paste&&open.length){
+    const label=html('label','recall-paste','<span>ChatGPT’s result</span>'),box=document.createElement('textarea');
+    box.rows=4;box.placeholder='LMS result '+today;
+    // A pasted result is saved at once; typing waits until it reads as one.
+    box.addEventListener('input',()=>{if(Object.keys(RecallPlan.parseResult(box.value).scores).length)saveRecallResult(box.value);});
+    label.appendChild(box);card.appendChild(label);
+  }
+  const note=html('p','recall-note',escapeHtml(recallUi.note));note.setAttribute('role','status');note.hidden=!recallUi.note;card.appendChild(note);
   const list=html('ol','recall-list');
   for(const q of questions){
-    const rating=recallRating(q),about=recallAbout(q),row=html('li','recall-row'+(rating?' done':''));row.dataset.questionId=q.id;
+    const rating=recallRating(q),level=RecallPlan.levelOf(rating),about=recallAbout(q),row=html('li','recall-row'+(rating?' done':''));row.dataset.questionId=q.id;
     row.appendChild(html('p','recall-text',InterviewMarkdown.inline(q.text)));
+    const missed=rating&&progress.recall.missed?.[q.id];
+    if(missed)row.appendChild(html('p','recall-missed',`<strong>Missed:</strong> ${InterviewMarkdown.inline(missed)}`));
     const foot=html('div','recall-foot'),from=html('a','recall-from',escapeHtml(`${about.name} · ${q.label}`));
     from.href=`${about.page}#day-${q.number}`;from.title=`Open ${q.label}: ${q.dayTitle}`;foot.appendChild(from);
-    if(rating){const st=RecallPlan.state(progress.recall.answers[q.id]);foot.appendChild(html('span','recall-next',st.finished?'Known three times in a row: finished':`Comes back ${escapeHtml(shortDate(st.next))}`));}
-    const rate=html('div','recall-rate');rate.setAttribute('role','group');rate.setAttribute('aria-label','How well did you answer?');
-    for(const [result,label]of Object.entries(RecallPlan.RESULTS)){
-      const b=html('button','',label);b.type='button';b.dataset.result=result;b.setAttribute('aria-pressed',String(rating===result));
-      b.addEventListener('click',()=>rateRecall(q,result));rate.appendChild(b);
+    if(rating){
+      const st=RecallPlan.state(progress.recall.answers[q.id]);
+      foot.appendChild(html('span',`recall-score is-${level}`,Number.isInteger(rating)?`${rating}/5`:RecallPlan.RESULTS[level]));
+      foot.appendChild(html('span','recall-next',st.finished?'Known three times in a row: finished':`Comes back ${escapeHtml(shortDate(st.next))}`));
     }
-    foot.appendChild(rate);row.appendChild(foot);list.appendChild(row);
+    if(recallUi.self){
+      const rate=html('div','recall-rate');rate.setAttribute('role','group');rate.setAttribute('aria-label','How well did you answer?');
+      for(const [result,label]of Object.entries(RecallPlan.RESULTS)){
+        const b=html('button','',label);b.type='button';b.dataset.result=result;b.setAttribute('aria-pressed',String(level===result));
+        b.addEventListener('click',()=>rateRecall(q,result));rate.appendChild(b);
+      }
+      foot.appendChild(rate);
+    }
+    row.appendChild(foot);list.appendChild(row);
   }
   card.appendChild(list);
+  card.appendChild(html('p','recall-rule','A score of 1–2 comes back tomorrow, 3 in 3 days, and 4–5 in 7 days, then in 21. Three good scores in a row finish a question.'));
+  const actions=html('div','topic-actions');
   if(done){
-    const actions=html('div','topic-actions');actions.appendChild(DONE_NOTE());
-    const have=questions.map(q=>q.id),open=RecallPlan.learned(recallBank,trackTicks,routine.tasks.find(t=>t.type==='track')?.dayKey);
-    const next=RecallPlan.pick(open,progress.recall.answers,today,{have,marks:progress.checked}).length;
-    if(next){const more=html('button','button-quiet',`${next} more question${next===1?'':'s'}`);more.type='button';more.addEventListener('click',()=>{recallToday(routine,next);persistProgress();refresh();});actions.appendChild(more);}
-    card.appendChild(actions);
+    actions.appendChild(DONE_NOTE());
+    const have=questions.map(q=>q.id),learned=RecallPlan.learned(recallBank,trackTicks,routine.tasks.find(t=>t.type==='track')?.dayKey);
+    const next=RecallPlan.pick(learned,progress.recall.answers,today,{have,marks:progress.checked}).length;
+    if(next){const more=html('button','button-quiet',`${next} more question${next===1?'':'s'}`);more.type='button';more.addEventListener('click',()=>{recallUi.note='';recallToday(routine,next);persistProgress();refresh();});actions.appendChild(more);}
   }
+  const self=html('button','link-btn',recallUi.self?'Hide my own rating':'No ChatGPT? Rate yourself');self.type='button';self.setAttribute('aria-pressed',String(recallUi.self));
+  self.addEventListener('click',()=>{recallUi.self=!recallUi.self;refresh();});actions.appendChild(self);
+  card.appendChild(actions);
   return card;
 }
 function deadlineStrip(project,viewed=todayIso()){

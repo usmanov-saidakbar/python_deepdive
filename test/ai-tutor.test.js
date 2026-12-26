@@ -277,13 +277,21 @@ test('a roadmap day opens with questions from finished days, and with none when 
   }
 });
 
-test('the prompt for Today\'s questions makes the chat an examiner that ends with the three ratings', () => {
-  const graded = bank.find(q => q.graded), questions = [bank.find(q => q.id === 'aws:d5-24'), graded].map(q => ({ ...q, from: q.track === 'aws' ? 'AWS' : 'Data Warehouse' }));
-  const link = AiTutor.recallLink(questions);
-  assert.deepEqual([link.id, link.name], ['chatgpt', 'Answer with ChatGPT']);
+test('the prompt for Today\'s questions makes the chat an examiner: feedback, a score, and a result to paste back', () => {
+  const graded = bank.find(q => q.graded), questions = [bank.find(q => q.id === 'aws:d5-24'), graded].map(q => ({ ...q, from: q.track === 'aws' ? 'AWS' : 'Data Warehouse', missed: '' }));
+  const link = AiTutor.recallLink(questions, '2026-12-26');
+  assert.deepEqual([link.id, link.name], ['chatgpt', 'Check me with ChatGPT']);
   assert.equal(decodeURIComponent(link.url.slice('https://chatgpt.com/?q='.length)), link.prompt);
-  for (const part of ['check what I still remember', '- (AWS, Day 5) ', `- (Data Warehouse, ${graded.label}, about my own graded work) `, 'no hint and no explanation before I have tried',
-    'send me to the official docs page and section to read again', "don't write the answer for me", 'Forgot (1–2), Partly (3) or Knew it (4–5)', 'keep your answers short'])
+  for (const part of ['check what I still remember', '- [aws:d5-24] (AWS, Day 5) ', `- [${graded.id}] (Data Warehouse, ${graded.label}, about my own graded work) `, 'no hint and no explanation before I have tried',
+    'give me honest feedback: what was right, what was missing, what was wrong. Score it 1–5', 'explain the missing idea in simple words', 'Send me to an official docs page only when I missed an exact fact', "don't write the answer for me",
+    'should take about 4 minutes', 'finish with my result in one code block', `LMS result 2026-12-26\naws:d5-24 = SCORE | WHAT I MISSED\n${graded.id} = SCORE | WHAT I MISSED`])
     assert.ok(link.prompt.includes(part), part);
-  assert.doesNotMatch(AiTutor.recallPrompt(questions.slice(0, 1)), /graded work/);
+  assert.doesNotMatch(link.prompt, /last time/i);
+  assert.doesNotMatch(AiTutor.recallPrompt(questions.slice(0, 1), '2026-12-26'), /graded work/);
+  // What was missed last time is checked again, without giving it away.
+  const again = AiTutor.recallPrompt([{ ...questions[0], missed: 'the partition' }], '2026-12-26');
+  assert.match(again, /\(Last time I missed: the partition\)/);
+  assert.match(again, /check that part too, but don't mention it before I answer/);
+  // The button copies this prompt, so the clipboard may hold it when "Paste the result" is pressed: it is not a result.
+  assert.deepEqual(RecallPlan.parseResult(link.prompt).scores, {});
 });

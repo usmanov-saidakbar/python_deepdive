@@ -37,8 +37,8 @@ function isPlainObject(value) {
 function normalizeProgress(data) {
   const result = { ...emptyProgress(), ...(isPlainObject(data) ? data : {}) };
   for (const key of ["log", "exercises", "activity", "checked", "notes", "skills", "lessons", "routines", "recall", "courseProgress"]) if (!isPlainObject(result[key])) result[key] = {};
-  // Today's questions on what was learned (recall-plan.js): the questions of each day, and the ratings.
-  for (const key of ["days", "answers"]) if (!isPlainObject(result.recall[key])) result.recall[key] = {};
+  // Today's questions on what was learned (recall-plan.js): the questions of each day, their scores, and what was missed last time.
+  for (const key of ["days", "answers", "missed"]) if (!isPlainObject(result.recall[key])) result.recall[key] = {};
   result.profile = { ...emptyProgress().profile, ...(isPlainObject(result.profile) ? result.profile : {}) };
   // The roadmap has one destination, Strong Middle. Older profiles could choose
   // Junior, Middle, a single-language track or "senior".
