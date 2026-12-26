@@ -25,7 +25,7 @@ test('build and explain prompts carry the exercise or the interview question, ne
   const s = skill('sql-windows');
   const build = AiTutor.prompt('build', { skill: s });
   assert.ok(build.includes(s.exercise));
-  assert.match(build, /Don't write the full solution/);
+  assert.match(build, /I want to be able to do this without AI, so I go first and you don't write the full solution\./);
   const custom = AiTutor.prompt('build', { skill: s, exercise: 'Rank rows per day.' });
   assert.ok(custom.includes('Rank rows per day.') && !custom.includes(s.exercise));
   const explain = AiTutor.prompt('explain', { skill: s });
@@ -84,7 +84,8 @@ function checkLinks(days, map) {
 }
 
 test('a roadmap day prompt teaches the theory short, to a strong middle level, then guides the Build steps, then asks Check yourself', () => {
-  const text = AiTutor.roadmapPrompt(entry('Day 3'));
+  // Day 3 is an AI-closed day; here it shows the guided form of the prompt (the modes are tested below).
+  const text = AiTutor.roadmapPrompt({ ...entry('Day 3'), ai: 'teach' });
   for (const part of ['You will be my instructor for today. My goal is to reach strong middle data engineer level, so teach me what a strong middle data engineer must know: how things work and why, not only what to type.',
     'Databricks Free Edition', 'Day 3: Understand Delta Lake', 'Learn — about 1 hour:', 'A Delta table uses Parquet data files and a transaction log in `_delta_log`.',
     'Build — job task, about 2 hours 45 minutes:', 'Ticket: "Someone ran a bad UPDATE', 'Fix one clone with `RESTORE` and see that the good write is lost.',
@@ -92,10 +93,10 @@ test('a roadmap day prompt teaches the theory short, to a strong middle level, t
     '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it. Then say in 1–2 sentences what the simple version left out, and when the idea is wrong or a bad choice.',
     'Then ask me to explain it in my own words, without notes, including when I would not use it. Score it 1–5 and tell me what I missed. Below 4, explain only the missing part in a new way and ask me again, up to three times. Then give a short model answer the way a strong candidate would say it in an interview and move on.',
     '2. Make me use the docs where exact facts matter',
-    '3. Then guide me through the Build steps in order', 'give one hint per step, and let me type the code myself',
+    '3. Then guide me through the Build steps in order. Ask how I would do each step, then say what to do and why, give one hint per step, and let me type the code myself.',
     'Don\'t give the full solution, even if I ask, until I have shown you two real tries', '4. The Build part is a ticket from a real data team, so act as my team lead',
     '5. At the end, give me an interview round: the Check yourself questions, then your own questions on today\'s topics. Ask as many as the topics need, not just 3: more for important, long or deep topics, fewer for small ones.',
-    'Ask them one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and give a short model answer the way a strong candidate would say it in an interview. When the round is done, list what I should review.', '6. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
+    'Ask them one at a time, like an interviewer. After each answer, score it 1–5, tell me honestly what I missed, and give a short model answer the way a strong candidate would say it in an interview. When the round is done, list what I should review, and what I needed you for today: how can I do that without AI next time?', '6. One item or step per message', 'keep your answers short', 'official Databricks documentation', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /in depth|long, detailed|line by line/, 'no wording that invites long answers');
 });
@@ -130,10 +131,10 @@ test('a Web APIs roadmap day prompt is about that roadmap, not Databricks, and k
   const text = AiTutor.roadmapPrompt(day, 'apis');
   for (const part of ['You will be my instructor for today', 'roadmap on web APIs', 'api-ingestion-lab', 'written permission',
     'Day 7: Tokens, sessions, hidden fields and signatures', 'Learn — about 1 hour 15 minutes:', 'Ticket: "Three sources need more than a plain GET',
-    'act as my team lead', 'If I hit a captcha or a block, tell me to stop', 'official documentation (MDN', 'Start with the first Learn item.'])
+    'act as my team lead', 'I go first', 'If I hit a captcha or a block, tell me to stop', 'official documentation (MDN', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
   assert.doesNotMatch(text, /Databricks/);
-  assert.match(AiTutor.roadmapPrompt(apisRoadmap.days.find(d => d.label === 'Day 11'), 'apis'), /act as my team lead/, 'the on-call drill is a ticket too');
+  assert.match(AiTutor.roadmapPrompt(apisRoadmap.days.find(d => d.label === 'Day 11'), 'apis'), /like my team lead reviews a pull request/, 'the on-call drill is a ticket too');
   assert.equal(AiTutor.roadmapPrompt(entry('Day 3'), 'no-such-roadmap'), AiTutor.roadmapPrompt(entry('Day 3')), 'an unknown roadmap falls back to Databricks');
 });
 
@@ -192,7 +193,7 @@ test('an AWS day prompt uses the Databricks prompt with the AWS learner, a stron
     'Day 6: Change data capture and AWS DMS', 'Ticket: "The lake shows yesterday\'s orders', 'Practice — on your own, about 45 minutes:',
     '1. Go through the Learn items one at a time. Explain each in simple words with a small example, as deep as a strong middle data engineer needs it',
     '3. Then guide me through the Build steps in order', '4. The Build part is a ticket from a real data team, so act as my team lead',
-    '5. Then give me the Practice tasks one at a time. I do them alone, without notes, so give no steps and no hint until I have shown you a try.',
+    '5. Then give me the Practice tasks one at a time. I do them with this chat closed and without notes, so give no steps and no hint: wait for my answer.',
     '6. At the end, give me an interview round', 'Give me infrastructure as Terraform, not console clicks', 'remind me to destroy what must not run overnight',
     'Never ask for or let me paste an access key', 'Start with the first Learn item.'])
     assert.ok(text.includes(part), part);
@@ -217,7 +218,7 @@ test('a Production day prompt has its own learner and lab, asks for proofs, and 
   assert.doesNotMatch(text, /Databricks|graded work|Azure/);
   assert.doesNotMatch(AiTutor.roadmapPrompt(production.days[0], 'production'), /\/downloads\//, 'a chat can\'t open files of this site');
   // Day 4 is an on-call drill, not a job task: the chat still plays the team lead.
-  assert.match(AiTutor.roadmapPrompt(production.days.find(d => d.number === 4), 'production'), /act as my team lead/);
+  assert.match(AiTutor.roadmapPrompt(production.days.find(d => d.number === 4), 'production'), /like my team lead reviews a pull request/);
 });
 
 test('every Production day gets one Learn with ChatGPT link that carries its prompt and stays a safe length', () => {
@@ -230,17 +231,30 @@ const sources = { databricks: roadmap, apis: apisRoadmap, blockm: blockM, aws, p
 const bank = RecallPlan.bank(sources);
 const allTicked = {}; for (const q of bank) (allTicked[q.track] ||= {})[q.tick] = true;
 
-test('every day with theory or a Build makes me use the docs, explain back and try twice, on all five roadmaps', () => {
+test('every day follows its AI mode on all five roadmaps: guided, me first, or AI closed until the work is finished', () => {
+  const seen = new Set();
   for (const [map, source] of Object.entries(sources)) for (const day of source.days) {
     const text = AiTutor.roadmapPrompt(day, map), rules = text.slice(text.indexOf('How to teach me:')), labels = day.blocks.filter(b => b.t === 'label').map(b => b.text);
     const has = re => labels.some(l => re.test(l)), learn = has(/^learn\b/i), build = has(/^build\b/i), graded = map === 'blockm' && has(/^Build — task work/);
     const name = `${map} ${day.label}`;
-    assert.equal(/Make me use the docs where exact facts matter .*Go on only after I paste the sentence that answers it\./.test(rules), learn || build, name);
-    if (learn) for (const part of ['what the simple version left out, and when the idea is wrong or a bad choice', 'in my own words, without notes', 'Below 4, explain only the missing part in a new way and ask me again, up to three times']) assert.ok(rules.includes(part), `${name}: ${part}`);
-    assert.equal(rules.includes('until I have shown you two real tries'), build && !graded, name);
+    const off = day.ai === 'off', practice = has(/^practice\b/i); seen.add(day.ai);
+    // The theory: explained, or read in the docs first on an AI-closed day; a weak answer never passes.
+    if (learn) assert.ok(rules.includes('Below 4, explain only the missing part in a new way and ask me again, up to three times'), name);
+    if (learn && !off) for (const part of ['what the simple version left out, and when the idea is wrong or a bad choice', 'in my own words, without notes']) assert.ok(rules.includes(part), `${name}: ${part}`);
+    assert.equal(rules.includes("don't explain first: today I learn from the docs"), off && learn, name);
+    assert.equal(/Make me use the docs where exact facts matter .*Go on only after I paste the sentence that answers it\./.test(rules), !off && (learn || build), name);
+    // The hands-on part.
+    assert.equal(rules.includes('with AI closed: only the docs, logs, error messages and my own notes. Tell me to close this chat'), off, name);
+    assert.equal(rules.includes('train me to check AI'), off, name);
+    assert.equal(rules.includes('one hint per step'), !off && !(day.ai === 'try' && build), name);
+    assert.equal(rules.includes('but I go first'), day.ai === 'try' && build && !graded, name);
+    assert.equal(rules.includes('until I have shown you two real tries'), build && !graded && !off, name);
+    if (off) { assert.ok(rules.includes('give no hint and no code') && !rules.includes('Practice tasks one at a time'), name); assert.ok(rules.includes(`do ${[build && 'the Build', practice && 'the Practice'].filter(Boolean).join(' and ')} with AI closed`), name); }
     if (graded) assert.ok(rules.includes('never give the solution, even if I ask'), name);
+    if (graded && off) assert.ok(rules.includes('the same idea with other data') && !rules.includes("one part of today's work"), `${name}: not the learner's graded task`);
     assert.ok(rules.includes('If I say "next" but have not answered your question, ask it again.'), name);
   }
+  assert.deepEqual([...seen].sort(), ['off', 'teach', 'try', undefined]);
 });
 
 test('a roadmap day opens with questions from finished days, and with none when nothing is ticked', () => {
