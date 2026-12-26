@@ -59,7 +59,7 @@ test('task ids are unique across days and trackers, and Day N keeps the key dN i
 });
 
 test('the trackers point at real days, and no line is empty', () => {
-  assert.deepEqual(data.trackers.map(t => t.title), ['Skills', 'Practice project']);
+  assert.deepEqual(data.trackers.map(t => t.title), ['Skills', 'Practice project', 'Work without AI']);
   const numbers = new Set(days.map(d => d.number));
   for (const tracker of data.trackers) for (const item of tracker.items) {
     assert.ok(item.when, `${item.text} says which day`);

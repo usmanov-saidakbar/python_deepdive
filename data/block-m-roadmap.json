@@ -92,6 +92,38 @@
    ]
   },
   {
+   "heading": "Learn to work without AI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The goal is a developer who can do the job with AI closed, and who uses AI only as a tool. So AI helps you a little less from week to week. Each day shows its AI mode at the top:"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**AI teaches (Days 1–3):** The tools are new. ChatGPT explains them and gives one hint per step. You say first how you would do a step, and you type everything yourself."
+      },
+      {
+       "text": "**You first (all the other days):** Try every step before you ask. Then ask for one hint, never for the code."
+      },
+      {
+       "text": "**AI closed (Days 6, 8, 12, 19, 24, 29 and 30):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Tick a day in the tracker \"Work without AI\" only if you asked AI nothing during the hands-on part. That number shows how independent you are."
+    },
+    {
+     "t": "p",
+     "text": "**At work, use AI for what you can check:** a review of finished work, ideas for tests, a second version to compare with yours, or text that is boring to write. Run what it gives you, compare it with the docs, and never deliver a line that you can't explain. Never paste passwords, keys or company data."
+    }
+   ]
+  },
+  {
    "heading": "How to study each day",
    "blocks": [
     {
@@ -180,6 +212,7 @@
    "key": "d1",
    "title": "SQL vs NoSQL, constraints and relationships",
    "minutes": 420,
+   "ai": "teach",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -428,6 +461,7 @@
    "key": "d2",
    "title": "Indexes: B-tree, hash, bitmap and the write penalty",
    "minutes": 420,
+   "ai": "teach",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -608,6 +642,7 @@
    "key": "d3",
    "title": "Transactions, ACID and isolation levels",
    "minutes": 420,
+   "ai": "teach",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -836,6 +871,7 @@
    "key": "d4",
    "title": "Inside Postgres: pages, TOAST, memory, shared_buffers, clock sweep and WAL",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -1006,6 +1042,7 @@
    "key": "d5",
    "title": "Postgres indexes in depth: clustered, BRIN, GIN, GiST, composite, covering and HOT",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -1176,6 +1213,7 @@
    "key": "d6",
    "title": "Data modeling foundations and normalization, on the Airline Dataset",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -1464,6 +1502,7 @@
    "key": "d7",
    "title": "Dimensional modeling: Kimball's 4-step design",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 1: Databases and data modeling",
    "blocks": [
     {
@@ -1684,6 +1723,7 @@
    "key": "d8",
    "title": "Slowly changing dimensions, star vs snowflake, Kimball vs Inmon",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -1940,6 +1980,7 @@
    "key": "d9",
    "title": "Data Vault, Anchor modeling, governance and lineage",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -2300,6 +2341,7 @@
    "key": "d10",
    "title": "MPP: distribution, shuffles, pruning and skew",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -2658,6 +2700,7 @@
    "key": "d11",
    "title": "Snowflake architecture, warehouses and table types (start the trial)",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -2940,6 +2983,7 @@
    "key": "d12",
    "title": "Loading data, JSON, transactions, Time Travel and cloning",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -3222,6 +3266,7 @@
    "key": "d13",
    "title": "Security, sharing, the ecosystem and Cortex",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -3478,6 +3523,7 @@
    "key": "d14",
    "title": "Snowflake task 1: plan the DWH, set up Airflow and Snowflake access",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Data Vault, MPP, Snowflake theory and task 1 design",
    "blocks": [
     {
@@ -3622,6 +3668,7 @@
    "key": "d15",
    "title": "Snowflake task 1: stage 1, the procedure that loads files",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -3730,6 +3777,7 @@
    "key": "d16",
    "title": "Snowflake task 1: stage 2, streams, procedures and the audit log",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -3830,6 +3878,7 @@
    "key": "d17",
    "title": "Snowflake task 1: stage 3, the star schema and the main DAG",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -3922,6 +3971,7 @@
    "key": "d18",
    "title": "Snowflake task 1: Time Travel, a secure view with row-level security, and the demo",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -4068,6 +4118,7 @@
    "key": "d19",
    "title": "Snowflake task 2: the loop procedure in Postgres and Snowflake",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -4214,6 +4265,7 @@
    "key": "d20",
    "title": "Snowflake task 3: the Streamlit clone tool and every GRANT",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -4349,6 +4401,7 @@
    "key": "d21",
    "title": "dbt: the Innowise guide and a small dbt Core project on Snowflake",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 3: Snowflake tasks and dbt",
    "blocks": [
     {
@@ -4587,6 +4640,7 @@
    "key": "d22",
    "title": "SADA: the repository, the branches, the questions and the Docker skeleton",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -4759,6 +4813,7 @@
    "key": "d23",
    "title": "SADA step 1: automate the Pagila setup with Airflow",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -4877,6 +4932,7 @@
    "key": "d24",
    "title": "SADA step 2: Sakila in MySQL, and PR 1",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -4987,6 +5043,7 @@
    "key": "d25",
    "title": "SADA step 3: Airbyte replicates Pagila and Sakila into Snowflake",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5105,6 +5162,7 @@
    "key": "d26",
    "title": "SADA step 4: a development role for Airflow, then replicate again",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5215,6 +5273,7 @@
    "key": "d27",
    "title": "SADA steps 5 and 6: review the requirements, set up dbt, sources and freshness",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5429,6 +5488,7 @@
    "key": "d28",
    "title": "SADA: the staging and intermediate layers",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5587,6 +5647,7 @@
    "key": "d29",
    "title": "SADA: the marts and the analytics layer, checked against your SQL task 1",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5741,6 +5802,7 @@
    "key": "d30",
    "title": "SADA end to end, the final PR, and the module wrap-up",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 4: SADA — Snowflake, Airflow, dbt, Airbyte",
    "blocks": [
     {
@@ -5897,6 +5959,46 @@
      "text": "SADA (replication task)",
      "id": "t2-4",
      "when": "Days 22–30"
+    }
+   ]
+  },
+  {
+   "title": "Work without AI",
+   "items": [
+    {
+     "text": "Data modeling foundations and normalization, on the Airline Dataset",
+     "id": "t3-1",
+     "when": "Day 6"
+    },
+    {
+     "text": "Slowly changing dimensions, star vs snowflake, Kimball vs Inmon",
+     "id": "t3-2",
+     "when": "Day 8"
+    },
+    {
+     "text": "Loading data, JSON, transactions, Time Travel and cloning",
+     "id": "t3-3",
+     "when": "Day 12"
+    },
+    {
+     "text": "Snowflake task 2: the loop procedure in Postgres and Snowflake",
+     "id": "t3-4",
+     "when": "Day 19"
+    },
+    {
+     "text": "SADA step 2: Sakila in MySQL, and PR 1",
+     "id": "t3-5",
+     "when": "Day 24"
+    },
+    {
+     "text": "SADA: the marts and the analytics layer, checked against your SQL task 1",
+     "id": "t3-6",
+     "when": "Day 29"
+    },
+    {
+     "text": "SADA end to end, the final PR, and the module wrap-up",
+     "id": "t3-7",
+     "when": "Day 30"
     }
    ]
   }

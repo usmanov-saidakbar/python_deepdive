@@ -210,6 +210,38 @@
    ]
   },
   {
+   "heading": "Learn to work without AI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The goal is a developer who can do the job with AI closed, and who uses AI only as a tool. So AI helps you a little less from week to week. Each day shows its AI mode at the top:"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
+      },
+      {
+       "text": "**AI closed (Days 4, 7, 10 and 14–18):** Do the Build and the Practice without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+      },
+      {
+       "text": "**Practice is AI closed on every day.** It is your daily 45 minutes of proof."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Tick a day in the tracker \"Work without AI\" only if you asked AI nothing during the hands-on part. That number shows how independent you are."
+    },
+    {
+     "t": "p",
+     "text": "**At work, use AI for what you can check:** a review of finished work, ideas for tests, a second version to compare with yours, or text that is boring to write. Run what it gives you, compare it with the docs, and never deliver a line that you can't explain. Never paste passwords, keys or company data."
+    }
+   ]
+  },
+  {
    "heading": "How to study each day",
    "blocks": [
     {
@@ -227,7 +259,7 @@
        "text": "**Build — job task, about 4 hours:** A ticket from a data team. Each step has a proof."
       },
       {
-       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. This is where you find out what you really know."
+       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. Close ChatGPT and every other AI tool. This is where you find out what you really know."
       },
       {
        "text": "**Check yourself — 20 minutes:** Interview questions. Answer out loud, without notes."
@@ -236,7 +268,7 @@
        "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
       },
       {
-       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day. It follows the AI mode of the day."
       }
      ]
     }
@@ -306,6 +338,7 @@
    "key": "d1",
    "title": "Docker for data engineers",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: Airflow in production",
    "blocks": [
     {
@@ -488,6 +521,7 @@
    "key": "d2",
    "title": "Airflow done right: intervals and idempotent loads",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: Airflow in production",
    "blocks": [
     {
@@ -666,6 +700,7 @@
    "key": "d3",
    "title": "Backfills, sensors, assets and mapped tasks",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: Airflow in production",
    "blocks": [
     {
@@ -840,6 +875,7 @@
    "key": "d4",
    "title": "Airflow on call: tests, alerts and four broken nights",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 1: Airflow in production",
    "blocks": [
     {
@@ -1022,6 +1058,7 @@
    "key": "d5",
    "title": "ClickHouse from the inside, against PostgreSQL",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: ClickHouse",
    "blocks": [
     {
@@ -1200,6 +1237,7 @@
    "key": "d6",
    "title": "Loads that stay right: engines, views and retries",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: ClickHouse",
    "blocks": [
     {
@@ -1374,6 +1412,7 @@
    "key": "d7",
    "title": "ClickHouse in production: slow queries, dbt and a lost server",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: ClickHouse",
    "blocks": [
     {
@@ -1556,6 +1595,7 @@
    "key": "d8",
    "title": "Kafka: a consumer that loses nothing",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 3: Streaming",
    "blocks": [
     {
@@ -1730,6 +1770,7 @@
    "key": "d9",
    "title": "Spark Structured Streaming into Iceberg",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 3: Streaming",
    "blocks": [
     {
@@ -1912,6 +1953,7 @@
    "key": "d10",
    "title": "A live dashboard with a promise",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 3: Streaming",
    "blocks": [
     {
@@ -2078,6 +2120,7 @@
    "key": "d11",
    "title": "Data quality, reconciliation and contracts",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 4: Trust, platform and change",
    "blocks": [
     {
@@ -2252,6 +2295,7 @@
    "key": "d12",
    "title": "Lineage, catalog and access",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 4: Trust, platform and change",
    "blocks": [
     {
@@ -2422,6 +2466,7 @@
    "key": "d13",
    "title": "Kubernetes for data engineers",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 4: Trust, platform and change",
    "blocks": [
     {
@@ -2600,6 +2645,7 @@
    "key": "d14",
    "title": "Move a legacy system without breaking a number",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 4: Trust, platform and change",
    "blocks": [
     {
@@ -2774,6 +2820,7 @@
    "key": "d15",
    "title": "Capstone 1: design it, then bring the data in",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 5: The capstone and the strong middle check",
    "blocks": [
     {
@@ -2928,6 +2975,7 @@
    "key": "d16",
    "title": "Capstone 2: marts that finance can trust",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 5: The capstone and the strong middle check",
    "blocks": [
     {
@@ -3086,6 +3134,7 @@
    "key": "d17",
    "title": "Capstone 3: run it, break it, show it",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 5: The capstone and the strong middle check",
    "blocks": [
     {
@@ -3244,6 +3293,7 @@
    "key": "d18",
    "title": "The strong middle check",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 5: The capstone and the strong middle check",
    "blocks": [
     {
@@ -3642,6 +3692,51 @@
     {
      "text": "Ten slow queries, one code review, one system design",
      "id": "t2-18",
+     "when": "Day 18"
+    }
+   ]
+  },
+  {
+   "title": "Work without AI",
+   "items": [
+    {
+     "text": "Airflow on call: tests, alerts and four broken nights",
+     "id": "t3-1",
+     "when": "Day 4"
+    },
+    {
+     "text": "ClickHouse in production: slow queries, dbt and a lost server",
+     "id": "t3-2",
+     "when": "Day 7"
+    },
+    {
+     "text": "A live dashboard with a promise",
+     "id": "t3-3",
+     "when": "Day 10"
+    },
+    {
+     "text": "Move a legacy system without breaking a number",
+     "id": "t3-4",
+     "when": "Day 14"
+    },
+    {
+     "text": "Capstone 1: design it, then bring the data in",
+     "id": "t3-5",
+     "when": "Day 15"
+    },
+    {
+     "text": "Capstone 2: marts that finance can trust",
+     "id": "t3-6",
+     "when": "Day 16"
+    },
+    {
+     "text": "Capstone 3: run it, break it, show it",
+     "id": "t3-7",
+     "when": "Day 17"
+    },
+    {
+     "text": "The strong middle check",
+     "id": "t3-8",
      "when": "Day 18"
     }
    ]

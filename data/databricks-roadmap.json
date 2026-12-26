@@ -85,6 +85,35 @@
    ]
   },
   {
+   "heading": "Learn to work without AI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The goal is a developer who can do the job with AI closed, and who uses AI only as a tool. So AI helps you a little less from week to week. Each day shows its AI mode at the top:"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
+      },
+      {
+       "text": "**AI closed (Days 3, 6, 9 and 12–14):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Tick a day in the tracker \"Work without AI\" only if you asked AI nothing during the hands-on part. That number shows how independent you are."
+    },
+    {
+     "t": "p",
+     "text": "**At work, use AI for what you can check:** a review of finished work, ideas for tests, a second version to compare with yours, or text that is boring to write. Run what it gives you, compare it with the docs, and never deliver a line that you can't explain. Never paste passwords, keys or company data."
+    }
+   ]
+  },
+  {
    "heading": "How to study each day",
    "blocks": [
     {
@@ -229,6 +258,7 @@
    "key": "d1",
    "title": "Understand Databricks and set up the project",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -404,6 +434,7 @@
    "key": "d2",
    "title": "Learn Spark, joins, and compute",
    "minutes": 360,
+   "ai": "try",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -574,6 +605,7 @@
    "key": "d3",
    "title": "Understand Delta Lake",
    "minutes": 270,
+   "ai": "off",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -702,6 +734,7 @@
    "key": "d4",
    "title": "Load streaming data",
    "minutes": 360,
+   "ai": "try",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -860,6 +893,7 @@
    "key": "d5",
    "title": "Change schemas, use time travel, and clean data",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -1034,6 +1068,7 @@
    "key": "d6",
    "title": "Optimize Delta tables and build gold",
    "minutes": 300,
+   "ai": "off",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -1166,6 +1201,7 @@
    "key": "d7",
    "title": "Governance and review",
    "minutes": 270,
+   "ai": "try",
    "week": "Week 1: Learn the basics and build the notebook project",
    "blocks": [
     {
@@ -1304,6 +1340,7 @@
    "key": "d8",
    "title": "Create a declarative pipeline",
    "minutes": 360,
+   "ai": "try",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1446,6 +1483,7 @@
    "key": "d9",
    "title": "Add gold tables and compare approaches",
    "minutes": 360,
+   "ai": "off",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1576,6 +1614,7 @@
    "key": "d10",
    "title": "Orchestrate the work and create a report",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1726,6 +1765,7 @@
    "key": "d11",
    "title": "Try Git and deployment bundles",
    "minutes": 360,
+   "ai": "try",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -1872,6 +1912,7 @@
    "key": "d12",
    "title": "Find bottlenecks and choose compute",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -2018,6 +2059,7 @@
    "key": "d13",
    "title": "Practice explaining the full system",
    "minutes": 360,
+   "ai": "off",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -2134,6 +2176,7 @@
    "key": "d14",
    "title": "Polish and demonstrate",
    "minutes": 240,
+   "ai": "off",
    "week": "Week 2: Build a pipeline, run a job, and review",
    "blocks": [
     {
@@ -2464,6 +2507,41 @@
      "text": "Course 5: DevOps essentials for data engineering",
      "id": "t4-5",
      "when": "Days 12 and 13"
+    }
+   ]
+  },
+  {
+   "title": "Work without AI",
+   "items": [
+    {
+     "text": "Understand Delta Lake",
+     "id": "t5-1",
+     "when": "Day 3"
+    },
+    {
+     "text": "Optimize Delta tables and build gold",
+     "id": "t5-2",
+     "when": "Day 6"
+    },
+    {
+     "text": "Add gold tables and compare approaches",
+     "id": "t5-3",
+     "when": "Day 9"
+    },
+    {
+     "text": "Find bottlenecks and choose compute",
+     "id": "t5-4",
+     "when": "Day 12"
+    },
+    {
+     "text": "Practice explaining the full system",
+     "id": "t5-5",
+     "when": "Day 13"
+    },
+    {
+     "text": "Polish and demonstrate",
+     "id": "t5-6",
+     "when": "Day 14"
     }
    ]
   }

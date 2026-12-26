@@ -91,7 +91,7 @@ test('every study day has Learn with official links, a job ticket, practice with
 test('task ids are unique, trackers point at real days, and every study day has a project deliverable', () => {
   const ids = [...days.flatMap(d => tasksOf(d).map(t => t.id)), ...data.trackers.flatMap(t => t.items.map(i => i.id))];
   assert.equal(new Set(ids).size, ids.length);
-  assert.deepEqual(data.trackers.map(t => t.title), ['Skills', 'Practice project']);
+  assert.deepEqual(data.trackers.map(t => t.title), ['Skills', 'Practice project', 'Work without AI']);
   for (const tracker of data.trackers) for (const item of tracker.items) {
     assert.ok(item.when, `${item.text} says which day`);
     for (const n of item.when.match(/\d+/g)) assert.ok(days.some(d => d.number === Number(n)), `${item.text}: Day ${n} exists`);

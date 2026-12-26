@@ -150,6 +150,41 @@
    ]
   },
   {
+   "heading": "Learn to work without AI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The goal is a developer who can do the job with AI closed, and who uses AI only as a tool. So AI helps you a little less from week to week. Each day shows its AI mode at the top:"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**AI teaches (Days 1–3):** The tools are new. ChatGPT explains them and gives one hint per step. You say first how you would do a step, and you type everything yourself."
+      },
+      {
+       "text": "**You first (all the other days):** Try every step before you ask. Then ask for one hint, never for the code."
+      },
+      {
+       "text": "**AI closed (Days 11, 14, 16, 22 and 24–27):** Do the Build and the Practice without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+      },
+      {
+       "text": "**Practice is AI closed on every day.** It is your daily 45 minutes of proof."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Tick a day in the tracker \"Work without AI\" only if you asked AI nothing during the hands-on part. That number shows how independent you are."
+    },
+    {
+     "t": "p",
+     "text": "**At work, use AI for what you can check:** a review of finished work, ideas for tests, a second version to compare with yours, or text that is boring to write. Run what it gives you, compare it with the docs, and never deliver a line that you can't explain. Never paste passwords, keys or company data."
+    }
+   ]
+  },
+  {
    "heading": "How to study each day",
    "blocks": [
     {
@@ -167,7 +202,7 @@
        "text": "**Build — job task, about 4 hours:** A ticket. Type the code yourself. Each line has a proof."
       },
       {
-       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. Try them without notes. This is where you find out what you really know."
+       "text": "**Practice — on your own, about 45 minutes:** Small tasks with no steps and no hints. Close ChatGPT and every other AI tool. Try them without notes. This is where you find out what you really know."
       },
       {
        "text": "**Check yourself — 20 minutes:** Interview questions. Answer out loud, without notes."
@@ -176,7 +211,7 @@
        "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
       },
       {
-       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day. It follows the AI mode of the day."
       }
      ]
     }
@@ -258,6 +293,7 @@
    "key": "d1",
    "title": "Terraform, S3 and IAM: your first infrastructure",
    "minutes": 420,
+   "ai": "teach",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -428,6 +464,7 @@
    "key": "d2",
    "title": "Terraform for a team: modules, variables and environments",
    "minutes": 420,
+   "ai": "teach",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -590,6 +627,7 @@
    "key": "d3",
    "title": "Glue Data Catalog and Athena: SQL on files",
    "minutes": 420,
+   "ai": "teach",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -752,6 +790,7 @@
    "key": "d4",
    "title": "Apache Iceberg: tables you can update",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -918,6 +957,7 @@
    "key": "d5",
    "title": "AWS Glue: PySpark jobs without servers",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -1088,6 +1128,7 @@
    "key": "d6",
    "title": "Change data capture and AWS DMS",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -1250,6 +1291,7 @@
    "key": "d7",
    "title": "Zero-ETL and Redshift Serverless",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -1416,6 +1458,7 @@
    "key": "d8",
    "title": "CI/CD with Azure DevOps: nobody applies from a laptop",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 1: The basics of everything in 8 days",
    "blocks": [
     {
@@ -1590,6 +1633,7 @@
    "key": "d9",
    "title": "IAM, encryption and networking in depth",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -1760,6 +1804,7 @@
    "key": "d10",
    "title": "Amazon S3 in depth",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -1918,6 +1963,7 @@
    "key": "d11",
    "title": "Terraform in depth: state, tests and broken deployments",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2084,6 +2130,7 @@
    "key": "d12",
    "title": "Iceberg internals: files, deletes and conflicts",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2246,6 +2293,7 @@
    "key": "d13",
    "title": "Running Iceberg: maintenance, branches and S3 Tables",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2404,6 +2452,7 @@
    "key": "d14",
    "title": "Athena in depth: fast and cheap SQL",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2566,6 +2615,7 @@
    "key": "d15",
    "title": "Glue in depth: tuning Spark and its bill",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2728,6 +2778,7 @@
    "key": "d16",
    "title": "Glue in depth: tests, data quality and incremental loads",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -2886,6 +2937,7 @@
    "key": "d17",
    "title": "CDC from the inside: the WAL, Debezium and Kafka",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3060,6 +3112,7 @@
    "key": "d18",
    "title": "DMS in depth: a replication you can be on call for",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3230,6 +3283,7 @@
    "key": "d19",
    "title": "Streaming with Kinesis and Firehose into Iceberg",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3400,6 +3454,7 @@
    "key": "d20",
    "title": "Redshift and zero-ETL in depth",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3570,6 +3625,7 @@
    "key": "d21",
    "title": "Orchestration: Step Functions, EventBridge and Airflow",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3740,6 +3796,7 @@
    "key": "d22",
    "title": "CI/CD in depth: two environments, one artifact",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -3906,6 +3963,7 @@
    "key": "d23",
    "title": "Governance: who may see what, and where it came from",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -4080,6 +4138,7 @@
    "key": "d24",
    "title": "Observability, cost and a night on call",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 2: Each tool in depth",
    "blocks": [
     {
@@ -4246,6 +4305,7 @@
    "key": "d25",
    "title": "Capstone 1: design it, then build the foundation",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 3: The capstone and the job",
    "blocks": [
     {
@@ -4400,6 +4460,7 @@
    "key": "d26",
    "title": "Capstone 2: three sources into one trusted silver layer",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 3: The capstone and the job",
    "blocks": [
     {
@@ -4558,6 +4619,7 @@
    "key": "d27",
    "title": "Capstone 3: gold, operations and a demo",
    "minutes": 420,
+   "ai": "off",
    "week": "Stage 3: The capstone and the job",
    "blocks": [
     {
@@ -4716,6 +4778,7 @@
    "key": "d28",
    "title": "Interviews and applications",
    "minutes": 420,
+   "ai": "try",
    "week": "Stage 3: The capstone and the job",
    "blocks": [
     {
@@ -5172,6 +5235,51 @@
      "text": "The CV lines and the first 10 applications",
      "id": "t2-28",
      "when": "Day 28"
+    }
+   ]
+  },
+  {
+   "title": "Work without AI",
+   "items": [
+    {
+     "text": "Terraform in depth: state, tests and broken deployments",
+     "id": "t3-1",
+     "when": "Day 11"
+    },
+    {
+     "text": "Athena in depth: fast and cheap SQL",
+     "id": "t3-2",
+     "when": "Day 14"
+    },
+    {
+     "text": "Glue in depth: tests, data quality and incremental loads",
+     "id": "t3-3",
+     "when": "Day 16"
+    },
+    {
+     "text": "CI/CD in depth: two environments, one artifact",
+     "id": "t3-4",
+     "when": "Day 22"
+    },
+    {
+     "text": "Observability, cost and a night on call",
+     "id": "t3-5",
+     "when": "Day 24"
+    },
+    {
+     "text": "Capstone 1: design it, then build the foundation",
+     "id": "t3-6",
+     "when": "Day 25"
+    },
+    {
+     "text": "Capstone 2: three sources into one trusted silver layer",
+     "id": "t3-7",
+     "when": "Day 26"
+    },
+    {
+     "text": "Capstone 3: gold, operations and a demo",
+     "id": "t3-8",
+     "when": "Day 27"
     }
    ]
   }

@@ -80,6 +80,35 @@
    ]
   },
   {
+   "heading": "Learn to work without AI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "The goal is a developer who can do the job with AI closed, and who uses AI only as a tool. So AI helps you a little less from week to week. Each day shows its AI mode at the top:"
+    },
+    {
+     "t": "list",
+     "ordered": false,
+     "items": [
+      {
+       "text": "**You first (most days):** Try every step before you ask. Then ask for one hint, never for the code."
+      },
+      {
+       "text": "**AI closed (Days 2, 3, 5, 8, 11 and 12):** Do the hands-on part without ChatGPT, Claude or Copilot. You may use the docs, the logs, the error messages and your own notes. Even the theory starts with the docs on these days: you read, then ChatGPT tests you. After the work it reviews what you made."
+      }
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Tick a day in the tracker \"Work without AI\" only if you asked AI nothing during the hands-on part. That number shows how independent you are."
+    },
+    {
+     "t": "p",
+     "text": "**At work, use AI for what you can check:** a review of finished work, ideas for tests, a second version to compare with yours, or text that is boring to write. Run what it gives you, compare it with the docs, and never deliver a line that you can't explain. Never paste passwords, keys or company data."
+    }
+   ]
+  },
+  {
    "heading": "How to study each day",
    "blocks": [
     {
@@ -103,7 +132,7 @@
        "text": "**Write — 10 minutes:** What you understood, what confused you, and one question you still have."
       },
       {
-       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day."
+       "text": "**Learn with ChatGPT:** The button at the end of each day opens ChatGPT as your instructor for that day. It follows the AI mode of the day."
       }
      ]
     }
@@ -161,6 +190,7 @@
    "key": "d1",
    "title": "Speak HTTP from the terminal",
    "minutes": 360,
+   "ai": "try",
    "week": "Week 1: Official APIs and a real collector",
    "blocks": [
     {
@@ -297,6 +327,7 @@
    "key": "d2",
    "title": "Write an API client in Python",
    "minutes": 390,
+   "ai": "off",
    "week": "Week 1: Official APIs and a real collector",
    "blocks": [
     {
@@ -421,6 +452,7 @@
    "key": "d3",
    "title": "Paging, rate limits, retries and incremental loads",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 1: Official APIs and a real collector",
    "blocks": [
     {
@@ -553,6 +585,7 @@
    "key": "d4",
    "title": "Binary feeds: GTFS Realtime to Parquet",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 1: Official APIs and a real collector",
    "blocks": [
     {
@@ -677,6 +710,7 @@
    "key": "d5",
    "title": "Build a collector that runs all day",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 1: Official APIs and a real collector",
    "blocks": [
     {
@@ -797,6 +831,7 @@
    "key": "d6",
    "title": "Find the API behind a website",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 2: Find hidden APIs and scrape responsibly",
    "blocks": [
     {
@@ -917,6 +952,7 @@
    "key": "d7",
    "title": "Tokens, sessions, hidden fields and signatures",
    "minutes": 420,
+   "ai": "try",
    "week": "Week 2: Find hidden APIs and scrape responsibly",
    "blocks": [
     {
@@ -1037,6 +1073,7 @@
    "key": "d8",
    "title": "When there is no API: Scrapy and the browser",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 2: Find hidden APIs and scrape responsibly",
    "blocks": [
     {
@@ -1157,6 +1194,7 @@
    "key": "d9",
    "title": "Streams: Server-Sent Events instead of polling",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 2: Find hidden APIs and scrape responsibly",
    "blocks": [
     {
@@ -1269,6 +1307,7 @@
    "key": "d10",
    "title": "Load APIs with a framework: dlt",
    "minutes": 390,
+   "ai": "try",
    "week": "Week 3: Make it production-ready and finish the capstone",
    "blocks": [
     {
@@ -1369,6 +1408,7 @@
    "key": "d11",
    "title": "Tests, secrets, containers and alerts",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 3: Make it production-ready and finish the capstone",
    "blocks": [
     {
@@ -1493,6 +1533,7 @@
    "key": "d12",
    "title": "Capstone: live Tashkent buses",
    "minutes": 420,
+   "ai": "off",
    "week": "Week 3: Make it production-ready and finish the capstone",
    "blocks": [
     {
@@ -1771,6 +1812,41 @@
     {
      "text": "Two hours of Tashkent buses compared with the plan",
      "id": "t2-12",
+     "when": "Day 12"
+    }
+   ]
+  },
+  {
+   "title": "Work without AI",
+   "items": [
+    {
+     "text": "Write an API client in Python",
+     "id": "t3-1",
+     "when": "Day 2"
+    },
+    {
+     "text": "Paging, rate limits, retries and incremental loads",
+     "id": "t3-2",
+     "when": "Day 3"
+    },
+    {
+     "text": "Build a collector that runs all day",
+     "id": "t3-3",
+     "when": "Day 5"
+    },
+    {
+     "text": "When there is no API: Scrapy and the browser",
+     "id": "t3-4",
+     "when": "Day 8"
+    },
+    {
+     "text": "Tests, secrets, containers and alerts",
+     "id": "t3-5",
+     "when": "Day 11"
+    },
+    {
+     "text": "Capstone: live Tashkent buses",
+     "id": "t3-6",
      "when": "Day 12"
     }
    ]

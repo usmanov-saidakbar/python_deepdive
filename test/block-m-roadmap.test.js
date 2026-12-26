@@ -140,7 +140,7 @@ test('task ids are unique, the trackers point at real days, and links are https 
   ];
   assert.equal(new Set(ids.map(([id]) => id)).size, ids.length, 'no id is used twice');
   ids.forEach(([id, prefix]) => assert.ok(id.startsWith(prefix), `${id} starts with ${prefix}`));
-  assert.deepEqual(data.trackers.map(t => t.title), ['LMS lessons', 'Graded tasks']);
+  assert.deepEqual(data.trackers.map(t => t.title), ['LMS lessons', 'Graded tasks', 'Work without AI']);
   const numbers = new Set(days.map(d => d.number));
   for (const tracker of data.trackers) for (const item of tracker.items) {
     assert.ok(item.when, `${item.text} says which day`);

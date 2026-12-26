@@ -47,6 +47,9 @@ stay on the right content. Keys must be unique.
 
 A day also says how long it takes, in a comment under the heading: <!-- minutes: 360 -->. Today's daily plan
 (public/track-plan.js) schedules one roadmap day per study day with that many minutes.
+
+And how much AI may help on it, in <!-- ai: teach -->, <!-- ai: try --> or <!-- ai: off --> (public/ai-mode.js): AI
+teaches, the learner tries first, or AI stays closed during the hands-on part. Every day but Day 0 has one.
 """
 import json
 import re
@@ -70,6 +73,7 @@ IMAGE_LINE = re.compile(r"^!\[([^\]]*)\]\(([^)\s]+)\)$")
 PIN_LINE = re.compile(r"^\*\*Pin (\d+) \((\d+(?:\.\d+)?)%, (\d+(?:\.\d+)?)%\):\*\*\s+(.+)$")
 KEY_LINE = re.compile(r"^<!-- key: ([a-z0-9]+) -->$")
 MINUTES_LINE = re.compile(r"^<!-- minutes: (\d+) -->$")
+AI_LINE = re.compile(r"^<!-- ai: (teach|try|off) -->$")
 DAY_TITLE = re.compile(r"^Day (\d+): (.+)$")
 WEEK_TITLE = re.compile(r"^(?:Week|Stage) \d+: ")
 
@@ -223,7 +227,11 @@ def main():
             minutes = [int(m.group(1)) for m in (MINUTES_LINE.match(line.strip()) for line in body) if m]
             if not minutes:
                 sys.exit(f"Day {number} needs a <!-- minutes: N --> line under its heading")
-            blocks = blocks_from([line for line in body if not KEY_LINE.match(line.strip()) and not MINUTES_LINE.match(line.strip())])
+            ai = [m.group(1) for m in (AI_LINE.match(line.strip()) for line in body) if m]
+            if len(ai) != (1 if number else 0):
+                sys.exit(f"Day {number} needs one <!-- ai: teach, try or off --> line under its heading (Day 0 has none)")
+            comments = (KEY_LINE, MINUTES_LINE, AI_LINE)
+            blocks = blocks_from([line for line in body if not any(c.match(line.strip()) for c in comments)])
             number_tasks(blocks, key)
             days.append(
                 {
@@ -232,6 +240,7 @@ def main():
                     "key": key,
                     "title": day_match.group(2),
                     "minutes": minutes[0],
+                    **({"ai": ai[0]} if ai else {}),
                     "week": week,
                     "blocks": blocks,
                 }
