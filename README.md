@@ -732,9 +732,10 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
     (the question word for word and a short answer to give the mentor), has the learner say it back and
     scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
     done. A day with a Course block starts with the course.
-  - **The docs:** one to three times a day, where exact facts matter (limits, defaults, settings, versions,
-    warnings), the chat doesn't tell the fact. It sends the learner to the official page and goes on only
-    when the sentence that answers its question is pasted. In the Build, a new error means the docs first.
+  - **The docs, only where needed:** the chat explains everything itself. One to three times a day, when the day's
+    work depends on an exact fact (a limit, a default, a setting, a version, a warning), it doesn't tell the fact:
+    it says why the page is worth reading, sends the learner there, and goes on only when the sentence that
+    answers its question is pasted. Never for general ideas.
   - **The hands-on part**, as much help as the day's AI mode allows (see "AI modes" below): one hint per step, a
     hint only after the learner's own try, or no help until the finished work comes back for a review. The
     learner always types the code, and the full solution comes only after two real tries. Then an interview round: the Check yourself
@@ -748,10 +749,10 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   **AI modes.** The goal is a developer who can work with AI closed and uses it only as a tool, so every study day of the
   five roadmaps says how much AI may help (`public/ai-mode.js`, `AiMode`): **AI teaches** on the first days of new tools,
   **You first** on most days, and **AI closed** on more and more days towards the end: repair drills, SQL and test days,
-  repeated work and the capstones. On an AI-closed day the learner reads the docs before the chat tests them, does the hands-on part
+  repeated work and the capstones. On an AI-closed day the chat still explains the theory; then the learner does the hands-on part
   alone, brings the finished work for a review, and finds a planted mistake in code the chat writes. The mode is the
   `<!-- ai: teach|try|off -->` line under the day's heading in the Markdown and `ai` in the JSON; the page and
-  Today's card show it, with a "Stuck? Do this before you open AI" list on the page. When you change a mode, change
+  Today's card show it, with the lists "Don't know where to start?" and "Stuck? Do this before you open AI" on the page. When you change a mode, change
   the day list under "Learn to work without AI" and the "Work without AI" tracker too: `test/ai-mode.test.js`
   compares them. The mode is not a task, so changing it never moves a tick.
 
@@ -941,10 +942,15 @@ unfinished step of the **data engineering track**, in this order (`public/track-
   the block is hidden and the saved list stays as it is.
 - Up to three due questions come first, then new ones: every learned day gets one question before any gets a
   second, the last finished day first. The five are saved for the date; **5 more questions** adds others.
-- The learner answers from memory, or with **Answer with ChatGPT** (`AiTutor.recallLink`: an examiner that scores each
-  answer, sends weak ones to the docs and ends with the three ratings), then rates each: Forgot comes back the next day,
-  Partly after 3 days, Knew it after 7 and then 21 days; the third Knew it in a row finishes it.
-- Saved in the main progress as `recall: {days: {date: {questionId: place}}, answers: {questionId: {date: rating}}}`.
+- **ChatGPT checks the answers.** **Check me with ChatGPT** (`AiTutor.recallLink`) opens it as an examiner with the questions
+  still open: it asks them one by one, gives feedback and a score from 1 to 5, and ends with a block such as
+  `LMS result 2026-12-26` / `aws:d5-24 = 4 | what was missed`. A chat can't write to this site, so the learner copies the block
+  and presses **Paste the result** (`RecallPlan.applyResult`; if the browser refuses the clipboard, a box opens).
+- **The score decides when a question returns:** 1–2 the next day, 3 after 3 days, 4–5 after 7 and then 21 days; the
+  third 4–5 in a row finishes it. What was missed is shown under the question and goes into the next check's prompt.
+  Without ChatGPT, "Rate yourself" shows Forgot, Partly and Knew it, which count as 1–2, 3 and 4–5.
+- Saved in the main progress as `recall: {days: {date: {questionId: place}}, answers: {questionId: {date: score}},
+  missed: {questionId: text}}`.
   It is not shown for tomorrow, nor on a day that belongs to a deadline project.
 
 The cards of the AWS, Data Warehouse, Production, Databricks and Web APIs days carry the same Learn with ChatGPT
