@@ -723,13 +723,20 @@ buttons at the top (`#roadmap`, the default, and `#lessons`):
   in case the box stays empty. The prompt carries the whole plan of the day and asks for short answers
   ("keep your answers short", one item or step per message), explained in simple words to the depth a
   strong middle data engineer needs (how things work and why, not only what to type), in this order:
-  - **The theory:** each Learn item explained with a small example, then one short interview question.
+  - **A warm-up:** up to three questions from earlier days of the same roadmap, only from lines that are
+    ticked (`RecallPlan.warmup`: one, three and seven days back). Nothing ticked, no warm-up.
+  - **The theory:** each Learn item explained with a small example, then what the simple version left out
+    and when the idea is a bad choice. The learner explains it back without notes; below 4 of 5 the chat
+    explains the missing part again and asks again, up to three times.
     Where an item names LMS Checklist questions ("Answers checklist: ..."), the chat answers each one
     (the question word for word and a short answer to give the mentor), has the learner say it back and
     scores it, and gives a review sheet of every question with a 1–2 sentence answer when the theory is
     done. A day with a Course block starts with the course.
+  - **The docs:** one to three times a day, where exact facts matter (limits, defaults, settings, versions,
+    warnings), the chat doesn't tell the fact. It sends the learner to the official page and goes on only
+    when the sentence that answers its question is pasted. In the Build, a new error means the docs first.
   - **The hands-on part:** the Build steps in order (what to do and why, one hint per step, the learner
-    types the code, the full solution only when asked), then an interview round: the Check yourself
+    types the code, the full solution only after two real tries), then an interview round: the Check yourself
     questions plus the chat's own, as many as the day's topics need (more for important, long or deep
     ones). Every check (a short question, a say-back, Check yourself) ends with a short model answer
     the way a strong candidate would say it in an interview; on graded days a question about the
@@ -787,7 +794,7 @@ ready before a task needs it; the Snowflake trial starts on Day 11 so it lasts t
   saved before the rename still count.
 - **Learn with ChatGPT**: `AiTutor.roadmapLink(day, 'blockm')`, as on the Databricks page. It answers
   the red LMS questions while it teaches; on graded days it teaches and hints but never gives the
-  solution. The longest link is about 17,700 characters, because it carries the day's LMS questions.
+  solution. The longest link is about 19,000 characters, because it carries the day's LMS questions.
 - Daily plan: the second part of the data engineering track (below), right after the AWS basics.
 
 ## AWS tab
@@ -909,6 +916,22 @@ unfinished step of the **data engineering track**, in this order (`public/track-
    `/databricks.html` (`progress.checked["databricks:d3"]`).
 8. **Web APIs roadmap**: its 13 days (Day 0 to Day 12), done when all their lines are ticked on
    `/apis.html` (`progress.checked["apis:d3"]`). The card links to `/apis.html#day-3`.
+
+**Remember: questions on what was learned.** Today starts with five questions from the roadmaps
+(`public/recall-plan.js`, `RecallPlan`; about two minutes each, one task in the day's progress ring):
+
+- They are the roadmaps' own: every "Check yourself" line of the AWS, Data Warehouse, Production, Databricks and
+  Web APIs roadmaps, the red LMS theory questions (word for word), and the checklist questions of the Spark topics.
+- **Only what was learned:** a question can come only while its own line is ticked on its page. The day planned for
+  today waits, because the lesson asks its own questions. Nothing ticked: no block. If a page's ticks fail to load,
+  the block is hidden and the saved list stays as it is.
+- Up to three due questions come first, then new ones: every learned day gets one question before any gets a
+  second, the last finished day first. The five are saved for the date; **5 more questions** adds others.
+- The learner answers from memory, or with **Answer with ChatGPT** (`AiTutor.recallLink`: an examiner that scores each
+  answer, sends weak ones to the docs and ends with the three ratings), then rates each: Forgot comes back the next day,
+  Partly after 3 days, Knew it after 7 and then 21 days; the third Knew it in a row finishes it.
+- Saved in the main progress as `recall: {days: {date: {questionId: place}}, answers: {questionId: {date: rating}}}`.
+  It is not shown for tomorrow, nor on a day that belongs to a deadline project.
 
 The cards of the AWS, Data Warehouse, Production, Databricks and Web APIs days carry the same Learn with ChatGPT
 button as their pages. A day finished on its own page is mirrored with `src: "roadmap"`, so unticking a line there takes
