@@ -1991,30 +1991,72 @@
      "items": [
       {
        "text": "How a request is decided: everything is denied until something allows it, and one explicit deny always wins. [Policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)",
+       "must": [
+        "In one account, an Allow in the user's policy or in the bucket's policy is enough. Between two accounts, both sides must allow.",
+        "An organization rule (SCP) or a permissions boundary only limits. It never gives a permission.",
+        "Read the whole `AccessDenied` message: it names the action and often the kind of policy that is missing.",
+        "A KMS key has its own policy, so S3 access alone may not be enough."
+       ],
        "id": "d9-1"
       },
       {
        "text": "Trust policy (who may use the role) against permission policy (what the role may do). [IAM roles](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html)",
+       "must": [
+        "The trust policy names who may assume the role, for example `glue.amazonaws.com`. Without it, the best permissions are useless.",
+        "One role for each job: a mistake or a leak then reaches only that job's data.",
+        "The credentials expire, so nothing has to be stored or changed by hand.",
+        "Docs: how long can a role session last at most, and what is the default? [Role settings](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_update-role-settings.html)"
+       ],
        "id": "d9-2"
       },
       {
        "text": "`iam:PassRole`: why a pipeline that can pass any role is almost an admin. [PassRole](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html)",
+       "must": [
+        "It is the right to give a role to a service, for example to a new Glue job.",
+        "The attack: somebody who may create a job and pass an admin role can run any code as admin.",
+        "The fix: name the exact roles, and use the condition `iam:PassedToService`.",
+        "It is a permission and not an API call, so CloudTrail has no \"PassRole\" event to search for."
+       ],
        "id": "d9-3"
       },
       {
        "text": "SSE-S3 against SSE-KMS, and S3 Bucket Keys, which cut the number of paid KMS calls. [SSE-KMS](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html)",
+       "must": [
+        "With SSE-S3, S3 manages the key and you do nothing. With SSE-KMS you control who may use the key, and you see it in CloudTrail.",
+        "Reading an SSE-KMS object needs `kms:Decrypt`, and writing one needs `kms:GenerateDataKey`. A missing one is a common `AccessDenied`.",
+        "Without a Bucket Key, millions of small files mean millions of KMS calls. It works for new objects only.",
+        "When not: without a rule that asks for your own key, SSE-S3 is simpler and free."
+       ],
        "id": "d9-4"
       },
       {
        "text": "Secrets Manager: store, read and rotate a password. [Secrets Manager](https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html)",
+       "must": [
+        "The job reads the secret when it runs, with its role. The code, the job parameters and Git hold only the secret's name.",
+        "Rotation changes the password in the database and in the secret together.",
+        "Common mistake: code that reads the secret once and keeps it. After a rotation the login fails, so read it again.",
+        "A value that Terraform writes into a secret is also in the state. Day 11 shows the way around it."
+       ],
        "id": "d9-5"
       },
       {
        "text": "The network parts you meet as a data engineer: subnets, route tables and security groups. [VPC basics](https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html)",
+       "must": [
+        "A subnet is public only because its route table has a route to an internet gateway.",
+        "A security group allows traffic to one resource, and answers go back on their own. Point it at another group, not at IP addresses.",
+        "A Glue job inside a VPC has only private addresses. Without a NAT or an endpoint it can't reach S3 or Secrets Manager, and it times out.",
+        "How to debug a timeout: security group, then route table, then endpoint. \"Access denied\" is IAM, a timeout is network."
+       ],
        "id": "d9-6"
       },
       {
        "text": "A gateway endpoint to S3 is free. Interface endpoints and NAT gateways cost money every hour. [Gateway endpoints](https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html)",
+       "must": [
+        "It is a route in the route table, and it exists only for S3 and DynamoDB.",
+        "An interface endpoint is a network card with a private address, for almost every other service.",
+        "NAT also charges for every GB, so reading terabytes of S3 through it is a classic surprise on the bill.",
+        "Interface endpoints are paid for each Availability Zone, so create only what a job really calls."
+       ],
        "id": "d9-7"
       }
      ]
@@ -2162,26 +2204,67 @@
      "items": [
       {
        "text": "Request rates: at least 3,500 writes and 11,000 reads a second for each prefix. [Performance guidelines](https://docs.aws.amazon.com/AmazonS3/latest/userguide/optimizing-performance.html)",
+       "must": [
+        "The limit is for each prefix, and you can have many prefixes, so spread heavy work over several of them.",
+        "S3 grows step by step. A sudden peak gets `503 Slow Down`: wait a little longer after each retry.",
+        "Many tiny files are many requests: slower and more expensive than a few big ones.",
+        "Common mistake: random letters in front of every key. That is old advice, and it breaks partition folders."
+       ],
        "id": "d10-1"
       },
       {
        "text": "Multipart upload and byte-range reads: how big files move fast, and how Parquet readers skip data. [Multipart upload](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html)",
+       "must": [
+        "Parts are uploaded at the same time, and only a failed part is sent again. The object appears when the upload is completed.",
+        "Unfinished parts are billed until you complete or abort the upload.",
+        "A Parquet reader reads the end of the file first, and then only the column parts it needs.",
+        "A big gzip CSV can't be split, so one task must read all of it.",
+        "Docs: from which object size does AWS recommend multipart upload?"
+       ],
        "id": "d10-2"
       },
       {
        "text": "Storage classes: minimum days, minimum size and the price of reading data back. [Storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)",
+       "must": [
+        "Infrequent Access is cheaper to keep, but every GB you read costs extra.",
+        "Glacier classes differ in the wait: milliseconds, minutes to hours, or many hours.",
+        "Intelligent-Tiering moves objects for you for a small fee. Use it when you don't know the pattern.",
+        "Common mistake: a cheap class for table files that compaction deletes after a few days. You still pay the minimum time.",
+        "Docs: what are the minimum days and the minimum billed size of Standard-IA?"
+       ],
        "id": "d10-3"
       },
       {
        "text": "Versioning and delete markers: a delete usually hides a file, it doesn't remove it. [Delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html)",
+       "must": [
+        "Remove the delete marker, and the file is back.",
+        "A delete with a version ID is final.",
+        "Old versions cost money until a lifecycle rule removes them.",
+        "Iceberg on a versioned bucket: files that `VACUUM` deletes stay as old versions, so the bucket grows. Add a noncurrent rule.",
+        "Versioning can't be removed from a bucket, only suspended."
+       ],
        "id": "d10-4"
       },
       {
        "text": "Events from S3 to EventBridge. They can arrive twice and out of order. [S3 and EventBridge](https://docs.aws.amazon.com/AmazonS3/latest/userguide/EventBridge.html)",
+       "must": [
+        "The reader must be idempotent: handling the same event twice changes nothing.",
+        "The `sequencer` in the event tells you the order for one key.",
+        "One event for each file: 1,000 files start 1,000 runs. Collect them in a queue, or use a schedule.",
+        "Common mistake: a job that writes into the folder that starts it. It runs in a circle.",
+        "An event can be late or lost by your own bug, so a daily check of the folder is a good safety net."
+       ],
        "id": "d10-5"
       },
       {
        "text": "Conditional writes: `If-None-Match` creates an object only if it doesn't exist. [Conditional requests](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-requests.html)",
+       "must": [
+        "It solves \"check, then write\" when two jobs do it at the same moment: only one can win.",
+        "Use it for a lock file or a result that must be written once. Terraform's lock in S3 works this way.",
+        "`If-Match` with the ETag overwrites an object only if nobody has changed it since you read it.",
+        "When not: for changes to a table, use Iceberg's commit instead of your own locks.",
+        "Docs: which HTTP error does the loser of `If-None-Match` get? [Conditional writes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/conditional-writes.html)"
+       ],
        "id": "d10-6"
       }
      ]
@@ -2321,30 +2404,74 @@
      "items": [
       {
        "text": "What the state holds, and the commands to read and repair it. [Manage state](https://developer.hashicorp.com/terraform/cli/state)",
+       "must": [
+        "`state list` and `state show` only read. `state mv` and `state rm` change the state at once, without a plan.",
+        "`state rm` forgets a resource; it doesn't delete it in AWS.",
+        "After a failed apply, the state knows what was created before the error. Fix the cause and apply again.",
+        "`force-unlock` only when you are sure that nobody is applying.",
+        "Make a copy with `state pull` before any repair."
+       ],
        "id": "d11-1"
       },
       {
        "text": "`import` and `removed` blocks: take over a resource, or let it go without destroying it. [Import](https://developer.hashicorp.com/terraform/language/import)",
+       "must": [
+        "An `import` block needs the address in your code and the ID of the real thing.",
+        "The proof of a good import: the next plan wants to change nothing.",
+        "Terraform can write a first draft of the code (`-generate-config-out`). Clean it before you commit it.",
+        "Deleting the code destroys the resource. A `removed` block with `destroy = false` only lets it go.",
+        "Why blocks beat commands: they are reviewed in a pull request."
+       ],
        "id": "d11-2"
       },
       {
        "text": "`moved` blocks for safe refactoring. [Refactor modules](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring)",
+       "must": [
+        "Renaming a resource without `moved` means destroy and create, which is a disaster for a database.",
+        "The plan must say \"has moved\" and show nothing to destroy.",
+        "It also helps you go from `count` to `for_each`: from `[0]` to `[\"raw\"]`.",
+        "Keep the block while other people use the module, because their state may still have the old address."
+       ],
        "id": "d11-3"
       },
       {
        "text": "`terraform test`: checks for modules, with or without real resources. [Tests](https://developer.hashicorp.com/terraform/language/tests)",
+       "must": [
+        "A `.tftest.hcl` file has `run` blocks with `assert` conditions.",
+        "Test what your module promises: encryption is on, public access is blocked. Don't test AWS itself.",
+        "A mocked provider needs no account and costs nothing, but it can't find a missing permission.",
+        "Docs: does a `run` block plan or apply by default? What does that mean for your bill?"
+       ],
        "id": "d11-4"
       },
       {
        "text": "Preconditions, postconditions and `check` blocks. [Validate your configuration](https://developer.hashicorp.com/terraform/language/validate)",
+       "must": [
+        "Variable `validation` checks one input. A precondition checks before a resource is made, a postcondition checks the result.",
+        "A `check` block only warns; the apply goes on.",
+        "Common mistake: protecting production with a `check`. Use a precondition for what must never happen.",
+        "A good message says what is wrong and how to fix it."
+       ],
        "id": "d11-5"
       },
       {
        "text": "Secrets: `sensitive` only hides output. Ephemeral values and write-only arguments keep a secret out of the state. [Ephemeral values](https://developer.hashicorp.com/terraform/language/manage-sensitive-data/ephemeral)",
+       "must": [
+        "Anyone who can read the state can read a password in it.",
+        "An ephemeral value exists only during the run. It is in no plan and in no state.",
+        "Terraform can't see that a write-only value has changed, so you raise its version number (`password_wo_version`).",
+        "Often the best way: let RDS create and keep its own password in Secrets Manager."
+       ],
        "id": "d11-6"
       },
       {
        "text": "Version constraints and how to upgrade a provider safely. [Provider versions](https://developer.hashicorp.com/terraform/tutorials/configuration-language/provider-versioning)",
+       "must": [
+        "`~> 6.2` allows 6.3 but not 7.0. `~> 6.2.0` allows only 6.2.x.",
+        "The lock file keeps everyone on the same version until somebody runs `init -upgrade`.",
+        "A safe upgrade: its own pull request, the changelog read, and a plan that changes nothing.",
+        "Common mistake: a new provider version and a new feature in one pull request. You can't tell which one broke it."
+       ],
        "id": "d11-7"
       }
      ]
@@ -2488,26 +2615,64 @@
      "items": [
       {
        "text": "Planning a query: partition values and min/max statistics in the manifests decide which files are opened. [Performance](https://iceberg.apache.org/docs/latest/performance/)",
+       "must": [
+        "Two steps: the manifest list skips whole manifests, then the manifests skip single files.",
+        "Statistics help only when similar values sit together. In random order, every file seems to match.",
+        "Look for yourself: the `files` metadata table shows the rows, size and min/max values of each file.",
+        "A filter on a column without order or partition still opens almost every file."
+       ],
        "id": "d12-1"
       },
       {
        "text": "Partition transforms and partition evolution: old files keep the old layout. [Partitioning](https://iceberg.apache.org/docs/latest/partitioning/)",
+       "must": [
+        "Choose from the queries and the size: `day` for dates, `bucket` for an id with many values.",
+        "Changing the partition rule changes only metadata. Old files move only when you rewrite them.",
+        "Queries keep working with both layouts, because people filter on the column, not on the partition.",
+        "Too fine is worse than too coarse: a partition should fill at least one file of a good size."
+       ],
        "id": "d12-2"
       },
       {
        "text": "Copy-on-write rewrites whole files. Merge-on-read writes small delete files and leaves the work for the reader. [Write settings](https://iceberg.apache.org/docs/latest/configuration/)",
+       "must": [
+        "Copy-on-write: slow writes, fast reads. Merge-on-read: fast writes, and reads get slower until compaction.",
+        "Many small changes, such as CDC every 15 minutes, need merge-on-read and regular compaction.",
+        "A table that changes once a day and is read all day needs copy-on-write.",
+        "The setting is separate for delete, update and merge, and Athena ignores it.",
+        "Docs: which mode do the three settings have by default?"
+       ],
        "id": "d12-3"
       },
       {
        "text": "Format version 3 replaces position delete files with deletion vectors. Athena can't use version 3 tables yet, and a table can't go back to version 2. [Iceberg V3 on AWS](https://docs.aws.amazon.com/prescriptive-guidance/latest/apache-iceberg-on-aws/table-spec-v3.html)",
+       "must": [
+        "A deletion vector is one small bitmap for a data file, instead of a growing number of delete files.",
+        "Also new: row lineage, default values for columns and more types.",
+        "Before an upgrade, ask every engine that reads the table. One that can't read it stops the plan.",
+        "The decision here: stay on version 2 as long as Athena reads the table."
+       ],
        "id": "d12-4"
       },
       {
        "text": "Optimistic concurrency: writers don't lock. The second one to commit checks for conflicts, then retries or fails. [Reliability](https://iceberg.apache.org/docs/latest/reliability/)",
+       "must": [
+        "A writer prepares its files first and swaps the pointer last. The loser of the race checks again on the new state.",
+        "Two appends don't conflict: the second one only repeats its commit.",
+        "Two changes to the same files do conflict: the job fails with a validation error and must run again.",
+        "How to avoid it: one writer for each table or partition, and compaction only where nobody writes.",
+        "Docs: how often does Iceberg retry a commit by default? [Table properties](https://iceberg.apache.org/docs/latest/configuration/)"
+       ],
        "id": "d12-5"
       },
       {
        "text": "File size, sort order and `write.distribution-mode`. [Spark writes](https://iceberg.apache.org/docs/latest/spark-writes/)",
+       "must": [
+        "A file can't be bigger than what one task writes, so small tasks make small files.",
+        "`hash` sends the rows of one partition to the same task: few files, but one big partition can overload it.",
+        "`none` moves no rows, so each task may write a file into each partition. That is where many tiny files come from.",
+        "A sort order on the column people filter by makes the min/max values useful."
+       ],
        "id": "d12-6"
       }
      ]
@@ -2651,26 +2816,64 @@
      "items": [
       {
        "text": "The four jobs of maintenance: compact files, expire snapshots, remove orphan files and rewrite manifests. [Maintenance](https://iceberg.apache.org/docs/latest/maintenance/)",
+       "must": [
+        "What each one fixes: compaction gives faster reads, expiring frees storage, orphans are left by failed jobs, manifests make planning faster.",
+        "A good order: compact, then expire snapshots, then remove orphans.",
+        "The danger with orphans: a limit that is too short deletes files that a running job is still writing.",
+        "Expiring snapshots ends time travel and incremental reads from before that time.",
+        "Old metadata files pile up too, and there is a table setting for them."
+       ],
        "id": "d13-1"
       },
       {
        "text": "The Spark procedures that do them. [Spark procedures](https://iceberg.apache.org/docs/latest/spark-procedures/)",
+       "must": [
+        "`rewrite_data_files` with a `where`: compact only the partitions that changed.",
+        "`binpack` only joins files. `sort` and z-order also put similar rows together: more expensive, better skipping.",
+        "Run `remove_orphan_files` with `dry_run => true` first, and read the list.",
+        "Docs: what are the default ages in `expire_snapshots` and `remove_orphan_files`?"
+       ],
        "id": "d13-2"
       },
       {
        "text": "Glue can do three of them for you: compaction, snapshot retention and orphan file deletion. [Table optimizers](https://docs.aws.amazon.com/glue/latest/dg/table-optimizers.html)",
+       "must": [
+        "You switch them on for each table and give them a role. Glue decides when to run.",
+        "You pay for the compute they use.",
+        "When your own job is better: you must choose the time, the order or the sort.",
+        "The retention must fit your readers: a job that reads from an old snapshot needs that snapshot."
+       ],
        "id": "d13-3"
       },
       {
        "text": "Branches and tags: write to a branch, test it, then publish it. [Branching and tagging](https://iceberg.apache.org/docs/latest/branching/)",
+       "must": [
+        "A branch is a name that moves with new commits. A tag stays on one snapshot, such as the end of a month.",
+        "Write, audit, publish: write to a branch, test it, and move `main` only when the tests pass. Readers never see bad data.",
+        "Compare: a test after the write finds the same error, but people may have read it already.",
+        "Branches and tags keep their files alive, so give them an end date."
+       ],
        "id": "d13-4"
       },
       {
        "text": "Reading only what changed between two snapshots. [Spark queries](https://iceberg.apache.org/docs/latest/spark-queries/)",
+       "must": [
+        "The start snapshot is not included, the end snapshot is.",
+        "This read returns only appended rows. For updates and deletes you need the changelog view.",
+        "Save the last snapshot id only after your own write was successful. Otherwise you lose or repeat rows.",
+        "If the start snapshot has expired, the job fails. Have a plan for a full reload."
+       ],
        "id": "d13-5"
       },
       {
        "text": "S3 Tables: a bucket type for Iceberg tables where S3 does the maintenance. [S3 Tables](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables.html)",
+       "must": [
+        "Compaction, snapshot expiry and cleaning up unused files are on by default.",
+        "You work with tables and not with files, and the permissions are different (`s3tables:`).",
+        "It is a price for less work: compare the cost with a small maintenance job of your own.",
+        "When to choose it: many tables, a small team and engines that support it.",
+        "Docs: which file size does its compaction aim for by default? [Maintenance](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-tables-maintenance.html)"
+       ],
        "id": "d13-6"
       }
      ]
@@ -2810,26 +3013,62 @@
      "items": [
       {
        "text": "The tuning list from AWS: partitions, file size, compression, joins and `GROUP BY`. [Performance tuning](https://docs.aws.amazon.com/athena/latest/ug/performance-tuning.html)",
+       "must": [
+        "The order of work: read fewer bytes first (partition, columns, Parquet), then file size, then joins.",
+        "Put the big table on the left of a join and the small one on the right.",
+        "\"Query exhausted resources\" is a memory problem: too many columns in `GROUP BY` or `ORDER BY`, or a join in the wrong order.",
+        "`approx_distinct` is much cheaper than an exact count when a small error is fine."
+       ],
        "id": "d14-1"
       },
       {
        "text": "`EXPLAIN` and `EXPLAIN ANALYZE`: stages, rows and time. [EXPLAIN](https://docs.aws.amazon.com/athena/latest/ug/athena-explain-statement.html)",
+       "must": [
+        "Look for your partition filter in the table scan. If it is not there, Athena reads everything.",
+        "Compare rows in and rows out: a join that makes far more rows has a wrong key.",
+        "Find the stage with the most time or data, and change only that one.",
+        "Docs: which of the two costs money, and why?"
+       ],
        "id": "d14-2"
       },
       {
        "text": "Partition projection: work out partitions from a rule instead of reading them from the catalog. [Partition projection](https://docs.aws.amazon.com/athena/latest/ug/partition-projection.html)",
+       "must": [
+        "No `MSCK REPAIR` and no new partitions to add: a new day is there as soon as its files are.",
+        "It fits regular values: dates, numbers in a range or a fixed list.",
+        "Only Athena SQL uses it. Spark and Redshift still ask the catalog, so for them the table can look empty.",
+        "When not: many of the calculated partitions have no data, or the table is Iceberg, which doesn't need it."
+       ],
        "id": "d14-3"
       },
       {
        "text": "Statistics for the cost-based optimizer. [Cost-based optimizer](https://docs.aws.amazon.com/athena/latest/ug/cost-based-optimizer.html)",
+       "must": [
+        "With statistics, Athena knows the size of each side and can choose a better join order.",
+        "Somebody must collect them, and old statistics lead to bad plans.",
+        "They help queries with several joins, not a simple scan of one table.",
+        "Every table in the query needs statistics."
+       ],
        "id": "d14-4"
       },
       {
        "text": "Reusing query results, so ten people opening one dashboard pay once. [Reuse query results](https://docs.aws.amazon.com/athena/latest/ug/reusing-query-results.html)",
+       "must": [
+        "A hit scans 0 bytes. It needs the same query text and the same workgroup.",
+        "Athena doesn't look whether the source has changed, so the result can be old. Choose the age with the business.",
+        "A query with `rand()` or a `LIMIT` without `ORDER BY` is not reused.",
+        "Docs: what are the default age and the longest age of a reused result?"
+       ],
        "id": "d14-5"
       },
       {
        "text": "Quotas and capacity reservations: what happens when 50 people run queries at once. [Service quotas](https://docs.aws.amazon.com/athena/latest/ug/service-limits.html)",
+       "must": [
+        "The quota counts running and waiting queries together. Over it, the client gets `TooManyRequestsException`.",
+        "Clients should wait and retry, each time a little longer.",
+        "Cheaper first: gold tables, result reuse and fewer refreshes of a dashboard.",
+        "A capacity reservation is compute only for you, which you pay for also while it does nothing."
+       ],
        "id": "d14-6"
       }
      ]
@@ -2973,26 +3212,64 @@
      "items": [
       {
        "text": "How to monitor a Glue Spark job, and the Spark UI for Glue. [Spark UI in Glue](https://docs.aws.amazon.com/glue/latest/dg/monitor-spark-ui.html)",
+       "must": [
+        "The order: status and error of the run, then the logs, then the Spark UI.",
+        "In the UI, open the longest stage and compare the slowest task with the middle one. A big difference is skew.",
+        "Spill means that a task had too little memory and wrote to disk.",
+        "The UI needs event logs, so switch them on before you need them."
+       ],
        "id": "d15-1"
       },
       {
        "text": "Auto Scaling: the workers you ask for become a maximum. On Glue 6.0, AWS recommends the managed profile (`--scaling-profile balanced`) over the older `--enable-auto-scaling`. [Auto Scaling](https://docs.aws.amazon.com/glue/latest/dg/auto-scaling.html)",
+       "must": [
+        "You pay for the workers that run, not for the maximum.",
+        "It removes idle workers and adds some when a stage has many waiting tasks.",
+        "It can't help one slow task: a skewed key, one big gzip file or a full driver.",
+        "Set the maximum from what earlier runs used, not from fear."
+       ],
        "id": "d15-2"
       },
       {
        "text": "Flex runs are cheaper, but may start later and lose workers. They are for work that can wait. [Flex execution](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)",
+       "must": [
+        "Good for a backfill, a test or a nightly job without a deadline.",
+        "When not: somebody waits for the result at a fixed time.",
+        "A lost worker means that its tasks run again, so the job must be safe to rerun and have a longer timeout.",
+        "Docs: which worker types can run with Flex?"
+       ],
        "id": "d15-3"
       },
       {
        "text": "Common problems and their fixes: shuffle, skew, small files and too many tasks. [Tuning Glue for Spark](https://docs.aws.amazon.com/prescriptive-guidance/latest/tuning-aws-glue-for-apache-spark/introduction.html)",
+       "must": [
+        "A shuffle moves rows over the network, for a join, a `groupBy` or a `distinct`. Filter and select before it.",
+        "Broadcast the small table, and the big one doesn't have to move.",
+        "Skew: one key has most of the rows. Treat that key separately, or add a random part to it (salting).",
+        "Driver out of memory: usually `collect()` or a listing of millions of small files.",
+        "Measure, change one thing, and measure again."
+       ],
        "id": "d15-4"
       },
       {
        "text": "Adaptive Query Execution: what Spark fixes alone, and what it can't. [Spark SQL tuning](https://spark.apache.org/docs/latest/sql-performance-tuning.html)",
+       "must": [
+        "After each shuffle it knows the real sizes and changes the rest of the plan.",
+        "It joins small shuffle partitions, turns a join into a broadcast, and splits skewed partitions in a join.",
+        "What it can't fix: a bad read, a slow Python function, or a wrong join key.",
+        "Common mistake: old blog advice to set `spark.sql.shuffle.partitions` by hand for every job.",
+        "Docs: up to which size does Spark broadcast a table by default?"
+       ],
        "id": "d15-5"
       },
       {
        "text": "Job metrics: executor memory, shuffle and the number of workers you really needed. [Job metrics](https://docs.aws.amazon.com/glue/latest/dg/monitoring-awsglue-with-cloudwatch-metrics.html)",
+       "must": [
+        "Memory close to full means a risk of failing. A low CPU means that you pay for workers that wait.",
+        "Compare the executors you had with the number the job really needed.",
+        "Write down DPU-hours and cost for each run, so a slow growth is visible.",
+        "You must switch metrics on for the job."
+       ],
        "id": "d15-6"
       }
      ]
@@ -3136,22 +3413,55 @@
      "items": [
       {
        "text": "Job bookmarks: Glue remembers which files it has read. Know when they help and when they surprise you. [Job bookmarks](https://docs.aws.amazon.com/glue/latest/dg/monitor-continuations.html)",
+       "must": [
+        "For S3, a bookmark looks at the time a file was last changed. A file that is written again is read again.",
+        "It needs `job.init`, a `transformation_ctx` for each source, and `job.commit` at the end.",
+        "It belongs to Glue's own readers. A plain `spark.read` doesn't use it.",
+        "After a reset the source is read again, but the target is not cleaned. An append then doubles the rows.",
+        "Often clearer: a month as a parameter, or your own table with the last snapshot you loaded."
+       ],
        "id": "d16-1"
       },
       {
        "text": "Packaging: extra Python files, wheels and `--additional-python-modules`. [Python libraries in Glue](https://docs.aws.amazon.com/glue/latest/dg/aws-glue-programming-python-libraries.html)",
+       "must": [
+        "Without fixed versions, pip may install something new on every run, and one morning the job breaks.",
+        "Shared code goes into one wheel with a version number, built once in the pipeline.",
+        "Installing at the start costs time in every run and needs a way to the internet.",
+        "Know the difference: your own files (`--extra-py-files`) and packages (`--additional-python-modules`)."
+       ],
        "id": "d16-2"
       },
       {
        "text": "Glue Data Quality and its rule language, DQDL. [Glue Data Quality](https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html)",
+       "must": [
+        "Rules such as `IsComplete`, `IsUnique`, `RowCount` and `ColumnValues` say what good data is.",
+        "Decide for each rule: stop the job, put the rows into quarantine, or only send a message.",
+        "Check before you publish, not after.",
+        "dbt tests and Great Expectations have the same idea. The rules matter more than the tool.",
+        "When not: a check that nobody reads or acts on."
+       ],
        "id": "d16-3"
       },
       {
        "text": "Testing PySpark: small DataFrames in, exact rows out. [Testing PySpark](https://spark.apache.org/docs/latest/api/python/getting_started/testing_pyspark.html)",
+       "must": [
+        "Test functions that take and return a DataFrame, with no S3 and no Glue inside.",
+        "`assertDataFrameEqual` compares rows and schema, and by default it doesn't care about the order.",
+        "Test the difficult rows: NULL, duplicates, a wrong date and an empty input.",
+        "One Spark session for all tests, with few shuffle partitions, keeps them fast."
+       ],
        "id": "d16-4"
       },
       {
        "text": "Job parameters, concurrency and retries, and what a retry does to half-written data. [Job properties](https://docs.aws.amazon.com/glue/latest/dg/add-job.html)",
+       "must": [
+        "A retry runs the whole script again from the first line.",
+        "An append plus a retry gives double rows. Overwrite the partition or use `MERGE`.",
+        "Maximum concurrency 1 stops two runs from writing to the same table.",
+        "Retry in one place only: in Glue or in Step Functions, not in both.",
+        "Docs: what is the default timeout of a job on Glue 5 and later, and what could that cost you?"
+       ],
        "id": "d16-5"
       }
      ]
@@ -3295,26 +3605,65 @@
      "items": [
       {
        "text": "The WAL is written before the table, and every record has an address: the LSN. [Write-ahead logging](https://www.postgresql.org/docs/current/wal-intro.html)",
+       "must": [
+        "That is why a crash loses nothing that was committed: PostgreSQL replays the log.",
+        "The LSN only grows, so you can sort changes by it and remember how far you are.",
+        "A long transaction shows up in the change stream only after its commit.",
+        "PostgreSQL removes old WAL, except what a slot still needs."
+       ],
        "id": "d17-1"
       },
       {
        "text": "Replica identity decides what an update or a delete tells you about the old row. [REPLICA IDENTITY](https://www.postgresql.org/docs/current/sql-altertable.html#SQL-ALTERTABLE-REPLICA-IDENTITY)",
+       "must": [
+        "Default: only the old primary key. `FULL`: the whole old row.",
+        "Without a primary key and with the default, an update or a delete can't be sent correctly.",
+        "When you need `FULL`: you need the values from before, or the table has no key.",
+        "The price of `FULL` is more WAL for every update and delete."
+       ],
        "id": "d17-2"
       },
       {
        "text": "Big values live outside the row, in TOAST. An update that doesn't touch them doesn't send them. [TOAST](https://www.postgresql.org/docs/current/storage-toast.html)",
+       "must": [
+        "The event then holds a placeholder for the big column, not its value.",
+        "Common mistake: the `MERGE` writes the placeholder or a NULL over the good value.",
+        "The fix: keep the old value when the placeholder arrives, or use replica identity `FULL`.",
+        "Test it: update another column of a row with a very long text."
+       ],
        "id": "d17-3"
       },
       {
        "text": "A slot can fill the disk of the source. This setting is the safety valve, and it has a price. [max_slot_wal_keep_size](https://www.postgresql.org/docs/current/runtime-config-replication.html#GUC-MAX-SLOT-WAL-KEEP-SIZE)",
+       "must": [
+        "Without a limit, the source database can stop because its disk is full.",
+        "With a limit, the slot becomes invalid, and the reader needs a new full copy.",
+        "In production the source usually wins: a new copy is better than a shop that is down.",
+        "Set an alarm for the slot's size long before the limit.",
+        "Docs: what is the default value, and what does it mean?"
+       ],
        "id": "d17-4"
       },
       {
        "text": "Debezium reads the log and writes one event per row change, with `before`, `after`, `op` and `source`. [Debezium for PostgreSQL](https://debezium.io/documentation/reference/stable/connectors/postgresql.html)",
+       "must": [
+        "It starts with a snapshot (`op` = r) and then streams c, u and d.",
+        "What you find in `before` depends on the replica identity of the table.",
+        "A delete is followed by a tombstone: the same key with an empty value.",
+        "After a crash some events come twice. Use the key and the LSN to remove them.",
+        "Against DMS: Debezium gives a stream that many readers can use, and more for you to run."
+       ],
        "id": "d17-5"
       },
       {
        "text": "Kafka keeps order inside one partition only, and the key chooses the partition. At-least-once is what you get by default. [Kafka design](https://kafka.apache.org/43/design/design/)",
+       "must": [
+        "Use the primary key as the message key, so all changes of one row stay in order.",
+        "More partitions later means that a key can move to another partition.",
+        "Save the offset after the work: you may repeat. Save it before: you may lose.",
+        "In one group, a partition has one consumer. More consumers than partitions do nothing.",
+        "A compacted topic keeps at least the newest message for each key."
+       ],
        "id": "d17-6"
       }
      ]
@@ -3470,26 +3819,66 @@
      "items": [
       {
        "text": "Table mappings choose the tables, and transformations rename, remove or add columns. [Table mapping](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TableMapping.html)",
+       "must": [
+        "Rules in JSON: include, exclude, and `%` as a wildcard.",
+        "Leave personal data out here, before it reaches the lake.",
+        "Keep the rules in Git, like code.",
+        "After every change, compare the tables of the task with your list. A typo in a name copies nothing."
+       ],
        "id": "d18-1"
       },
       {
        "text": "`$AR_H_CHANGE_SEQ` is a number that grows with every change in the source: the tie-breaker your `MERGE` needs. [Expressions and headers](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TableMapping.SelectionTransformation.Expressions.html)",
+       "must": [
+        "You add it as a new column through a transformation rule with an expression.",
+        "The commit time is not enough: two changes in one transaction have the same time.",
+        "In the `MERGE`: number the changes of each key, newest first, and keep only number one.",
+        "Rows from the full load are older than every change, so your rule must handle them.",
+        "Docs: what value does this header have during the full load?"
+       ],
        "id": "d18-2"
       },
       {
        "text": "Large objects: in limited mode, everything above the limit is cut, and only a warning in the log tells you. [LOB support](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.LOBSupport.html)",
+       "must": [
+        "Full mode copies everything, but slowly. Limited mode is fast and cuts.",
+        "Find the longest real value in the source before you choose the limit.",
+        "Prove it: compare the longest value in the source and in the target.",
+        "A bigger limit needs more memory during the changes.",
+        "Docs: what is the highest limit you can set in limited mode?"
+       ],
        "id": "d18-3"
       },
       {
        "text": "Source latency and target latency are two different problems. [Latency troubleshooting](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Troubleshooting_Latency.html)",
+       "must": [
+        "Source latency is high: DMS reads too slowly. Look at a long transaction, the source's load or the network.",
+        "Only target latency is high: DMS writes too slowly. Look at the target and at the size of the batches.",
+        "Target latency includes source latency, so look at the source first.",
+        "Check the memory and CPU of the replication instance too, because it can cause both.",
+        "After a long pause a high latency is normal, and it must go down."
+       ],
        "id": "d18-4"
       },
       {
        "text": "By default, a table with an error is suspended while the task stays green. [Error handling settings](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Tasks.CustomizingTasks.TaskSettings.ErrorHandling.html)",
+       "must": [
+        "\"Running\" says nothing about each table. Read the table statistics.",
+        "Set an alarm for tables in error, not only for the task.",
+        "The choices: ignore the row, log it, stop the table or stop the task. Decide which one your data needs.",
+        "The repair: fix the cause, reload that table, and compare the counts.",
+        "Docs: what does DMS do by default with one record that has a data error?"
+       ],
        "id": "d18-5"
       },
       {
        "text": "DMS can validate an S3 target, but only once a day at midnight UTC. [S3 validation](https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Validating_S3.html)",
+       "must": [
+        "It uses Athena queries on your files, so it has its own cost.",
+        "It finds differences; it doesn't repair them.",
+        "The source keeps changing, so some reported differences are false. Check them again later.",
+        "Your own daily check is simple: counts and sums for each table and day, source against silver."
+       ],
        "id": "d18-6"
       }
      ]
