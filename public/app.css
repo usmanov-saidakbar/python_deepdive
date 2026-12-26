@@ -708,6 +708,18 @@ button.step-title:hover { color: var(--accent); }
 .zillacode-row.done .zillacode-title { color: var(--muted); text-decoration: line-through; }
 .zillacode-row .button-quiet { padding: 6px 12px; }
 @media (max-width: 560px) { .zillacode-row { grid-template-columns: minmax(0, 1fr) auto; } .zillacode-row .diff { display: none; } }
+/* How much AI may help on a roadmap day (ai-mode.js): AI teaches, you first, AI closed. */
+.ai-mode { margin: 14px 0 0; padding: 12px 14px; border: 1px solid var(--accent-line); border-radius: 10px; background: var(--accent-soft); color: var(--text-2); font-size: 14px; line-height: 1.55; }
+.growth-app .ai-mode p { margin: 0; }
+.ai-mode strong { color: var(--accent); }
+.ai-mode-off { border-color: color-mix(in srgb, var(--warning) 45%, var(--border)); background: var(--warning-soft); }
+.ai-mode-off strong { color: var(--warning-text); }
+.ai-mode details { margin-top: 8px; }
+.ai-mode summary { cursor: pointer; font-weight: 600; color: var(--text); }
+.ai-mode ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.growth-app .part > .ai-mode { margin: 0 0 16px; }
+.growth-app .solve-rule { margin: -4px 0 12px; font-size: 13px; color: var(--muted); }
+.solve-rule strong { color: var(--text-2); }
 /* Today's questions on what was already learned. */
 .recall-list { list-style: none; counter-reset: recall; margin: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
 .recall-row { counter-increment: recall; position: relative; padding: 14px 14px 14px 42px; border-bottom: 1px solid var(--border); }

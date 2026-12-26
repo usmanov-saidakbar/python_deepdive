@@ -365,6 +365,21 @@
     container.appendChild(section);
   }
 
+  // How much AI may help on this day (AiMode), with what to do when stuck. The list stays open or closed as left.
+  let stuckOpen = false;
+  function aiMode(day) {
+    const mode = AiMode.of(day);
+    if (!mode) return null;
+    const box = document.createElement("div");
+    box.className = `ai-mode ai-mode-${mode.id}`;
+    box.innerHTML = `<p><strong>${escapeHtml(mode.name)}.</strong> ${escapeHtml(mode.text)}</p>
+      <details${stuckOpen ? " open" : ""}><summary>Stuck? Do this before you open AI</summary><ol>${AiMode.STUCK.map((step) => `<li>${escapeHtml(step)}</li>`).join("")}</ol></details>`;
+    box.querySelector("details").addEventListener("toggle", (event) => {
+      stuckOpen = event.target.open;
+    });
+    return box;
+  }
+
   function renderDay(container, day) {
     const ids = taskIds(day);
     const section = document.createElement("section");
@@ -374,6 +389,8 @@
       ${day.week ? `<div class="day-meta">${escapeHtml(day.week)}</div>` : ""}
     `;
     section.appendChild(progressBar(countDone(ids), ids.length, "tasks"));
+    const mode = aiMode(day);
+    if (mode) section.appendChild(mode);
     const body = document.createElement("div");
     body.className = "section";
     renderBlocks(day.blocks, body);

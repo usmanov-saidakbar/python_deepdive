@@ -30,7 +30,7 @@ test('the Databricks page opens on the roadmap and saves ticks and notes to the 
   const chat = page.getByRole('link', { name: /Learn with ChatGPT/ });
   await expect(chat).toHaveAttribute('href', /^https:\/\/chatgpt\.com\/\?q=/);
   const text = decodeURIComponent((await chat.getAttribute('href')).split('?q=')[1]);
-  for (const part of ['Understand Delta Lake', 'Start with the first Learn item.', 'Then guide me through the Build steps in order']) expect(text).toContain(part);
+  for (const part of ['Understand Delta Lake', 'Start with the first Learn item.', 'I do the Build with AI closed']) expect(text).toContain(part);
   await page.locator('#roadmap-day .check-item input').nth(0).check();
   await page.locator('#roadmap-day textarea.notes').fill('The log is the source of truth');
   await expect.poll(async () => {

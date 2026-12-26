@@ -544,7 +544,7 @@ function zillacodeCard(task){
   const card=html('article','topic-card track-card zillacode-card'+(done?' done':''));card.dataset.dayKey=task.dayKey;
   card.appendChild(html('div','topic-top',`<span class="tag tag-zillacode">Zillacode · ${escapeHtml(task.label)} of ${sets}</span><span class="stage-chip">${solved} of ${problems.length} solved</span><span class="topic-time">~${formatMinutes(task.minutes)}</span>`));
   card.appendChild(html('h3','',escapeHtml(task.title)));
-  card.appendChild(html('p','topic-why',`Solve each one in PySpark in your local Zillacode until its tests pass, then tick it. Not running? In your zillacode folder: <code>docker compose up</code>, then open <a href="${escapeHtml(trackSources.zillacode.app)}" target="_blank" rel="noopener">localhost:5173</a>.`));
+  card.appendChild(html('p','topic-why',`Solve each one in PySpark in your local Zillacode until its tests pass, then tick it. Do it with AI closed: the Spark docs are enough. Not running? In your zillacode folder: <code>docker compose up</code>, then open <a href="${escapeHtml(trackSources.zillacode.app)}" target="_blank" rel="noopener">localhost:5173</a>.`));
   const list=html('ul','zillacode-list');
   for(const p of problems){
     const key=TrackPlan.problemKey(p.number),ticked=!!progress.checked[key];
@@ -592,6 +592,8 @@ function roadmapCard(task){
   card.appendChild(html('h3','',escapeHtml(day.title)));
   card.appendChild(html('p','topic-why',escapeHtml(day.blocks.find(b=>b.t==='p'&&/^About /.test(b.text))?.text||`A day of the ${about.name} roadmap.`)));
   // "Learn with ChatGPT", as on the roadmap page: the theory in depth, then the hands-on part.
+  const mode=AiMode.of(day);
+  if(mode)card.appendChild(html('div',`ai-mode ai-mode-${mode.id}`,`<p><strong>${escapeHtml(mode.name)}.</strong> ${escapeHtml(mode.text)}</p>`));
   // Its warm-up asks other questions than Today does.
   const warmup=recallBank?RecallPlan.warmup(recallBank,trackTicks,task.track,day.number,Object.keys(progress.recall.days?.[todayIso()]||{})):[];
   card.appendChild(chatGptLink(AiTutor.roadmapLink(day,task.track,warmup)));
@@ -720,6 +722,8 @@ function renderRoutineDashboard() {
   if(problems.length){
     const fresh=problems.filter(t=>t.type!=='review').length,reviews=problems.length-fresh;
     const section=planSection('Solve',`${problems.length} problem${problems.length===1?'':'s'}`,[fresh?`${fresh} new`:'',reviews?`${reviews} re-solve${reviews===1?'':'s'}`:''].filter(Boolean).join(' · '));
+    // The daily problems are where working without AI is trained every day; "Needed help" brings a problem back soon.
+    section.appendChild(html('p','solve-rule','<strong>AI closed.</strong> Try each one alone for 25 minutes; the docs are fine. If you then use AI or a solution, rate it “Needed help”, and it comes back soon.'));
     const list=html('ol','problem-list');problems.forEach((t,i)=>list.appendChild(problemRow(t,i)));section.appendChild(list);el.appendChild(section);
   }
   if(checkpoints.length){const section=planSection('Checkpoint','',`Earns your next level`);checkpoints.forEach(t=>section.appendChild(checkpointCard(t)));el.appendChild(section);}
